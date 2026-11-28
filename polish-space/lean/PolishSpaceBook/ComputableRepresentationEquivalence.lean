@@ -74,7 +74,7 @@ def IsComputablePoint {X : Type u} (δ : Representation X) (x : X) : Prop :=
   excerpt: |
     Let $A$ be a closed numerical lambda term computing an input name $p$, and let $P$ compute a translator $F$.
     Then the closed application $PA$ computes the name $F(p)$. Indeed, substitute $A$ for the free input variable
-    in each finite computation of $P$: a query at $i$ becomes the ordinary beta reduction of
+    in each finite computation of $P$: a query at $i$ becomes the ordinary beta-reduction of
     $A\ChurchNumeral{i}$ to $\ChurchNumeral{p(i)}$. The substitution lemma in §{sec:lambda-input-composition}
     justifies this replacement under every term context. Thus computable points are preserved; the reverse translator
     proves the converse. For subsets, apply the computable pullback proposition to the identity in each direction.
@@ -118,7 +118,7 @@ theorem ComputablyEquivalent.semidecidable_iff {X : Type u} {δ₁ δ₂ : Repre
     Together with invariance under computable change of representation, the criterion gives an explicit test for
     independence from the dense sequence. It also preserves effectively open sets when both sequences give computable metric
     presentations. If the metric changes as well, one must instead verify computability of the identity in both directions
-    between the two presentations. The inverse-image criterion can be used for that purpose. Equality of the induced
+    between the two presentations. The preimage criterion can be used for that purpose. Equality of the induced
     topologies supplies continuity, but does not supply the required uniform enumerations of basic-ball preimages.
 -/
 theorem ComputablyEquivalent.invariance {X : Type u} {Y : Type v}

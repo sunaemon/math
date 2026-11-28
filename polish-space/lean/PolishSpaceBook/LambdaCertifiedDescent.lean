@@ -182,7 +182,7 @@ variable {r : ℕ → ℕ → Prop}
   target: prose
   excerpt: |
     Fix $a\in\KleeneO$. Let $T_a$ contain the empty word and all finite words
-    $$s=(\NatPair{b_0}{c_0},\ldots,\NatPair{b_{k-1}}{c_{k-1}})$$
+    $$s=\Tuple{\NatPair{b_0}{c_0},\ldots,\NatPair{b_{k-1}}{c_{k-1}}}$$
     whose certificates verify the successive steps starting at $a$: when $k>0$, require
     $C(a,\NatPair{b_0}{c_0})$, and require $C(b_i,\NatPair{b_{i+1}}{c_{i+1}})$ for every $i+1<k$.
     These finitely many tests decide membership, and every prefix passes the same earlier tests. An infinite branch
@@ -223,10 +223,11 @@ theorem wellFounded (hsound : ∀ p x, C (Nat.pair p x) → r x.unpair.1 p)
   target: proof
   excerpt: |
     At a node ending at $b$, every $\prec$-predecessor $d$ has some certificate, so the node has a child ending at $d$.
-    Well-founded induction below the starting number bounds the rank of $b$ by that node's strict-extension rank.
+    Well-founded induction below the starting number bounds the rank of $b$ by that node's proper-extension rank.
     Apply the induction hypothesis at each such child, take successors, and then take their supremum.
     This proves the root comparison.
-    The Kleene--Brouwer construction of §{sec:lambda-kleene-brouwer} gives the strict recursive upper bound.
+    The comparison program of §{sec:lambda-kleene-brouwer} decides the Kleene–Brouwer order. The rank bound
+    in §{sec:edst-recursive-tree-ranks} places the root rank strictly below its recursive order type.
     For the relative assertion, replace the bounded product by its input-query version and pass the same parameter
     to $\LambdaTermName{cert}$ in every trial. The tree and rank arguments are unchanged. This proof does not
     assert a computable choice

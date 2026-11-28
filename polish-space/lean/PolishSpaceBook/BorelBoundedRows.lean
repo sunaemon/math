@@ -68,9 +68,9 @@ lemma eval_rowFitsBody (xs : Fin 22 → ZFSet.{u}) : rowFitsBody.eval xs ↔
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    For the row-selection condition, put $n=|a|$ using $L$. The definition of $b$ gives
+    For the row-selection condition, put $n=\Length{a}$ using $L$. The definition of $b$ gives
     $$b(i)\le n\quad\Longleftrightarrow\quad
-    p<n\land t<n\land0<n\land|\LambdaListDecode{k}|\le n.$$
+    p<n\land t<n\land0<n\land\Length{\LambdaListDecode{k}}\le n.$$
     The decoder and $L$ give the last length, so this too is a bounded predicate.
 -/
 lemma eval_rowFitsPredicate (c : BorelExpression) (b : Bool) (i n : ℕ) (x q : List ℕ) :

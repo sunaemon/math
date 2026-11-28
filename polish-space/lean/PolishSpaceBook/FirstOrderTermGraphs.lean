@@ -26,7 +26,7 @@ variable (D : FunctionDefinitions L ι)
   excerpt: |
     For an old function symbol $f$, let $\FirstOrderOperationGraph{f}{\vec{z}}{y}$ be the equality $y=f(\vec{z})$.
     For a new symbol, let it be $\theta_f(\vec{z},y)$, obtained from its defining graph by simultaneous substitution
-    at every input and the output. Define the old-language formula $\FirstOrderTermGraph{t}{y}{B}$ recursively.
+    at every input and the output. Define the old-language formula $\FirstOrderTermGraph{t}{y}{B}$ by structural recursion.
     For a variable,
     $$\FirstOrderTermGraph{v_i}{y}{B}\quad:\equiv\quad y=v_i.$$
     For $t=f(t_0,\ldots,t_{n-1})$, put $z_i:=v_{B+i}$ and set
@@ -83,7 +83,7 @@ variable {M : Type w} [L.Structure M] [(L.sum (functionSymbols ι)).Structure M]
   source: polish-space-book/appendix-logic.md
   target: statement
   kind: lemma
-  title: Recursive graphs of terms
+  title: Graphs of terms
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
@@ -102,8 +102,8 @@ variable {M : Type w} [L.Structure M] [(L.sum (functionSymbols ι)).Structure M]
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The following recursion handles arbitrary nesting of function terms. Enumerate variable names as
-    $v_0,v_1,\ldots$. Choose $B$ larger than the index of every variable in a term $t$ and of its output variable $y$.
+    To handle nested function terms, write $v_i$ for the variable $x_i$ of §{sec:fol-syntax}, reserving $x$ for
+    an arbitrary variable. Choose $B$ larger than the index of every variable in a term $t$ and of its output variable $y$.
 -/
 theorem realize_termGraph (t : (L.sum (functionSymbols ι)).Term ℕ) (x B : ℕ)
     (hx : x < B) (ht : ∀ y ∈ t.varFinset, y < B) (s : ℕ → M)

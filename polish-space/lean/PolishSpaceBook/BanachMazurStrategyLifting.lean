@@ -25,12 +25,12 @@ variable {X : Type*} [MetricSpace X]
     Use the fixed refinements $\rho_n(U)$ from the preceding proof. Retain the entire simulated code history:
     distinct codes may denote the same open set, and the coded strategy can distinguish them.
 
-    Suppose II has a winning coded strategy $\tau$. Start with $s_0:=\emptyset$. After I's arbitrary open move
+    Suppose II has a winning coded strategy $\tau$. Start with $s_0:=\emptySeq$. After I's arbitrary open move
     $U_n$, set
     $$
     \begin{aligned}
-    a_n&:=\rho_n(U_n),& b_n&:=\tau(s_n\concat(a_n)),\\
-    V_n&:=B_{b_n},& s_{n+1}&:=s_n\concat(a_n,b_n).
+    a_n&:=\rho_n(U_n),& b_n&:=\tau(s_n\concat\SingletonSeq{a_n}),\\
+    V_n&:=B_{b_n},& s_{n+1}&:=s_n\concat\SingletonSeq{a_n}\concat\SingletonSeq{b_n}.
     \end{aligned}
     $$
     Thus $s_n$ records all earlier simulated moves. The first refined opening lies in $W$. At later rounds,
@@ -41,12 +41,12 @@ variable {X : Type*} [MetricSpace X]
     hence the same unique outcome. Since $\tau$ wins, that outcome is outside $A$.
 
     Suppose instead that I has a winning coded strategy $\sigma$. Play its initial code as an open set:
-    $$a_0:=\sigma(\emptyset),\qquad U_0:=B_{a_0},\qquad s_0:=(a_0).$$
+    $$a_0:=\sigma(\emptySeq),\qquad U_0:=B_{a_0},\qquad s_0:=\SingletonSeq{a_0}.$$
     After II's arbitrary open response $V_n$, put
     $$
     \begin{aligned}
-    b_n&:=\rho_n(V_n),& a_{n+1}&:=\sigma(s_n\concat(b_n)),\\
-    U_{n+1}&:=B_{a_{n+1}},& s_{n+1}&:=s_n\concat(b_n,a_{n+1}).
+    b_n&:=\rho_n(V_n),& a_{n+1}&:=\sigma(s_n\concat\SingletonSeq{b_n}),\\
+    U_{n+1}&:=B_{a_{n+1}},& s_{n+1}&:=s_n\concat\SingletonSeq{b_n}\concat\SingletonSeq{a_{n+1}}.
     \end{aligned}
     $$
     Here $s_n$ ends with I's current code. The simulated II-response is legal because
@@ -55,7 +55,7 @@ variable {X : Type*} [MetricSpace X]
     $$\Closure{U_{n+1}}\IncludedIn B_{b_n}\IncludedIn V_n,$$
     so the actual open play is legal as well. The coded outcome $x$ lies in every
     $\Closure{B_{b_n}}\IncludedIn V_n$, hence is the unique outcome of the actual open play. Since $\sigma$ wins,
-    $x\in A$. Both constructions use only the current move and the retained finite history, so they define strategies.
+    $x\in A$. Both constructions use only the current move and the retained history, so they define strategies.
     \end{proof}
 -/
 /-- Extend a code strategy to all finite words; the fallback is never used in a legal simulation. -/

@@ -28,8 +28,8 @@ variable {X : Type u} {Y : Type v} [MetricSpace X] [MetricSpace Y]
     H&:=\lambdaab{i}{\lambdaab{k}{Q\,(\lambdaab{u}{i})\,k}},\\
     T&:=\lambdaab{z}{H\,(\pi_1z)\,(\pi_2z)}.
     \end{aligned}$$
-    Substituting the closed constant-name term for each input oracle turns its queries into ordinary beta
-    reductions, as in §{sec:tte-effective-dense-changes}. Thus $T\ChurchNumeral{\NatPair{i}{k}}$ reduces to
+    Substituting the closed constant-name term for each input oracle turns its queries into ordinary
+    beta-reductions, as in §{sec:tte-effective-dense-changes}. Thus $T\ChurchNumeral{\NatPair{i}{k}}$ reduces to
     $\ChurchNumeral{t(i,k)}$ for all $i,k$. The same closed term works uniformly for the entire image sequence.
 -/
 theorem imagePointApproximation_of_realizer [CompleteSpace X] [CompleteSpace Y]
@@ -86,8 +86,8 @@ theorem transportedMetricProgram_computes :
     $$B(i,j,n):=A(t(i,n+2),t(j,n+2),n+2).$$
     Put $a=s_{t(i,n+2)}$ and $b=s_{t(j,n+2)}$. The triangle inequality gives
     $$\begin{aligned}
-    |B(i,j,n)-d(r_i,r_j)|
-    &\le |B(i,j,n)-d(a,b)|+|d(a,b)-d(r_i,r_j)|\\
+    \Abs{B(i,j,n)-d(r_i,r_j)}
+    &\le \Abs{B(i,j,n)-d(a,b)}+\Abs{d(a,b)-d(r_i,r_j)}\\
     &\le 2^{-(n+2)}+d(a,r_i)+d(b,r_j)\\
     &\le 3\cdot2^{-(n+2)}\le 2^{-n}.
     \end{aligned}$$
@@ -99,7 +99,7 @@ theorem transportedMetricProgram_computes :
     D&:=\lambdaab{z}{M(\LambdaNumericPair\,(Uz)\,
      (\LambdaNumericPair\,(Vz)\,(Lz)))}.
     \end{aligned}$$
-    Beta reduction of the projections, successors, applications of $T$, and finally $M$ shows that $D$ returns
+    Beta-reduction of the projections, successors, applications of $T$, and finally $M$ shows that $D$ returns
     the rational code of $B(i,j,n)$. These terms are closed after expanding the displayed definitions.
 -/
 theorem transportedApprox_error (i j n : ℕ) :

@@ -55,27 +55,33 @@ theorem realize_quant (q : Quantifier) (x : ℕ) (φ : AlphaFormula L) (s : ℕ 
   excerpt: |
     A \termdefine{variable assignment} is a function $s : \mathrm{Var} \to M$; write $s[x \mapsto a]$ for the assignment
     defined by
-    $$s[x \mapsto a](y) = \begin{cases} a & \text{if } y = x, \\ s(y) & \text{if } y \ne x. \end{cases}$$ Terms are
-    interpreted recursively:
+    $$s[x \mapsto a](y) = \begin{cases} a & \CaseIf{y = x}, \\ s(y) & \CaseIf{y \ne x}. \end{cases}$$ We define the
+    value of a term by structural recursion:
     $$\begin{aligned}
     x^{\mathcal M,s} &= s(x),\\
     f(t_1,\ldots,t_n)^{\mathcal M,s} &= f^{\mathcal M}(t_1^{\mathcal M,s},\ldots,t_n^{\mathcal M,s}),
     \end{aligned}$$
     where $x$ is a variable and $f$ is an $n$-ary function symbol; the $n=0$ case covers constants, giving $c^{\mathcal
     M,s}=c^{\mathcal M}$.
-    In pure $L_\in$, every term is a variable, so $t^{\mathcal M,s}=s(t)$. Satisfaction $\mathcal M,s \models \varphi$ is
-    defined by induction on formulas:
+    In pure $L_\in$, every term is a variable, so $t^{\mathcal M,s}=s(t)$.
+
+    We evaluate a formula $\varphi$ in a structure $\mathcal M$ under an assignment $s$.
+    Each free occurrence of $x$ takes the value $s(x)$. For example,
+    $$\mathcal M,s\models x=y\quad\Longleftrightarrow\quad s(x)=s(y).$$
+    The free variables are not implicitly universally quantified.
+    We first define satisfaction $\mathcal M,s \models \varphi$ by structural recursion on formulas with named variables.
     $$\begin{aligned}
     \mathcal M,s &\nvDash \bot,\\
     \mathcal M,s \models t = u &\iff t^{\mathcal M,s} = u^{\mathcal M,s},\\
-    \mathcal M,s \models R(t_1,\ldots,t_n) &\iff (t_1^{\mathcal M,s},\ldots,t_n^{\mathcal M,s}) \in R^{\mathcal M},\\
+    \mathcal M,s \models R(t_1,\ldots,t_n) &\iff \Tuple{t_1^{\mathcal M,s},\ldots,t_n^{\mathcal M,s}} \in R^{\mathcal M},\\
     \mathcal M,s \models \varphi \land \psi &\iff \mathcal M,s \models \varphi \text{ and } \mathcal M,s \models \psi,\\
     \mathcal M,s \models \varphi \lor \psi &\iff \mathcal M,s \models \varphi \text{ or } \mathcal M,s \models \psi,\\
     \mathcal M,s \models \varphi \to \psi &\iff \mathcal M,s \nvDash \varphi \text{ or } \mathcal M,s \models \psi,\\
     \mathcal M,s \models \forall x\,\varphi &\iff \mathcal M,s[x \mapsto a] \models \varphi \text{ for every } a \in M,\\
     \mathcal M,s \models \exists x\,\varphi &\iff \mathcal M,s[x \mapsto a] \models \varphi \text{ for some } a \in M.
     \end{aligned}$$
-    For $L_\in$, the relation clause says $\mathcal M,s \models t \in u$ iff $(t^{\mathcal M,s},u^{\mathcal M,s})\in E$.
+    For $L_\in$, the relation clause says $\mathcal M,s \models t \in u$ iff $\Pair{t^{\mathcal M,s}}{u^{\mathcal M,s}}\in
+    E$.
 -/
 theorem realize_imp_classical (φ ψ : AlphaFormula L) (s : ℕ → M) :
     (binary .imp φ ψ).Realize s ↔ ¬φ.Realize s ∨ ψ.Realize s :=

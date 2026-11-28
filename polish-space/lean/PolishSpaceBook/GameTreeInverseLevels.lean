@@ -145,7 +145,7 @@ def limitNodes : Set (List (∀ i, A i)) := {s | ∃ n, ∃ t : C.StableLevel n,
     Truncation commutes with these maps. Use the coherent families as the levels of $T_\infty$, with
     coordinatewise truncation as the prefix operation. This gives a tree on the product of the move sets:
     a finite word records at each move the corresponding move in every $T_i$. We use actual coherent families,
-    so no literal equality of the different stage alphabets is required. Prefix closure follows from compatible truncation.
+    so the move sets at different stages need not coincide. Prefix closure follows from compatible truncation.
     To extend a node of length $m$, choose a stage beyond
     $m+1$, choose a legal child there, and recover its coherent family by finite projections and the unique later
     inverse maps. The recovered family truncates to the original node. Thus this tree has no terminal nodes.

@@ -75,9 +75,9 @@ theorem preimageTrialMetricInput_computes {E : AlphaTerm} {e : ℕ → ℕ} (hE 
     stage test. For $u=b+1$, let $\beta$ be the zero-or-one answer of the ball test for $b$ at precision $\ell$.
     The trial returns
     $$\begin{cases}
-    0,&u=0,\\
-    u,&u=b+1,\ \beta=1,\\
-    0,&u=b+1,\ \beta=0.
+    0,&\CaseIf{u=0},\\
+    u,&\CaseIf{u=b+1,\ \beta=1},\\
+    0,&\CaseIf{u=b+1,\ \beta=0}.
     \end{cases}$$
     These are disjoint cases. For a positive output the predecessor term recovers $b$; an empty stage never succeeds.
 -/
@@ -117,9 +117,9 @@ def preimageTrialValue (approx : ℕ × (ℕ × ℕ) → RationalCode)
     stage test. For $u=b+1$, let $\beta$ be the zero-or-one answer of the ball test for $b$ at precision $\ell$.
     The trial returns
     $$\begin{cases}
-    0,&u=0,\\
-    u,&u=b+1,\ \beta=1,\\
-    0,&u=b+1,\ \beta=0.
+    0,&\CaseIf{u=0},\\
+    u,&\CaseIf{u=b+1,\ \beta=1},\\
+    0,&\CaseIf{u=b+1,\ \beta=0}.
     \end{cases}$$
     These are disjoint cases. For a positive output the predecessor term recovers $b$; an empty stage never succeeds.
 -/
@@ -140,7 +140,7 @@ theorem preimageTrialProgram_computes {M E : AlphaTerm}
   target: proof
   excerpt: |
     Conversely, let $E$ be such a uniform enumeration and let $p$ name $x$. To compute output coordinate $n$, enumerate
-    triples $(j,k,\ell)$ using codes $t=\NatPair{j}{\NatPair{k}{\ell}}$. Let $b$ code the target ball
+    triples $\Tuple{j,k,\ell}$ using codes $t=\NatPair{j}{\NatPair{k}{\ell}}$. Let $b$ code the target ball
     $$\Ball{q_j}{2^{-(n+2)}}.$$
     Compute $E(b,k)$. If its output is zero, this trial fails. If it is $c+1$, apply the input-space rational-ball test
     at precision $\ell$ to the ball coded by $c$ and the name $p$. On success, output $j$. Each trial terminates. The search
@@ -156,9 +156,9 @@ theorem preimageTrialProgram_computes {M E : AlphaTerm}
     stage test. For $u=b+1$, let $\beta$ be the zero-or-one answer of the ball test for $b$ at precision $\ell$.
     The trial returns
     $$\begin{cases}
-    0,&u=0,\\
-    u,&u=b+1,\ \beta=1,\\
-    0,&u=b+1,\ \beta=0.
+    0,&\CaseIf{u=0},\\
+    u,&\CaseIf{u=b+1,\ \beta=1},\\
+    0,&\CaseIf{u=b+1,\ \beta=0}.
     \end{cases}$$
     These are disjoint cases. For a positive output the predecessor term recovers $b$; an empty stage never succeeds.
 -/
@@ -177,10 +177,11 @@ theorem preimageTrialValue_success (approx : ℕ × (ℕ × ℕ) → RationalCod
   excerpt: |
     Reverse the answers and curry the numerical input:
     $$\begin{aligned}
-    \LambdaTermName{preimageSearchTest}&:=\lambdaab{o}{\lambdaab{n}{\lambdaab{y}{
+    &\LambdaTermName{preimageSearchTest}:=\\
+    &\quad \lambdaab{o}{\lambdaab{n}{\lambdaab{y}{
      \LambdaZeroTest\,(\LambdaPreimageTrial{M}{\LambdaTermName{enumeration}}\,o\,(\LambdaNumericPair\,n\,y))
      \,\ChurchNumeral{1}\,\ChurchNumeral{0}}}},\\
-    \LambdaPreimageRealizer{M}{\LambdaTermName{enumeration}}&:=\lambdaab{o}{\lambdaab{n}{
+    &\LambdaPreimageRealizer{M}{\LambdaTermName{enumeration}}:=\lambdaab{o}{\lambdaab{n}{
      \LambdaNumericProjection{1}(\LambdaSearchProgram{\LambdaTermName{preimageSearchTest}}\,o\,n)}}.
     \end{aligned}$$
 -/
@@ -225,10 +226,11 @@ theorem curryInputProgram_apply {P : AlphaTerm} (hP : P.Closed) (p : ℕ → ℕ
   excerpt: |
     Reverse the answers and curry the numerical input:
     $$\begin{aligned}
-    \LambdaTermName{preimageSearchTest}&:=\lambdaab{o}{\lambdaab{n}{\lambdaab{y}{
+    &\LambdaTermName{preimageSearchTest}:=\\
+    &\quad \lambdaab{o}{\lambdaab{n}{\lambdaab{y}{
      \LambdaZeroTest\,(\LambdaPreimageTrial{M}{\LambdaTermName{enumeration}}\,o\,(\LambdaNumericPair\,n\,y))
      \,\ChurchNumeral{1}\,\ChurchNumeral{0}}}},\\
-    \LambdaPreimageRealizer{M}{\LambdaTermName{enumeration}}&:=\lambdaab{o}{\lambdaab{n}{
+    &\LambdaPreimageRealizer{M}{\LambdaTermName{enumeration}}:=\lambdaab{o}{\lambdaab{n}{
      \LambdaNumericProjection{1}(\LambdaSearchProgram{\LambdaTermName{preimageSearchTest}}\,o\,n)}}.
     \end{aligned}$$
 -/
@@ -386,7 +388,7 @@ include A B
     Together with invariance under computable change of representation, the criterion gives an explicit test for
     independence from the dense sequence. It also preserves effectively open sets when both sequences give computable metric
     presentations. If the metric changes as well, one must instead verify computability of the identity in both directions
-    between the two presentations. The inverse-image criterion can be used for that purpose. Equality of the induced
+    between the two presentations. The preimage criterion can be used for that purpose. Equality of the induced
     topologies supplies continuity, but does not supply the required uniform enumerations of basic-ball preimages.
 -/
 theorem computable_iff_enumerableBallPreimages (hqX : DenseRange qX) (hqY : DenseRange qY)
@@ -400,13 +402,13 @@ theorem computable_iff_enumerableBallPreimages (hqX : DenseRange qX) (hqY : Dens
   source: polish-space-book/computable-polish-spaces-tte.md
   target: statement
   kind: proposition
-  title: Inverse-image criterion
+  title: Preimage criterion
 -/
 /-@ booklink:
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    For computable Polish spaces with their effective Cauchy representations, the inverse-image criterion above
+    For computable Polish spaces with their effective Cauchy representations, the preimage criterion above
     proves the converse: uniform effective pullback of basic opens yields a computable realizer.
     Topological admissibility alone gives a continuous realizer; an effective version needs effective information
     about the representation as well.

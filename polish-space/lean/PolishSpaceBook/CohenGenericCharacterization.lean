@@ -54,7 +54,7 @@ lemma cohenCodedCondition_mem_pointFilter (s : CohenCondition) (x : ℕ → Bool
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    \termuse{Cohen forcing} $P = \finseq{2}$ (finite binary sequences ordered by extension) adds a *Cohen real* $c \in
+    \termuse{Cohen forcing} $P = \finseq{2}$ (finite binary words ordered by extension) adds a *Cohen real* $c \in
         \CantorSpace$. Each dense open subset $D \IncludedIn P$ determines the dense open set $\bigcup_{s \in D} \cyl{s}
         \IncludedIn \CantorSpace$, and a Cohen real is precisely a point lying in every such dense open set coded in the
         ground model — equivalently, a real avoiding every meager Borel set coded in the ground model. This is a
@@ -97,7 +97,7 @@ theorem internalMeagerWitness_of_closed_nowhereDense (c : Code) (hc : c.val.labe
     nowhere-dense set $\SetDifference{\CantorSpace}{U_D}$. Its internal interpretation satisfies $C$ and $N$:
     external closedness supplies the required finite neighborhoods, and density supplies the avoiding extensions.
     Repeating this internal set gives an internal constant sequence witnessing its meagerness.
-    Avoidance therefore gives $c\in U_D$, so a finite prefix of $c$ belongs to $D$.
+    Avoidance therefore gives $c\in U_D$, so a prefix of $c$ belongs to $D$.
     Since this holds for every such $D$, the prefix filter is $M$-generic.
 -/
 /-- Forward: choose the internal cover's codes; reverse: use the complement of each dense cylinder union. -/
@@ -106,7 +106,7 @@ theorem internalMeagerWitness_of_closed_nowhereDense (c : Code) (hc : c.val.labe
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    \termuse{Cohen forcing} $P = \finseq{2}$ (finite binary sequences ordered by extension) adds a *Cohen real* $c \in
+    \termuse{Cohen forcing} $P = \finseq{2}$ (finite binary words ordered by extension) adds a *Cohen real* $c \in
         \CantorSpace$. Each dense open subset $D \IncludedIn P$ determines the dense open set $\bigcup_{s \in D} \cyl{s}
         \IncludedIn \CantorSpace$, and a Cohen real is precisely a point lying in every such dense open set coded in the
         ground model — equivalently, a real avoiding every meager Borel set coded in the ground model. This is a
@@ -145,7 +145,7 @@ theorem cohenGeneric_iff_avoids_meager_witness (x : ℕ → Bool) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    \termuse{Cohen forcing} $P = \finseq{2}$ (finite binary sequences ordered by extension) adds a *Cohen real* $c \in
+    \termuse{Cohen forcing} $P = \finseq{2}$ (finite binary words ordered by extension) adds a *Cohen real* $c \in
         \CantorSpace$. Each dense open subset $D \IncludedIn P$ determines the dense open set $\bigcup_{s \in D} \cyl{s}
         \IncludedIn \CantorSpace$, and a Cohen real is precisely a point lying in every such dense open set coded in the
         ground model — equivalently, a real avoiding every meager Borel set coded in the ground model. This is a

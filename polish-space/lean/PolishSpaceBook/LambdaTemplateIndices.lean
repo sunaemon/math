@@ -8,7 +8,7 @@ public import PolishSpaceBook.LambdaNumericalFunctions
 /-! # Uniform indices obtained by substituting into a fixed term
 
 Only the template representative is fixed by choice. The input term is supplied
-by its numerical syntax code, and capture-avoiding substitution computes the
+by its numerical syntax code, and capture-free substitution computes the
 output code by beta reduction without executing either term.
 -/
 namespace PolishSpaceBook.NamedLambda.AlphaTerm
@@ -29,7 +29,7 @@ namespace PolishSpaceBook.NamedLambda.AlphaTerm
     It constructs the substituted syntax without executing the term decoded from the input. Substitution respects
     alpha-equivalence, so decoding the output gives the asserted alpha-class. If the only possible free variable of
     $M$ is $x_i$ and the inserted term is closed, the free-variable formula for substitution makes the result closed.
-    The representative of the fixed template is chosen once; the input syntax is supplied by its numerical code.
+    The representative of the fixed template is chosen once; the input syntax is supplied by its natural-number code.
 -/
 theorem uniform_template_indices (M : AlphaTerm) (x : ℕ) :
     ∃ G g, NumericalComputes G g ∧ ∀ u,
@@ -117,7 +117,7 @@ theorem substitutionAtVariable_apply (x e d : ℕ) :
     $\LambdaSubstCode$, with variable index $j$ and replacement code $v$. Numerical projections and composition
     therefore give a single closed term computing $t(u,v)$ on input $\NatPair{u}{v}$. Both substitutions terminate
     for every pair of input codes and execute neither decoded term. Decoding the result gives the two successive
-    capture-avoiding substitutions on alpha-classes.
+    capture-free substitutions on alpha-classes.
 -/
 theorem uniform_binary_template_indices (M : AlphaTerm) (x y : ℕ) :
     ∃ G g, NumericalComputes G g ∧ ∀ u v,

@@ -283,8 +283,8 @@ theorem normalized_setIntegral (hπ : Measurable π) (hj : Measurable j)
     Define the corrected functions by
     $$\widehat g_C(y)=
     \begin{cases}
-    g_C(y),&y\in H,\\
-    1_C(x_0),&y\notin H.
+    g_C(y),&\CaseIf{y\in H},\\
+    1_C(x_0),&\CaseIf{y\notin H}.
     \end{cases}$$
     They are Borel. On $H$ the probability identities already hold; outside $H$ they are the identities for the
     point mass at $x_0$. Thus $C\mapsto\widehat g_C(y)$ is a finitely additive probability on $\mathcal C$ for

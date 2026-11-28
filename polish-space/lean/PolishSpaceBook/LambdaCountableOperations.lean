@@ -29,7 +29,7 @@ theorem computes_codeSecond {F : AlphaTerm} {f : ℕ → ℕ} (h : NumericalComp
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Let $P$ be a closed program deciding $(s,t)\in T_i$ at parameter $\varepsilon$ on input
+    Let $P$ be a closed program deciding $\Pair{s}{t}\in T_i$ at parameter $\varepsilon$ on input
     $\NatPair{i}{\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}}$.
     Throughout this subsection, expand all abbreviations before abstraction and choose distinct fresh binders.
     For a node code $z$, put
@@ -50,7 +50,7 @@ theorem tailCode_computes : NumericalComputes (listFieldTerm false)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Let $P$ be a closed program deciding $(s,t)\in T_i$ at parameter $\varepsilon$ on input
+    Let $P$ be a closed program deciding $\Pair{s}{t}\in T_i$ at parameter $\varepsilon$ on input
     $\NatPair{i}{\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}}$.
     Throughout this subsection, expand all abbreviations before abstraction and choose distinct fresh binders.
     For a node code $z$, put
@@ -75,7 +75,7 @@ def unionInputTerm : AlphaTerm :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Let $P$ be a closed program deciding $(s,t)\in T_i$ at parameter $\varepsilon$ on input
+    Let $P$ be a closed program deciding $\Pair{s}{t}\in T_i$ at parameter $\varepsilon$ on input
     $\NatPair{i}{\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}}$.
     Throughout this subsection, expand all abbreviations before abstraction and choose distinct fresh binders.
     For a node code $z$, put
@@ -159,7 +159,7 @@ theorem prefix_succ_head (q : ℕ → ℕ) (n : ℕ) :
     Use the finite-test construction of §{sec:edst-finite-check-trees} with
     $$\begin{aligned}
     R(s,[])&\quad\Longleftrightarrow\quad\text{true},\\
-    R(s,i::t)&\quad\Longleftrightarrow\quad(\restrict{s}{|t|},t)\in T_i.
+    R(s,i::t)&\quad\Longleftrightarrow\quad\Pair{\restrict{s}{\Length{t}}}{t}\in T_i.
     \end{aligned}$$
     The head and tail of a list, its length, and prefix extraction are computed by total numerical lambda
     terms, so the joint decider decides this test at the original parameter. A branch passes the test at
@@ -271,8 +271,8 @@ theorem witnessRow_computes : NumericalComputes witnessRowTerm (fun z =>
     For intersections, store all witnesses in one sequence, with row $i$ occupying positions $\NatPair{i}{j}$.
     For finite words define
     $$\WitnessRow{v}{i}{k}:=[v^*_{\NatPair{i}{j}}]_{j<k},\qquad
-    v^*_r:=\begin{cases}v_r,&r<|v|,\\0,&r\ge|v|.\end{cases}$$
-    Entries are listed in increasing order of $j$. If $\NatPair{i}{k}<|v|$, every entry used in this row exists:
+    v^*_r:=\begin{cases}v_r,&\CaseIf{r<\Length{v}},\\0,&\CaseIf{r\ge\Length{v}}.\end{cases}$$
+    Entries are listed in increasing order of $j$. If $\NatPair{i}{k}<\Length{v}$, every entry used in this row exists:
     numerical pairing is strictly increasing in its second argument. Consequently,
     $$\WitnessRow{\restrict{q}{n}}{i}{k}
      =\restrict{\Sequence{q(\NatPair{i}{j})}{j\in\omega}}{k}
@@ -330,7 +330,7 @@ def interBoundTerm : AlphaTerm :=
     Q_V&:=\lambdaab{o}{\lambdaab{u}{Z(\LambdaMul\,B(u)\,(Z(Po(K_Vu))))}}.
     \end{aligned}$$
     Within these bodies, $z,i,k$ are numerical projections of $u$. The guard $B(u)$ is one exactly when
-    $\NatPair{i}{k}<|v|$, and $K_V$ constructs the input for the tree test on the first $k$ entries and the
+    $\NatPair{i}{k}<\Length{t}$, and $K_V$ constructs the input for the tree test on the first $k$ entries and the
     extracted row. The last term computes implication: a failed guard returns one, and a true guard returns
     the supplied tree decision. All numerical components and the joint decider terminate.
 -/
@@ -359,8 +359,8 @@ def interTest (T : ℕ → Set (List ℕ × List ℕ)) (z : List ℕ × List ℕ
     J&:=\lambdaab{o}{\lambdaab{z}{\LambdaRelativeProduct{I}\,o\,
      (\LambdaNumericPair\,z\,n(z))}}.
     \end{aligned}$$
-    The inner product ranges over $k<|s|$, retaining the node code and row index. The outer product ranges
-    over $i<|s|$, retaining the node code. Both use the same parameter $o$. The bounded-product theorem
+    The inner product ranges over $k<\Length{s}$, retaining the node code and row index. The outer product ranges
+    over $i<\Length{s}$, retaining the node code. Both use the same parameter $o$. The bounded-product theorem
     therefore proves that $J$ decides exactly the intersection test of §{sec:edst-uniform-countable-operations}.
     Applying the finite-test construction once more gives its downward-closed tree. At length zero both
     products are empty and return one; the later prefix tests still inspect the empty node of each component
@@ -431,9 +431,9 @@ theorem pairTreeBody_interTree {ε : ℕ → ℕ} (T : ℕ → PairTree ε)
     Apply the finite-test construction to
     $$\begin{aligned}
     R(s,v)\quad\Longleftrightarrow\quad
-     &\forall i<|s|\ \forall k<|s|,\\
-     &\NatPair{i}{k}<|v|\ \Longrightarrow
-     (\restrict{s}{k},\WitnessRow{v}{i}{k})\in T_i.
+     &\forall i<\Length{s}\ \forall k<\Length{s},\\
+     &\NatPair{i}{k}<\Length{v}\ \Longrightarrow
+     \Pair{\restrict{s}{k}}{\WitnessRow{v}{i}{k}}\in T_i.
     \end{aligned}$$
     Finite tabulation computes the row, and two bounded products decide the two finite universal quantifiers.
     The concrete terms are given in §{sec:lambda-projection-programs}. Every call uses the original
@@ -445,7 +445,8 @@ theorem pairTreeBody_interTree {ε : ℕ → ℕ} (T : ℕ → PairTree ε)
     For the projection identity, each row of a new witness gives a witness in its corresponding tree.
     Conversely, choose witnesses $q_i$ for a point in every projection and define
     $q(\NatPair{i}{j})=q_i(j)$. Pairing is a bijection, so this defines a single sequence with exactly those
-    rows. This use of countable choice proves existence; it does not assert a computable selection of witnesses.
+    rows. Countable choice says that from each set in a sequence of nonempty sets one can choose one element. Its
+    use here proves existence; it does not assert a computable selection of witnesses.
     The case $k=0$ is tested at a sufficiently long prefix for every $i$, so an empty component tree also
     makes the new body empty.
     \end{proof}

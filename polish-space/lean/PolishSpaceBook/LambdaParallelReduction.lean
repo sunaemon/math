@@ -131,11 +131,22 @@ theorem substs_subst_fresh (M N : AlphaTerm) (z : ℕ) (σ : List (ℕ × AlphaT
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    For substitution, strengthen the assertion to two finite lists of substitutions. Apply each list from left to right, and assume that the final image of every variable under the first list reduces in parallel to its final image under the second. Induct on the parallel derivation. The variable case is the assumption, and application distributes over both lists.
+    For substitution, strengthen the assertion to two lists of substitutions. Apply each list from left to right, and
+    assume that the final image of every variable under the first list reduces in parallel to its final image under the
+    second. Induct on the parallel derivation. The variable case is the assumption, and application distributes over both
+    lists.
 
-    At an abstraction, choose one binder fresh for both bodies, every replacement in both lists, and every variable replaced by either list. Rename both bodies to this binder, and prepend that same variable renaming to both lists. The assumption on final variable images still holds: the old binder variable is sent to the final image of the new variable, and every other variable keeps its old image. The induction hypothesis therefore compares the renamed and substituted bodies. Move both lists under the fresh binder and apply the abstraction rule.
+    At an abstraction, choose one binder fresh for both bodies, every replacement in both lists, and every variable replaced
+    by either list. Rename both bodies to this binder, and prepend that same variable renaming to both lists. The assumption
+    on final variable images still holds: the old binder variable is sent to the final image of the new variable, and every
+    other variable keeps its old image. The induction hypothesis therefore compares the renamed and substituted bodies. Move
+    both lists under the fresh binder and apply the abstraction rule.
 
-    At a contraction, use the same fresh renaming for the original and reduced bodies. The induction hypotheses compare the substituted bodies and the substituted arguments. Repeated use of the substitution composition law moves the fresh binder's substitution past the second list; freshness holds for each entry of that list. Thus the contraction rule produces exactly the second list applied to the original contractum. Singleton lists give the asserted substitution property.
+    At a contraction, use the same fresh renaming for the original and reduced bodies. The induction hypotheses compare the
+    substituted bodies and the substituted arguments. Repeated use of the substitution composition law moves the fresh
+    binder's substitution past the second list; freshness holds for each entry of that list. Thus the contraction rule
+    produces exactly the second list applied to the original contractum. Singleton lists give the asserted substitution
+    property.
 -/
 theorem Parallel.substs {M M' : AlphaTerm} (h : Parallel M M')
     (σ τ : List (ℕ × AlphaTerm))

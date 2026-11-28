@@ -59,7 +59,7 @@ lemma cell_mass_pos {n : ℕ} (s : Word n) : 0 < fairCoinProduct (cell s) := by
   target: prose
   excerpt: |
     The map $S\mapsto[\pi_n^{-1}(S)]$ preserves Boolean operations. It is injective: if two sets of words differ,
-    the symmetric difference of their inverse images contains a cylinder of measure $2^{-n}>0$.
+    the symmetric difference of their preimages contains a cylinder of measure $2^{-n}>0$.
     Thus $\mathcal A_n$ is isomorphic to the powerset algebra of the $2^n$ binary words of length $n$.
     Its atoms correspond precisely to the singletons, giving the stated atom count and measures.
 -/

@@ -68,7 +68,7 @@ lemma realize_transitiveStepFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
     $$F(n)=\{x\}\cup\bigcup\bigcup\GraphRange{\restrict{F}{n}}\qquad(n\in\omega).$$
     Set $T:=\bigcup\GraphRange{F}\in M$. Since $x\in F(0)$, we have $x\in T$.
     To prove transitivity, suppose $z\in y\in T$. Choose $n\in\omega$ with $y\in F(n)$.
-    The pair $\langle n,F(n)\rangle$ belongs to $\restrict{F}{n+1}$, so
+    The pair $\Pair{n}{F(n)}$ belongs to $\restrict{F}{n+1}$, so
     $$\begin{aligned}
     F(n)&\in\GraphRange{\restrict{F}{n+1}},\\
     z&\in\bigcup\bigcup\GraphRange{\restrict{F}{n+1}}\IncludedIn F(n+1).
@@ -127,7 +127,7 @@ theorem internal_transitive_bound {M : ZFSet.{u}} (hM : M.IsTransitive)
   excerpt: |
     \begin{proof}[Proof]
     For $a\in M$, choose a transitive $T\in M$ containing $a$, and apply internal membership recursion on $T$.
-    It gives a graph $F\in M$ assigning a value $b$ at $a$. Because $\langle a,b\rangle\in F$,
+    It gives a graph $F\in M$ assigning a value $b$ at $a$. Because $\Pair{a}{b}\in F$,
     transitivity gives $b\in M$. The domain and graph witness $\nu(a,b,\vec p)$ internally.
     Agreement of partial solutions gives uniqueness, independently of the chosen transitive bound.
     \end{proof}

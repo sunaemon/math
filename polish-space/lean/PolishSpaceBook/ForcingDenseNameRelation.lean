@@ -17,13 +17,13 @@ variable {P Q : ZFSet.{u}} [Preorder (Condition P)] [Preorder (Condition Q)] (e 
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    For recursive forcing, define a matching relation between a $P$-name $\sigma$ and a $Q$-name $\tau$
+    To prove preservation of forcing, define a matching relation between a $P$-name $\sigma$ and a $Q$-name $\tau$
     by recursion on the rank of the source name. Require both of the following clauses:
 
-    * For $\langle\pi,a\rangle\in\sigma$ and $r\le a$, there are $s\le r$ and
-      $\langle\delta,b\rangle\in\tau$ such that $e(s)\le b$ and the child names $\pi,\delta$ match.
-    * For $\langle\delta,b\rangle\in\tau$ and $e(r)\le b$, there are $s\le r$ and
-      $\langle\pi,a\rangle\in\sigma$ such that $s\le a$ and the child names $\pi,\delta$ match.
+    * For $\Pair{\pi}{a}\in\sigma$ and $r\le a$, there are $s\le r$ and
+      $\Pair{\delta}{b}\in\tau$ such that $e(s)\le b$ and the child names $\pi,\delta$ match.
+    * For $\Pair{\delta}{b}\in\tau$ and $e(r)\le b$, there are $s\le r$ and
+      $\Pair{\pi}{a}\in\sigma$ such that $s\le a$ and the child names $\pi,\delta$ match.
 
     The forward translation matches each name with its image. The reverse translation matches each
     translated name with the original name, since it includes every refining source condition.

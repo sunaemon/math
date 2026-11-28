@@ -27,9 +27,10 @@ theorem stable_after {α : Type*} (f : ℕ → α) (n : ℕ)
   excerpt: |
     In a play following this strategy, the compatible prefixes $u_n$ determine a point $x$, and for
     each fixed $i$ the prefixes $v_{i,n}$ for $n\ge i$ determine a witness $y_i$. To justify membership
-    in the tree body, consider the actual pairs $(x_n,y_{i,n})\in\TreeBody{T_i}$ for $n\ge i$. Their fixed initial
-    segments grow without bound, so these pairs converge to $(x,y_i)$ in the ordinary product topology.
-    The body $\TreeBody{T_i}$ is closed in that topology, hence $(x,y_i)\in\TreeBody{T_i}$. Moreover, $x$ extends every
+    in the tree body, consider the actual pairs $\Pair{x_n}{y_{i,n}}\in\TreeBody{T_i}$ for $n\ge i$. The lengths of the
+    fixed prefixes tend to infinity, so these pairs converge to $\Pair{x}{y_i}$ in the ordinary product topology.
+    The body $\TreeBody{T_i}$ is closed in that topology, hence $\Pair{x}{y_i}\in\TreeBody{T_i}$. Moreover, $x$ extends
+    every
     $u_n$, and $y_i$ extends $v_{i,n}$ whenever $i\le n$. Thus $x\in V_n\IncludedIn U_n$ for every $n$,
     and Player II wins.
 -/

@@ -21,7 +21,7 @@ local instance cohenCoordinateOrder : Preorder (Condition (cohenConditionSet.{u}
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Two conditions are compatible iff one is an initial segment of the other.
+    Two conditions are compatible iff one is a prefix of the other.
 -/
 theorem cohen_compatible_iff_prefix (s t : CohenCondition) :
     ForcingCompatible (cohenCodedCondition.{u} s) (cohenCodedCondition t) ↔
@@ -83,7 +83,7 @@ def cohenBitLabel (n : ℕ) (b : Bool) : ZFSet.{u} :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The forcing relation matches the cylinder interpretation. If $s\in\finseq{2}$ and $n<|s|$, then
+    The forcing relation matches the cylinder interpretation. If $s\in\finseq{2}$ and $n<\Length{s}$, then
     $$s\forces \dot c(n)=s(n).$$
 -/
 def CohenForcesBit (s : CohenCondition) (n : ℕ) (b : Bool) : Prop :=
@@ -100,7 +100,7 @@ lemma cohenBitLabel_mem_condition (s : CohenCondition) (n : ℕ) (hn : n < s.len
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The forcing relation matches the cylinder interpretation. If $s\in\finseq{2}$ and $n<|s|$, then
+    The forcing relation matches the cylinder interpretation. If $s\in\finseq{2}$ and $n<\Length{s}$, then
     $$s\forces \dot c(n)=s(n).$$
 -/
 theorem cohen_forces_known_bit (s : CohenCondition) (n : ℕ) (hn : n < s.length) :
@@ -159,7 +159,7 @@ theorem cohen_not_forces_wrong_bit {M : ZFSet.{u}} (hM : M.IsTransitive)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    If $n\ge |s|$, neither value is forced by $s$, but first extend $s$ to a string $t$ of length $n$. The
+    If $n\ge \Length{s}$, neither value is forced by $s$, but first extend $s$ to a word $t$ of length $n$. The
     refinements $t\concat(0)$ and
     $t\concat(1)$ then force opposite values at coordinate $n$. In this sense \termuse{Cohen forcing} is the
     model-theoretic version of the product topology on
@@ -197,7 +197,7 @@ theorem cohen_not_forces_unfixed_bit {M : ZFSet.{u}} (hM : M.IsTransitive)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    If $n\ge |s|$, neither value is forced by $s$, but first extend $s$ to a string $t$ of length $n$. The
+    If $n\ge \Length{s}$, neither value is forced by $s$, but first extend $s$ to a word $t$ of length $n$. The
     refinements $t\concat(0)$ and
     $t\concat(1)$ then force opposite values at coordinate $n$. In this sense \termuse{Cohen forcing} is the
     model-theoretic version of the product topology on

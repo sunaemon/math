@@ -41,7 +41,7 @@ def encodedPairPrefixTree {ε : ℕ → ℕ} (T : LambdaTree.PairTree ε) : Pref
     $$
     p\in A
     \quad\Longleftrightarrow\quad
-    \exists q\in\BaireSpace\ \forall n\; (\restrict{p}{n},\ \restrict{q}{n})\in T.
+    \exists q\in\BaireSpace\ \forall n\; \Pair{\restrict{p}{n}}{\restrict{q}{n}}\in T.
     $$
 -/
 theorem projectiveSigma_zero_iff_projected (ε : ℕ → ℕ) (A : Set (ℕ → ℕ)) :

@@ -1,14 +1,14 @@
 # Inside the Effective Topos {#sec:inside-effective-topos}
 \index{effective topos!internal view}
-\index{assembly}
-\index{modest set}
+\termref{assembly}
+\termref{modest set}
 
 <!-- formalization: skip-begin (chapter synthesis and transition to the appendices) -->
 
 The effective topos organizes natural-number realizability into an internal universe. Points of the chosen
 objects have realizers, maps transform evidence, and predicates specify how membership is witnessed.
 Computable-point assemblies connect this universe to TTE and effective domain presentations. These links
-preserve particular constructions, while leaving a distinction between recursive-index evidence and arbitrary
+preserve particular constructions, while leaving a distinction between evidence given by program indices and arbitrary
 external names.
 
 Its value is diagnostic. Classical theorems that survive internally have computational content; theorems that fail
@@ -70,8 +70,8 @@ The associated realizer-valued relation is
 $$
 x\sim_A y=
 \begin{cases}
-E_A(x), & x=y,\\
-\emptyset, & x\ne y.
+E_A(x), & \CaseIf{x=y},\\
+\emptyset, & \CaseIf{x\ne y}.
 \end{cases}
 $$
 
@@ -122,32 +122,32 @@ Hence every arrow between embedded assemblies comes from an assembly morphism.
 
 In particular, this embeds \termforwardas{modest set}{modest} assemblies, in which each realizer realizes at most
 one element. We next construct the assembly associated with a represented space and the numerical tracker induced
-by a Type-Two realizer.
+by a Type-2 realizer.
 
 \begin{mathmeta}
   \forward{LambdaSyntaxCode,LambdaOutputSearch,LambdaNumeralCodeProgram,LambdaTaggedCode}
 \end{mathmeta}
 
 \begin{lemma*}[\termdefineas{name-to-index transformation}{From name transformers to index transformers}]
-Let a closed term $P$ compute a Type-Two map $F:D\to\BaireSpace$ on $D\IncludedIn\BaireSpace$.
-There is a total lambda-computable function $t:\NN\to\NN$ such that
+Let a closed term $P$ compute a Type-2 map $F:D\to\BaireSpace$ on $D\IncludedIn\BaireSpace$.
+There is a lambda-computable function $t:\NN\to\NN$ such that
 $$\varphi_e=p\in D\quad\Longrightarrow\quad\varphi_{t(e)}=F(p).$$
 The function $t$ is defined even for indices which do not compute a name in $D$.
 \end{lemma*}
 
 \begin{proof}[Proof]
 Put $U:=\LambdaOutputSearch$, the universal evaluator from §{sec:lambda-output-search}, and choose
-fixed named representatives of $P,U$. The term $U\ChurchNumeral{e}$ computes the same numerical partial function
+fixed named representatives of $P,U$. The term $U\ChurchNumeral{e}$ computes the same partial numerical function
 as index $e$. Define
 $$t(e):=\LambdaSyntaxCode{P(U\ChurchNumeral{e})}.$$
-This is a computation of finite syntax. More explicitly, put $c(a,b):=3\NatPair{a}{b}+1$, the application-code
+This computation acts on syntax codes. More explicitly, put $c(a,b):=3\NatPair{a}{b}+1$, the application-code
 constructor. Then
 $$t(e)=c\bigl(\LambdaSyntaxCode{P},c(\LambdaSyntaxCode{U},\LambdaSyntaxCode{\ChurchNumeral{e}})\bigr).$$
 The closed programs $\LambdaNumeralCodeProgram$ and $\LambdaTaggedCode{1}$, together with constant programs and
 composition, compute this formula on every input $e$. No name is executed during this code construction.
 
 Suppose now that $\varphi_e=p\in D$. Substitute the closed numerical program $U\ChurchNumeral{e}$ for the oracle
-in the computation of $P$ on $p$. Each oracle query at $n$ is replaced by its finite beta reduction to
+in the computation of $P$ on $p$. Each oracle query at $n$ is replaced by its finite beta-reduction to
 $\ChurchNumeral{p(n)}$. The substitution argument in §{sec:lambda-input-composition} gives
 $$P(U\ChurchNumeral{e})\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{F(p)(n)}.$$
 The term whose code is $t(e)$ is closed. Decoding that code therefore gives precisely this program, proving the
@@ -183,7 +183,7 @@ $\delta(p)$ defined.
 \end{mathmeta}
 
 \begin{proposition*}[Computable-point assemblies]
-The assembly $A_\delta$ is modest. If $f:X\to Y$ has a Type-Two computable realizer for $\delta_X,\delta_Y$,
+The assembly $A_\delta$ is modest. If $f:X\to Y$ has a Type-2 computable realizer for $\delta_X,\delta_Y$,
 then its restriction to computable points is a morphism $A_{\delta_X}\to A_{\delta_Y}$.
 This construction preserves identity maps and composition.
 \end{proposition*}
@@ -207,7 +207,7 @@ projection cannot in general be replaced by that internal quantifier.
 
 | External language | Internal language in $\EffCat$ |
 |-------------------|--------------------------------------|
-| Index of a total recursive Cauchy name for $x$ | realizer of an element $x$ |
+| Index of a computable Cauchy name for $x$ | realizer of an element $x$ |
 | TTE-computable map | induced morphism on computable-point assemblies |
 | semidecidable open set | subobject classified by a realized predicate |
 | relativization to a real parameter | changing the available realizer structure |
@@ -232,7 +232,7 @@ Write $\pi_1,\pi_2$ for the closed numerical projection programs
 $\LambdaNumericProjection{1},\LambdaNumericProjection{2}$.
 Recover the two numerator parts by $\pi_1(\pi_1z)$ and $\pi_2(\pi_1z)$, multiply each by $\ChurchNumeral{2}$ using
 $\LambdaMul$, and pair these outputs and the unchanged denominator code $\pi_2z$ using $\LambdaNumericPair$.
-Composition of these closed programs gives $\LambdaRationalDouble$. Their finite beta reductions prove
+Composition of these closed programs gives $\LambdaRationalDouble$. Their finite beta-reductions prove
 $$\LambdaRationalDouble\ChurchNumeral{i}\to_\beta^*\ChurchNumeral{\mathrm{dbl}(i)}.$$
 The value equation is
 $$q_{\mathrm{dbl}(i)}=\frac{2a-2b}{c+1}=2q_i.$$
@@ -270,8 +270,8 @@ $$\varphi_{t(e)}(n)=\mathrm{dbl}(\varphi_e(n+1))$$
 whenever the right-hand side is defined. Its associated functional relation can be presented as
 $$D(x,y)=
 \begin{cases}
-\{e:e\Vdash_A x\ \text{and}\ t(e)\Vdash_A y\}, & y=2x,\\
-\emptyset, & y\ne 2x.
+\{e:e\Vdash_A x\ \text{and}\ t(e)\Vdash_A y\}, & \CaseIf{y=2x},\\
+\emptyset, & \CaseIf{y\ne 2x}.
 \end{cases}$$
 \end{theorem*}
 
@@ -364,7 +364,7 @@ The product of the two embedded PERs has exactly the same equality realizers. Th
 \end{proof}
 
 \begin{lemma*}[\termdefineas{pairing name indices}{Pairing name indices}]
-There is a total lambda-computable function $s:\NN\to\NN$ such that
+There is a lambda-computable function $s:\NN\to\NN$ such that
 $$\varphi_e=p,\quad\varphi_f=q
 \quad\Longrightarrow\quad
 \varphi_{s(\NatPair{e}{f})}=\NamePair{p}{q}.$$
@@ -375,10 +375,10 @@ Here $\NamePair{p}{q}(n)=\NatPair{p(n)}{q(n)}$, as in §{sec:tte-represented-con
 For $z=\NatPair{e}{f}$, construct the code
 $$s(z):=\LambdaSyntaxCode{\lambdaab{n}{\LambdaNumericPair\,((U\ChurchNumeral{e})n)\,((U\ChurchNumeral{f})n)}}.$$
 Fix named representatives of $U$ and numerical pairing. Numerical projections extract $e,f$ from $z$;
-numeral-code, application-code, and abstraction-code construction then produce the displayed finite syntax.
+numeral-code, application-code, and abstraction-code construction then produce the displayed syntax code.
 Every stage terminates on every $z$, independently of whether either index computes a total name.
 If the two indices compute $p,q$, applying the constructed term to $\ChurchNumeral{n}$ first substitutes $n$,
-then evaluates the two names, and finally pairs their outputs. These finite beta reductions return
+then evaluates the two names, and finally pairs their outputs. These finite beta-reductions return
 $\ChurchNumeral{\NatPair{p(n)}{q(n)}}$ for every $n$.
 \end{proof}
 
@@ -388,8 +388,8 @@ $$A_{\delta_X}\times A_{\delta_Y}\cong A_{\delta_{X\times Y}}.$$
 \end{theorem*}
 
 \begin{proof}[Proof]
-Given computable names of $x,y$, the preceding lemma produces a computable paired name of $\Pair{x}{y}$. The total
-function $s$ tracks this map on the product assembly. Conversely, the two TTE coordinate projections induce
+Given computable names of $x,y$, the preceding lemma produces a computable paired name of $\Pair{x}{y}$. The function
+$s$ tracks this map on the product assembly. Conversely, the two TTE coordinate projections induce
 assembly maps by the computable-point construction above. Pair these maps using the assembly product. The two
 composites are identity functions on the underlying points, hence identity assembly morphisms. This proves the
 claimed isomorphism without identifying a pair of name indices with an index of a paired name.
@@ -452,7 +452,7 @@ $$E_{\funcspace{A}{B}}(f):=
 \{e\in\NN:\forall x\in\UnderlyingSet{A}\ \forall a\in E_A(x)\ \exists b\in E_B(f(x))\ (e\cdot a=b)\}.$$
 Here $e\cdot a=b$ asserts that the partial application is defined and has value $b$.
 Evaluation is an assembly morphism
-$$\evalMap:\funcspace{A}{B}\times A\longrightarrow B,\qquad \evalMap\Pair{f}{x}=f(x),$$
+$$\evalMap:\funcspace{A}{B}\times A\longrightarrow B,\qquad \evalMap(\Pair{f}{x})=f(x),$$
 and there is a natural bijection
 $$\HomSet{\mathsf{Asm}}{C\times A}{B}\cong\HomSet{\mathsf{Asm}}{C}{\funcspace{A}{B}}.$$
 Together with the products above and the singleton terminal assembly, these objects make the category of
@@ -470,12 +470,12 @@ terminating universal evaluation. The same program works for all $f,x$.
 
 Let $h:C\times A\to B$ have tracker $d$. For a realizer $a$ of $z\in\UnderlyingSet{C}$, construct
 $$c(d,a):=\LambdaSyntaxCode{\lambdaab{b}{U\ChurchNumeral{d}(\LambdaNumericPair\,\ChurchNumeral{a}\,b)}}.$$
-The code factory in §{sec:effective-topos-construction} computes this number on every input $a$, without evaluating
+The code generator in §{sec:effective-topos-construction} computes this number on every input $a$, without evaluating
 $h$. On an argument realizer $b\in E_A(x)$, the resulting program has exactly the outputs of
 $d\cdot\NatPair{a}{b}$, so it returns a member of $E_B(h(z,x))$. Hence each section $x\mapsto h(z,x)$ is an
-assembly morphism, and the total code factory tracks
+assembly morphism, and the total code generator tracks
 $$\widehat h:C\longrightarrow\funcspace{A}{B},\qquad \widehat h(z)(x)=h(z,x).$$
-The chosen underlying point $z$ is never an input to this factory; only its numerical realizer $a$ is supplied.
+The chosen underlying point $z$ is never an input to this generator; only its numerical realizer $a$ is supplied.
 
 Conversely, evaluate a morphism $k:C\to\funcspace{A}{B}$ after pairing it with the argument projection.
 This gives $\Pair{z}{x}\mapsto k(z)(x)$. Evaluation after currying returns $h$, and currying after evaluation returns
@@ -500,7 +500,7 @@ acts directly on indices of computable input names.
 \begin{proposition*}[\termdefineas{restriction of TTE functions to assemblies}{Restriction of TTE functions}]
 Restriction to computable points defines an assembly morphism
 $$J:F\longrightarrow\funcspace{A_{\delta_X}}{A_{\delta_Y}},\qquad J(f)(x)=f(x).$$
-There is one total lambda-computable function $t:\NN\to\NN$ such that
+There is one lambda-computable function $t:\NN\to\NN$ such that
 $$e\in E_F(f)\quad\Longrightarrow\quad t(e)\in E_{\funcspace{A_{\delta_X}}{A_{\delta_Y}}}(J(f)).$$
 Evaluation commutes with this restriction.
 \end{proposition*}
@@ -522,7 +522,7 @@ uncurrying identity already proved.
 For real analysis, we may now take $A:=A_{\rho_{\R}}$ and use $\funcspace{A}{A}$ as a specified function assembly.
 Its embedding is a specified object of $\EffCat$, with evaluation induced by the assembly embedding and its product
 calculation. The proposition supplies a comparison from computably named external functions to this object.
-It does not assert an inverse comparison, nor convert an arbitrary tracker into a Type-Two program on names.
+It does not assert an inverse comparison, nor convert an arbitrary tracker into a Type-2 program on names.
 The finite-query argument in §{sec:effective-topos-zero-selection} concerns function names; the self-reference
 argument in §{sec:effective-topos-index-zero-selection} separately rules out zero selection on function trackers.
 
@@ -565,9 +565,9 @@ U(e,n)\downarrow = f(n).
 $$
 \end{statement*}
 
-The convergence assertion is part of the displayed equality: internally, every total function $\NN\to\NN$ is represented
-by some recursive index. Accordingly, the Baire object $\BaireSpace$ in the internal continuity
-principle below is the internal function object, whose global elements are total recursive sequences.
+The convergence assertion is part of the displayed equality: internally, every function $\NN\to\NN$ is represented
+by a program index. Accordingly, the Baire object $\BaireSpace$ in the internal continuity
+principle below is the internal function object, whose global elements are computable sequences.
 It is not the full external Baire space.
 
 \begin{statement*}[\termdefineas{Markov's Principle in effective topos}{Markov's Principle in $\EffCat$}]
@@ -593,10 +593,10 @@ $$
 \end{statement*}
 
 This is an internal continuity statement about morphisms in $\EffCat$. Externally, such a morphism is tracked by a
-recursive operation on indices of total recursive sequences. The Kreisel--Lacombe--Shoenfield/Ceitin
+program operating on indices of computable sequences. The Kreisel--Lacombe--Shoenfield/Ceitin
 effective-operations theorem says that every extensional operation of this kind is continuous and supplies the finite
 prefix information needed at a given input. This substantive $K_1$ theorem is part of the realizability semantics
-imported in the chapter scope; it is not the elementary finite-use argument for Type-Two stream realizers.
+imported in the chapter scope; it is not the elementary finite-use argument for Type-2 stream realizers.
 
 <!-- formalization: skip-end -->
 
@@ -615,7 +615,7 @@ $$S_T\ChurchNumeral{e}\text{ has a numeral output}\quad\Longleftrightarrow\quad 
 Choose an index $d$ of $S_T$ in the fixed enumeration of closed programs. On input $d$, the definition of $K$ gives
 $$d\in K\quad\Longleftrightarrow\quad
   S_T\ChurchNumeral{d}\text{ has a numeral output}\quad\Longleftrightarrow\quad d\notin K,$$
-a contradiction. Both the search and the evaluation use ordinary beta reduction.
+a contradiction. Both the search and the evaluation use ordinary beta-reduction.
 \end{proof}
 
 We now retain the input extent explicitly. Let $N$ be the natural-number assembly with $E_N(e)=\{e\}$, and put
@@ -675,9 +675,9 @@ Let $d_k:=\RationalCode{1}{0}{2^{k+2}-1}$, so $q_0=0$ and $q_{d_k}=2^{-(k+2)}$. 
 $$\begin{aligned}
 p_e(0)&:=0,\\
 p_e(n+1)&:=\begin{cases}
-p_e(n),&p_e(n)\ne0,\\
-d_n,&p_e(n)=0\text{ and }c_e(n)=1,\\
-0,&\text{otherwise}.
+p_e(n),&\CaseIf{p_e(n)\ne0},\\
+d_n,&\CaseIf{p_e(n)=0\text{ and }c_e(n)=1},\\
+0,&\CaseOtherwise.
 \end{cases}
 \end{aligned}$$
 
@@ -698,7 +698,7 @@ Moreover, one total closed lambda program computes an index $t(e)$ of $p_e$ from
 \begin{proof}[Proof]
 If there is no accepted candidate, induction gives $p_e(n)=0$ for every $n$, so the name represents zero.
 Otherwise let $k$ be the least accepted candidate. Induction on the recurrence gives
-$$p_e(n)=\begin{cases}0,&n\le k,\\d_k,&n>k.\end{cases}$$
+$$p_e(n)=\begin{cases}0,&\CaseIf{n\le k},\\d_k,&\CaseIf{n>k}.\end{cases}$$
 Thus the rational sequence $q_{p_e(n)}$ is eventually constant at the positive value $2^{-(k+2)}$.
 For $n\le m$, the only case in which its values differ is $n\le k<m$, and in that case
 $$\Abs{q_{p_e(n)}-q_{p_e(m)}}=2^{-(k+2)}\le2^{-n}.$$
@@ -707,7 +707,7 @@ This proves both the required pairwise Cauchy bound and the asserted value of th
 For the uniform index construction, put
 $$C:=\lambdaab{z}{\lambdaab{n}{P(\LambdaNumericPair\,z\,n)}},\qquad
   t(e):=\LambdaSyntaxCode{C\ChurchNumeral{e}},$$
-using a fixed named representative of $C$. Numeral-code and application-code construction compute this finite syntax
+using a fixed named representative of $C$. Numeral-code and application-code construction compute this code
 from $e$, without running the indexed program. The resulting closed term computes $p_e$ by beta contraction,
 numerical pairing, and the preceding recursion calculation. Therefore $t(e)\Vdash_A x_e$ for every $e$.
 \end{proof}
@@ -735,7 +735,7 @@ the other two branches have the forms $\NatPair{1}{\NatPair{0}{a}}$ and $\NatPai
 Numerical projections and zero tests convert these to answer tags $0,1,2$, respectively. Soundness of the three
 comparison predicates ensures that the middle tag occurs exactly when $x=0$; the other two tags imply $x\ne0$.
 Testing whether the tag is the middle one gives the forbidden zero test. This only uses the supplied name index and
-soundness of the comparison realizers, and does not assume a Type-Two operator on arbitrary nonrecursive names.
+soundness of the comparison realizers, and does not assume a Type-2 operator on arbitrary noncomputable names.
 \end{proof}
 
 ## Zero Selection: Names and Indices {#sec:effective-topos-zero-selection-problems}
@@ -759,7 +759,7 @@ The intermediate value theorem guarantees existence, but does not supply one pro
 from every named function. We prove this distinction with one explicit family. The input functions below are defined
 on $\R$, so their names provide even more information than their restrictions to $\ClosedInterval{0}{1}$.
 
-\begin{lemma*}[A computable family with a flat zero interval]
+\begin{lemma*}[A computable family whose zero set contains an interval when $a=0$]
 Put
 $$f_a(x):=\max\{x-3/4,0\}-\max\{1/4-x,0\}+a.$$
 The map $\Pair{a}{x}\mapsto f_a(x)$ is computable for the rational-code Cauchy representation.
@@ -793,7 +793,7 @@ Two beta contractions, the successor computations, one query, and the rational c
 \end{proof}
 
 \begin{theorem*}[\termdefineas{nonexistence of uniform zero selection}{No uniform zero selection}]
-There is no closed Type-Two lambda program which, from every computable function name of a continuous
+There is no closed Type-2 lambda program which, from every computable function name of a continuous
 $f:\R\to\R$ with $f(0)<0<f(1)$, produces a Cauchy name of some $x\in\ClosedInterval{0}{1}$ with $f(x)=0$.
 This remains impossible if all input functions have the common modulus $\mu(n)=n+1$ and this modulus is
 supplied as a second input name. Different names of the same function may lead to different selected zeros.
@@ -807,7 +807,7 @@ same finite reduction to $\ChurchNumeral{c}$ at that coordinate.
 
 Put $\varepsilon:=2^{-(N+4)}$, and choose rational codes $j_+,j_-$ for $\varepsilon,-\varepsilon$.
 Define
-$$p_\pm(n):=\begin{cases}0,&n<N,\\j_\pm,&n\ge N.\end{cases}$$
+$$p_\pm(n):=\begin{cases}0,&\CaseIf{n<N},\\j_\pm,&\CaseIf{n\ge N}.\end{cases}$$
 These are computable names: compare $n$ with the fixed numeral $N$ and return one of two fixed codes.
 They are valid Cauchy names because $\varepsilon\le2^{-N}$, and they represent $\pm\varepsilon$.
 Moreover, $0<\varepsilon\le1/16<1/4$. By finite use and confluence, both output names have code $c$ at coordinate $3$.
@@ -858,8 +858,8 @@ For each candidate $k=\NatPair{m}{s}$, let $b_r(e,k)$ be the finite certificate 
 $\varphi_r(e)=m$, using certificate $s$. It is computed by $\LambdaOutputCandidate$ and always terminates.
 Put $\varepsilon_k:=2^{-(k+4)}$ and choose the following explicit rational code:
 $$j_k:=\begin{cases}
-\RationalCode{0}{1}{2^{k+4}-1},&q_m<1/2,\\
-\RationalCode{1}{0}{2^{k+4}-1},&q_m\ge1/2.
+\RationalCode{0}{1}{2^{k+4}-1},&\CaseIf{q_m<1/2},\\
+\RationalCode{1}{0}{2^{k+4}-1},&\CaseIf{q_m\ge1/2}.
 \end{cases}$$
 Thus $q_{j_k}=-\varepsilon_k$ in the first case and $q_{j_k}=\varepsilon_k$ in the second.
 The dyadic-code, rational comparison, and negation programs compute $j_k$ from $k$.
@@ -868,9 +868,9 @@ Define, for every numerical parameter $e$,
 $$\begin{aligned}
 p_e(0)&:=0,\\
 p_e(n+1)&:=\begin{cases}
-p_e(n),&p_e(n)\ne0,\\
-j_n,&p_e(n)=0\text{ and }b_r(e,n)=1,\\
-0,&\text{otherwise}.
+p_e(n),&\CaseIf{p_e(n)\ne0},\\
+j_n,&\CaseIf{p_e(n)=0\text{ and }b_r(e,n)=1},\\
+0,&\CaseOtherwise.
 \end{cases}
 \end{aligned}$$
 The parameterized recursor implements this recurrence by a closed program $P$ on input $\NatPair{e}{n}$.
@@ -880,7 +880,7 @@ Every stage is a terminating numerical computation, whether or not $R\ChurchNume
 
 If no candidate is accepted, $p_e$ is the constant-zero name. Otherwise let $k$ be the first accepted candidate.
 The code $j_k$ is nonzero, and induction gives
-$$p_e(n)=\begin{cases}0,&n\le k,\\j_k,&n>k.\end{cases}$$
+$$p_e(n)=\begin{cases}0,&\CaseIf{n\le k},\\j_k,&\CaseIf{n>k}.\end{cases}$$
 For $n\le k<m$, the only case in which two approximants differ, their distance is
 $\varepsilon_k\le2^{-n}$. Thus every $p_e$ is a Cauchy name. Its value $a_e$ is either zero or $q_{j_k}$,
 and always satisfies $\Abs{a_e}\le1/16<1/4$. This validity argument does not assume that the selector terminates.
@@ -909,8 +909,8 @@ name index $e$ of $a$ to a tracker $t(e)$ of the section $x\mapsto f_a(x)$.
 For $\Abs{a}<1/4$, this section has the continuous extension and the common modulus required in the theorem.
 If $S$ selected zeros from all such function trackers, then
 $$D:=\lambdaab{z}{S(Cz)}$$
-would satisfy the parameter-index selection hypothesis already contradicted. The beta reductions for composition
-and the total code factory justify this passage on every valid name index.
+would satisfy the parameter-index selection hypothesis already contradicted. The beta-reductions for composition
+and the total code generator justify this passage on every valid name index.
 \end{proof}
 
 This excludes a tracked zero-selection morphism on the subassembly defined by these promises.
@@ -918,10 +918,12 @@ The index proof is stronger than that conclusion: it did not require the selecte
 underlying function. It also does not deny the existence of zeros for individual inputs, or identify this promise
 subassembly with an unspecified internal space of all continuous functions.
 
+## Names and Indices {#sec:effective-topos-names-indices}
+
 <!-- formalization: skip-begin (two-register examples and constructive-analysis guidance) -->
 
 A TTE construction can often be transported to a computable-point assembly by transforming indices of
-recursive names. The converse requires care: an operation on indices need not give a Type-Two operator on
+computable names. The converse requires care: an operation on indices need not give a Type-2 operator on
 arbitrary names. An internal proof in $\EffCat$ must therefore be read with the chosen objects and their
 realizers specified.
 
@@ -936,6 +938,8 @@ tracker. The objects, promises on the inputs, and output realizers are all expli
 <!-- formalization: skip-end -->
 
 
+
+## Local Operators and Reducibility {#sec:effective-topos-local-operators}
 
 <!-- formalization: skip-begin (external research on oracles and realizability subtoposes) -->
 The internal universe can also be varied by changing its local logic. A

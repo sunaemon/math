@@ -114,8 +114,7 @@ class ValidationTests(unittest.TestCase):
     def test_success_uses_final_pass_not_intermediate_warnings(self):
         with (
             patch.object(validator, "run_make", side_effect=self.fake_make("LaTeX Warning: Rerun required")),
-            patch.object(validator.latex_lock, "acquire_lock"),
-            patch.object(validator.latex_lock, "release_lock"),
+            patch.object(validator.latex_lock, "build_lock"),
         ):
             result = validator.validate("debug", self.books, self.report_dir)
         self.assertTrue(result["passed"])
@@ -150,14 +149,15 @@ class ValidationTests(unittest.TestCase):
         self.assertFalse(second.with_suffix(".tex").exists())
 
     def test_debug_generation_warning_cannot_disappear_on_noop_retry(self):
+        (self.build / "example.tex").write_text("release source")
         with (
             patch.object(validator, "run_make", side_effect=self.fake_make("[WARNING] missing citation")),
-            patch.object(validator.latex_lock, "acquire_lock"),
-            patch.object(validator.latex_lock, "release_lock"),
+            patch.object(validator.latex_lock, "build_lock"),
         ):
             result = validator.validate("debug", self.books, self.report_dir)
         self.assertFalse(result["passed"])
         self.assertFalse((self.build / "example-debug.tex").exists())
+        self.assertFalse((self.build / "example.tex").exists())
         self.assertTrue((self.build / "example-debug.pdf").exists())
         self.assertTrue((self.build / "example-debug.log").exists())
 

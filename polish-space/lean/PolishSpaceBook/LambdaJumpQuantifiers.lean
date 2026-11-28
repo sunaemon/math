@@ -18,8 +18,8 @@ set_option maxHeartbeats 800000
 
 noncomputable def jumpName (ε : ℕ → ℕ) : ℕ → ℕ := characteristic (Jump ε)
 
-theorem Decides.negate {ε : ℕ → ℕ} {P : AlphaTerm} {R : ℕ → Prop}
-    (hP : Decides ε P R) : Decides ε (mapOutputProgram reverseZeroTerm P) (fun n => ¬ R n) := by
+theorem ComputesDecisionBit.negate {ε : ℕ → ℕ} {P : AlphaTerm} {R : ℕ → Prop}
+    (hP : ComputesDecisionBit ε P R) : ComputesDecisionBit ε (mapOutputProgram reverseZeroTerm P) (fun n => ¬ R n) := by
   refine ⟨mapOutputProgram_closed reverseZero_computes.1 hP.1,fun n => ⟨?_,?_⟩⟩
   · intro hn
     simpa using mapOutputProgram_runs reverseZero_computes.1 hP.1
@@ -31,8 +31,8 @@ theorem Decides.negate {ε : ℕ → ℕ} {P : AlphaTerm} {R : ℕ → Prop}
 /-- The term is chosen before the input parameter and the decided relation. -/
 theorem exists_existential_jump_program (P : AlphaTerm) (hP : P.Closed) :
     ∃ Q : AlphaTerm, Q.Closed ∧ ∀ (ε : ℕ → ℕ) (R : ℕ → ℕ → Prop),
-      Decides ε P (fun z : ℕ => R z.unpair.1 z.unpair.2) →
-      Decides (jumpName ε) Q (fun n => ∃ k, R n k) := by
+      ComputesDecisionBit ε P (fun z : ℕ => R z.unpair.1 z.unpair.2) →
+      ComputesDecisionBit (jumpName ε) Q (fun n => ∃ k, R n k) := by
   classical
   obtain ⟨e,he⟩ := Term.closedProgram_surjective (relativeSearchProgram P) (relativeSearchProgram_closed hP)
   let F := pairNumerical (numericalConstant e) numericalIdentity
@@ -51,8 +51,8 @@ theorem exists_existential_jump_program (P : AlphaTerm) (hP : P.Closed) :
 
 theorem exists_universal_jump_program (P : AlphaTerm) (hP : P.Closed) :
     ∃ Q : AlphaTerm, Q.Closed ∧ ∀ (ε : ℕ → ℕ) (R : ℕ → ℕ → Prop),
-      Decides ε P (fun z : ℕ => R z.unpair.1 z.unpair.2) →
-      Decides (jumpName ε) Q (fun n => ∀ k, R n k) := by
+      ComputesDecisionBit ε P (fun z : ℕ => R z.unpair.1 z.unpair.2) →
+      ComputesDecisionBit (jumpName ε) Q (fun n => ∀ k, R n k) := by
   obtain ⟨Q,hQ,h⟩ := exists_existential_jump_program (mapOutputProgram reverseZeroTerm P)
     (mapOutputProgram_closed reverseZero_computes.1 hP)
   refine ⟨mapOutputProgram reverseZeroTerm Q,mapOutputProgram_closed reverseZero_computes.1 hQ,?_⟩
@@ -62,8 +62,8 @@ theorem exists_universal_jump_program (P : AlphaTerm) (hP : P.Closed) :
 
 theorem exists_forall_exists_jump_program (P : AlphaTerm) (hP : P.Closed) :
     ∃ Q : AlphaTerm, Q.Closed ∧ ∀ (ε : ℕ → ℕ) (R : ℕ → ℕ → ℕ → Prop),
-      Decides ε P (fun z : ℕ => R z.unpair.1.unpair.1 z.unpair.1.unpair.2 z.unpair.2) →
-      Decides (jumpName (jumpName ε)) Q (fun n => ∀ t, ∃ b, R n t b) := by
+      ComputesDecisionBit ε P (fun z : ℕ => R z.unpair.1.unpair.1 z.unpair.1.unpair.2 z.unpair.2) →
+      ComputesDecisionBit (jumpName (jumpName ε)) Q (fun n => ∀ t, ∃ b, R n t b) := by
   obtain ⟨Q,hQ,hx⟩ := exists_existential_jump_program P hP
   obtain ⟨U,hU,hu⟩ := exists_universal_jump_program Q hQ
   refine ⟨U,hU,fun ε R hd => ?_⟩
@@ -102,7 +102,7 @@ theorem rankLayer_decidable_twoJumps {ε : ℕ → ℕ} (R : ℕ → ℕ → Pro
     (((projection_computes false).comp (projection_computes true)).pair (projection_computes false))
     (g := fun z : ℕ => Nat.pair z.unpair.1.unpair.2 z.unpair.2) (by simp)
   have hm := (he.and hl.not).not
-  obtain ⟨P,hP⟩ := hm
+  obtain ⟨P,hP⟩ := decidablePredicate_iff_bits.mp hm
   obtain ⟨Q,_,hq⟩ := exists_forall_exists_jump_program P hP.1
   have h := hq ε (fun s t b => ¬ (E t s ∧ ¬ (R b a ∧ RankBound.Holds R hR E b t)))
     (by simpa only [Nat.unpair_pair] using hP)
@@ -120,7 +120,7 @@ theorem rankLayer_decidable_twoJumps {ε : ℕ → ℕ} (R : ℕ → ℕ → Pro
       · obtain ⟨b,hb⟩ := hs t ht
         exact ⟨b,fun hn => hn.2 hb⟩
       · exact ⟨0,fun hn => ht hn.1⟩
-  exact ⟨Q,hh ▸ h⟩
+  exact decidablePredicate_iff_bits.mpr ⟨Q,hh ▸ h⟩
 
 end LambdaRelative
 end PolishSpaceBook

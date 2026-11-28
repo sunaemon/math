@@ -72,3 +72,16 @@ format:
     fourmolu: { run: make fix-fourmolu }
     shfmt: { run: make format-shfmt }
     taplo: { run: make fix-taplo }
+
+# Cross-suite unit test runner: Makefile resolves shared prerequisites
+# (build/book-filter, build/book-filter-golden, TEXMFVAR) once up front, then
+# runs all 6 independent suites concurrently with non-interleaved output.
+test:
+  parallel: true
+  commands:
+    haskell: { run: make test-haskell }
+    python: { run: make test-python }
+    node: { run: make test-node }
+    highlights: { run: make test-highlights }
+    notation-index: { run: make test-notation-index }
+    debug-anchors: { run: make test-debug-anchors }

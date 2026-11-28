@@ -23,6 +23,10 @@ public import PolishSpaceBook.LambdaInputCertificates
 public import PolishSpaceBook.LambdaOutputSearch
 public import PolishSpaceBook.LambdaHeadStandardization
 public import PolishSpaceBook.LambdaOracleSearch
+public import PolishSpaceBook.LambdaFixedPointCombinator
+public import PolishSpaceBook.LambdaHaltingLanguage
+public import PolishSpaceBook.LambdaListTabulation
+public import PolishSpaceBook.LambdaTemplateIndices
 
 @[expose] public section
 
@@ -32,7 +36,7 @@ public import PolishSpaceBook.LambdaOracleSearch
 Formalization targets for `polish-space/src/polish-space-book/appendix-lambda-calculus-computability.md`.
 
 `LambdaSyntaxSubstitution` implements the stated named syntax, least-fresh
-variable choice and capture-avoiding substitution, with a proof that a bound
+variable choice and capture-free substitution, with a proof that a bound
 by the original syntax-tree size suffices. It proves the exact free-variable
 formula and preservation of closed terms under finite beta-reduction.
 `LambdaNamedAlpha` defines alpha-equivalence by named binder renaming.

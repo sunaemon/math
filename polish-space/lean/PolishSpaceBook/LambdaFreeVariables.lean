@@ -187,7 +187,7 @@ theorem freeVariableValue_apply (M : Term) (x : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Capture-avoiding substitution must test free-variable membership and choose a fresh variable. The structural recursor
+    Capture-free substitution must test free-variable membership and choose a fresh variable. The structural recursor
     and the equality test from §{sec:lambda-numerical-comparisons} supply the first operation.
 -/
 def freeVariableTerm : AlphaTerm :=

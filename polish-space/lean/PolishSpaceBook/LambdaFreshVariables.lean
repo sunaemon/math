@@ -179,7 +179,11 @@ theorem freshVariableTerm_start (e d x : ℕ) :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The excluded set is finite, so an index outside it exists and has a least value $j$. Every candidate test terminates by free-variable decision and equality testing. At $j$ all three answers are zero. At each smaller index, membership in the excluded set makes at least one answer one, so their sum is positive. Apply numerical search to this closed test. Three outer beta steps supply the two codes and excluded index. The result is the required numeral, and the displayed binders show closedness. Since every natural number decodes, the same program works on arbitrary numerical codes as well.
+    The excluded set is finite, so an index outside it exists and has a least value $j$. Every candidate test terminates by
+    free-variable decision and equality testing. At $j$ all three answers are zero. At each smaller index, membership in the
+    excluded set makes at least one answer one, so their sum is positive. Apply numerical search to this closed test. Three
+    outer beta steps supply the two codes and excluded index. The result is the required numeral, and the displayed binders
+    show closedness. Since every natural number decodes, the same program works on arbitrary natural-number codes as well.
     \end{proof}
 -/
 theorem freshVariableTerm_apply (e d x : ℕ) :

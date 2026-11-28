@@ -21,9 +21,9 @@ abbrev productSeparationFormula : ForcingFormulas.Formula 3 := productFormula 0 
     Use the elementary closure lemma to form the following sets in $M$:
     $$A=x\cup y,\qquad B=\PowerSet{A}\cap M,\qquad C=\PowerSet{B}\cap M.$$
     If $a\in x$ and $b\in y$, transitivity gives $a,b\in M$. Pairing puts
-    $\{a\}$, $\{a,b\}$, and $\langle a,b\rangle$ in $M$.
+    $\{a\}$, $\{a,b\}$, and $\Pair{a}{b}$ in $M$.
     The first two sets are subsets of $A$, so they belong to $B$.
-    Hence $\langle a,b\rangle$ is a subset of $B$ and belongs to $M$, which puts it in $C$.
+    Hence $\Pair{a}{b}$ is a subset of $B$ and belongs to $M$, which puts it in $C$.
     Thus $x\times y\IncludedIn C$.
 -/
 lemma pair_mem_internal_double_power {M : ZFSet.{u}} (hM : M.IsTransitive)
@@ -58,9 +58,9 @@ lemma pair_mem_internal_double_power {M : ZFSet.{u}} (hM : M.IsTransitive)
   source: polish-space-book/appendix-internal-models.md
   target: prose
   excerpt: |
-    The predicate $\exists a\in x\,\exists b\in y\,(q=\langle a,b\rangle)$ is $\Delta_0$ after the bounded
+    The predicate $\exists a\in x\,\exists b\in y\,(q=\Pair{a}{b})$ is $\Delta_0$ after the bounded
     ordered-pair expansion in §{sec:zfc-absoluteness}. Bounded Separation therefore gives
-    $$x\times y=\{q\in C:\exists a\in x\,\exists b\in y\,(q=\langle a,b\rangle)\}\in M.$$
+    $$x\times y=\{q\in C:\exists a\in x\,\exists b\in y\,(q=\Pair{a}{b})\}\in M.$$
     Both power sets used in the argument are internal power sets. No external power-set closure is assumed.
     The required Separation instance can itself be obtained from Infinity and one Replacement instance by
     §{sec:zfc-axioms}.

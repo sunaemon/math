@@ -204,7 +204,7 @@ theorem rankMatrixProgram_decides {E C I : AlphaTerm} {e c : ℕ → ℕ → Pro
     (hI : NumericalComputes I i) (q a : ℕ) (ε : ℕ → ℕ) (L : ℕ → ℕ → Prop)
     (hl : ∀ s t b, c b a → OracleRuns ε (lowerRunProgram I) (rankInput q a s t b)
       (if L b t then 1 else 0)) :
-    Decides ε (specializePairProgram (specializePairProgram (rankMatrixProgram E C I) q) a)
+    ComputesDecisionBit ε (specializePairProgram (specializePairProgram (rankMatrixProgram E C I) q) a)
       (fun z : ℕ => ¬ e z.unpair.1.unpair.2 z.unpair.1.unpair.1 ∨
         (c z.unpair.2 a ∧ L z.unpair.2 z.unpair.1.unpair.2)) := by
   have hP := rankMatrixProgram_closed hE hC hI

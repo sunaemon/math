@@ -24,8 +24,8 @@ set_option maxRecDepth 4096
     $\varphi_r(e)=m$, using certificate $s$. It is computed by $\LambdaOutputCandidate$ and always terminates.
     Put $\varepsilon_k:=2^{-(k+4)}$ and choose the following explicit rational code:
     $$j_k:=\begin{cases}
-    \RationalCode{0}{1}{2^{k+4}-1},&q_m<1/2,\\
-    \RationalCode{1}{0}{2^{k+4}-1},&q_m\ge1/2.
+    \RationalCode{0}{1}{2^{k+4}-1},&\CaseIf{q_m<1/2},\\
+    \RationalCode{1}{0}{2^{k+4}-1},&\CaseIf{q_m\ge1/2}.
     \end{cases}$$
     Thus $q_{j_k}=-\varepsilon_k$ in the first case and $q_{j_k}=\varepsilon_k$ in the second.
     The dyadic-code, rational comparison, and negation programs compute $j_k$ from $k$.
@@ -96,9 +96,9 @@ def zeroDiagonalNameProgram (r : ℕ) : AlphaTerm :=
     $$\begin{aligned}
     p_e(0)&:=0,\\
     p_e(n+1)&:=\begin{cases}
-    p_e(n),&p_e(n)\ne0,\\
-    j_n,&p_e(n)=0\text{ and }b_r(e,n)=1,\\
-    0,&\text{otherwise}.
+    p_e(n),&\CaseIf{p_e(n)\ne0},\\
+    j_n,&\CaseIf{p_e(n)=0\text{ and }b_r(e,n)=1},\\
+    0,&\CaseOtherwise.
     \end{cases}
     \end{aligned}$$
     The parameterized recursor implements this recurrence by a closed program $P$ on input $\NatPair{e}{n}$.
@@ -159,10 +159,10 @@ theorem zeroDiagonalName_first (r e k : ℕ) (hk : Term.outputCandidate r e k = 
   excerpt: |
     If no candidate is accepted, $p_e$ is the constant-zero name. Otherwise let $k$ be the first accepted candidate.
     The code $j_k$ is nonzero, and induction gives
-    $$p_e(n)=\begin{cases}0,&n\le k,\\j_k,&n>k.\end{cases}$$
+    $$p_e(n)=\begin{cases}0,&\CaseIf{n\le k},\\j_k,&\CaseIf{n>k}.\end{cases}$$
     For $n\le k<m$, the only case in which two approximants differ, their distance is
     $\varepsilon_k\le2^{-n}$. Thus every $p_e$ is a Cauchy name. Its value $a_e$ is either zero or $q_{j_k}$,
-    and always satisfies $|a_e|\le1/16<1/4$. This validity argument does not assume that the selector terminates.
+    and always satisfies $\Abs{a_e}\le1/16<1/4$. This validity argument does not assume that the selector terminates.
 -/
 theorem zeroDiagonalName_isCauchy (r e : ℕ) : IsCauchyName rationalPoint (zeroDiagonalName r e) := by
   classical
@@ -246,7 +246,7 @@ def SelectsIndexedPlateauZeros (D : AlphaTerm) : Prop :=
   target: prose
   excerpt: |
     \begin{proof}[Proof]
-    First suppose that a closed program $D$ takes any index $e$ of a Cauchy name $p$ of $a$ with $|a|<1/4$
+    First suppose that a closed program $D$ takes any index $e$ of a Cauchy name $p$ of $a$ with $\Abs{a}<1/4$
     and returns an index $d$ of a Cauchy name of a zero of the preceding function $f_a$.
     Let $U:=\LambdaOutputSearch$, and fix an index $r$ of the closed program
     $$R:=\lambdaab{z}{U(Dz)\ChurchNumeral{3}}.$$
@@ -256,7 +256,7 @@ def SelectsIndexedPlateauZeros (D : AlphaTerm) : Prop :=
   source: polish-space-book/inside-effective-topos.md
   target: prose
   excerpt: |
-    The Cauchy error bound gives $|x-q_c|\le1/8$. If $q_c<1/2$, our construction makes
+    The Cauchy error bound gives $\Abs{x-q_c}\le1/8$. If $q_c<1/2$, our construction makes
     $a_e=-\varepsilon_k<0$, so the plateau lemma gives $x>3/4$, whereas
     $x\le q_c+1/8<5/8$. If $q_c\ge1/2$, it makes $a_e=\varepsilon_k>0$, so the lemma gives
     $x<1/4$, whereas $x\ge q_c-1/8\ge3/8$. Both cases are impossible.
@@ -346,14 +346,14 @@ def SelectsAssemblyZeros (D : AlphaTerm) : Prop :=
   source: polish-space-book/inside-effective-topos.md
   target: prose
   excerpt: |
-    Finally, the computable map $(a,x)\mapsto f_a(x)$ and the product construction induce an assembly morphism
+    Finally, the computable map $\Pair{a}{x}\mapsto f_a(x)$ and the product construction induce an assembly morphism
     $h:A\times A\to A$. By the explicit currying construction, one total numerical program $C$ sends every
     name index $e$ of $a$ to a tracker $t(e)$ of the section $x\mapsto f_a(x)$.
-    For $|a|<1/4$, this section has the continuous extension and the common modulus required in the theorem.
+    For $\Abs{a}<1/4$, this section has the continuous extension and the common modulus required in the theorem.
     If $S$ selected zeros from all such function trackers, then
     $$D:=\lambdaab{z}{S(Cz)}$$
-    would satisfy the parameter-index selection hypothesis already contradicted. The beta reductions for composition
-    and the total code factory justify this passage on every valid name index.
+    would satisfy the parameter-index selection hypothesis already contradicted. The beta-reductions for composition
+    and the total code generator justify this passage on every valid name index.
     \end{proof}
 -/
 /-@ booklink:

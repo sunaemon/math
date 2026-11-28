@@ -24,11 +24,15 @@ set_option maxRecDepth 2048
   excerpt: |
     \begin{mathmeta}
       \define{IntervalDomain,IntervalBox}
+      \vars{a,b}{Real}
+      \vars{u,v}{Rat}
+      \vars{y}{Real}
+      \vars{c,d,x}{Real}
     \end{mathmeta}
     The cleanest case study is the \termdefine{interval domain} $\IntervalDomain$:
-    $$\IntervalDomain \;=\; \{[a, b] \IncludedIn \R : a \le b\} \cup \{\bot\}, \qquad
-    [a, b] \sqsubseteq [c, d] \;\iff\; [c, d]
-    \IncludedIn [a, b].$$
+    $$\IntervalDomain \;=\; \{\ClosedInterval{a}{b} \IncludedIn \R : a \le b\} \cup \{\bot\}, \qquad
+    \ClosedInterval{a}{b} \sqsubseteq \ClosedInterval{c}{d} \;\iff\; \ClosedInterval{c}{d}
+    \IncludedIn \ClosedInterval{a}{b}.$$
     Elements are nonempty closed bounded intervals ordered by *reverse inclusion*; the bottom element $\bot$ sits below
     every interval and represents "no information."
 -/
@@ -48,11 +52,15 @@ def intervalPoints : IntervalInformation → Set ℝ
   excerpt: |
     \begin{mathmeta}
       \define{IntervalDomain,IntervalBox}
+      \vars{a,b}{Real}
+      \vars{u,v}{Rat}
+      \vars{y}{Real}
+      \vars{c,d,x}{Real}
     \end{mathmeta}
     The cleanest case study is the \termdefine{interval domain} $\IntervalDomain$:
-    $$\IntervalDomain \;=\; \{[a, b] \IncludedIn \R : a \le b\} \cup \{\bot\}, \qquad
-    [a, b] \sqsubseteq [c, d] \;\iff\; [c, d]
-    \IncludedIn [a, b].$$
+    $$\IntervalDomain \;=\; \{\ClosedInterval{a}{b} \IncludedIn \R : a \le b\} \cup \{\bot\}, \qquad
+    \ClosedInterval{a}{b} \sqsubseteq \ClosedInterval{c}{d} \;\iff\; \ClosedInterval{c}{d}
+    \IncludedIn \ClosedInterval{a}{b}.$$
     Elements are nonempty closed bounded intervals ordered by *reverse inclusion*; the bottom element $\bot$ sits below
     every interval and represents "no information."
 -/
@@ -82,7 +90,7 @@ theorem interval_le_iff_points (I J : IntervalInformation) : I ≤ J ↔ interva
     many have a common refinement in $S$, which is a nonempty interval. Intersecting each member with $I_0$ gives closed
     subsets of the compact interval $I_0$ with the finite intersection property. Hence the intersection $K$ of all interval
     members is nonempty. The set $K$ is compact and contains every point between any two of its points, so
-    $K=[\min K,\max K]$. Reverse inclusion now makes $K$ the least upper bound of $S$.
+    $K=\ClosedInterval{\min K}{\max K}$. Reverse inclusion now makes $K$ the least upper bound of $S$.
     If $S$ contains no interval, nonemptiness gives $S=\{\bot\}$.
     Notice that a directed family need not be a nested sequence; the argument uses common refinements of finite
     subfamilies.
@@ -234,7 +242,8 @@ theorem intervalSingleton_isMax (x : ℝ) : IsMax (intervalSingleton x) := by
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    *   The maximal (= total) elements are precisely the singletons $\{x\} = [x, x]$, and identifying $[x, x]$ with $x$
+    *   The maximal (= total) elements are precisely the singletons $\{x\} = \ClosedInterval{x}{x}$, and identifying
+        $\ClosedInterval{x}{x}$ with $x$
         recovers $\R$ as a subspace of $\IntervalDomain$.
 -/
 theorem interval_isMax_iff (I : IntervalInformation) : IsMax I ↔ ∃ x, I = intervalSingleton x := by
@@ -316,13 +325,17 @@ local instance intervalIsScott : Topology.IsScott IntervalInformation univ := �
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    For a rational open interval $(u,v)$, put
-    $$\IntervalBox{u}{v}:=\{I\in\IntervalDomain:I\ne\bot,\ I\IncludedIn(u,v)\}.$$
-    This is upward-closed. Suppose the intersection of the interval members of a directed family lies in $(u,v)$.
-    If no member lies entirely in $(u,v)$, their intersections with the closed set $\SetDifference{\R}{(u,v)}$ have the finite
+    For a rational open interval $\OpenInterval{u}{v}$, put
+    $$\IntervalBox{u}{v}:=\{I\in\IntervalDomain:I\ne\bot,\ I\IncludedIn\OpenInterval{u}{v}\}.$$
+    This is upward-closed. Suppose the intersection of the interval members of a directed family lies in
+    $\OpenInterval{u}{v}$.
+    If no member lies entirely in $\OpenInterval{u}{v}$, their intersections with the closed set
+    $\SetDifference{\R}{\OpenInterval{u}{v}}$ have the
+    finite
     intersection property. Compactness inside any fixed interval member then gives a point of their common
-    intersection outside $(u,v)$, a contradiction. Thus $\IntervalBox{u}{v}$ is Scott-open. Its trace on singleton
-    intervals is exactly $(u,v)$, so the relative Scott topology contains the usual topology of $\R$.
+    intersection outside $\OpenInterval{u}{v}$, a contradiction. Thus $\IntervalBox{u}{v}$ is Scott-open. Its trace on
+    singleton
+    intervals is exactly $\OpenInterval{u}{v}$, so the relative Scott topology contains the usual topology of $\R$.
 -/
 theorem intervalBox_isOpen {U : Set ℝ} (hU : IsOpen U) : IsOpen (intervalBox U) := by
   apply (domain_scott_open_iff _).mpr
@@ -355,12 +368,14 @@ theorem intervalSingleton_preimage_box (U : Set ℝ) : intervalSingleton ⁻¹' 
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    For the other inclusion, let $V$ be Scott-open with $[x,x]\in V$. The family
-    $$\{[a,b]:a<x<b\}$$
+    For the other inclusion, let $V$ be Scott-open with $\ClosedInterval{x}{x}\in V$. The family
+    $$\{\ClosedInterval{a}{b}:a<x<b\}$$
     is directed under reverse inclusion: intersect two such intervals to obtain a common refinement still containing
     $x$ in its interior. Its intersection is $\{x\}$, since every other point is excluded by some sufficiently small
-    interval about $x$. Thus its supremum is $[x,x]$. Scott openness gives some $[a,b]\in V$ with $a<x<b$.
-    For every $y\in(a,b)$, upward closure then gives $[y,y]\in V$. Hence the trace of $V$ on singleton intervals is
+    interval about $x$. Thus its supremum is $\ClosedInterval{x}{x}$. Scott openness gives some $\ClosedInterval{a}{b}\in V$
+    with $a<x<b$.
+    For every $y\in\OpenInterval{a}{b}$, upward closure then gives $\ClosedInterval{y}{y}\in V$. Hence the trace of $V$ on
+    singleton intervals is
     open in the usual topology.
     \end{proof}
 -/
@@ -421,7 +436,8 @@ noncomputable def intervalMaximalHomeomorph : ℝ ≃ₜ {I : IntervalInformatio
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    *   The maximal (= total) elements are precisely the singletons $\{x\} = [x, x]$, and identifying $[x, x]$ with $x$
+    *   The maximal (= total) elements are precisely the singletons $\{x\} = \ClosedInterval{x}{x}$, and identifying
+        $\ClosedInterval{x}{x}$ with $x$
         recovers $\R$ as a subspace of $\IntervalDomain$.
 -/
 @[simp] theorem intervalMaximalHomeomorph_apply (x : ℝ) :

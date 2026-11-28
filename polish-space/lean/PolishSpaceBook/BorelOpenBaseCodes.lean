@@ -53,7 +53,7 @@ theorem hasCode_empty_of_basis {X : Type*} [TopologicalSpace X]
   target: prose
   excerpt: |
     For example, let $F\IncludedIn X$ be closed. If $F=X$, use $\BorelUnionCode{\Sequence{\BorelLeafCode{n}}{n\in\omega}}$.
-    Otherwise its open complement is nonempty. Enumerate the basis sets it contains, with repetitions if necessary, as
+    Otherwise its open complement is nonempty. Enumerate the basic open sets it contains, with repetitions if necessary, as
     $$\SetDifference{X}{F}=\bigcup_n U_{i_n}.$$
     Then $\BorelComplementCode{\BorelUnionCode{\Sequence{\BorelLeafCode{i_n}}{n\in\omega}}}$ codes $F$.
     The distinction matters because the union constructor takes a sequence indexed by $\omega$; it has no empty input.

@@ -22,9 +22,9 @@ universe u
     For a finite ordinal $k$, let
     $$\begin{aligned}
     \mathrm{Bij}(k,A,g):\equiv{}&g:k\to A\\
-    &{}\land\forall y\in A\;\exists i\in k\;\langle i,y\rangle\in g\\
+    &{}\land\forall y\in A\;\exists i\in k\;\Pair{i}{y}\in g\\
     &{}\land\forall i,j\in k\;\forall y\in A\;[\\
-    &\quad(\langle i,y\rangle\in g\land\langle j,y\rangle\in g)
+    &\quad(\Pair{i}{y}\in g\land\Pair{j}{y}\in g)
     \longrightarrow i=j].
     \end{aligned}$$
     This is a bounded predicate. Define $\mathrm{Count}(k,A):\equiv\exists g\;\mathrm{Bij}(k,A,g)$.
@@ -109,9 +109,9 @@ def finOrdinalEquiv (n : ℕ) : Fin n ≃ (natOrdinal n : ZFSet.{u}) :=
     For a finite ordinal $k$, let
     $$\begin{aligned}
     \mathrm{Bij}(k,A,g):\equiv{}&g:k\to A\\
-    &{}\land\forall y\in A\;\exists i\in k\;\langle i,y\rangle\in g\\
+    &{}\land\forall y\in A\;\exists i\in k\;\Pair{i}{y}\in g\\
     &{}\land\forall i,j\in k\;\forall y\in A\;[\\
-    &\quad(\langle i,y\rangle\in g\land\langle j,y\rangle\in g)
+    &\quad(\Pair{i}{y}\in g\land\Pair{j}{y}\in g)
     \longrightarrow i=j].
     \end{aligned}$$
     This is a bounded predicate. Define $\mathrm{Count}(k,A):\equiv\exists g\;\mathrm{Bij}(k,A,g)$.
@@ -131,8 +131,8 @@ def finiteCardinalityFormula : ForcingFormulas.Formula 2 := bijectionPredicate.c
   target: proof
   excerpt: |
     An internal witness $g$ satisfies the actual bijection conditions by the uniform interpretation principle.
-    An actual bijection from $k$ to $A$ gives $k=|A|$.
-    Conversely, such a bijection exists if $k=|A|$. Its graph belongs to $M$ by the finite-function lemma of
+    An actual bijection from $k$ to $A$ gives $k=\Card{A}$.
+    Conversely, such a bijection exists if $k=\Card{A}$. Its graph belongs to $M$ by the finite-function lemma of
     §{sec:internal-borel-inputs}, since its domain is finite and all its values lie in $A\in M$.
     The same interpretation principle makes this graph an internal witness. The argument includes $k=0$ and
     $A=\emptyset$.

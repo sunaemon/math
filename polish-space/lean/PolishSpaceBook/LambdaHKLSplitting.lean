@@ -23,9 +23,9 @@ open Set
   target: prose
   excerpt: |
     Hereditary failure now gives a nonempty analytic pair condition
-    $$R=\{(x,y)\in U^2:x\mathrel{\EffectiveClosureER{E}}y\ \land\ x\mathrel{\not E}y\}.$$
+    $$R=\{\Pair{x}{y}\in U^2:x\mathrel{\EffectiveClosureER{E}}y\ \land\ x\mathrel{\not E}y\}.$$
     Restrict the family $\mathcal F$ to conditions below $U$. Its members remain dense there.
-    The \termuse{generic coordinates of an analytic pair condition} proposition in §{sec:edst-generic-conditions}
+    The \termuse{generic coordinates of an analytic pair condition} proposition in §{sec:edst-condition-fusion}
     applied to $R$ gives an actual pair in $R$ whose coordinates meet every one of these individual tests.
     This pair contradicts the common-right-point claim.
 -/

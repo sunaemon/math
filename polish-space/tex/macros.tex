@@ -189,6 +189,10 @@
 \ExplSyntaxOff
 \newcommand{\SkipEnd}[1]{\ifbooklinkhighlight\hypertarget{skip-#1-end}{}\fi}
 
+% A branch condition in a piecewise definition. Translations can change word order.
+\providecommand{\CaseIf}[1]{\text{if }#1}
+\providecommand{\CaseOtherwise}{\text{otherwise}}
+
 % Theorem/proof structure. Use these environments for genuine mathematical
 % statements and proofs instead of raw Markdown bold labels such as
 % **Theorem.**, **Lemma.**, **Corollary.**, **Claim.**, or **Proof.**.
@@ -350,6 +354,12 @@
 % notation-index: $\TermModelClass{t}$
 \newcommand{\TermModelClass}[1]{\left[#1\right]}
 
+% Closures of a binary relation.
+% notation-index: $a\TransitiveClosure{R}b$
+\newcommand{\TransitiveClosure}[1]{\mathrel{{#1}^{\mathrm{trans}}}}
+% notation-index: $a\EquivalenceClosure{R}b$
+\newcommand{\EquivalenceClosure}[1]{\mathrel{{#1}^{\mathrm{eq}}}}
+
 % Equivalence class and quotient by a set-coded relation.
 % notation-index: $\EquivalenceClass{E}{a}$
 \newcommand{\EquivalenceClass}[2]{[#2]_{#1}}
@@ -501,6 +511,8 @@
 % notation-index: $\HilbertCube$
 \newcommand{\HilbertCube}{\seqPower{[0,1]}{\omega}}
 % Hilbert-space spectral quantities.
+% notation-index: $\InnerProduct{x}{y}$
+\newcommand{\InnerProduct}[2]{\langle #1,#2\rangle}
 % notation-index: $\OrthogonalComplement{F}$
 \newcommand{\OrthogonalComplement}[1]{#1^{\perp}}
 % notation-index: $\MinMaxValue{A}{n}$
@@ -599,7 +611,7 @@
 
 % Restriction of a function or sequence: \restrict{f}{A}.
 % notation-index: $\restrict{f}{A}$
-% notation-type: \restrict : a x Nat -> a
+% notation-type: \restrict : a x b -> a
 \newcommand{\restrict}[2]{#1\mathord{\upharpoonright}_{#2}}
 
 % Delete the first n entries of an infinite sequence.
@@ -741,14 +753,14 @@
 \newcommand{\FreeVarsTerm}[1]{\FreeVars{#1}}
 % notation-index: $\FreeVars{\varphi}$, first-order formulas
 \newcommand{\FreeVarsFormula}[1]{\FreeVars{#1}}
+% notation-index: $\Gamma\turnpose\Delta$
+\newcommand{\turnpose}{\vdash}
+% notation-index: $\FormulaLength{\varphi}$
+\newcommand{\FormulaLength}[1]{\operatorname{ln}(#1)}
 % notation-index: $\FreeVars{M}$, lambda terms
 \newcommand{\FreeVarsLambda}[1]{\FreeVars{#1}}
 % notation-index: $\LambdaNameCorrespondence{R}{M}{N}$
 \newcommand{\LambdaNameCorrespondence}[3]{#2\mathrel{\sim_{#1}}#3}
-% notation-index: $\FirstOrderNameCorrespondence{R}{\varphi}{\psi}$
-\newcommand{\FirstOrderNameCorrespondence}[3]{#2\mathrel{\sim_{#1}}#3}
-% notation-index: $\FirstOrderBoundNames{R}{x}{y}$
-\newcommand{\FirstOrderBoundNames}[3]{#1[#2\leftrightarrow#3]}
 % notation-index: $\FirstOrderOperationGraph{f}{\vec{z}}{y}$
 \newcommand{\FirstOrderOperationGraph}[3]{C_{#1}(#2,#3)}
 % notation-index: $\FirstOrderTermGraph{t}{y}{B}$
@@ -831,6 +843,28 @@
 \newcommand{\WeihrauchReducesTo}{\le_{\mathrm W}}
 % notation-index: $F\StrongWeihrauchReducesTo G$
 \newcommand{\StrongWeihrauchReducesTo}{\le_{\mathrm{sW}}}
+% notation-index: $F\StrictWeihrauchReducesTo G$
+\newcommand{\StrictWeihrauchReducesTo}{<_{\mathrm W}}
+% notation-index: $F\WeihrauchEquivalent G$
+\newcommand{\WeihrauchEquivalent}{\equiv_{\mathrm W}}
+% notation-index: $\LesserOmniscienceProblem$
+\newcommand{\LesserOmniscienceProblem}{\mathsf{LLPO}}
+% notation-index: $\TwoPointChoice$
+\newcommand{\TwoPointChoice}{\mathsf{C}_{\{0,1\}}}
+% notation-index: $\ParallelProblem{F}$
+\newcommand{\ParallelProblem}[1]{\widehat{#1}}
+% notation-index: $\LimitProblem$
+\newcommand{\LimitProblem}{\mathsf{lim}}
+% notation-index: $\ClosedChoiceOn{X}$
+\newcommand{\ClosedChoiceOn}[1]{\mathsf{C}_{#1}}
+% notation-index: $\WeakKonigProblem$
+\newcommand{\WeakKonigProblem}{\mathsf{WKL}}
+% notation-index: $\MaximizerProblem$
+\newcommand{\MaximizerProblem}{\mathsf{MAX}}
+% notation-index: $\IntermediateValueProblem$
+\newcommand{\IntermediateValueProblem}{\mathsf{IVT}}
+% notation-index: $\ConnectedChoiceOn{X}$
+\newcommand{\ConnectedChoiceOn}[1]{\mathsf{CC}_{#1}}
 % notation-index: $\LimitedOmniscienceProblem$
 \newcommand{\LimitedOmniscienceProblem}{\mathsf{LPO}}
 % notation-index: $\ClosedChoiceNaturals$
@@ -897,6 +931,7 @@
 % and \exists so mathmeta inference only sees actual quantified formulas.
 \newcommand{\forallbind}[2]{\forall #1\,#2}
 \newcommand{\existsbind}[2]{\exists #1\,#2}
+\newcommand{\Qbind}[2]{Q#1\,#2}
 % Lambda abstraction, kept separate from the raw symbol \lambda so mathmeta
 % inference only sees actual abstraction syntax.
 \newcommand{\lambdaab}[2]{\lambda #1.#2}
@@ -904,6 +939,12 @@
 % Forcing relation: p \forces \varphi.
 % notation-index: $p\forces\varphi$
 \newcommand{\forces}{\Vdash}
+
+% Compatibility and incompatibility of forcing conditions.
+% notation-index: $p\ForcingCompatible q$
+\newcommand{\ForcingCompatible}{\mathrel{\parallel}}
+% notation-index: $p\ForcingIncompatible q$
+\newcommand{\ForcingIncompatible}{\mathrel{\nparallel}}
 
 % Strengthened Martin's Maximum and Woodin's canonical forcing.
 % notation-index: $\MartinMaximumPlusPlus$
@@ -1072,6 +1113,8 @@
 \newcommand{\RobinsonArithmetic}{\mathsf{Q}}
 
 % Consistency of a theory.
+% notation-index: $\SetRank{x}$
+\newcommand{\SetRank}[1]{\operatorname{rank}\left(#1\right)}
 % notation-index: $\ConsistentTheory{T}$
 \newcommand{\ConsistentTheory}[1]{\operatorname{Con}(#1)}
 % The AD/Wadge determinacy ordinal: supremum of ordinals which are
@@ -1537,5 +1580,6 @@
 % notation-type: \CantorScatteredLabelIndex : Nat x Nat -> Nat
 \newcommand{\CantorScatteredLabelIndex}[2]{\mathsf{scat}(#1,#2)}
 
-% The real-valued indicator of a set.
+% The 0-1 indicator of a set.
+% notation-index: $\IndicatorFunction{A}$
 \newcommand{\IndicatorFunction}[1]{\chi_{#1}}

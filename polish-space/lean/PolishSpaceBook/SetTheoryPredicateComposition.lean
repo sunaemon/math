@@ -61,8 +61,8 @@ def binaryMember : BoundedSetPredicate 4 :=
   target: proof
   excerpt: |
     An atomic binary-graph condition also has a bounded expansion: to express
-    $\langle\langle u,v\rangle,z\rangle\in G$, quantify over $p\in G$, $s\in p$, and $r\in s$, and require
-    $r=\langle u,v\rangle$ and $p=\langle r,z\rangle$. The Kuratowski pair supplies these witnesses.
+    $\Pair{\Pair{u}{v}}{z}\in G$, quantify over $p\in G$, $s\in p$, and $r\in s$, and require
+    $r=\Pair{u}{v}$ and $p=\Pair{r}{z}$. The Kuratowski pair supplies these witnesses.
     Thus no unbounded quantifier is hidden in the auxiliary tuple notation.
 -/
 lemma eval_binaryMember (G a b c : ZFSet.{u}) :

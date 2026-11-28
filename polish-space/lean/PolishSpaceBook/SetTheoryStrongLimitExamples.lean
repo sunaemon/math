@@ -17,7 +17,8 @@ universe u
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then $|\PowerSet{\lambda}|
+    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then
+    $\Card{\PowerSet{\lambda}}
     = 2^\lambda < \kappa$ by the strong-limit property, and any union of fewer than $\kappa$ sets each of cardinality less
     than $\kappa$ stays of cardinality less than $\kappa$ by regularity. The successor cardinals $\alephCard{\alpha+1}$ are
     regular under AC but never strong limits, since $2^{\alephCard{\alpha}} \ge \alephCard{\alpha+1}$. The cardinal
@@ -36,7 +37,8 @@ theorem strong_limit_powerset_bound {κ : Cardinal.{u}} (hκ : κ.IsStrongLimit)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then $|\PowerSet{\lambda}|
+    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then
+    $\Card{\PowerSet{\lambda}}
     = 2^\lambda < \kappa$ by the strong-limit property, and any union of fewer than $\kappa$ sets each of cardinality less
     than $\kappa$ stays of cardinality less than $\kappa$ by regularity. The successor cardinals $\alephCard{\alpha+1}$ are
     regular under AC but never strong limits, since $2^{\alephCard{\alpha}} \ge \alephCard{\alpha+1}$. The cardinal
@@ -70,7 +72,8 @@ theorem regular_indexed_union_bound {κ : Cardinal.{u}} (hκ : κ.IsRegular)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then $|\PowerSet{\lambda}|
+    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then
+    $\Card{\PowerSet{\lambda}}
     = 2^\lambda < \kappa$ by the strong-limit property, and any union of fewer than $\kappa$ sets each of cardinality less
     than $\kappa$ stays of cardinality less than $\kappa$ by regularity. The successor cardinals $\alephCard{\alpha+1}$ are
     regular under AC but never strong limits, since $2^{\alephCard{\alpha}} \ge \alephCard{\alpha+1}$. The cardinal
@@ -89,7 +92,8 @@ theorem successor_cardinal_not_strong_limit (κ : Cardinal.{u}) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then $|\PowerSet{\lambda}|
+    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then
+    $\Card{\PowerSet{\lambda}}
     = 2^\lambda < \kappa$ by the strong-limit property, and any union of fewer than $\kappa$ sets each of cardinality less
     than $\kappa$ stays of cardinality less than $\kappa$ by regularity. The successor cardinals $\alephCard{\alpha+1}$ are
     regular under AC but never strong limits, since $2^{\alephCard{\alpha}} \ge \alephCard{\alpha+1}$. The cardinal
@@ -111,7 +115,8 @@ theorem successor_aleph_regular_not_strong_limit (a : Ordinal.{u}) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then $|\PowerSet{\lambda}|
+    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then
+    $\Card{\PowerSet{\lambda}}
     = 2^\lambda < \kappa$ by the strong-limit property, and any union of fewer than $\kappa$ sets each of cardinality less
     than $\kappa$ stays of cardinality less than $\kappa$ by regularity. The successor cardinals $\alephCard{\alpha+1}$ are
     regular under AC but never strong limits, since $2^{\alephCard{\alpha}} \ge \alephCard{\alpha+1}$. The cardinal
@@ -132,7 +137,8 @@ theorem beth_omega_as_nat_sup :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then $|\PowerSet{\lambda}|
+    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then
+    $\Card{\PowerSet{\lambda}}
     = 2^\lambda < \kappa$ by the strong-limit property, and any union of fewer than $\kappa$ sets each of cardinality less
     than $\kappa$ stays of cardinality less than $\kappa$ by regularity. The successor cardinals $\alephCard{\alpha+1}$ are
     regular under AC but never strong limits, since $2^{\alephCard{\alpha}} \ge \alephCard{\alpha+1}$. The cardinal
@@ -161,7 +167,8 @@ theorem beth_omega_strong_limit_singular :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then $|\PowerSet{\lambda}|
+    The terminology is justified by closure under standard ZFC operations. If $\lambda < \kappa$ then
+    $\Card{\PowerSet{\lambda}}
     = 2^\lambda < \kappa$ by the strong-limit property, and any union of fewer than $\kappa$ sets each of cardinality less
     than $\kappa$ stays of cardinality less than $\kappa$ by regularity. The successor cardinals $\alephCard{\alpha+1}$ are
     regular under AC but never strong limits, since $2^{\alephCard{\alpha}} \ge \alephCard{\alpha+1}$. The cardinal

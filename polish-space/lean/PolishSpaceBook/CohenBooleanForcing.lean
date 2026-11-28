@@ -42,13 +42,13 @@ def cohenBooleanName :
     \begin{proposition*}[Names and forcing under the dense embedding]
     For the internally represented dense order embedding $e:P\to Q$, define translations of names by
     $$\begin{aligned}
-    F(\tau)&=\{\langle F(\sigma),e(p)\rangle:\langle\sigma,p\rangle\in\tau\},\\
-    R(\eta)&=\{\langle R(\delta),p\rangle:\exists q\in Q
-    \ (\langle\delta,q\rangle\in\eta\land p\in P\land e(p)\le q)\}.
+    F(\tau)&=\{\Pair{F(\sigma)}{e(p)}:\Pair{\sigma}{p}\in\tau\},\\
+    R(\eta)&=\{\Pair{R(\delta)}{p}:\exists q\in Q
+    \ (\Pair{\delta}{q}\in\eta\land p\in P\land e(p)\le q)\}.
     \end{aligned}$$
     These send names in $M$ to names in $M$. For corresponding filters $G,H$ as above,
     $$F(\tau)^H=\tau^G,\qquad R(\eta)^G=\eta^H.$$
-    Consequently, the two generic extensions are equal. Recursive forcing is preserved before choosing
+    Consequently, the two generic extensions are equal. The forcing relation is preserved before choosing
     any filter:
     $$p\forces_P^*\varphi(\vec\tau)
     \quad\Longleftrightarrow\quad

@@ -196,7 +196,7 @@ def unionLabelProgram (P : AlphaTerm) : AlphaTerm := mapOutputProgram (rootLabel
   excerpt: |
     Test whether the input word is empty. Otherwise decode its first entry and remaining word. The leaf
     returns zero on nonempty words; the complement retains only first entry zero; the union supplies the
-    first entry and remaining word to the given joint program. The list encoding, numerical projections,
+    first entry and remaining word to the given joint program. List coding, numerical projections,
     and branching terms implement these operations. The explicit closed terms and their beta/query
     reductions are given in §{sec:lambda-borel-constructor-programs}. They compute labels on every word,
     including absent nodes. No test of expression validity or evaluation of Borel membership is used.

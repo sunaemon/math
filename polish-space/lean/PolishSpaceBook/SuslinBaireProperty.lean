@@ -111,9 +111,10 @@ private theorem branch_of_successors (P : List ℕ → Prop) (hroot : P [])
     $$\SetDifference{B_s}{\Closure{S_s}},\qquad \SetDifference{B_s}{\bigcup_k B_{s\concat(k)}}$$
     is meager by the envelope lemma. Remove their union over all $s$. Every remaining $z\in B_\emptyset$ admits a branch
     $p$ with $z\in B_{\restrict{p}{n}}\cap\Closure{S_{\restrict{p}{n}}}$ for every $n$. Every product neighborhood of
-    $(z,p)$ then meets $K$: first fix a cylinder
+    $\Pair{z}{p}$ then meets $K$: first fix a cylinder
     inside its second-coordinate neighborhood, then use $z\in\Closure{S_{\restrict{p}{n}}}$ in the first coordinate.
-    Closedness gives $(z,p)\in K$. Thus $\SetDifference{B_\emptyset}{\pi_0(K)}$ is meager; the reverse difference is empty,
+    Closedness gives $\Pair{z}{p}\in K$. Thus $\SetDifference{B_\emptyset}{\pi_0(K)}$ is meager; the reverse difference is
+    empty,
     so the
     projection has the Baire property.
 -/

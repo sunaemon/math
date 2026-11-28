@@ -22,9 +22,9 @@ universe u
     $$
     \begin{aligned}
     \mathrm{Ord}(x)
-    &:\equiv \mathrm{Trans}(x) \land (\forall y\in x)\,\mathrm{Trans}(y),\\
+    &:\equiv \mathrm{Trans}(x) \land \forall y\in x\,\mathrm{Trans}(y),\\
     \mathrm{Trans}(x)
-    &:\equiv (\forall y\in x)(\forall z\in y)\,z\in x.
+    &:\equiv \forall y\in x\,\forall z\in y\,z\in x.
     \end{aligned}
     $$
     All quantifiers in these two formulas are bounded, so $\mathrm{Ord}(x)$ is $\Delta_0$.
@@ -45,8 +45,8 @@ universe u
   excerpt: |
     In symbols, the von Neumann definition is the ZFC formula
     $$\begin{aligned}
-    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; (\forall y \in x)\,\mathrm{Trans}(y), \\
-    \mathrm{Trans}(x) \;&:\equiv\; (\forall y \in x)(\forall z \in y)\; z \in x.
+    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; \forall y \in x\,\mathrm{Trans}(y), \\
+    \mathrm{Trans}(x) \;&:\equiv\; \forall y \in x\,\forall z \in y\, z \in x.
     \end{aligned}$$
     This formula is equivalent in ZF to the definition above. First, two ordinals are comparable by membership:
     their intersection is an initial segment of each, and a proper initial segment of an ordinal is the predecessor
@@ -70,8 +70,8 @@ lemma transitiveFormula_deltaZero {n : ℕ} (x : Fin n) : IsDeltaZero (transitiv
   excerpt: |
     In symbols, the von Neumann definition is the ZFC formula
     $$\begin{aligned}
-    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; (\forall y \in x)\,\mathrm{Trans}(y), \\
-    \mathrm{Trans}(x) \;&:\equiv\; (\forall y \in x)(\forall z \in y)\; z \in x.
+    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; \forall y \in x\,\mathrm{Trans}(y), \\
+    \mathrm{Trans}(x) \;&:\equiv\; \forall y \in x\,\forall z \in y\, z \in x.
     \end{aligned}$$
     This formula is equivalent in ZF to the definition above. First, two ordinals are comparable by membership:
     their intersection is an initial segment of each, and a proper initial segment of an ordinal is the predecessor

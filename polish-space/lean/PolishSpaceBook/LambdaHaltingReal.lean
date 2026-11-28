@@ -509,15 +509,15 @@ theorem haltingApproximation_no_computable_modulus :
     $$\sum_{j\ge0}w_j=\frac13,\qquad \sum_{j>e}w_j=\frac{w_e}{3}.$$
     Thus the defining series converges, and removing the prefix gives the two bounds
     $$\begin{cases}
-    0\le\HaltingReal-S_e\le w_e/3,&e\notin K,\\
-    \HaltingReal-S_e\ge w_e,&e\in K.
+    0\le\HaltingReal-S_e\le w_e/3,&\CaseIf{e\notin K},\\
+    \HaltingReal-S_e\ge w_e,&\CaseIf{e\in K}.
     \end{cases}$$
     Suppose a closed term $P$ computes a rational-code name $p$ of $\HaltingReal$. The Cauchy-name estimate gives
-    $$\bigl|\RationalValue{p(n)}-\HaltingReal\bigr|\le2^{-n}.$$
+    $$\Abs{\RationalValue{p(n)}-\HaltingReal}\le2^{-n}.$$
     At $n=2e+5$ the error is at most $w_e/8$. Consequently, writing $q=\RationalValue{p(2e+5)}$, we have
     $$\begin{cases}
-    q-S_e\le 11w_e/24<2w_e/3,&e\notin K,\\
-    q-S_e\ge 7w_e/8>2w_e/3,&e\in K.
+    q-S_e\le 11w_e/24<2w_e/3,&\CaseIf{e\notin K},\\
+    q-S_e\ge 7w_e/8>2w_e/3,&\CaseIf{e\in K}.
     \end{cases}$$
     In particular, the rational comparison $S_e+2w_e/3<q$ decides the next digit once the prefix has been recovered.
 
@@ -530,8 +530,8 @@ theorem haltingApproximation_no_computable_modulus :
     $2e+5$, and compares the two rational codes using $\LambdaRationalLess$. Thus
     $$T\ChurchNumeral{\NatPair{e}{s}}\to_\beta^*\ChurchNumeral{b(e,s)},\qquad
     b(e,s):=\begin{cases}
-    1,&\RationalValue{s}+2w_e/3<\RationalValue{p(2e+5)},\\
-    0,&\text{otherwise}.
+    1,&\CaseIf{\RationalValue{s}+2w_e/3<\RationalValue{p(2e+5)}},\\
+    0,&\CaseOtherwise.
     \end{cases}$$
     All the operations are total on natural inputs.
 

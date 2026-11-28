@@ -110,6 +110,8 @@ import {
   pdfPathForMode,
   setOnPdfLoadFailed,
   renderPdfPage,
+  loadFastPreviewPdf,
+  isShowingFastPreview,
 } from "./pdf.js";
 import {
   initParallelPdf,
@@ -2840,6 +2842,23 @@ const buildingProjects = new Set<string>();
 const pendingBuildArtifacts = new Map<string, Set<string>>();
 
 function onBuildStatus(status: BuildStatus): void {
+  if (status.state === "fast-preview") {
+    if (status.dir !== project.dir || typeof status.pdf !== "string" || typeof status.chapter !== "string") return;
+    const selected = state.pdf.path ?? "";
+    if (!isPreviewPath(selected) && repoPath(selected) !== project.pdf) return;
+    const viewedChapter = previewChapterOf(selected);
+    if (viewedChapter && viewedChapter !== status.chapter) return;
+    const ms = Math.round(status.elapsedMs ?? 0);
+    const statusMessage = status.sectionTitle
+      ? t("Live section preview · {0} ({1} ms) — syncing full PDF…", status.sectionTitle, ms)
+      : t("Live section preview ({0} ms) — syncing full PDF…", ms);
+    void loadFastPreviewPdf(lightPdfPath(repoUrl(status.pdf)), {
+      sectionKey: `${status.chapter}:${status.sectionId ?? ""}`,
+      sectionId: status.sectionId ?? null,
+      statusMessage,
+    });
+    return;
+  }
   const wasBuilding = buildingProjects.has(status.dir);
   if (status.state === "building") buildingProjects.add(status.dir);
   else buildingProjects.delete(status.dir);
@@ -2859,11 +2878,13 @@ function onBuildStatus(status: BuildStatus): void {
   const selected = state.pdf.path ?? "";
   if (isPreviewPath(selected) || repoPath(selected) === project.pdf) {
     if (status.state === "building") {
-      if (!state.pdf.document) clearPdfViewer(t("Building PDF…"));
-      pdfLoadStatus(
-        els.pdfViewer,
-        state.pdf.document ? t("Building PDF… Current PDF remains available.") : t("Building PDF…"),
-      );
+      if (!isShowingFastPreview()) {
+        if (!state.pdf.document) clearPdfViewer(t("Building PDF…"));
+        pdfLoadStatus(
+          els.pdfViewer,
+          state.pdf.document ? t("Building PDF… Current PDF remains available.") : t("Building PDF…"),
+        );
+      }
     } else if (status.state === "failed") {
       if (!state.pdf.document) clearPdfViewer(t("PDF build failed — see build log."));
       pdfLoadStatus(els.pdfViewer, t("PDF build failed — see build log."));
@@ -3013,6 +3034,7 @@ function refreshDefinitions(): void {
         if (token !== definitionRefreshToken) return;
         project.definitionRegistry = next.definitionRegistry;
         project.chapterTitles = next.chapterTitles;
+        project.partTitles = next.partTitles;
         state.katexMacros = next.katexMacros ?? {};
         project.fixedMath = next.fixedMath ?? {};
         for (const info of markerInfoCache.values()) delete info.titleHtml;
@@ -3046,6 +3068,7 @@ function applyWatchedChange(path: string): void {
   // reliably-delivered PDF/map events thus act as a backstop for the asset event.
   scheduleReload();
   if (VIEWER_ASSET.test(changed)) return;
+  if (/-preview-_fast(?:-dark)?\.pdf$/.test(changed)) return;
   // TeX writes PDFs and maps repeatedly during a build. Do not expose those
   // intermediate files; a done event loads the completed pair in the background.
   const owner = [...buildingProjects].find(

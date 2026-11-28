@@ -166,7 +166,7 @@ theorem measured_closed_support {K : Set (ℕ → Bool)} (hK : ComputablyMeasure
     $$\mu(C\cap\cyl{\restrict{y}{k}})>0\qquad(k\in\NN).$$
     Every computable point fails Schnorr randomness, hence also Martin-Löf randomness.
     By universality, $y\in V_e$. The cylinder-search lemma computes a binary word $w$ with
-    $y\in\cyl{w}\IncludedIn V_e$. Since $w=\restrict{y}{|w|}$, the set
+    $y\in\cyl{w}\IncludedIn V_e$. Since $w=\restrict{y}{\Length{w}}$, the set
     $$L:=C\cap\cyl{w}$$
     has positive measure. It is effectively closed with computable measure by the cylinder-complement lemma.
     It is contained in $K\cap V_e$ and disjoint from $U_n$, as required.
@@ -247,13 +247,12 @@ theorem schnorr_closed_refinement {K : Set (ℕ → Bool)} (hK : ComputablyMeasu
   source: polish-space-book/algorithmic-randomness.md
   target: prose
   excerpt: |
-    \termdefine{Schnorr randomness} tightens the measure side of the test [@Schnorr1971]. A \termdefine{Schnorr test} is a
-    Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which the real number $\mu(U_n)$ is computable uniformly in $n$. Every
-    Martin-Löf random
-    point is Schnorr random. The converse fails already for fair-coin measure on Cantor space. The distinction
-    matters because Schnorr randomness treats the measure of
-    the test itself as part of the effective data, matching the computable-analysis principle that negative information
-    should be supplied with a usable modulus rather than only an existence proof.
+    A \termdefine{Schnorr test} [@Schnorr1971] is a Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which
+    the measures $\mu(U_n)$ are computable uniformly in the row number $n$. A point $x$ is
+    \termdefineas{Schnorr randomness}{Schnorr random} if $x\notin\bigcap_n U_n$ for every Schnorr test.
+    Every Martin-Löf random point is therefore Schnorr random. The converse fails already for fair-coin measure on
+    Cantor space. The additional data required of a Schnorr test concern the measures of the individual open sets.
+    The intersection already has measure zero for every Martin-Löf test.
 -/
 theorem exists_schnorrRandom_not_mlRandom :
     ∃ x : ℕ → Bool, SchnorrRandom x ∧ ¬ MLRandom x := by

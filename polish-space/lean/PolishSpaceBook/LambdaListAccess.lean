@@ -48,12 +48,12 @@ theorem listLengthHandler_closed : listLengthHandler.Closed := by
     returning zero. Define
     $$\begin{aligned}
     H_0&:=\lambdaab{a}{\LambdaSucc},\\
-    \LambdaListLength&:=\LambdaListRecursor\,H_0\,\ChurchNumeral{0},\\
+    \LambdaListLength&:=\LambdaListFold{\ChurchNumeral{0}}{H_0},\\
     \LambdaListDrop&:=\lambdaab{e}{\lambdaab{n}{n\,\LambdaListField{2}\,e}},\\
     \LambdaListGet&:=\lambdaab{z}{\LambdaListField{1}\bigl(
      \LambdaListDrop\,(\LambdaNumericProjection{1}z)\,(\LambdaNumericProjection{2}z)\bigr)}.
     \end{aligned}$$
-    These formulas use the list coding and recursor of §{sec:lambda-finite-lists}. The zero extension specifies the behavior
+    These formulas use the list coding and fold of §{sec:lambda-finite-lists}. The zero extension specifies the behavior
     at the boundary explicitly; no rule for natural-number subtraction is needed here.
 -/
 def listLengthTerm := listFold (numeral 0) listLengthHandler
@@ -94,12 +94,12 @@ theorem listLength_computes : NumericalComputes listLengthTerm (fun e => (NatLis
     returning zero. Define
     $$\begin{aligned}
     H_0&:=\lambdaab{a}{\LambdaSucc},\\
-    \LambdaListLength&:=\LambdaListRecursor\,H_0\,\ChurchNumeral{0},\\
+    \LambdaListLength&:=\LambdaListFold{\ChurchNumeral{0}}{H_0},\\
     \LambdaListDrop&:=\lambdaab{e}{\lambdaab{n}{n\,\LambdaListField{2}\,e}},\\
     \LambdaListGet&:=\lambdaab{z}{\LambdaListField{1}\bigl(
      \LambdaListDrop\,(\LambdaNumericProjection{1}z)\,(\LambdaNumericProjection{2}z)\bigr)}.
     \end{aligned}$$
-    These formulas use the list coding and recursor of §{sec:lambda-finite-lists}. The zero extension specifies the behavior
+    These formulas use the list coding and fold of §{sec:lambda-finite-lists}. The zero extension specifies the behavior
     at the boundary explicitly; no rule for natural-number subtraction is needed here.
 -/
 def listDropTerm := lam 40 (lam 41 (app (app (var 41) (listFieldTerm false)) (var 40)))
@@ -152,12 +152,12 @@ theorem listDropTerm_apply (e n : ℕ) : Relation.ReflTransGen Beta
     returning zero. Define
     $$\begin{aligned}
     H_0&:=\lambdaab{a}{\LambdaSucc},\\
-    \LambdaListLength&:=\LambdaListRecursor\,H_0\,\ChurchNumeral{0},\\
+    \LambdaListLength&:=\LambdaListFold{\ChurchNumeral{0}}{H_0},\\
     \LambdaListDrop&:=\lambdaab{e}{\lambdaab{n}{n\,\LambdaListField{2}\,e}},\\
     \LambdaListGet&:=\lambdaab{z}{\LambdaListField{1}\bigl(
      \LambdaListDrop\,(\LambdaNumericProjection{1}z)\,(\LambdaNumericProjection{2}z)\bigr)}.
     \end{aligned}$$
-    These formulas use the list coding and recursor of §{sec:lambda-finite-lists}. The zero extension specifies the behavior
+    These formulas use the list coding and fold of §{sec:lambda-finite-lists}. The zero extension specifies the behavior
     at the boundary explicitly; no rule for natural-number subtraction is needed here.
 -/
 def listGetTerm := numericalCompose (listFieldTerm true) (uncurryNumerical listDropTerm)
@@ -173,7 +173,8 @@ def listGetTerm := numericalCompose (listFieldTerm true) (uncurryNumerical listD
   target: prose
   excerpt: |
     Every natural number decodes to a finite list. The empty-list code is zero, and list access returns entry $j$ when
-    $j<|s|$, and zero otherwise. List recursion may return a numeral, a pair, or a function. Indexed recursion retains its
+    $j<\Length{s}$, and zero otherwise. List recursion may return a numeral, a pair, or a function. Indexed recursion
+    retains its
     parameters in both the initial value and the update; only the updates actually visited must terminate.
 -/
 theorem listGet_computes : NumericalComputes listGetTerm

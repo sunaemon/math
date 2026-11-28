@@ -20,14 +20,15 @@ variable {X : Type u} {Y : Type v}
   target: prose
   excerpt: |
     *   \termdefine{continuously realizable} if some continuous $F$ realizes it;
-    *   \termdefine{computably realizable} if some \termuse{Type-Two lambda realizer} computes such an $F$.
+    *   \termdefine{computably realizable} if some \termuseas{Type-Two lambda realizer}{Type-2 lambda realizer}
+        computes such an $F$.
 -/
 /-@ booklink:
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
     A function $f:X\to Y$ between \termuseas{computable Polish space}{computable Polish spaces} is
-    computable iff there is a Type-Two lambda realizer which transforms every fast Cauchy name of $x$ into a fast Cauchy
+    computable iff there is a Type-2 lambda realizer which transforms every fast Cauchy name of $x$ into a fast Cauchy
     name of $f(x)$.
 -/
 /-@ booklink:
@@ -58,7 +59,7 @@ variable {X : Type u} {Y : Type v}
     $f:X\to Y$ when its domain contains $\DomainOf{\delta_X}$, its values there belong to $\DomainOf{\delta_Y}$, and
     $$\delta_Y(F(p))=f(\delta_X(p))\qquad(p\in\DomainOf{\delta_X}).$$
     The function $f$ is \termdefineas{computable function between represented spaces}{computable} if such an $F$ has a
-    Type-Two lambda realizer. Thus $F$ is the map between names, and the closed lambda term is the program computing it. One
+    Type-2 lambda realizer. Thus $F$ is the map between names, and the closed lambda term is the program computing it. One
     program must work for every name of every input point.
 -/
 /-@ booklink:

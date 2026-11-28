@@ -92,13 +92,13 @@ instance (n : ℕ) : Nonempty (Discard (𝕜 := 𝕜) (H := H) n) :=
   target: prose
   excerpt: |
     \begin{mathmeta}
-      \define{OrthogonalComplement,MinMaxValue}
+      \define{InnerProduct,OrthogonalComplement,MinMaxValue}
     \end{mathmeta}
     Work with this norm topology. Write $\OrthogonalComplement{F}$ for the orthogonal complement of a subspace $F$.
     The nonnegative min--max values are
     $$\MinMaxValue{A}{n}:=
-    \inf_{\dim F\le n}\ \sup_{\substack{x\in\OrthogonalComplement{F}\\\|x\|\le1}}
-    \operatorname{Re}\langle x,Ax\rangle,$$
+    \inf_{\dim F\le n}\ \sup_{\substack{x\in\OrthogonalComplement{F}\\\Norm{x}\le1}}
+    \operatorname{Re}\InnerProduct{x}{Ax},$$
     where $F$ ranges over finite-dimensional subspaces of $H$.
 -/
 def minMax (A : H →L[𝕜] H) (n : ℕ) : ℝ :=
@@ -177,8 +177,8 @@ theorem minMax_le_add_norm (A B : H →L[𝕜] H) (n : ℕ) :
   target: prose
   excerpt: |
     For unit-ball vectors, the quadratic forms of $A$ and $B$ differ by at most
-    $\|A-B\|$. Taking suprema and infima preserves this bound, so
-    $$|\MinMaxValue{A}{n}-\MinMaxValue{B}{n}|\le\|A-B\|.$$
+    $\Norm{A-B}$. Taking suprema and infima preserves this bound, so
+    $$\Abs{\MinMaxValue{A}{n}-\MinMaxValue{B}{n}}\le\Norm{A-B}.$$
 -/
 theorem minMax_lipschitz (n : ℕ) :
     LipschitzWith 1 (fun A : H →L[𝕜] H => minMax A n) := by

@@ -103,8 +103,8 @@ lemma eval_numericalLabelPredicate (c : BorelExpression) (p : ZFSet.{u}) :
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    Separate from $\omega\times\omega$ the pairs $\langle n,a\rangle$ satisfying
-    $$\exists s\in F\;\bigl(\langle n,s\rangle\in D\land\langle s,a\rangle\in\ell\bigr).$$
+    Separate from $\omega\times\omega$ the pairs $\Pair{n}{a}$ satisfying
+    $$\exists s\in F\;\bigl(\Pair{n}{s}\in D\land\Pair{s}{a}\in\ell\bigr).$$
 -/
 theorem numericalLabelGraph_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)

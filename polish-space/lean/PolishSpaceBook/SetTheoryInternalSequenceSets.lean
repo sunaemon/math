@@ -49,7 +49,7 @@ lemma sequenceUnion_mem {M : ZFSet.{u}} (hM : M.IsTransitive) (hunion : M ⊨ un
   excerpt: |
     For a sequence $A=\Sequence{A_n}{n\in\omega}$, put
     $$\begin{gathered}
-    G_A=\{\langle n,A_n\rangle:n\in\omega\},\qquad
+    G_A=\{\Pair{n}{A_n}:n\in\omega\},\qquad
     P_n(A)=\bigcup_{i<n}A_i,\\
     B_n=\SetDifference{A_n}{A_{n+1}},\qquad I=\bigcap_n A_n.
     \end{gathered}$$
@@ -127,7 +127,7 @@ lemma eval_partialUnionValuePredicate (A : ℕ → ZFSet.{u}) (n : ℕ) (U : ZFS
     The range $\GraphRange{G_A}$ and its union belong to $M$ by the graph-range construction and Union.
     Membership in $P_n(A)$ is expressed by
     $$\exists i\in n\;\exists C\in\GraphRange{G_A}\;
-      (\langle i,C\rangle\in G_A\land x\in C).$$
+      (\Pair{i}{C}\in G_A\land x\in C).$$
     Use the union as the ambient set for Separation. For $B_n$, retrieve $A_n$ and $A_{n+1}$ from $G_A$
     and separate the points of the former that do not belong to the latter. The successor relation and
     these graph lookups have the bounded descriptions already established above. The common interpretation
@@ -175,7 +175,7 @@ lemma difference_mem_of_separation {M A B : ZFSet.{u}} (hM : M.IsTransitive)
   excerpt: |
     For a sequence $A=\Sequence{A_n}{n\in\omega}$, put
     $$\begin{gathered}
-    G_A=\{\langle n,A_n\rangle:n\in\omega\},\qquad
+    G_A=\{\Pair{n}{A_n}:n\in\omega\},\qquad
     P_n(A)=\bigcup_{i<n}A_i,\\
     B_n=\SetDifference{A_n}{A_{n+1}},\qquad I=\bigcap_n A_n.
     \end{gathered}$$

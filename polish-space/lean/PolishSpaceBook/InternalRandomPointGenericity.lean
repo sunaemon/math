@@ -93,8 +93,8 @@ include h hpos himage hM hinf hpair hunion hpower hsep hrep hchoice hca hD hR hF
   excerpt: |
     The selection theorem in §{sec:internal-borel-code-recognition} expresses the relation
     $\BorelInterpretation{c}{M}=V_j$ by one formula on the internal set of valid label graphs.
-    Internal choice gives a selector on the range of the sequence $V_j$; reading that same selector along the
-    sequence gives the entire table of chosen label graphs in $M$. The internal union constructor therefore
+    Internal choice gives a selector on the range of the sequence $V_j$. Applying this single function to
+    each term gives the entire table of chosen label graphs in $M$. The internal union constructor therefore
     produces a Borel code in $M$ for the cover.
     Its complement is internally null, so measure absoluteness makes its full external interpretation null as well.
     Thus $r$ belongs to a representative of a positive condition in $\Delta$, and $G_r$ meets $\Delta$.

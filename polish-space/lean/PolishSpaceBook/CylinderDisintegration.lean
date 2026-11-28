@@ -186,13 +186,13 @@ lemma conditional_tail_cylinder {n : ℕ} (s : Word n) (t : List Bool) :
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    To identify the tail law, take a finite binary word $t$. Directly from the definition of a cylinder,
-    $$\cyl{s}\cap\SequenceTailMap{n}^{-1}(\cyl{t})=\cyl{s\concat t}.$$
+    To identify the tail law, take a finite binary word $w$. Directly from the definition of a cylinder,
+    $$\cyl{s}\cap\SequenceTailMap{n}^{-1}(\cyl{w})=\cyl{s\concat w}.$$
     Consequently
     $$\begin{aligned}
-    \lambda_s(\SequenceTailMap{n}^{-1}(\cyl{t}))
-    &=2^n\lambda(\cyl{s\concat t})\\
-    &=2^n2^{-(n+|t|)}=2^{-|t|}=\lambda(\cyl{t}).
+    \lambda_s(\SequenceTailMap{n}^{-1}(\cyl{w}))
+    &=2^n\lambda(\cyl{s\concat w})\\
+    &=2^n2^{-(n+\Length{w})}=2^{-\Length{w}}=\lambda(\cyl{w}).
     \end{aligned}$$
     Two cylinders with nonempty intersection are nested, so the cylinders together with $\emptyset$ form a
     $\pi$-system. They generate the

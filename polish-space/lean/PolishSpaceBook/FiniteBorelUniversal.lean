@@ -193,10 +193,10 @@ theorem diagonal_separates (σ : ℕ → List A) (hσ : Function.Surjective σ)
     \begin{proof}[Proof]
     For $n=1$, let $\sigma:\omega\to\finseq{\omega}$ enumerate the finite words and put
     $$
-    U_1:=\{(a,p):\exists k\;(a(k)\ne0\text{ and }\sigma(k)\prefixOf p)\}.
+    U_1:=\{\Pair{a}{p}:\exists k\;(a(k)\ne0\text{ and }\sigma(k)\prefixOf p)\}.
     $$
     This is a union of open rectangles, hence open. For an open set $S$, choose $a(k)=1$ when
-    $\cyl{\sigma(k)}\IncludedIn S$ and $a(k)=0$ otherwise. Since the cylinders form a basis,
+    $\cyl{\sigma(k)}\IncludedIn S$ and $a(k)=0$ otherwise. Since the cylinders form a base,
     $S=(U_1)_a$; in particular, the constant zero parameter represents the empty set.
     Fix a bijection $q:\omega\times\omega\to\omega$ and decode each parameter by
     $$a_k(j):=a(q(k,j)).$$
@@ -204,14 +204,14 @@ theorem diagonal_separates (σ : ℕ → List A) (hσ : Function.Surjective σ)
     For each $k$, the map $a\mapsto a_k$ is continuous because each output coordinate reads one input coordinate.
     Suppose $U_n$ has been constructed, and define
     $$
-    (a,p)\in U_{n+1}\quad\Longleftrightarrow\quad
-    \exists k\;(a_k,p)\notin U_n.
+    \Pair{a}{p}\in U_{n+1}\quad\Longleftrightarrow\quad
+    \exists k\;\Pair{a_k}{p}\notin U_n.
     $$
-    For each $k$, the map $(a,p)\mapsto(a_k,p)$ is continuous. Thus $U_{n+1}$ is a countable union of
+    For each $k$, the map $\Pair{a}{p}\mapsto\Pair{a_k}{p}$ is continuous. Thus $U_{n+1}$ is a countable union of
     $\bPi^0_n$ sets and belongs to $\bSigma^0_{n+1}$. Conversely, monotonicity of the hierarchy lets us write any
     $S\in\bSigma^0_{n+1}$ as $S=\bigcup_k F_k$ with every $F_k\in\bPi^0_n$, even when its original union uses
     lower levels. Choose $b_k$ so that $\SetDifference{\BaireSpace}{F_k}=(U_n)_{b_k}$, and pack these parameters into $a$.
-    Then $S=(U_{n+1})_a$. Every section has the claimed Borel complexity, since $p\mapsto(a,p)$ is continuous.
+    Then $S=(U_{n+1})_a$. Every section has the claimed Borel complexity, since $p\mapsto\Pair{a}{p}$ is continuous.
     On $\CantorSpace$, enumerate finite binary words and use the same formulas. The base parameters are binary,
     and pairing coordinates also packs countably many binary parameters into a binary parameter.
     \end{proof}
@@ -253,10 +253,10 @@ theorem exists_additive_diagonal [Countable A] [Nontrivial A] (n : ℕ) :
   excerpt: |
     \begin{proof}[Proof]
     On $\BaireSpace$, let $U_n$ be the preceding universal set and define
-    $$D_n:=\{a\in\BaireSpace:(a,a)\notin U_n\}.$$
-    The diagonal map $a\mapsto(a,a)$ is continuous, so $D_n\in\bPi^0_n$. If it were also in $\bSigma^0_n$,
+    $$D_n:=\{a\in\BaireSpace:\Pair{a}{a}\notin U_n\}.$$
+    The diagonal map $a\mapsto\Pair{a}{a}$ is continuous, so $D_n\in\bPi^0_n$. If it were also in $\bSigma^0_n$,
     universality would give $D_n=(U_n)_a$ for some $a$, whence
-    $$a\in D_n\quad\Longleftrightarrow\quad(a,a)\in U_n\quad\Longleftrightarrow\quad a\notin D_n,$$
+    $$a\in D_n\quad\Longleftrightarrow\quad\Pair{a}{a}\in U_n\quad\Longleftrightarrow\quad a\notin D_n,$$
     a contradiction. The same argument on $\CantorSpace$ gives a $\bPi^0_n$ set outside $\bSigma^0_n$ there as well.
     Taking complements gives a $\bSigma^0_n$ set outside $\bPi^0_n$ in each space.
     \end{proof}

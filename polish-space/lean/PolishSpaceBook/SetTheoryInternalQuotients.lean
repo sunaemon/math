@@ -18,8 +18,8 @@ universe u
   target: prose
   excerpt: |
     $$\begin{gathered}
-    \EquivalenceClass{E}{a}:=\{b\in D:\langle a,b\rangle\in E\},\\
-    q:=\{\langle a,\EquivalenceClass{E}{a}\rangle:a\in D\},\qquad
+    \EquivalenceClass{E}{a}:=\{b\in D:\Pair{a}{b}\in E\},\\
+    q:=\{\Pair{a}{\EquivalenceClass{E}{a}}:a\in D\},\qquad
     \SetQuotient{D}{E}:=\GraphRange{q}.
     \end{gathered}$$
 -/
@@ -34,8 +34,8 @@ lemma mem_relationClass (D R a b : ZFSet.{u}) : b ∈ relationClass D R a ↔ b 
   target: prose
   excerpt: |
     $$\begin{gathered}
-    \EquivalenceClass{E}{a}:=\{b\in D:\langle a,b\rangle\in E\},\\
-    q:=\{\langle a,\EquivalenceClass{E}{a}\rangle:a\in D\},\qquad
+    \EquivalenceClass{E}{a}:=\{b\in D:\Pair{a}{b}\in E\},\\
+    q:=\{\Pair{a}{\EquivalenceClass{E}{a}}:a\in D\},\qquad
     \SetQuotient{D}{E}:=\GraphRange{q}.
     \end{gathered}$$
 -/
@@ -47,8 +47,8 @@ def relationClassMap (D R : ZFSet.{u}) : ZFSet.{u} := functionGraph (fun a : D =
   target: prose
   excerpt: |
     $$\begin{gathered}
-    \EquivalenceClass{E}{a}:=\{b\in D:\langle a,b\rangle\in E\},\\
-    q:=\{\langle a,\EquivalenceClass{E}{a}\rangle:a\in D\},\qquad
+    \EquivalenceClass{E}{a}:=\{b\in D:\Pair{a}{b}\in E\},\\
+    q:=\{\Pair{a}{\EquivalenceClass{E}{a}}:a\in D\},\qquad
     \SetQuotient{D}{E}:=\GraphRange{q}.
     \end{gathered}$$
 -/

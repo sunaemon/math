@@ -99,11 +99,11 @@ lemma eval_flattenRowsPredicate (E : ZFSet.{u}) (f : ℕ → ZFSet.{u}) (d : ZFS
   target: prose
   excerpt: |
     The numerical pairing graph and $\GraphRange{H}$ belong to $M$. To read a row $f$ at column $i$, require
-    $$\langle i,y\rangle\in f\quad\lor\quad
-    \bigl(y=d\ \land\ \neg\exists z\in E\;(\langle i,z\rangle\in f)\bigr).$$
+    $$\Pair{i}{y}\in f\quad\lor\quad
+    \bigl(y=d\ \land\ \neg\exists z\in E\;(\Pair{i}{z}\in f)\bigr).$$
     Since $f$ is a function with finite ordinal domain, this bounded predicate specifies exactly one output.
     Given $j$, quantify $n,i$ over $\omega$ and $f$ over $\GraphRange{H}$, require
-    $j=\NatPair{n}{i}$ and $\langle n,f\rangle\in H$, and use the row predicate.
+    $j=\NatPair{n}{i}$ and $\Pair{n}{f}\in H$, and use the row predicate.
     Bounded reflection and graph collection give the entire graph of $V$ in $M$.
     Every output is either $d$ or an entry of a row, and every row entry occurs at its paired index.
     The unused column $k_0$ in row $0$ also gives $V_{\NatPair{0}{k_0}}=d$, proving the range formula.

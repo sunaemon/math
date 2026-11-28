@@ -78,7 +78,7 @@ scoped instance topologicalGroup : IsTopologicalGroup (Equiv.Perm X) where
   source: polish-space-book/polish-groups.md
   target: proof
   excerpt: |
-    For a countable discrete set $X$, the pointwise-convergence topology on $\mathrm{Sym}(X)$ has basic neighborhoods
+    For a countable discrete set $X$, the topology of pointwise convergence on $\mathrm{Sym}(X)$ has basic neighborhoods
     $$N(\sigma,F):=\{\tau\in\mathrm{Sym}(X):\forall x\in F,\ \tau(x)=\sigma(x)\},\quad F\IncludedIn X\text{ finite}.$$
 -/
 /-- Neighborhoods are exactly supersets of finite-agreement cylinders. -/
@@ -160,8 +160,8 @@ theorem isClosed_inversePairs :
   source: polish-space-book/polish-groups.md
   target: proof
   excerpt: |
-    The map $\sigma\mapsto(\sigma,\sigma^{-1})$ is a homeomorphism onto
-    $$\{(f,h)\in\seqPower{X}{X}\times\seqPower{X}{X}:
+    The map $\sigma\mapsto\Pair{\sigma}{\sigma^{-1}}$ is a homeomorphism onto
+    $$\{\Pair{f}{h}\in\seqPower{X}{X}\times\seqPower{X}{X}:
       \forall x\in X,\ f(h(x))=x\text{ and }h(f(x))=x\}.$$
     This set is closed: for each $x$, both equations are closed conditions, since evaluation is continuous when $X$
     is discrete. The countable products are Polish, so $\mathrm{Sym}(X)$ is Polish as well.

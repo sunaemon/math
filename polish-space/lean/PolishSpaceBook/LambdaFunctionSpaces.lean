@@ -25,7 +25,7 @@ variable {X : Type u} {Y : Type v} {Z : Type w}
     For represented spaces $\mathbf X$ and $\mathbf Y$, let the \termdefine{represented function space}
     $\RepresentedFunctionSpace{\mathbf X}{\mathbf Y}$ consist of all maps $f:X\to Y$ that have a continuous realizer. A
     function name has the form $a=e\concat r$: its first entry is the syntax index of a closed lambda program $P_e$, and its
-    tail is an arbitrary auxiliary name. On an input name $p$, the program uses the joined name $\langle r,p\rangle$ to
+    tail is an arbitrary auxiliary name. On an input name $p$, the program uses the joined name $\NamePair{r}{p}$ to
     compute the output coordinates.
     The program enumeration is the one used by the universal lambda interpreter in §{sec:lambda-program-specialization}.
 -/
@@ -46,7 +46,7 @@ def functionNameProgram (a : ℕ → ℕ) : AlphaTerm :=
     For represented spaces $\mathbf X$ and $\mathbf Y$, let the \termdefine{represented function space}
     $\RepresentedFunctionSpace{\mathbf X}{\mathbf Y}$ consist of all maps $f:X\to Y$ that have a continuous realizer. A
     function name has the form $a=e\concat r$: its first entry is the syntax index of a closed lambda program $P_e$, and its
-    tail is an arbitrary auxiliary name. On an input name $p$, the program uses the joined name $\langle r,p\rangle$ to
+    tail is an arbitrary auxiliary name. On an input name $p$, the program uses the joined name $\NamePair{r}{p}$ to
     compute the output coordinates.
     The program enumeration is the one used by the universal lambda interpreter in §{sec:lambda-program-specialization}.
 -/
@@ -85,7 +85,10 @@ theorem FunctionNameRealizes.unique {δX : Representation X} {δY : Representati
   source: polish-space-book/computable-polish-spaces-tte.md
   target: proof
   excerpt: |
-    Conversely, choose a continuous realizer of any member of the function space. The oracle-coding theorem supplies an auxiliary oracle and a finite program which computes this realizer on all valid input names. Prefix the program index to that oracle. This is a valid function name with the required value, proving surjectivity without restricting the function space to computable maps.
+    Conversely, choose a continuous realizer of any member of the function space. The oracle-coding theorem supplies an
+    auxiliary oracle and a program which computes this realizer on all valid input names. Prefix the program index to
+    that oracle. This is a valid function name with the required value, proving surjectivity without restricting the
+    function space to computable maps.
 -/
 theorem HasContinuousRealizer.exists_functionName {δX : Representation X}
     {δY : Representation Y} {f : X → Y} (h : HasContinuousRealizer δX δY f) :
@@ -127,7 +130,7 @@ theorem functionNameValue_eq (δX : Representation X) (δY : Representation Y)
     For represented spaces $\mathbf X$ and $\mathbf Y$, let the \termdefine{represented function space}
     $\RepresentedFunctionSpace{\mathbf X}{\mathbf Y}$ consist of all maps $f:X\to Y$ that have a continuous realizer. A
     function name has the form $a=e\concat r$: its first entry is the syntax index of a closed lambda program $P_e$, and its
-    tail is an arbitrary auxiliary name. On an input name $p$, the program uses the joined name $\langle r,p\rangle$ to
+    tail is an arbitrary auxiliary name. On an input name $p$, the program uses the joined name $\NamePair{r}{p}$ to
     compute the output coordinates.
     The program enumeration is the one used by the universal lambda interpreter in §{sec:lambda-program-specialization}.
 -/
@@ -227,15 +230,15 @@ theorem evaluationProgram_start (n : ℕ) :
     L:=\LambdaProjectOutput{1}{I},\qquad R:=\LambdaProjectOutput{2}{I},\\
     T&:=\LambdaPairOutputs{C_{\LambdaNameTail,L}}{R}.
     \end{aligned}$$
-    For $w=\langle a,p\rangle$, the program $T$ produces $\langle\NameTail{a},p\rangle$. Define the fixed evaluator by
+    For $w=\NamePair{a}{p}$, the program $T$ produces $\NamePair{\NameTail{a}}{p}$. Define the fixed evaluator by
     $$E:=\lambdaab{o}{\lambdaab{n}{
     \LambdaUniformInterpreter\,(To)\,
     \bigl(\LambdaNumericPair\,(Lo\ChurchNumeral{0})\,n\bigr)}}.$$
     All component terms are closed, so $E$ is closed. Two beta steps expose its body. The term $Lo\ChurchNumeral{0}$ returns
     $a(0)=e$, and numerical pairing supplies the input $\ChurchNumeral{\NatPair{e}{n}}$ to the universal interpreter. Each
     digit requested from $To$ is computed by the tail, projection and pairing routines. The input-substitution lemma
-    therefore carries any output of $P_e$ with name $\langle\NameTail{a},p\rangle$ into an output of $E$ with name $w$. This
-    is the same finite lambda term for every function name, argument name, and coordinate; it need not construct either
+    therefore carries any output of $P_e$ with name $\NamePair{\NameTail{a}}{p}$ into an output of $E$ with name $w$. This
+    is the same lambda term for every function name, argument name, and coordinate; it need not construct either
     infinite component in advance.
 -/
 theorem evaluationProgram_runs {w : ℕ → ℕ} {n m : ℕ}
@@ -348,7 +351,7 @@ def curryMap {δZ : Representation Z} {δX : Representation X}
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    Let a finite program with index $e$ realize $g$. Given a name $p$ of $z$, output $e\concat p$. On an argument name, this
+    Let a program with index $e$ realize $g$. Given a name $p$ of $z$, output $e\concat p$. On an argument name, this
     function name runs the original program with the paired names as its oracle, so it realizes the section at $z$. The
     section realizer is continuous by finite use with $p$ fixed as its auxiliary oracle. Different names of $z$ give the
     same represented section because the original program realizes $g$.
@@ -380,7 +383,12 @@ theorem computable_curry {δZ : Representation Z} {δX : Representation X}
   excerpt: |
     Conversely, let $Q$ realize a map into the function space. With $L,R,E$ as in the evaluation proof, form
     $$C_{E,\LambdaPairOutputs{C_{Q,L}}{R}}.$$
-    On a paired input name, $C_{Q,L}$ computes the function name from the first component, and $R$ reads the second component. Pair their outputs and apply the fixed evaluator. Input substitution produces each requested intermediate digit when needed. This is an explicit finite lambda term, and inserting the supplied closed term $Q$ into this fixed expression is primitive recursive on syntax codes. Evaluation after currying returns the original map on every pair of points. In the other direction, every resulting section agrees pointwise with the original function-space value, so extensionality gives equality of the curried maps.
+    On a paired input name, $C_{Q,L}$ computes the function name from the first component, and $R$ reads the second
+    component. Pair their outputs and apply the fixed evaluator. Input substitution produces each requested intermediate
+    digit when needed. This is an explicit lambda term, and inserting the supplied closed term $Q$ into this fixed
+    expression is primitive recursive on syntax codes. Evaluation after currying returns the original map on every pair of
+    points. In the other direction, every resulting section agrees pointwise with the original function-space value, so
+    extensionality gives equality of the curried maps.
 -/
 theorem computable_uncurry {δZ : Representation Z} {δX : Representation X}
     {δY : Representation Y} {h : Z → ContinuouslyRealizableMap δX δY}
@@ -437,7 +445,7 @@ theorem beta_steps_of_closed {p : ℕ → ℕ} {M N : AlphaTerm}
   target: proof
   excerpt: |
     Here a name $a$ is computable when one closed lambda term $A$ satisfies
-    $A\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{a(n)}$ for every $n$. Equivalently, one closed Type-Two program produces
+    $A\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{a(n)}$ for every $n$. Equivalently, one closed Type-2 program produces
     $a$ independently of the supplied input name. In one direction, use $\lambdaab{o}{A}$. In the other direction, supply
     the constant-zero name by the closed term $\lambdaab{k}{\ChurchNumeral{0}}$. Input substitution preserves every required
     output, and the resulting computation starts from a closed term. No query step is possible from a closed term, and
@@ -450,7 +458,7 @@ theorem beta_steps_of_closed {p : ℕ → ℕ} {M N : AlphaTerm}
     Computability strictly refines continuity, but the
     refinement has two parts. A realizer must eventually find enough input to determine the $n$-th output coordinate, and it
     must also compute the value of that coordinate. A continuous function with a computable modulus need not be computable:
-    the constant map $p\mapsto c$ has the trivial modulus for every $c\in\BaireSpace$, but it is computable only when the
+    the constant map $p\mapsto c$ has modulus $k=0$ for every $c\in\BaireSpace$, but it is computable only when the
     point $c$ is \termforwardas{computable point}{computable}.
 -/
 theorem computableName_iff_constant (a : ℕ → ℕ) :
@@ -489,9 +497,14 @@ theorem computableName_iff_constant (a : ℕ → ℕ) :
   source: polish-space-book/computable-polish-spaces-tte.md
   target: proof
   excerpt: |
-    If the function name $a$ is computable, let $B$ be a closed program producing it independently of its input. Put $I:=\lambdaab{o}{o}$ and
+    If the function name $a$ is computable, let $B$ be a closed program producing it independently of its input. Put
+    $I:=\lambdaab{o}{o}$ and
     $$S:=\LambdaPairOutputs{C_{\LambdaNameTail,B}}{I}.$$
-    On input $p$, this program produces $\langle\NameTail{a},p\rangle$. Hence $C_{P_{a(0)},S}$ realizes the named function, by input substitution. Conversely, let $P$ be a computable realizer and put $R:=\LambdaProjectOutput{2}{I}$. The closed program $C_{P,R}$ ignores the auxiliary component of a joined name and runs $P$ on its input component. Choose its syntax index $e$. Then $e\concat r_0$, where $r_0(n)=0$ for every $n$, is a computable function name for the original map: prefix the fixed index to the constant-zero name.
+    On input $p$, this program produces $\NamePair{\NameTail{a}}{p}$. Hence $C_{P_{a(0)},S}$ realizes the named function,
+    by input substitution. Conversely, let $P$ be a computable realizer and put $R:=\LambdaProjectOutput{2}{I}$. The closed
+    program $C_{P,R}$ ignores the auxiliary component of a joined name and runs $P$ on its input component. Choose its
+    syntax index $e$. Then $e\concat r_0$, where $r_0(n)=0$ for every $n$, is a computable function name for the original
+    map: prefix the fixed index to the constant-zero name.
 -/
 theorem FunctionNameRealizes.computable {δX : Representation X} {δY : Representation Y}
     {a : ℕ → ℕ} {f : X → Y} (hf : FunctionNameRealizes δX δY a f)

@@ -21,7 +21,7 @@ export async function waitForHttp(url: string, timeoutMs = 25000, signal?: Abort
     } catch {
       // not listening yet
     }
-    await sleep(200);
+    await sleep(15);
   }
   throw new Error(`timed out waiting for ${url}`);
 }

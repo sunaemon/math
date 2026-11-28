@@ -152,7 +152,7 @@ theorem inputCandidateBody_subst (O M N E W : AlphaTerm) (x : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Combine this comparison with the closed certificate checker. Using numerical codes throughout, put
+    Combine this comparison with the closed certificate checker. Using natural-number codes throughout, put
     $$\begin{aligned}
     D(o,e,d,t,c)&:=\LambdaZeroTest\,(\LambdaAnswerAgreementCheck\,o\,t)
      \,\ChurchNumeral{0}\\
@@ -161,7 +161,7 @@ theorem inputCandidateBody_subst (O M N E W : AlphaTerm) (x : ℕ) :
      D(o,e,d,\LambdaNumericProjection{1}\,b,\LambdaNumericProjection{2}\,b)}}}}.
     \end{aligned}$$
     Expand $D$ in the last line. For a candidate code $b$, this program returns one exactly when its decoded table agrees
-    with $p$ and its decoded certificate passes the finite-table check for the decoded endpoints $e,d$; otherwise it returns
+    with $p$ and its decoded certificate passes the answer-table check for the decoded endpoints $e,d$; otherwise it returns
     zero. Indeed, the projections extract the two codes, the preceding proposition checks agreement, and
     §{sec:lambda-input-certificate-programs} supplies the certificate result. Zero testing forms their conjunction.
 -/
@@ -361,7 +361,11 @@ theorem answerAgreementHandlerTerm_apply (p : ℕ → ℕ) (c r : ℕ) :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    At a nonempty entry, the projections return its address and proposed answer. One input-query step returns the actual answer, and equality testing decides whether the two numbers coincide. Apply the list-recursion lemma with $V_l$ equal to one or zero according as every decoded pair in $l$ agrees with $p$ or not. The empty case is one, and the handler has exactly the required conjunction behavior. The numerical coding inverses give the arbitrary-code assertion. Confluence with input queries excludes reduction to one when the computed answer is zero.
+    At a nonempty entry, the projections return its address and proposed answer. One input-query step returns the actual
+    answer, and equality testing decides whether the two numbers coincide. Apply the list-recursion lemma with $V_l$ equal
+    to one or zero according as every decoded pair in $l$ agrees with $p$ or not. The empty case is one, and the handler has
+    exactly the required conjunction behavior. The inverse laws extend the result to arbitrary codes. Confluence
+    with input queries excludes reduction to one when the computed answer is zero.
     \end{proof}
 -/
 theorem answerAgreementTerm_apply (p : ℕ → ℕ) (t : ℕ) :
@@ -422,7 +426,7 @@ theorem answerAgreementTerm_accepts_iff (p : ℕ → ℕ) (t : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Combine this comparison with the closed certificate checker. Using numerical codes throughout, put
+    Combine this comparison with the closed certificate checker. Using natural-number codes throughout, put
     $$\begin{aligned}
     D(o,e,d,t,c)&:=\LambdaZeroTest\,(\LambdaAnswerAgreementCheck\,o\,t)
      \,\ChurchNumeral{0}\\
@@ -431,7 +435,7 @@ theorem answerAgreementTerm_accepts_iff (p : ℕ → ℕ) (t : ℕ) :
      D(o,e,d,\LambdaNumericProjection{1}\,b,\LambdaNumericProjection{2}\,b)}}}}.
     \end{aligned}$$
     Expand $D$ in the last line. For a candidate code $b$, this program returns one exactly when its decoded table agrees
-    with $p$ and its decoded certificate passes the finite-table check for the decoded endpoints $e,d$; otherwise it returns
+    with $p$ and its decoded certificate passes the answer-table check for the decoded endpoints $e,d$; otherwise it returns
     zero. Indeed, the projections extract the two codes, the preceding proposition checks agreement, and
     §{sec:lambda-input-certificate-programs} supplies the certificate result. Zero testing forms their conjunction.
 -/
@@ -557,7 +561,9 @@ theorem boundedInputTerm_accepts_iff (p : ℕ → ℕ) (m n s : ℕ) :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The finite-stage detection theorem in §{sec:lambda-input-certificates} characterizes the left side by success of some bounded test. Apply the exact acceptance statement just proved. The existential bound concerns finite certificate codes; it imposes no predetermined bound on the length of a reduction.
+    The finite-stage detection theorem in §{sec:lambda-input-certificates} characterizes the left side by success of some
+    bounded test. Apply the exact acceptance statement just proved. The existential bound concerns certificate codes;
+    it imposes no predetermined bound on the length of a reduction.
     \end{proof}
 -/
 theorem oracle_steps_iff_bounded_program (p : ℕ → ℕ) (M N : Term) :

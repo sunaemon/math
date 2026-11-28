@@ -118,16 +118,18 @@ theorem card_namedFormula_le (κ : Cardinal.{max u v}) (hκ : ℵ₀ ≤ κ) (hL
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    At a stage with $|L_n|\le\kappa$, there are at most $\kappa$ formulas with named variables, by the same finite-syntax
-    count. Passing to $\alpha$-classes cannot increase this number.
+    At a stage with $\Card{L_n}\le\kappa$, there are at most $\kappa$ formulas with named variables, by the same
+    count of finite strings of symbols. Passing to $\alpha$-classes cannot increase this number.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Taking $\kappa=\max(|L|,|X|,\alephNull)$ gives the general downward bound. For a consistent $L$-theory,
-    $\kappa=\max(|L|,\alephNull)$ already suffices. A separate factor for $|T|$ is unnecessary: a theory is a set of
+    Taking $\kappa=\max(\Card{L},\Card{X},\alephNull)$ gives the general downward Löwenheim–Skolem theorem:
+    this cardinal bounds the size of the elementary substructure from above. For a consistent $L$-theory,
+    $\kappa=\max(\Card{L},\alephNull)$ already suffices. A separate factor for $\Card{T}$ is unnecessary: a theory is a set
+    of
     sentences, and the total number of $L$-sentences is at most this same bound.
 -/
 theorem card_alphaFormula_le (κ : Cardinal.{max u v}) (hκ : ℵ₀ ≤ κ) (hL : L.card ≤ κ) :

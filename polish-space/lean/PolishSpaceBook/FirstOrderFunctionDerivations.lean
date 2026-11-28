@@ -73,12 +73,13 @@ theorem not_free_eliminateTheory {T : Set (AlphaFormula L)} (hT : T ⊆ Sentence
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Induct on the given natural-deduction derivation. Translate each finite context pointwise and add the old
+    Induct on the given natural-deduction derivation. Translate each context pointwise and add the old
     sentence theory. If translated subderivations use different finite subsets of that theory, take their union.
-    Adding an assumption commutes with translation of contexts, so assumption discharge is preserved by the
-    deduction lemma. A free variable of the translated context already occurred in the original context.
+    Adding an assumption commutes with translation of contexts. Thus each rule that discharges an assumption can
+    discharge its translation in the corresponding premise. A free variable of the translated context already occurred
+    in the original context.
     The added sentence assumptions have no free variables.
-    
+
     The connective rules, falsity elimination, and excluded middle retain their constructors. Universal introduction
     therefore retains its eigenvariable condition. For existential elimination, the original eigenvariable remains
     absent from the translated context, conclusion, and existential premise. The temporary body assumption is the
@@ -139,6 +140,18 @@ theorem eliminate_derivation {T : Set (AlphaFormula L)} (hT : T ⊆ Sentences L)
     All rules have now been translated. For an arbitrary theory of expanded-language assumptions, choose the finite
     support of its proof, apply the result just established, and include the translated support in the translated
     theory. No additional assumption on the free variables of the original hypotheses is needed.
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: prose
+  excerpt: |
+    There are two questions about a proof that uses a defined function. How can we translate its individual
+    inferences? Given proofs of unique existence, §{sec:definition-function-proofs} transforms the finite derivation
+    rule by rule without appealing to choice. The result still has translated assumptions, and even an old term
+    such as $f(x)$ acquires a graph witness. To recover the original sequent directly we would have to discharge
+    the translated defining axioms and prove the old formulas equivalent to their translations over $T$.
+    If we ask only whether an old sentence has a proof in $T$, §{sec:definition-conservativity} gives a shorter
+    argument by model expansion and classical completeness. Our proof of completeness uses Zorn's lemma.
 -/
 theorem eliminate_proof {T : Set (AlphaFormula L)} (hT : T ⊆ Sentences L)
     (hu : ∀ n (f : ι n), ProvesFrom T (D.uniqueExistence f))

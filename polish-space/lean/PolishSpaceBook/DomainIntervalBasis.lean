@@ -61,9 +61,9 @@ theorem rationalEnlargements_directed (J : NonemptyInterval ℝ) :
   target: prose
   excerpt: |
     \begin{proof}
-    Fix $J=[c,d]$ and consider its rational enlargements
+    Fix $J=\ClosedInterval{c}{d}$ and consider its rational enlargements
     $$
-    R_J:=\{[u,v]:u,v\in\QQ,\ u<c,\ d<v\}.
+    R_J:=\{\ClosedInterval{u}{v}:u,v\in\QQ,\ u<c,\ d<v\}.
     $$
     This family is nonempty by density of $\QQ$ in $\R$. It is directed under reverse inclusion: the intersection of two
     members has rational endpoints and still contains $J$ in its interior. Its intersection is exactly $J$.
@@ -132,12 +132,13 @@ theorem rationalApproximationFamily_isLUB (J : NonemptyInterval ℝ) :
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    If $[a,b]\ll J$, applying the definition to $R_J$ gives $[u,v]\in R_J$ with
-    $[a,b]\sqsubseteq[u,v]$. Therefore $a\le u<c$ and $d<v\le b$, proving the strict inequalities.
+    If $\ClosedInterval{a}{b}\ll J$, applying the definition to $R_J$ gives $\ClosedInterval{u}{v}\in R_J$ with
+    $\ClosedInterval{a}{b}\sqsubseteq\ClosedInterval{u}{v}$. Therefore $a\le u<c$ and $d<v\le b$, proving the strict
+    inequalities.
     Conversely, suppose $a<c$ and $d<b$, and let $S$ be directed with $J\sqsubseteq\DirectedSup S$.
-    The intersection of the interval members of $S$ is contained in $J$, hence in $(a,b)$.
-    The compactness argument in the preceding proof gives some interval member $K\IncludedIn(a,b)$.
-    Then $[a,b]\sqsubseteq K$, as required.
+    The intersection of the interval members of $S$ is contained in $J$, hence in $\OpenInterval{a}{b}$.
+    The compactness argument in the preceding proof gives some interval member $K\IncludedIn\OpenInterval{a}{b}$.
+    Then $\ClosedInterval{a}{b}\sqsubseteq K$, as required.
 -/
 theorem interval_wayBelow_iff (I J : NonemptyInterval ℝ) :
     DomainWayBelow (intervalElement I) (intervalElement J) ↔ I.fst < J.fst ∧ J.snd < I.snd := by
@@ -252,12 +253,13 @@ theorem interval_domain_continuous (I : IntervalInformation) :
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    If $I=\bot$, take $K=\bot$. Otherwise write $I=[a,b]$ and $J=[c,d]$; the bottom case for $J$ is impossible.
+    If $I=\bot$, take $K=\bot$. Otherwise write $I=\ClosedInterval{a}{b}$ and $J=\ClosedInterval{c}{d}$; the bottom case for
+    $J$ is impossible.
     Choose rational numbers $u,v$ with
     $$
     a<u<c\le d<v<b.
     $$
-    Then $K=[u,v]$ has the required properties by the strict endpoint characterization.
+    Then $K=\ClosedInterval{u}{v}$ has the required properties by the strict endpoint characterization.
 -/
 theorem interval_wayBelow_basis_interpolation {I J : IntervalInformation} (h : DomainWayBelow I J) :
     ∃ K ∈ rationalIntervalBasis, DomainWayBelow I K ∧ DomainWayBelow K J := by

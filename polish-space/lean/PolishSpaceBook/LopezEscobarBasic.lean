@@ -46,7 +46,7 @@ theorem isClopen_tupleCoset {n} (a s : Fin n → ℕ) : IsClopen (tupleCoset a s
   excerpt: |
     If both tuples are injective, this coset is nonempty: the finite bijection $a_i\mapsto s_i$ extends to a permutation
     of $\NN$. The coset is clopen because it imposes finitely many coordinate equalities. The cosets with injective
-    source and target tuples form a basis: every neighborhood of a permutation contains a finite-agreement cylinder,
+    source and target tuples form a base: every neighborhood of a permutation contains a finite-agreement cylinder,
     obtained by enumerating its finite set of specified inputs as $\bar a$ and their images as $\bar s$.
 -/
 theorem tupleCoset_nonempty {n} {a s : Fin n → ℕ}
@@ -258,7 +258,7 @@ theorem satisfies_neg_extensionFormula_iff_triangle {n m} (e : Fin n → Fin m) 
   target: proof
   excerpt: |
     For the basic clopen case, let $B$ be given by finitely many relation-bit and function-value conditions.
-    Choose a tuple $\bar t=(t_0,\ldots,t_{m-1})$ listing, without repetition, all the entries of $\bar s$ and all the
+    Choose a tuple $\bar t=\Tuple{t_0,\ldots,t_{m-1}}$ listing, without repetition, all the entries of $\bar s$ and all the
     natural numbers named in these conditions, including function outputs. Write $s_i=t_{e(i)}$ for $i<n$.
     Replacing each named value $t_j$ by $y_j$ gives a finite conjunction $\psi(\bar y)$ of atomic or negated atomic
     formulas such that

@@ -14,20 +14,27 @@ universe u
 namespace AbstractMembership
 variable {S : Type u} [membershipLanguage.Structure S]
 
-/-- Class notation denotes the predicate of a formula, not an extra object of the model. -/
+/-- Class notation denotes the predicate of a formula with set parameters, not an extra object of the model. -/
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefineas{class in set theory}{class} is a collection of sets defined by a formula, $\{x : \varphi(x)\}$. A
-    \termdefine{class function} is a definable functional relation: a formula $\Phi(x,y)$ such that, for each set $x$ in the
-    intended domain class, there is a unique set $y$ with $\Phi(x,y)$. We write $F(x)=y$ for this unique value, but this is
-    still only shorthand for the defining formula. A class that is itself an element of the universe is a
-    \termdefineas{set in ZFC}{set}; one that is not is a \termdefine{proper class}. Standard examples of proper classes:
+    In ZFC, the objects over which variables range are \termdefineas{set in ZFC}{sets}. Given an $L_\in$-formula
+    $\varphi(x,\vec y)$ and sets $\vec p$ fixed for the auxiliary free variables $\vec y$, called *set parameters*, the
+    collection $\{x : \varphi(x,\vec p)\}$ is a \termdefineas{class in set theory}{class}. Every set $a$ is a class via
+    $\{x : x \in a\}$; a class that is not represented by any set is a \termdefine{proper class}. A
+    \termdefine{class function} is a definable functional relation: a formula $\Phi(x,y,\vec p)$ with set parameters
+    $\vec p$ such that, for each set $x$ in the intended domain class, there is a unique set $y$ satisfying
+    $\Phi(x,y,\vec p)$. We write $F(x)=y$ for this unique value, which remains shorthand for the defining formula. Standard
+    examples of proper classes:
 -/
-def DefinableClass (φ : ForcingFormulas.Formula 1) : Set S :=
-  fun x => φ.Realize Empty.elim ![x]
+def DefinableClass {k : ℕ} (φ : ForcingFormulas.Formula (k + 1)) (p : Fin k → S) : Set S :=
+  fun x => φ.Realize Empty.elim (Fin.snoc p x)
+
+/-- Parameter-free definable classes form the special case `k = 0`. -/
+def ParameterFreeDefinableClass (φ : ForcingFormulas.Formula 1) : Set S :=
+  DefinableClass φ Fin.elim0
 
 /-- A class is a set precisely when an internal object has exactly its members. -/
 /-@ booklink:
@@ -35,11 +42,14 @@ def DefinableClass (φ : ForcingFormulas.Formula 1) : Set S :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefineas{class in set theory}{class} is a collection of sets defined by a formula, $\{x : \varphi(x)\}$. A
-    \termdefine{class function} is a definable functional relation: a formula $\Phi(x,y)$ such that, for each set $x$ in the
-    intended domain class, there is a unique set $y$ with $\Phi(x,y)$. We write $F(x)=y$ for this unique value, but this is
-    still only shorthand for the defining formula. A class that is itself an element of the universe is a
-    \termdefineas{set in ZFC}{set}; one that is not is a \termdefine{proper class}. Standard examples of proper classes:
+    In ZFC, the objects over which variables range are \termdefineas{set in ZFC}{sets}. Given an $L_\in$-formula
+    $\varphi(x,\vec y)$ and sets $\vec p$ fixed for the auxiliary free variables $\vec y$, called *set parameters*, the
+    collection $\{x : \varphi(x,\vec p)\}$ is a \termdefineas{class in set theory}{class}. Every set $a$ is a class via
+    $\{x : x \in a\}$; a class that is not represented by any set is a \termdefine{proper class}. A
+    \termdefine{class function} is a definable functional relation: a formula $\Phi(x,y,\vec p)$ with set parameters
+    $\vec p$ such that, for each set $x$ in the intended domain class, there is a unique set $y$ satisfying
+    $\Phi(x,y,\vec p)$. We write $F(x)=y$ for this unique value, which remains shorthand for the defining formula. Standard
+    examples of proper classes:
 -/
 def ClassIsSet (C : Set S) : Prop :=
   ∃ a : S, ∀ x : S, member x a ↔ x ∈ C
@@ -50,30 +60,105 @@ def ClassIsSet (C : Set S) : Prop :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefineas{class in set theory}{class} is a collection of sets defined by a formula, $\{x : \varphi(x)\}$. A
-    \termdefine{class function} is a definable functional relation: a formula $\Phi(x,y)$ such that, for each set $x$ in the
-    intended domain class, there is a unique set $y$ with $\Phi(x,y)$. We write $F(x)=y$ for this unique value, but this is
-    still only shorthand for the defining formula. A class that is itself an element of the universe is a
-    \termdefineas{set in ZFC}{set}; one that is not is a \termdefine{proper class}. Standard examples of proper classes:
+    In ZFC, the objects over which variables range are \termdefineas{set in ZFC}{sets}. Given an $L_\in$-formula
+    $\varphi(x,\vec y)$ and sets $\vec p$ fixed for the auxiliary free variables $\vec y$, called *set parameters*, the
+    collection $\{x : \varphi(x,\vec p)\}$ is a \termdefineas{class in set theory}{class}. Every set $a$ is a class via
+    $\{x : x \in a\}$; a class that is not represented by any set is a \termdefine{proper class}. A
+    \termdefine{class function} is a definable functional relation: a formula $\Phi(x,y,\vec p)$ with set parameters
+    $\vec p$ such that, for each set $x$ in the intended domain class, there is a unique set $y$ satisfying
+    $\Phi(x,y,\vec p)$. We write $F(x)=y$ for this unique value, which remains shorthand for the defining formula. Standard
+    examples of proper classes:
 -/
 def ClassIsProper (C : Set S) : Prop := ¬ClassIsSet C
 
-/-- A class function is a definable relation with one value at every intended input. -/
+/-- A class function is a definable relation (allowing parameters) with one value at every intended input. -/
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefineas{class in set theory}{class} is a collection of sets defined by a formula, $\{x : \varphi(x)\}$. A
-    \termdefine{class function} is a definable functional relation: a formula $\Phi(x,y)$ such that, for each set $x$ in the
-    intended domain class, there is a unique set $y$ with $\Phi(x,y)$. We write $F(x)=y$ for this unique value, but this is
-    still only shorthand for the defining formula. A class that is itself an element of the universe is a
-    \termdefineas{set in ZFC}{set}; one that is not is a \termdefine{proper class}. Standard examples of proper classes:
+    In ZFC, the objects over which variables range are \termdefineas{set in ZFC}{sets}. Given an $L_\in$-formula
+    $\varphi(x,\vec y)$ and sets $\vec p$ fixed for the auxiliary free variables $\vec y$, called *set parameters*, the
+    collection $\{x : \varphi(x,\vec p)\}$ is a \termdefineas{class in set theory}{class}. Every set $a$ is a class via
+    $\{x : x \in a\}$; a class that is not represented by any set is a \termdefine{proper class}. A
+    \termdefine{class function} is a definable functional relation: a formula $\Phi(x,y,\vec p)$ with set parameters
+    $\vec p$ such that, for each set $x$ in the intended domain class, there is a unique set $y$ satisfying
+    $\Phi(x,y,\vec p)$. We write $F(x)=y$ for this unique value, which remains shorthand for the defining formula. Standard
+    examples of proper classes:
 -/
-def IsDefinableClassFunction (domain : Set S) (φ : ForcingFormulas.Formula 2) : Prop :=
-  ∀ a : S, a ∈ domain → ∃! b : S, φ.Realize Empty.elim ![a, b]
+def IsDefinableClassFunction {k : ℕ} (domain : Set S) (φ : ForcingFormulas.Formula (k + 2)) (p : Fin k → S) : Prop :=
+  ∀ a : S, a ∈ domain → ∃! b : S, φ.Realize Empty.elim (Fin.snoc (Fin.snoc p a) b)
+
+/-- Every set is a definable class via `{x : x ∈ a}` with parameter `a`. -/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    In ZFC, the objects over which variables range are \termdefineas{set in ZFC}{sets}. Given an $L_\in$-formula
+    $\varphi(x,\vec y)$ and sets $\vec p$ fixed for the auxiliary free variables $\vec y$, called *set parameters*, the
+    collection $\{x : \varphi(x,\vec p)\}$ is a \termdefineas{class in set theory}{class}. Every set $a$ is a class via
+    $\{x : x \in a\}$; a class that is not represented by any set is a \termdefine{proper class}. A
+    \termdefine{class function} is a definable functional relation: a formula $\Phi(x,y,\vec p)$ with set parameters
+    $\vec p$ such that, for each set $x$ in the intended domain class, there is a unique set $y$ satisfying
+    $\Phi(x,y,\vec p)$. We write $F(x)=y$ for this unique value, which remains shorthand for the defining formula. Standard
+    examples of proper classes:
+-/
+theorem set_eq_definableClass (a : S) :
+    ∀ x : S, member x a ↔ x ∈ DefinableClass (memberAt (1 : Fin 2) 0) ![a] := by
+  intro x
+  exact (AbstractMembership.realize_memberAt S 1 0 Empty.elim (Fin.snoc ![a] x)).symm
 
 end AbstractMembership
+
+local instance : membershipLanguage.Structure ZFSet.{u} where
+  RelMap | .mem => fun xs => xs 0 ∈ xs 1
+
+local instance : Countable membershipLanguage.Symbols := by
+  unfold Language.Symbols
+  infer_instance
+
+local instance (n : ℕ) : Countable (ForcingFormulas.Formula n) :=
+  Function.Injective.countable (f := fun φ => (⟨n, φ⟩ : Σ n, ForcingFormulas.Formula n)) sigma_mk_injective
+
+/-- Without parameters, Cantor diagonalization produces a subset of `ω` not defined by any formula. -/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    Fix the interpretation and count in the external metatheory. Without parameters,
+    there are only countably many formulas $\varphi(x)$ while $\PowerSet{\omega}$ is
+    uncountable, so there are subsets $A \IncludedIn \omega$ that are not parameter-free classes $\{x : \varphi(x)\}$.
+-/
+theorem exists_subset_omega_not_parameterFree_definableClass :
+    ∃ A : ZFSet.{u}, A ⊆ Ordinal.omega0.toZFSet ∧
+      ¬ ∃ φ : ForcingFormulas.Formula 1,
+        ∀ x : ZFSet.{u}, x ∈ A ↔ x ∈ AbstractMembership.ParameterFreeDefinableClass φ := by
+  have _ : Nonempty (ForcingFormulas.Formula 1) := ⟨⊥⟩
+  obtain ⟨e, he⟩ := exists_surjective_nat (ForcingFormulas.Formula 1)
+  let diag : Set ℕ := {n | (n : Ordinal.{u}).toZFSet ∉ AbstractMembership.ParameterFreeDefinableClass (S := ZFSet.{u}) (e n)}
+  refine ⟨Ordinal.omega0.toZFSet.sep (fun x => ∃ n ∈ diag, (n : Ordinal.{u}).toZFSet = x),
+    fun x hx => (ZFSet.mem_sep.mp hx).1, ?_⟩
+  rintro ⟨φ, hφ⟩
+  obtain ⟨k, rfl⟩ := he φ
+  have hk_mem : (k : Ordinal.{u}).toZFSet ∈ Ordinal.omega0.toZFSet :=
+    (Ordinal.mem_toZFSet_iff (o := Ordinal.omega0) (x := (k : Ordinal.{u}).toZFSet)).mpr
+      ⟨k, Ordinal.lt_omega0.mpr ⟨k, rfl⟩, rfl⟩
+  have hiff := hφ (k : Ordinal.{u}).toZFSet
+  rw [ZFSet.mem_sep] at hiff
+  have hk_diag : k ∈ diag ↔ (k : Ordinal.{u}).toZFSet ∈ AbstractMembership.ParameterFreeDefinableClass (e k) := by
+    constructor
+    · intro hk
+      exact hiff.mp ⟨hk_mem, k, hk, rfl⟩
+    · intro hk
+      obtain ⟨_, n, hn, hnk⟩ := hiff.mpr hk
+      have hrank : (n : Ordinal.{u}) = (k : Ordinal.{u}) := by
+        have := congrArg ZFSet.rank hnk
+        simpa only [Ordinal.rank_toZFSet] using this
+      have : n = k := Nat.cast_injective hrank
+      exact this ▸ hn
+  exact not_iff_self hk_diag
 
 /-- Burali–Forti: a set consisting of exactly all ordinals would itself be an ordinal. -/
 /-@ booklink:
@@ -89,9 +174,9 @@ end AbstractMembership
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $V := \{x : x = x\}$, the universe of all sets.
-    *   $\mathrm{Ord} := \{x : \mathrm{Ord}(x)\}$, the class of ordinals.
-    *   $\mathrm{Card}$, the class of cardinals.
+    *   $V := \{x : x = x\}$, the class of all sets, called the *universe*.
+    *   $\mathrm{Ord} := \{x : (\forall y \in x\,\forall z \in y\, z \in x) \land \forall y \in x\,(\forall z \in y\,\forall w \in z\, w \in y)\}$,
+        the class of ordinals introduced in §{sec:ordinals-von-neumann}.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
@@ -134,9 +219,9 @@ theorem no_set_of_all_ordinals :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $V := \{x : x = x\}$, the universe of all sets.
-    *   $\mathrm{Ord} := \{x : \mathrm{Ord}(x)\}$, the class of ordinals.
-    *   $\mathrm{Card}$, the class of cardinals.
+    *   $V := \{x : x = x\}$, the class of all sets, called the *universe*.
+    *   $\mathrm{Ord} := \{x : (\forall y \in x\,\forall z \in y\, z \in x) \land \forall y \in x\,(\forall z \in y\,\forall w \in z\, w \in y)\}$,
+        the class of ordinals introduced in §{sec:ordinals-von-neumann}.
 -/
 theorem no_set_contains_all_cardinalOrdinals :
     ¬ ∃ v : ZFSet.{u}, ∀ c : Cardinal.{u}, c.ord.toZFSet ∈ v := by

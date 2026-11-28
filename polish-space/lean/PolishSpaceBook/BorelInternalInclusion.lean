@@ -87,7 +87,7 @@ theorem no_counterexample_branch_of_no_internal_branch (c : BorelExpression)
   excerpt: |
     Conversely, let $x$ satisfy the right-hand side. Agreement at this internal point gives $x\notin B_c$,
     so §{sec:ranked-closed-inclusions} supplies an external branch of $Q$.
-    The node set $W_Q$ belongs to $M$ by §{sec:internal-finite-tests}, and the strict-extension relation
+    The node set $W_Q$ belongs to $M$ by §{sec:internal-finite-tests}, and the proper-extension relation
     $R_{W_Q}$ belongs to $M$ by §{sec:internal-rank-certificates}. If there were no internal branch,
     the theorem in §{sec:internal-tree-branches} would exclude every external branch, a contradiction.
     Thus an internal branch exists. This argument does not require the resulting branch to project to the

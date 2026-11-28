@@ -87,7 +87,7 @@ lemma mem_inclusionTree_body (c : BorelExpression) (T : Set (List ℕ)) (z : ℕ
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    By the certificate theorem, all the tests $P_i$ with prescribed root bit $0$ hold on $(x,y)$ exactly when
+    By the certificate theorem, all the tests $P_i$ with prescribed root bit $0$ hold on $\Pair{x}{y}$ exactly when
     $y$ certifies $x\notin B_c$.
 -/
 theorem negativeCertificate_iff (c : BorelExpression) (hc : c.Valid) (x : ℕ → ℕ) :
@@ -179,7 +179,7 @@ theorem inclusionTree_has_branch_iff (c : BorelExpression) (hc : c.Valid)
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    A downward-closed tree has no branch exactly when its strict-extension relation is well-founded, by the tree-rank
+    A downward-closed tree has no branch exactly when its proper-extension relation is well-founded, by the tree-rank
     construction in §{sec:edst-boundedness}. This proves the last assertion as well.
 -/
 theorem closed_subset_iff_inclusionTree_wellFounded (c : BorelExpression) (hc : c.Valid)

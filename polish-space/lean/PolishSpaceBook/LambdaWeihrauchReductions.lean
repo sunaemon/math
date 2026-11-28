@@ -101,7 +101,7 @@ namespace LambdaWeihrauch
     \PartialFunctionMap{H}{\BaireSpace}{\BaireSpace}
     $$
     such that, for every realizer $\Gamma$ of $G$, the map
-    $$p\longmapsto H\bigl(\langle p,\Gamma(K(p))\rangle\bigr)$$
+    $$p\longmapsto H\bigl(\NamePair{p}{\Gamma(K(p))}\bigr)$$
     is a realizer of $F$. The operator $K$ preprocesses an instance of $F$ into an instance of $G$; a single call to a
     solver for $G$ supplies one solution; the pairing code lets the unary operator $H$ postprocess the original input
     together with that solution into a solution of the original problem.
@@ -127,7 +127,7 @@ def StrongReduces (F G : NameProblem) : Prop :=
     \PartialFunctionMap{H}{\BaireSpace}{\BaireSpace}
     $$
     such that, for every realizer $\Gamma$ of $G$, the map
-    $$p\longmapsto H\bigl(\langle p,\Gamma(K(p))\rangle\bigr)$$
+    $$p\longmapsto H\bigl(\NamePair{p}{\Gamma(K(p))}\bigr)$$
     is a realizer of $F$. The operator $K$ preprocesses an instance of $F$ into an instance of $G$; a single call to a
     solver for $G$ supplies one solution; the pairing code lets the unary operator $H$ postprocess the original input
     together with that solution into a solution of the original problem.
@@ -289,8 +289,8 @@ theorem closedChoice_onNames :
     has a nonzero coordinate:
     $$\LimitedOmniscienceProblem(p)=
     \begin{cases}
-    0,&\forall k\in\NN,\ p(k)=0,\\
-    1,&\exists k\in\NN,\ p(k)\ne0.
+    0,&\CaseIf{\forall k\in\NN,\ p(k)=0},\\
+    1,&\CaseIf{\exists k\in\NN,\ p(k)\ne0}.
     \end{cases}$$
 -/
 theorem lpo_onNames : lpoValues.onNames baireIdentityRepresentation naturalRepresentation = lpo := by

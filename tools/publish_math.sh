@@ -7,7 +7,7 @@ Usage: tools/publish_math.sh DEST [BOOK...]
 
 Copy a public subset of this repository to DEST, containing only the named book
 projects plus the shared build and tooling files. The default exports
-polish-space (complete English edition) and polish-space-ch1 (excerpt).
+polish-space (complete English edition).
 Every other book project and its print artifacts are omitted.
 
 Each published book keeps its symlinks into the omitted books verbatim. The files
@@ -35,7 +35,7 @@ cd "$src_root"
 dest="$1"
 shift
 if [[ $# -eq 0 ]]; then
-  set -- polish-space polish-space-ch1
+  set -- polish-space
 fi
 books=("$@")
 

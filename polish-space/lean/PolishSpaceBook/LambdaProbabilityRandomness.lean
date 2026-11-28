@@ -22,7 +22,7 @@ def UniformlyOpen (P : LambdaComputableMetricPresentation X) (U : ℕ → Set X)
   source: polish-space-book/algorithmic-randomness.md
   target: prose
   excerpt: |
-    The definition extends from Cantor space to any computable Polish probability space. For a
+    The definition extends from Cantor space to any computable Polish space. For a
     \termuseas{computable measure}{computable probability measure} $\mu$, a Martin-Löf test relative to $\mu$ is a
     uniformly effectively open sequence $\Sequence{U_n}{n\in\omega}$ with $\mu(U_n)\le 2^{-n}$. A point is $\mu$-Martin-Löf
     random if it
@@ -48,7 +48,7 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
   source: polish-space-book/algorithmic-randomness.md
   target: prose
   excerpt: |
-    The definition extends from Cantor space to any computable Polish probability space. For a
+    The definition extends from Cantor space to any computable Polish space. For a
     \termuseas{computable measure}{computable probability measure} $\mu$, a Martin-Löf test relative to $\mu$ is a
     uniformly effectively open sequence $\Sequence{U_n}{n\in\omega}$ with $\mu(U_n)\le 2^{-n}$. A point is $\mu$-Martin-Löf
     random if it
@@ -62,7 +62,7 @@ def MLTest (M : LambdaComputableProbabilityMeasure P) (U : ℕ → Set X) : Prop
   source: polish-space-book/algorithmic-randomness.md
   target: prose
   excerpt: |
-    The definition extends from Cantor space to any computable Polish probability space. For a
+    The definition extends from Cantor space to any computable Polish space. For a
     \termuseas{computable measure}{computable probability measure} $\mu$, a Martin-Löf test relative to $\mu$ is a
     uniformly effectively open sequence $\Sequence{U_n}{n\in\omega}$ with $\mu(U_n)\le 2^{-n}$. A point is $\mu$-Martin-Löf
     random if it
@@ -76,7 +76,7 @@ def MLRandom (M : LambdaComputableProbabilityMeasure P) (x : X) : Prop :=
   source: polish-space-book/algorithmic-randomness.md
   target: prose
   excerpt: |
-    The definition extends from Cantor space to any computable Polish probability space. For a
+    The definition extends from Cantor space to any computable Polish space. For a
     \termuseas{computable measure}{computable probability measure} $\mu$, a Martin-Löf test relative to $\mu$ is a
     uniformly effectively open sequence $\Sequence{U_n}{n\in\omega}$ with $\mu(U_n)\le 2^{-n}$. A point is $\mu$-Martin-Löf
     random if it

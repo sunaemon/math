@@ -45,8 +45,8 @@ theorem openSubgroupBasis :
     since its cosets are pairwise disjoint open subsets of the separable space $G$. Let
     $$X=\ExternalDisjointUnion_{n\in\NN} G/V_n,$$
     a countably infinite set: it is countable as a countable union of countable sets, and the distinguished cosets
-    $(n,V_n)$ give an injection of $\NN$ into it. Let $G$ act on $X$ by left translation,
-    $$\pi(g)(n,aV_n):=(n,gaV_n).$$
+    $\Pair{n}{V_n}$ give an injection of $\NN$ into it. Let $G$ act on $X$ by left translation,
+    $$\pi(g)(\Pair{n}{aV_n}):=\Pair{n}{gaV_n}.$$
 -/
 /-- First countability gives a decreasing sequence of open subgroups. -/
 theorem exists_openSubgroupSequence [FirstCountableTopology G] :
@@ -94,12 +94,12 @@ def cosetAction (V : ℕ → OpenSubgroup G) : G →* Equiv.Perm (CosetSpace V) 
   source: polish-space-book/polish-groups.md
   target: proof
   excerpt: |
-    For each fixed $(n,aV_n)$, this coordinate map is continuous as the composite of right translation by $a$,
+    For each fixed $\Pair{n}{aV_n}$, this coordinate map is continuous as the composite of right translation by $a$,
     the quotient map, and inclusion into the tagged summand. By the description of the topology above, we obtain a
     continuous homomorphism
     $$\pi:G\to\mathrm{Sym}(X)\cong\InfiniteSymmetricGroup.$$
     It is injective because the intersection of the $V_n$ is trivial. Its topology is the original one because the
-    stabilizer of $(n,V_n)$ pulls back to $V_n$: these stabilizers are open in the permutation group, and their
+    stabilizer of $\Pair{n}{V_n}$ pulls back to $V_n$: these stabilizers are open in the permutation group, and their
     preimages form a neighborhood base at the identity in $G$. Translating this base recovers the topology at every point.
 -/
 /-- Each coordinate of the coset action is continuous. -/

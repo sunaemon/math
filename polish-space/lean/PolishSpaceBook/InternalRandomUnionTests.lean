@@ -89,7 +89,7 @@ lemma value_diff_eq_of_inter_null {A B : ZFSet.{u}} (hA : A ∈ D) (hB : B ∈ D
     The finite-union construction in §{sec:internal-finite-measure-laws} puts the entire sequence
     $H_n$ in $M$. The bounded difference predicate and graph collection then put the entire sequence
     $C_n$ in $M$. Explicitly, its output $C$ at index $n$ is characterized by
-    $\exists B\in\GraphRange{H}\ (\langle n,B\rangle\in H\land C=\SetDifference{A}{B})$,
+    $\exists B\in\GraphRange{H}\ (\Pair{n}{B}\in H\land C=\SetDifference{A}{B})$,
     where $H$ is the sequence graph. Each output is internal by Separation, so Replacement collects the graph.
     Finite subadditivity gives $\nu(A\cap H_n)=0$, and finite additivity gives $\nu(C_n)=\nu(A)$.
     But $C_n$ decreases to $\SetDifference{A}{U}$. Continuity from above in
@@ -165,7 +165,7 @@ include hM hpair hunion hpower hsep hrep in
   source: polish-space-book/appendix-random-forcing.md
   target: prose
   excerpt: |
-    Replace $r\le p$ by $\langle r,p\rangle\in\mathcal O$. The displayed condition is bounded,
+    Replace $r\le p$ by $\Pair{r}{p}\in\mathcal O$. The displayed condition is bounded,
     so Separation constructs the decision test. Its density is the general decision lemma of
     §{sec:random-forcing-detail}: either a condition has a strengthening in $S$, or it already
     belongs to the negative alternative. For the family of lower cones, membership says

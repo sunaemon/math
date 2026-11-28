@@ -37,6 +37,54 @@ namespace PolishSpaceBook
 open Set
 open scoped Ordinal
 
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    A family of subsets of $X$ containing $X$ and closed under complements and countable unions is a
+    \termdefineas{sigma-algebra}{$\sigma$-algebra}. Its members are measurable sets. A set equipped with a
+    $\sigma$-algebra is a \termdefine{measurable space}.
+-/
+/-- A family satisfying the book's axioms is exactly the family of measurable
+sets for a measurable space. Mathlib takes the empty set as its initial set. -/
+theorem measurableSpace_of_family_iff {X : Type*} (S : Set (Set X)) :
+    (∃ m : MeasurableSpace X, ∀ s, @MeasurableSet X m s ↔ s ∈ S) ↔
+    univ ∈ S ∧ (∀ s ∈ S, sᶜ ∈ S) ∧ (∀ f : ℕ → Set X, (∀ n, f n ∈ S) → (⋃ n, f n) ∈ S) := by
+  constructor
+  · rintro ⟨m, h⟩
+    let : MeasurableSpace X := m
+    exact ⟨(h _).mp MeasurableSet.univ, fun s hs => (h _).mp ((h s).mpr hs).compl,
+      fun f hf => (h _).mp (.iUnion fun n => (h _).mpr (hf n))⟩
+  · rintro ⟨hu, hc, hi⟩
+    exact ⟨⟨fun s => s ∈ S, by simpa using hc _ hu, hc, hi⟩, fun _ => Iff.rfl⟩
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    A map between such spaces is a \termdefine{measurable map}
+    if the preimage of every measurable set is measurable.
+-/
+theorem measurable_map_iff {X Z : Type*} [MeasurableSpace X] [MeasurableSpace Z] (f : X → Z) :
+    Measurable f ↔ ∀ ⦃s : Set Z⦄, MeasurableSet s → MeasurableSet (f ⁻¹' s) := Iff.rfl
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    On a topological space, the smallest
+    $\sigma$-algebra containing the open sets is the \termdefine{Borel structure} of the topology. It is also called
+    the Borel $\sigma$-algebra. De Morgan's laws give closure under countable intersections as well.
+-/
+theorem borel_structure_spec (X : Type*) [TopologicalSpace X] (m : MeasurableSpace X) :
+    (borel X ≤ m ↔ ∀ s : Set X, IsOpen s → @MeasurableSet X m s) ∧
+    (∀ f : ℕ → Set X, (∀ n, @MeasurableSet X m (f n)) → @MeasurableSet X m (⋂ n, f n)) := by
+  refine ⟨?_, fun f hf => ?_⟩
+  · exact ⟨fun h s hs => h s (.basic s hs), fun h => MeasurableSpace.generateFrom_le h⟩
+  · apply MeasurableSet.of_compl
+    rw [compl_iInter]
+    exact .iUnion (fun n => (hf n).compl)
+
 variable {Y : Type*} [TopologicalSpace Y]
 
 /-- The complement of a `Gδ` set is `Fσ`: dual to `IsFsigma.isGdelta_compl`. -/
@@ -82,7 +130,7 @@ theorem isGδ_of_isClosed_metric {Z : Type*} [MetricSpace Z] {s : Set Z}
   source: polish-space-book/borel-structure.md
   target: prose
   excerpt: |
-    Longer strings record iterated operations from inside out:
+    Longer strings of symbols record the operations from the inside out:
 
     *   **$\GdeltaSigma$** means a countable union of $\Gdelta$ sets, i.e. a set of the form
         $$\bigcup_{n \in \omega}\bigcap_{m \in \omega} U_{n,m}$$
@@ -91,8 +139,8 @@ theorem isGδ_of_isClosed_metric {Z : Type*} [MetricSpace Z] {s : Set Z}
         $$\bigcap_{n \in \omega}\bigcup_{m \in \omega} C_{n,m}$$
         with each $C_{n,m}$ closed.
 
-    The same convention continues: the final symbol is the outermost operation, and the initial letter tells whether the
-    construction starts from closed sets ($F$) or open sets ($G$).
+    The last subscript gives the outermost operation. The initial letter indicates whether the construction
+    starts from closed sets ($F$) or open sets ($G$).
 -/
 /-- `GδΣ`: a countable union of `Gδ` sets. -/
 def IsGδSigma (s : Set Y) : Prop :=
@@ -120,7 +168,7 @@ theorem IsGδSigma.isFsigmaDelta_compl {s : Set Y} (hs : IsGδSigma s) : IsFsigm
     \bSigma^0_\lambda \stackrel{?}{=} \bigcup_{\alpha<\lambda}\bSigma^0_\alpha,
     $$
     which would only keep sets already appearing at one fixed earlier level. It would miss countable unions whose $n$-th
-    term has complexity increasing with $n$ — exactly the sets the recursive definition was designed to admit.
+    term has complexity increasing with $n$ — exactly the sets the definition was designed to admit.
 -/
 /-@ booklink:
   source: polish-space-book/borel-structure.md
@@ -256,7 +304,7 @@ private theorem ordinal_eq_one_of_le_lt_two {β : Ordinal} (h1 : 1 ≤ β) (h2 :
   source: polish-space-book/borel-structure.md
   target: prose
   excerpt: |
-    At the first nontrivial stage the recursive definition recovers the classical notation. Since the only ordinal below $2$
+    At the first nontrivial stage the definition recovers the classical notation. Since the only ordinal below $2$
     and at least $1$ is $1$,
     $$
     \begin{aligned}
@@ -463,7 +511,7 @@ theorem borelSigma_mono {Z : Type*} [MetricSpace Z] {β γ : Ordinal}
   excerpt: |
     Structural induction shows that $\rho(c)$ is countable for every code $c$: each constructor takes a successor
     or the supremum of countably many countable successors. Regularity of $\omegaOneOrd$ keeps the result countable.
-    This explains why the recursive data suffice for the Borel hierarchy up to its stabilization at $\omegaOneOrd$.
+    This explains why these codes suffice for the Borel hierarchy up to its stabilization at $\omegaOneOrd$.
 -/
 /-@ booklink:
   source: polish-space-book/borel-structure.md
@@ -615,6 +663,24 @@ theorem borelPi_omega1_eq {Z : Type*} [MetricSpace Z] :
     rw [borelSigma_omega1_eq]
     exact ⟨α, hα, hmem⟩
 
+/-- The rank of a Borel set refers to the first appearance on either side of
+the hierarchy. The hypothesis records Borel membership in the common class. -/
+noncomputable def borelSetRank (A : Set Y) (_h : A ∈ borelSigma (ω₁ : Ordinal.{0})) : Ordinal.{0} :=
+  sInf {α : Ordinal.{0} | 1 ≤ α ∧ A ∈ borelSigma α ∪ borelPi α}
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    For a Borel set $A$, its \termdefine{Borel rank} is the least level containing it on
+    either side of the hierarchy, namely
+    $$\min\{\alpha\ge 1:A\in\bSigma^0_\alpha(X)\cup\bPi^0_\alpha(X)\}.$$
+-/
+theorem borelSetRank_isLeast (A : Set Y) (h : A ∈ borelSigma (ω₁ : Ordinal.{0})) :
+    IsLeast {α : Ordinal.{0} | 1 ≤ α ∧ A ∈ borelSigma α ∪ borelPi α} (borelSetRank A h) := by
+  have hω : (1 : Ordinal) < ω₁ := lt_trans Ordinal.one_lt_omega0 Ordinal.omega0_lt_omega_one
+  exact isLeast_csInf ⟨ω₁, hω.le, Or.inl h⟩
+
 /-@ booklink:
   source: polish-space-book/borel-structure.md
   target: prose
@@ -625,7 +691,7 @@ theorem borelPi_omega1_eq {Z : Type*} [MetricSpace Z] :
     $$
     \{B\IncludedIn Y:f^{-1}(B)\text{ is Borel in }X\}
     $$
-    is a $\sigma$-algebra because inverse images commute with complements and countable unions, and a $\sigma$-algebra that
+    is a $\sigma$-algebra because preimages commute with complements and countable unions, and a $\sigma$-algebra that
     contains the open sets contains the Borel $\sigma$-algebra.
 -/
 /-- A map is Borel measurable when it is measurable between the Borel
@@ -652,7 +718,7 @@ theorem isBorelMeasurable_iff_preimage_open {X Y : Type*}
   target: prose
   excerpt: |
     Beyond these first levels, the construction in §{sec:borel-codes} records the required countable unions and
-    complements as inductive constructor data.
+    complements in a Borel code.
 -/
 /-@ booklink:
   source: polish-space-book/borel-structure.md
@@ -664,8 +730,8 @@ theorem isBorelMeasurable_iff_preimage_open {X Y : Type*}
   source: polish-space-book/borel-structure.md
   target: prose
   excerpt: |
-    The third rule takes an arbitrary countable sequence of previously constructed codes as its argument.
-    It need not be a finite list or a computable sequence.
+    The third rule accepts any sequence of previously constructed codes. The sequence need not be
+    computable.
 
     The set $A_c\IncludedIn X$ interpreted by a code is defined by structural recursion:
     $$
@@ -705,7 +771,7 @@ realized here as structural recursion on the code. -/
   target: prose
   excerpt: |
     A \termforward{Borel code} records how a set is built from basic open sets by complements and countable unions.
-    We first define these records as inductive data, just as terms and formulas are defined by constructors in
+    We first define these codes inductively, just as terms and formulas are defined by constructors in
     §{sec:appendix-logic}. Their interpretation is then given by structural recursion. Later we encode the same data
     as real parameters, so that statements about Borel sets can be expressed as statements about reals.
 -/
@@ -757,7 +823,7 @@ theorem BorelCode.decode_mem_borel {Z : Type*} [MetricSpace Z] {U : ℕ → Set 
   source: polish-space-book/borel-structure.md
   target: prose
   excerpt: |
-    Conversely, the recursive construction in the previous subsection gives inductive constructor data for every
+    Conversely, the construction in the previous subsection gives a code for every
     Borel set. Neither the code level nor the structural rank need be the least Borel level of the decoded set:
     redundant complements can increase both without changing that set.
 -/
@@ -773,7 +839,7 @@ theorem BorelCode.decode_mem_borel {Z : Type*} [MetricSpace Z] {U : ℕ → Set 
         $A$,
         including $A=\emptyset$.
     *   $\alpha>1$, $A\in\bSigma^0_\alpha$: write $A=\bigcup_n B_n$ with $B_n\in\bPi^0_{\beta_n}(X)$ and
-        $\beta_n<\alpha$. Recursively choose a code $c_n$ for each $B_n$; then
+        $\beta_n<\alpha$. At the lower levels, choose a code $c_n$ for each $B_n$; then
         $\BorelUnionCode{\Sequence{c_n}{n\in\omega}}$ codes $A$.
     *   $A\in\bPi^0_\alpha$: first construct a code $c$ for $\complement A\in\bSigma^0_\alpha$, then use
         $\BorelComplementCode{c}$.
@@ -842,7 +908,7 @@ theorem BorelCode.exists_decode_eq {Z : Type*} [MetricSpace Z]
   excerpt: |
     Allowing only complement and countable union suffices because countable intersection is recoverable as
     $$\bigcap_n B_n = \SetDifference{X}{\bigcup_n (\SetDifference{X}{B_n})}.$$
-    Finite nonempty unions and intersections are obtained by repeating terms in a countable sequence.
+    Finite nonempty unions and intersections are obtained by repeating terms to form a sequence.
     The whole space is coded by $\BorelUnionCode{\Sequence{\BorelLeafCode{n}}{n\in\omega}}$, since $\bigcup_nU_n=X$;
     its complement codes the empty set. Thus the three constructors suffice for the whole Borel $\sigma$-algebra.
 -/

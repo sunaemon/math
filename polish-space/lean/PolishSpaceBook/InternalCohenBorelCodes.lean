@@ -89,8 +89,8 @@ lemma cohenLeafIndex_spec {D : Set CohenCondition} {s : CohenCondition} (hs : s 
     $$
     \ell_n:=
     \begin{cases}
-    n,&s_n\in D,\\
-    k,&s_n\notin D.
+    n,&\CaseIf{s_n\in D},\\
+    k,&\CaseIf{s_n\notin D}.
     \end{cases}
     $$
     Every selected word belongs to $D$, and each word in $D$ is selected at its own index. Hence

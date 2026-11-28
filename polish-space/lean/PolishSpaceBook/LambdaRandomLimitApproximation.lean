@@ -92,9 +92,9 @@ theorem remainingMass_children (L : List ℕ) (w : List Bool) :
   target: prose
   excerpt: |
     If $x\in U_p$, some enumerated cylinder $\cyl{u}$ contains $x$.
-    Choose $s$ after that cylinder has been enumerated and after the first $|u|$ bits have stabilized.
-    Then $w_{s,|u|}=u$ and $\cyl{u}\IncludedIn U_{L_s}$, contradicting
-    $G_{L_s}(w_{s,|u|})>0$. Hence $x\notin U_p$.
+    Choose $s$ after that cylinder has been enumerated and after the first $\Length{u}$ bits have stabilized.
+    Then $w_{s,\Length{u}}=u$ and $\cyl{u}\IncludedIn U_{L_s}$, contradicting
+    $G_{L_s}(w_{s,\Length{u}})>0$. Hence $x\notin U_p$.
 -/
 /-@ booklink:
   source: polish-space-book/algorithmic-randomness.md
@@ -142,13 +142,13 @@ theorem greedyWord_length (L : List ℕ) (n : ℕ) : (greedyWord L n).length = n
   source: polish-space-book/algorithmic-randomness.md
   target: prose
   excerpt: |
-    Put $L_s:=(p(0),\ldots,p(s-1))$, with $L_0=[]$, and use the uncovered mass $G_L(w)$ from
+    Put $L_s:=\Tuple{p(0),\ldots,p(s-1)}$, with $L_0=[]$, and use the uncovered mass $G_L(w)$ from
     §{sec:tte-cantor-open-measure}. Define binary words by
     $$\begin{gathered}
     w_{s,0}:=\emptySeq,\qquad w_{s,k+1}:=w_{s,k}\concat b_s(w_{s,k}),\\
     b_s(w):=\begin{cases}
-    0,&G_{L_s}(w\concat0)>0,\\
-    1,&G_{L_s}(w\concat0)=0.
+    0,&\CaseIf{G_{L_s}(w\concat0)>0},\\
+    1,&\CaseIf{G_{L_s}(w\concat0)=0}.
     \end{cases}
     \end{gathered}$$
     Here $G_{L_s}$ takes nonnegative rational values, so the two cases are exhaustive and decidable.

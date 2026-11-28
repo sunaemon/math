@@ -41,8 +41,10 @@ lemma mem_codedTruth {X : Type*} (c : BorelExpression) (hw : WellFounded c.Child
   target: proof
   excerpt: |
     Let $E$ be the set of $e(s)$ such that $x$ belongs to the external set assigned to $s$.
-    At a union node, this holds exactly when it holds at some present child. At a complement node, it holds
-    exactly when it fails at the unique child. At a leaf, the condition is precisely $e(s)\in L$; absent nodes
+    At a union node, this holds exactly when it holds at some present child. A complement node denotes the
+    complement of the union over all present children, so the condition holds precisely when it fails at every
+    such child. For a valid code there is exactly one such child at a complement node.
+    At a leaf, the condition is precisely $e(s)\in L$; absent nodes
     are false. Thus $\sigma(T,E)$ holds.
 -/
 theorem codedTruth_partial {X : Type*} (c : BorelExpression) (hw : WellFounded c.Child)

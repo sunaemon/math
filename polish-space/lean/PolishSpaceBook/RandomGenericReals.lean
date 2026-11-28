@@ -121,18 +121,19 @@ theorem randomPrefixFilter_isCohenFilter (G : Order.PFilter (MeasureAlgebra.Posi
   source: polish-space-book/forcing-polish-spaces.md
   target: statement
   kind: lemma
-  title: Random filter union
+  title: Recovering the random real from cylinder conditions
 -/
 /-@ booklink:
   source: polish-space-book/forcing-polish-spaces.md
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Put $H=\{s:\exists p\in G\ (p\le[\cyl{s}])\}$. It contains the empty string and every prefix of any of its members.
+    Put $H=\{s:\exists p\in G\ (p\le[\cyl{s}])\}$. It contains the empty word and every prefix of any of its members.
     If $s,t\in H$, choose witnessing conditions in $G$ and a common strengthening in $G$.
     This positive condition lies below both cylinder classes, so their intersection has positive measure and is nonempty.
-    A point in the intersection extends both strings; hence one is a prefix of the other. The longer string is a common extension in $H$.
-    Thus $H$ is a Cohen filter. Meeting every $C_n$ gives strings of every length in $H$.
+    A point in the intersection extends both words; hence one is a prefix of the other. The longer word is a common
+    extension in $H$.
+    Thus $H$ is a Cohen filter. Meeting every $C_n$ gives words of every length in $H$.
     The Cohen filter union lemma yields a unique real whose prefixes are exactly $H$.
     Upward closure of $G$ gives $s\in H$ iff $[\cyl{s}]\in G$, proving the displayed equivalence.
     At each length the real has exactly one prefix, so the last assertions follow as well.
@@ -176,10 +177,14 @@ theorem randomFilterReal_mem_cyl (G : Order.PFilter (MeasureAlgebra.Positive μ)
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The combined family of dense requirements is countable. Enumerate it, adding the whole order if necessary to handle an empty family.
+    The combined family of dense requirements is countable. Enumerate it, adding the whole order if necessary to handle an
+    empty family.
     Start at the prescribed condition and successively choose a stronger condition in the next dense set.
-    Take the upward closure of the resulting descending chain. Two members of this closure have a common strengthening farther along the chain,
-    so it is a filter. The chosen condition in each dense set belongs to the filter itself; no closure assumption on the prescribed dense sets is needed.
+    Take the upward closure of the resulting nonincreasing sequence of conditions. Two members of this closure have
+    a common strengthening
+    farther along the chain,
+    so it is a filter. The chosen condition in each dense set belongs to the filter itself; no closure assumption on the
+    prescribed dense sets is needed.
     The length tests construct its real, and the Borel truth and null-set avoidance lemmas give the conclusions.
     \end{proof}
 -/
@@ -193,8 +198,8 @@ theorem randomFilterReal_mem_cyl (G : Order.PFilter (MeasureAlgebra.Positive μ)
     $$p_{-1}\ge p_0\ge p_1\ge\cdots,\qquad p_n\in D_n,$$
     using density at each step, and put
     $$G:=\{q\in P:\exists n\in\omega\,(p_n\le q)\}.$$
-    This set is upward closed. If $q,r\in G$ are witnessed by $n,m$, respectively, then $p_{\max\{n,m\}}$
-    belongs to $G$ and is stronger than both. Thus $G$ is a filter. It contains $p_{-1}$ because $p_0\le p_{-1}$,
+    This set is upward closed. If $q,r\in G$ are witnessed by $n,m$, respectively, then $p_{\max\{n,m\}}\in G$
+    and $p_{\max\{n,m\}}\le q$ and $p_{\max\{n,m\}}\le r$. Thus $G$ is a filter. It contains $p_{-1}$ because $p_0\le p_{-1}$,
     and it meets every $D_n$ at $p_n$.
     \end{proof}
 -/
@@ -258,7 +263,8 @@ is supplied by the cylinder construction proved above, not by an extra premise. 
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Induct on the code. For a cylinder leaf, the equivalence is the random filter union lemma and upward closure of the filter.
+    Induct on the code. For a cylinder leaf, apply the lemma on recovering the random real from cylinder conditions
+    and use upward closure of the filter.
     At a complement node with child $d$, the filter meets $\ForcingDecision{\CodeForcingSet{d}}$.
     The positive and negative alternatives cannot both occur in the filter: a common strengthening would belong to the child's forcing set and also exclude every such strengthening.
     By the induction hypothesis, absence of a positive witness is exactly $r_G\notin B_d$.
@@ -300,7 +306,7 @@ theorem randomFilterReal_borel_truth [IsFiniteMeasure μ]
   excerpt: |
     \begin{proof}[Proof]
     Otherwise the truth lemma supplies a positive condition below $[B_c]=0$, which is impossible.
-    For a singleton, a code is given by the intersection of the cylinders of all finite prefixes of the point.
+    For a singleton, a code is given by the intersection of the cylinders of all prefixes of the point.
     Their measures tend to zero, so the singleton is null. Meeting its tests therefore excludes that point.
     \end{proof}
 -/
@@ -430,7 +436,7 @@ itself in the filter, by upward closure. -/
   source: polish-space-book/forcing-polish-spaces.md
   target: statement
   kind: lemma
-  title: Random filter union
+  title: Recovering the random real from cylinder conditions
 -/
 theorem randomCoinFilterReal_mem_cyl (G : Order.PFilter (MeasureAlgebra.Positive fairCoinProduct))
     (hlen : ∀ n, ∃ p ∈ G, p ∈ randomLengthRequirement fairCoinProduct n) (s : List Bool) :
@@ -447,7 +453,7 @@ theorem randomCoinFilterReal_mem_cyl (G : Order.PFilter (MeasureAlgebra.Positive
   source: polish-space-book/forcing-polish-spaces.md
   target: statement
   kind: lemma
-  title: Random filter union
+  title: Recovering the random real from cylinder conditions
 -/
 theorem randomCoinFilter_unique_cylinder
     (G : Order.PFilter (MeasureAlgebra.Positive fairCoinProduct))

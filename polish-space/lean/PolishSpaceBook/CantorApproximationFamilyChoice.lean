@@ -26,9 +26,9 @@ universe u
     For countable selection, fix all common parameters of $\mathrm{Adm}$. Let $B_n$ be the internal Borel sets
     in question, and let $a_n,b_n\in\omega$ satisfy $0<a_n\le b_n$. The input consists of the three complete graphs
     $$\begin{gathered}
-    G_B:=\{\langle n,B_n\rangle:n\in\omega\},\\
-    G_a:=\{\langle n,a_n\rangle:n\in\omega\},\qquad
-    G_b:=\{\langle n,b_n\rangle:n\in\omega\}.
+    G_B:=\{\Pair{n}{B_n}:n\in\omega\},\\
+    G_a:=\{\Pair{n}{a_n}:n\in\omega\},\qquad
+    G_b:=\{\Pair{n}{b_n}:n\in\omega\}.
     \end{gathered}$$
     We require $G_B,G_a,G_b\in M$.
 -/
@@ -73,8 +73,8 @@ lemma realize_approximationFamilyFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
     an output $z$ by
     $$\begin{aligned}
     \Psi(n,z):\equiv{}&\exists B,a,b,W,V\;[\\
-    &\langle n,B\rangle\in G_B\land\langle n,a\rangle\in G_a\\
-    &{}\land\langle n,b\rangle\in G_b\land z=\langle W,V\rangle\\
+    &\Pair{n}{B}\in G_B\land\Pair{n}{a}\in G_a\\
+    &{}\land\Pair{n}{b}\in G_b\land z=\Pair{W}{V}\\
     &{}\land\mathrm{Adm}(B,W,V,a,b)].
     \end{aligned}$$
     The lookup graphs force the first three values to be $B_n,a_n,b_n$. The assumed witnesses and Pairing
@@ -87,9 +87,9 @@ lemma realize_approximationFamilyFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: prose
   excerpt: |
     Reindex this function by the actual natural numbers. Its value at each index is unique, so the resulting
-    sequence has exactly the same graph. Unpack each chosen value as $\langle W_n,V_n\rangle$.
+    sequence has exactly the same graph. Unpack each chosen value as $\Pair{W_n}{V_n}$.
     Ordered-pair injectivity and uniqueness of the input lookups give the required admissibility conditions.
-    The paired graph $H$ is still the graph supplied by internal choice; it is not a newly chosen external
+    The paired graph $\mathcal H$ is still the graph supplied by internal choice; it is not a newly chosen external
     sequence of unrelated internal values.
 -/
 theorem internal_admissible_family {M : ZFSet.{u}} (hM : M.IsTransitive)

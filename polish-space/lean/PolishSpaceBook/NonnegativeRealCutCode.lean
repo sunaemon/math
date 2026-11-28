@@ -19,14 +19,14 @@ universe u
   target: prose
   excerpt: |
     For a nonnegative real $r$, encode its strict rational lower cut by
-    $$\NonnegativeRealCut{r}:=\{\langle a,b\rangle\in\omega\times\omega:
+    $$\NonnegativeRealCut{r}:=\{\Pair{a}{b}\in\omega\times\omega:
     0<b,\ a/b<r\}.$$
     Here the coordinates are finite ordinals and the brackets denote set-theoretic ordered pairs.
     We retain every positive-denominator representation of a fraction; reducing fractions is unnecessary.
     Negative rational queries are implicit, since every negative rational is less than $r$.
     For example,
     $$\NonnegativeRealCut{0}=\emptyset,\qquad
-    \NonnegativeRealCut{1}=\{\langle a,b\rangle\in\omega\times\omega:a<b\}.$$
+    \NonnegativeRealCut{1}=\{\Pair{a}{b}\in\omega\times\omega:a<b\}.$$
 -/
 def nonnegativeRealCutCode (r : ℝ) : ZFSet.{u} :=
   naturalPairSet (fun a b => 0 < b ∧ (a : ℝ) / b < r)
@@ -77,14 +77,14 @@ theorem nonnegativeRealCutCode_injOn :
   target: prose
   excerpt: |
     For a nonnegative real $r$, encode its strict rational lower cut by
-    $$\NonnegativeRealCut{r}:=\{\langle a,b\rangle\in\omega\times\omega:
+    $$\NonnegativeRealCut{r}:=\{\Pair{a}{b}\in\omega\times\omega:
     0<b,\ a/b<r\}.$$
     Here the coordinates are finite ordinals and the brackets denote set-theoretic ordered pairs.
     We retain every positive-denominator representation of a fraction; reducing fractions is unnecessary.
     Negative rational queries are implicit, since every negative rational is less than $r$.
     For example,
     $$\NonnegativeRealCut{0}=\emptyset,\qquad
-    \NonnegativeRealCut{1}=\{\langle a,b\rangle\in\omega\times\omega:a<b\}.$$
+    \NonnegativeRealCut{1}=\{\Pair{a}{b}\in\omega\times\omega:a<b\}.$$
 -/
 lemma nonnegativeRealCutCode_zero : nonnegativeRealCutCode.{u} 0 = ∅ := by
   ext z
@@ -99,14 +99,14 @@ lemma nonnegativeRealCutCode_zero : nonnegativeRealCutCode.{u} 0 = ∅ := by
   target: prose
   excerpt: |
     For a nonnegative real $r$, encode its strict rational lower cut by
-    $$\NonnegativeRealCut{r}:=\{\langle a,b\rangle\in\omega\times\omega:
+    $$\NonnegativeRealCut{r}:=\{\Pair{a}{b}\in\omega\times\omega:
     0<b,\ a/b<r\}.$$
     Here the coordinates are finite ordinals and the brackets denote set-theoretic ordered pairs.
     We retain every positive-denominator representation of a fraction; reducing fractions is unnecessary.
     Negative rational queries are implicit, since every negative rational is less than $r$.
     For example,
     $$\NonnegativeRealCut{0}=\emptyset,\qquad
-    \NonnegativeRealCut{1}=\{\langle a,b\rangle\in\omega\times\omega:a<b\}.$$
+    \NonnegativeRealCut{1}=\{\Pair{a}{b}\in\omega\times\omega:a<b\}.$$
 -/
 lemma pair_mem_nonnegativeRealCutCode_one (a b : ℕ) :
     pair (natOrdinal a) (natOrdinal b) ∈ nonnegativeRealCutCode.{u} 1 ↔ a < b := by

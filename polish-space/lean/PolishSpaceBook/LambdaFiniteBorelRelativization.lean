@@ -40,7 +40,7 @@ only the length of the point prefix, retaining the original parameter. -/
     Thus $a$ acts as a fixed infinite table of background information.
 -/
 theorem open_matrix_program {ε : ℕ → ℕ} {D : AlphaTerm} {W : Set (ℕ × List ℕ)}
-    (hD : LambdaRelative.Decides ε D (· ∈ W)) :
+    (hD : LambdaRelative.ComputesDecisionBit ε D (· ∈ W)) :
     ∃ P : AlphaTerm, P.Closed ∧ ∀ z p,
       (∃ s, (z, s) ∈ W ∧ prefixOfSeq s p) ↔ matrixDomain ε P z p := by
   classical
@@ -94,7 +94,7 @@ theorem open_matrix_one_parameter (U : ℕ → Set (ℕ → ℕ)) (hU : ∀ z, I
     ∃ (ε : ℕ → ℕ) (P : AlphaTerm), P.Closed ∧ ∀ z p, p ∈ U z ↔ matrixDomain ε P z p := by
   let W : Set (ℕ × List ℕ) := {z | z.2 ∈ openCylinderCode (U z.1)}
   obtain ⟨ε, hε⟩ := LambdaRelative.predicates_in_one_parameter (fun _ : ℕ => fun z => z ∈ W)
-  obtain ⟨P, hP, h⟩ := open_matrix_program (hε 0)
+  obtain ⟨P, hP, h⟩ := open_matrix_program (LambdaRelative.Decides.bits (hε 0))
   refine ⟨ε, P, hP, fun z p => ?_⟩
   rw [← open_eq_cylinderCode_openCylinderCode (hU z), mem_cylinderCode]
   exact h z p
@@ -204,10 +204,12 @@ closed matrix program. The section index stays in the numerical context. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    This slogan should be read literally. A boldface open set may require a noncomputable list of cylinders. Treat that list
-    as a real parameter $a$, give the program input-function access to $a$, and the same set becomes lightface relative to
-    $a$. The topological hierarchy is therefore the union of all its computable versions relative to all possible real
-    parameters.
+    At finite Borel levels, induct on the level, keeping a countable family of sets uniform. At the open level
+    one real records for each pair of a row number and a cylinder code whether the cylinder is used in that row.
+    A single lambda term queries this table on successive prefixes of the input. At a countable union, pair the
+    row number with the summand index and apply induction to the resulting family. Existential quantification
+    over the summand index restores the original rows. Complementation keeps the parameter. Conversely, each
+    relative open test defines an open set, and the same operations recover the boldface level.
 -/
 theorem borelSigma_family_one_parameter (n : ℕ) (A : ℕ → Set (ℕ → ℕ))
     (hA : ∀ k, A k ∈ borelSigma (↑n + 1)) :

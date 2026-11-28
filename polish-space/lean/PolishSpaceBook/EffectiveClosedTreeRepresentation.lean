@@ -63,6 +63,15 @@ def EffectivelyOpen (U : Set (ℕ → ℕ)) : Prop := RelativelyEffectivelyOpen 
 def EffectivelyClosed (F : Set (ℕ → ℕ)) : Prop := EffectivelyOpen Fᶜ
 
 /-- Rejecting words enumerate exactly the complement of a recursive tree body. -/
+/-@ booklink:
+  source: polish-space-book/effective-dst-lightface-hierarchies.md
+  target: proof
+  excerpt: |
+    \begin{proof}[Proof]
+    Work with one fixed parameter throughout. If membership in $T$ is decidable, its complement is decidable and
+    hence semidecidable. The cylinders $\cyl{s}$ for $s\notin T$ have union exactly the complement of $[T]$,
+    so $[T]$ is effectively closed relative to that parameter.
+-/
 theorem recursive_tree_body_relativelyEffectivelyClosed (ε : ℕ → ℕ) (T : LambdaTree.PrefixTree ε) :
     RelativelyEffectivelyClosed ε (treeBody T.tree) := by
   refine ⟨T.treeᶜ,?_,compl_treeBody_eq_cylinderCode_compl T.tree⟩
@@ -79,14 +88,11 @@ theorem recursive_tree_body_relativelyEffectivelyClosed (ε : ℕ → ℕ) (T : 
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    Work with one fixed parameter throughout. If membership in $T$ is decidable, its complement is decidable and
-    hence semidecidable. The cylinders $\cyl{s}$ for $s\notin T$ have union exactly the complement of $[T]$,
-    so $[T]$ is effectively closed relative to that parameter.
-
     Conversely, write the complement of $F$ as the union of cylinders from a semidecidable family $W$.
-    If $W$ is empty, $F=\BaireSpace$ and the full tree has the required body; its constant-one decider makes no queries.
+    If $W$ is empty, $F=\BaireSpace$ and the full tree has the required body; its decider returns $\LambdaTrue$
+    without a query.
     If $W$ is nonempty, the preceding total-enumeration proposition supplies a sequence $s_0,s_1,\ldots$ with range $W$.
-    Apply the relative stage-cutoff construction: membership is decided by the first $|t|+1$ prefix tests, with each
+    Apply the relative stage-cutoff construction: membership is decided by the first $\Length{t}+1$ prefix tests, with each
     zero-or-one answer complemented,
     and its body is the complement of exactly those cylinders. Thus $F=[T]$.
     For the parameter-free case use the constant-zero parameter. Substituting the closed constant-zero term in each
@@ -157,20 +163,28 @@ theorem effectivelyClosed_iff_recursive_tree (F : Set (ℕ → ℕ)) :
   excerpt: |
     For the parameter-free application, take $\varepsilon(k)=0$ for every $k$ and substitute the closed numerical
     term $\lambdaab{k}{\ChurchNumeral{0}}$ for the input argument. The substitution theorem of
-    §{sec:lambda-input-composition} replaces every query by ordinary beta reduction. Thus both the total
+    §{sec:lambda-input-composition} replaces every query by ordinary beta-reduction. Thus both the total
     enumerator and every total tree decider above have ordinary closed numerical implementations. This establishes
     the unrelativized closed-set tree representation as well as its fixed-parameter version. The empty forbidden
-    family is handled separately by the full tree and its constant-one decider.
+    family is handled separately by the full tree and a decider returning $\LambdaTrue$.
 -/
 theorem RecursivePrefixTree.ordinary_decider (T : RecursivePrefixTree) :
     ∃ P : AlphaTerm, P.Closed ∧ ∀ s : List ℕ,
-      (s ∈ T.tree → Relation.ReflTransGen Beta (app P (numeral (NatListCode.encode s))) (numeral 1)) ∧
-      (s ∉ T.tree → Relation.ReflTransGen Beta (app P (numeral (NatListCode.encode s))) (numeral 0)) := by
+      (s ∈ T.tree → Relation.ReflTransGen Beta (app P (numeral (NatListCode.encode s))) trueTerm) ∧
+      (s ∉ T.tree → Relation.ReflTransGen Beta (app P (numeral (NatListCode.encode s))) falseTerm) := by
   obtain ⟨P,hP⟩ := T.decidable
+  have pureAnswer {s : List ℕ} (B : AlphaTerm) (hb : B.Closed)
+      (h : Relation.ReflTransGen (OracleStep (fun _ => 0)) (app (app P (var 0)) (numeral (NatListCode.encode s))) B) :
+      Relation.ReflTransGen Beta (app (app P (numericalConstant 0)) (numeral (NatListCode.encode s))) B := by
+    have hs := oracle_steps_subst_input (p := fun _ => 0) h
+      (fun k => beta_steps_oracle ((numericalConstant_computes 0).2 k))
+    simp only [subst_app, subst_var, ite_true, subst_closed _ _ _ hP.1,
+      subst_closed _ _ _ (numeral_closed _), subst_closed _ _ _ hb] at hs
+    exact oracle_steps_beta_of_closed hs (closed_app (closed_app hP.1 (numericalConstant_computes 0).1) (numeral_closed _))
   refine ⟨app P (numericalConstant 0),closed_app hP.1 (numericalConstant_computes 0).1,fun s => ⟨?_,?_⟩⟩
   · intro hs
-    exact ((hP.2 s).1 hs).apply_numerical hP.1 (numericalConstant_computes 0)
+    exact pureAnswer _ trueTerm_closed ((hP.2 s).1 hs)
   · intro hs
-    exact ((hP.2 s).2 hs).apply_numerical hP.1 (numericalConstant_computes 0)
+    exact pureAnswer _ falseTerm_closed ((hP.2 s).2 hs)
 
 end PolishSpaceBook

@@ -27,8 +27,8 @@ def numericalIterateTerm (a : ℕ) (N : AlphaTerm) : AlphaTerm :=
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    For invariant separation, let closed numerical programs $\LambdaTermName{separatorIndex},
-    \LambdaTermName{complementIndex}, \LambdaTermName{saturationIndex}$ compute the separator index, its
+    For invariant separation, let closed numerical programs $\LambdaTermName{separatorIndex}$,
+    $\LambdaTermName{complementIndex}$, $\LambdaTermName{saturationIndex}$ compute the separator index, its
     complementary index, and the saturation index. Fix input indices $a,b$. With distinct fresh binders,
     define the following terms, expanding all abbreviations before abstraction:
     $$\begin{aligned}
@@ -57,14 +57,16 @@ def numericalIterateTerm (a : ℕ) (N : AlphaTerm) : AlphaTerm :=
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The numerical pairing and projection equations give $\LambdaTermName{iterationStep} \ChurchNumeral{0}\,
+    The numerical pairing and projection equations give
+    $$\LambdaTermName{iterationStep} \ChurchNumeral{0}\,
     \ChurchNumeral{k}\,
-    \ChurchNumeral{r}\to_\beta^*\LambdaTermName{nextIndex}\ChurchNumeral{r}$. The initial value is $\ChurchNumeral{a}$.
+    \ChurchNumeral{r}\to_\beta^*\LambdaTermName{nextIndex}\ChurchNumeral{r}.$$
+    The initial value is $\ChurchNumeral{a}$.
     The parameterized recursor theorem therefore proves by induction that $\LambdaTermName{iterate}
     \ChurchNumeral{n}$ returns
-    $\ChurchNumeral{a_n}$. Totality of $\LambdaTermName{separatorIndex}, \LambdaTermName{saturationIndex}$ gives
+    $\ChurchNumeral{a_n}$. Totality of $\LambdaTermName{separatorIndex}$, $\LambdaTermName{saturationIndex}$ gives
     termination at every successor stage. Composition gives
-    the outputs of $\LambdaTermName{positiveStage}, \LambdaTermName{negativeStage}$, and reindexing the uniform tree
+    the outputs of $\LambdaTermName{positiveStage}$, $\LambdaTermName{negativeStage}$, and reindexing the uniform tree
     decider by these terms gives the claimed joint
     family deciders. Invariance and disjointness are used in the set-theoretic proof of separation; neither
     is a condition that these programs test.
@@ -109,7 +111,7 @@ theorem projected_erSaturation {ε : ℕ → ℕ} (E : Setoid (ℕ → ℕ))
     \end{aligned}$$
     Composition and the closed lambda recursor make $n\mapsto a_n,c_n,d_n$ total lambda-computable functions.
     The explicit terms are given in §{sec:lambda-lusin-image-programs}. Hence the trees for $C_n$ and $P_{d_n}$
-    are jointly decidable in $n$ and their finite nodes.
+    are jointly decidable in $n$ and their nodes.
 
     Inductively, $A_n$ is disjoint from $B$, separation gives
     $$A_n\IncludedIn C_n\IncludedIn B^{\complement},\qquad P_{d_n}=C_n^{\complement},$$

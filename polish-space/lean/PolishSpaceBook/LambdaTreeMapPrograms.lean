@@ -46,13 +46,19 @@ theorem numerical_le_decidable {A B : AlphaTerm} {a b : ℕ → ℕ}
     §{sec:edst-recursive-borel-completeness}. All computations use the original oracle argument $o$.
     In this subsection abbreviate
     $$\begin{aligned}
-    p_i&:=\LambdaNumericProjection{i},&A_i&:=\LambdaListMap\,p_i,\\
-    \langle X,Y\rangle_\lambda&:=\LambdaNumericPair\,X\,Y,&
-    \ell(X)&:=\LambdaListLength\,X,\\
-    C(X,Y;U,V)&:=\LambdaLeCase{X}{Y}{U}{V},&
-    L(X,Y)&:=C(\LambdaSucc\,X,Y;\ChurchNumeral{1},\ChurchNumeral{0}).
+    &\LambdaTermName{wordProjection}_i:=\LambdaListMap\,\LambdaNumericProjection{i},\\
+    &\LambdaNumericPairValue{ \LambdaTermName{left}}{ \LambdaTermName{right}}:= \LambdaNumericPair\,
+    \LambdaTermName{left}\, \LambdaTermName{right},\\
+    &\LambdaTermName{length}(\LambdaTermName{left}):=\LambdaListLength\,\LambdaTermName{left},\\
+    &\LambdaTermName{chooseLe}( \LambdaTermName{left}, \LambdaTermName{right}; \LambdaTermName{onLe},\\
+    &\LambdaTermName{onGt}):= \LambdaLeCase{ \LambdaTermName{left}}{ \LambdaTermName{right}}{
+    \LambdaTermName{onLe}}{ \LambdaTermName{onGt}},\\
+    &\LambdaTermName{less}( \LambdaTermName{left},\\
+    &\LambdaTermName{right}):= \LambdaTermName{chooseLe}(
+    \LambdaSucc\, \LambdaTermName{left}, \LambdaTermName{right}; \ChurchNumeral{1}, \ChurchNumeral{0}).
     \end{aligned}$$
-    Thus $A_i$ projects every entry of a word, and $L$ tests strict numerical inequality.
+    Thus $\LambdaTermName{wordProjection}_i$ projects every entry of a word, and $\LambdaTermName{less}$ tests
+    strict numerical inequality.
     Expand each abbreviation before abstraction, with fresh bound variables.
 -/
 theorem numerical_lt_decidable {A B : AlphaTerm} {a b : ℕ → ℕ}

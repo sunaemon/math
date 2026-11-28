@@ -20,9 +20,6 @@ class MigrationScopeTests(unittest.TestCase):
             sources.mkdir(parents=True)
             for name, source in files.items():
                 (sources / name).write_text(source)
-            excerpt = root / "polish-space-ch1/lean/PolishSpaceBook.lean"
-            excerpt.parent.mkdir(parents=True)
-            excerpt.write_text("module\npublic import Init\n")
             log = root / "diagnostics.log"
             log.write_text(diagnostics)
             with (

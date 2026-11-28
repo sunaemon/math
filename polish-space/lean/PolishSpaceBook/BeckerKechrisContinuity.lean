@@ -32,7 +32,7 @@ variable {G X : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     Thus $U\star A=A^{*U^{-1}}$ in the notation of §{sec:vaught-transforms}. The Borel-action form of Vaught's lemma says
     that $U\star A$ is Borel whenever $A$ is Borel. Indeed,
     $$
-    R_A:=\{(u,x):u^{-1}\cdot x\in A\}
+    R_A:=\{\Pair{u}{x}:u^{-1}\cdot x\in A\}
     $$
     is Borel, and the non-meager category quantifier applied to $R_A\cap(U\times X)$ is Borel by the preceding lemma.
 -/
@@ -86,7 +86,7 @@ theorem rightVaughtStar_mono {U V : Set G} (hUV : U ⊆ V) (A : Set X) :
   source: polish-space-book/polish-groups.md
   target: proof
   excerpt: |
-    Choose a countable basis $\mathcal U$ for $G$, closed under finite intersections. We will use the following immediate
+    Choose a countable base $\mathcal U$ for $G$, closed under finite intersections. We will use the following immediate
     product-refinement fact: if $O$ is nonempty open and $gO\IncludedIn U$ with $U$ open, then there are
     $V,W_0\in\mathcal U$ such that
     $g\in V$, $\emptyset\ne W_0\IncludedIn O$, and $VW_0\IncludedIn U$.
@@ -147,7 +147,7 @@ theorem smul_mem_of_product_subset {V W U : Set G} (hVW : V * W ⊆ U)
     The set $C_x$ is Borel, since the action is Borel. Baire-property localization therefore gives a nonempty open
     $O\IncludedIn g^{-1}U$ on which $C_x$ is comeager. Now $gO\IncludedIn U$, so product refinement gives
     $V,W_0\in\mathcal U$ with $g\in V$, $\emptyset\ne W_0\IncludedIn O$, and $VW_0\IncludedIn U$.
-    The set $C_x\cap W_0$ is comeager, hence non-meager, in $W_0$. Thus $x\in W_0\star A$, so $(g,x)$ belongs to the
+    The set $C_x\cap W_0$ is comeager, hence non-meager, in $W_0$. Thus $x\in W_0\star A$, so $\Pair{g}{x}$ belongs to the
     right-hand side.
 -/
 /-- Localizing a Baire section to a comeager open piece produces a basic
@@ -205,8 +205,9 @@ def transformTopology (B : Set (Set G)) (C : Set (Set X)) : TopologicalSpace X :
   target: proof
   excerpt: |
     The displayed identity writes the preimage of each subbasic open set as a union of product-open sets in
-    $G\times(X,\tau)$, because every $W\star A$ is itself subbasic. Therefore
-    $\alpha:G\times(X,\tau)\to(X,\tau)$ is continuous. The constructed $\tau$ is Polish and has exactly the original Borel
+    $G\times\Pair{X}{\tau}$, because every $W\star A$ is itself subbasic. Therefore
+    $\alpha:G\times\Pair{X}{\tau}\to\Pair{X}{\tau}$ is continuous. The constructed $\tau$ is Polish and has exactly the
+    original Borel
     $\sigma$-algebra, as required.
 -/
 /-- The rectangle identity proves continuity for the generated topology,
@@ -277,7 +278,7 @@ the local rectangle proof supplies the missing continuity conclusion. -/
   excerpt: |
     Every Borel action admits a compatible Polish topology that makes the action continuous. We use the Polish
     basis construction from the proof of [@BeckerKechris1996, Theorem 5.2.1] as an external input, and verify the
-    continuity step below. The old topology on the space is not retained as an open subbasis; the new subbasis consists
+    continuity step below. The old topology on the space is not retained as a subbase; the new subbase consists
     of Vaught transforms.
 -/
 theorem beckerKechris_of_polish_basis_construction [PolishSpace G]

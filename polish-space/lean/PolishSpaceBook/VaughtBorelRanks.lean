@@ -146,6 +146,8 @@ theorem vaught_borel_successor_bounds {α : Ordinal} (hα : 1 ≤ α)
   target: statement
   excerpt: |
     \begin{lemma*}[\termdefineas{Vaught lemma}{Vaught}] Let $G$ act continuously on a Polish space $X$, and let $U
+    \IncludedIn
+    G$ be nonempty open.
 -/
 theorem vaught_borel_level_bounds {α : Ordinal} (hα : 1 ≤ α)
     {A : Set X} {U : Set G} (hU : IsOpen U) :

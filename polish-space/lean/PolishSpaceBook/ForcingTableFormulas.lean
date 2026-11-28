@@ -153,12 +153,12 @@ lemma realize_equalityHalfStepFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
     &\quad\lor(x=\ForcingTableEntry{e}{p}{\sigma}{\tau}\land E_T(p,\sigma,\tau)\\
     &\qquad\land E_T(p,\tau,\sigma))\bigr].
     \end{aligned}$$
-    Expand $q\le p$ as $\langle q,p\rangle\in R$, and expand incompatibility as
-    $$s\perp r\quad\Longleftrightarrow\quad
-     \neg\exists t\in P\,(\langle t,s\rangle\in R\land\langle t,r\rangle\in R).$$
+    Expand $q\le p$ as $\Pair{q}{p}\in R$, and expand incompatibility as
+    $$s\ForcingIncompatible r\quad\Longleftrightarrow\quad
+     \neg\exists t\in P\,(\Pair{t}{s}\in R\land\Pair{t}{r}\in R).$$
     For each record equality introduce the two intermediate pairs
-    $$u=\langle\sigma,\tau\rangle,\qquad
-    v=\langle p,u\rangle,\qquad x=\langle b,v\rangle,$$
+    $$u=\Pair{\sigma}{\tau},\qquad
+    v=\Pair{p}{u},\qquad x=\Pair{b}{v},$$
     and use the previously verified formulas for ordered pairs and pair membership.
 -/
 def atomicTableStepFormula : ForcingFormulas.Formula 7 :=

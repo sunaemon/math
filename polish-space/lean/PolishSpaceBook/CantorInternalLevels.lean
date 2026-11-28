@@ -60,7 +60,7 @@ theorem finiteWordLevel_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: proof
   excerpt: |
     Binary functions on $n$ correspond bijectively to binary words of length $n$, and coding a word by its graph
-    is injective. Restricting this correspondence to $T$ shows that $|W_{T,n}|=|T_n|$.
+    is injective. Restricting this correspondence to $T$ shows that $\Card{W_{T,n}}=\Card{T_n}$.
 -/
 def binaryLevelEquiv (T : Set (List Bool)) (n : ℕ) :
     (level T n) ≃ finiteWordLevel.{u} (binaryLift T) n :=

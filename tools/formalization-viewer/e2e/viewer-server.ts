@@ -15,7 +15,11 @@ export interface ViewerServer {
   stop: () => Promise<void>;
 }
 
-export async function startViewerServer(repoRoot: string, project: string): Promise<ViewerServer> {
+export async function startViewerServer(
+  repoRoot: string,
+  project: string,
+  extraEnv: Record<string, string> = {},
+): Promise<ViewerServer> {
   const port = await freePort();
   const serve = path.join(repoRoot, "tools", "formalization-viewer", "server", "serve.ts");
   const proc: ChildProcess = spawn(process.execPath, [serve], {
@@ -27,6 +31,7 @@ export async function startViewerServer(repoRoot: string, project: string): Prom
       BOOKLINK_VIEWER_PORT: String(port),
       BOOKLINK_OPEN_BROWSER: "0",
       BOOKLINK_AUTOBUILD: process.env.BOOKLINK_AUTOBUILD ?? "0",
+      ...extraEnv,
     },
     stdio: ["ignore", "ignore", "pipe"],
     detached: true,

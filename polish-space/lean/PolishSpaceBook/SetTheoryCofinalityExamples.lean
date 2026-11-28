@@ -146,14 +146,49 @@ theorem successor_aleph_regular (a : Ordinal.{u}) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    In particular $\omegaOneOrd = \alephCard{1}$ is regular: any countable subset of $\omegaOneOrd$ is
-    bounded
-    below $\omegaOneOrd$, since the supremum of countably many countable ordinals is itself countable. This is the
-    fact used in §{sec:borel-hierarchy} to show that the Borel hierarchy stabilizes at $\omegaOneOrd$.
+    In particular, $\omegaOneOrd = \alephCard{1}$ is regular. Given a sequence $\Sequence{\alpha_n}{n\in\omega}$ of
+    countable ordinals, use countable choice to select injections $e_n:\alpha_n\to\omega$ simultaneously.
+    For each $\xi\in\bigcup_{n\in\omega}\alpha_n$, take the least $n$ with $\xi\in\alpha_n$ and send $\xi$ to
+    $\Pair{n}{e_n(\xi)}$. This injects the supremum into $\omega\times\omega$, so the supremum is countable.
+    Thus every countable subset of $\omegaOneOrd$ is bounded below $\omegaOneOrd$. This is why the Borel hierarchy
+    stabilizes at $\omegaOneOrd$ in §{sec:borel-hierarchy}.
 -/
 theorem omega_one_regular_ordinal :
     (Ordinal.omega (1 : Ordinal.{u})).cof.ord = Ordinal.omega 1 := by
   rw [Cardinal.cof_omega_one, Cardinal.ord_aleph]
+
+/-- Choose the injections simultaneously, then code each member of the supremum
+by its first occurrence and its code at that stage. -/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    In particular, $\omegaOneOrd = \alephCard{1}$ is regular. Given a sequence $\Sequence{\alpha_n}{n\in\omega}$ of
+    countable ordinals, use countable choice to select injections $e_n:\alpha_n\to\omega$ simultaneously.
+    For each $\xi\in\bigcup_{n\in\omega}\alpha_n$, take the least $n$ with $\xi\in\alpha_n$ and send $\xi$ to
+    $\Pair{n}{e_n(\xi)}$. This injects the supremum into $\omega\times\omega$, so the supremum is countable.
+    Thus every countable subset of $\omegaOneOrd$ is bounded below $\omegaOneOrd$. This is why the Borel hierarchy
+    stabilizes at $\omegaOneOrd$ in §{sec:borel-hierarchy}.
+-/
+theorem countable_ordinal_sequence_sup (f : ℕ → Ordinal.{u})
+    (hf : ∀ n, Countable (f n).toZFSet) : Countable (⨆ n, f n).toZFSet := by
+  classical
+  choose e he using fun n => @Countable.exists_injective_nat (f n).toZFSet (hf n)
+  have occurs (x : (⨆ n, f n).toZFSet) : ∃ n, x.val ∈ (f n).toZFSet := by
+    obtain ⟨a, ha, hx⟩ := Ordinal.mem_toZFSet_iff.mp x.property
+    obtain ⟨n, hn⟩ := Ordinal.lt_iSup_iff.mp ha
+    exact ⟨n, Ordinal.mem_toZFSet_iff.mpr ⟨a, hn, hx⟩⟩
+  let code (x : (⨆ n, f n).toZFSet) : ℕ × ℕ :=
+    (Nat.find (occurs x), e _ ⟨x.val, Nat.find_spec (occurs x)⟩)
+  suffices Function.Injective code from this.countable
+  intro x y h
+  obtain ⟨hn, hc⟩ := Prod.mk.inj h
+  have same (i j : ℕ) (hi : x.val ∈ (f i).toZFSet) (hj : y.val ∈ (f j).toZFSet)
+      (hij : i = j) (hcode : e i ⟨x.val, hi⟩ = e j ⟨y.val, hj⟩) : x = y := by
+    subst j
+    exact Subtype.ext (congrArg (fun z : (f i).toZFSet => z.val) (he i hcode))
+  exact same _ _ (Nat.find_spec (occurs x)) (Nat.find_spec (occurs y)) hn hc
 
 /-- The supremum of any countable family of countable ordinals stays below omega-one. -/
 /-@ booklink:
@@ -161,10 +196,12 @@ theorem omega_one_regular_ordinal :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    In particular $\omegaOneOrd = \alephCard{1}$ is regular: any countable subset of $\omegaOneOrd$ is
-    bounded
-    below $\omegaOneOrd$, since the supremum of countably many countable ordinals is itself countable. This is the
-    fact used in §{sec:borel-hierarchy} to show that the Borel hierarchy stabilizes at $\omegaOneOrd$.
+    In particular, $\omegaOneOrd = \alephCard{1}$ is regular. Given a sequence $\Sequence{\alpha_n}{n\in\omega}$ of
+    countable ordinals, use countable choice to select injections $e_n:\alpha_n\to\omega$ simultaneously.
+    For each $\xi\in\bigcup_{n\in\omega}\alpha_n$, take the least $n$ with $\xi\in\alpha_n$ and send $\xi$ to
+    $\Pair{n}{e_n(\xi)}$. This injects the supremum into $\omega\times\omega$, so the supremum is countable.
+    Thus every countable subset of $\omegaOneOrd$ is bounded below $\omegaOneOrd$. This is why the Borel hierarchy
+    stabilizes at $\omegaOneOrd$ in §{sec:borel-hierarchy}.
 -/
 theorem countable_ordinal_sup_below_omega_one {ι : Type*} [Countable ι]
     (f : ι → Ordinal.{u}) (hf : ∀ i, Countable (f i).toZFSet) :
@@ -179,10 +216,12 @@ theorem countable_ordinal_sup_below_omega_one {ι : Type*} [Countable ι]
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    In particular $\omegaOneOrd = \alephCard{1}$ is regular: any countable subset of $\omegaOneOrd$ is
-    bounded
-    below $\omegaOneOrd$, since the supremum of countably many countable ordinals is itself countable. This is the
-    fact used in §{sec:borel-hierarchy} to show that the Borel hierarchy stabilizes at $\omegaOneOrd$.
+    In particular, $\omegaOneOrd = \alephCard{1}$ is regular. Given a sequence $\Sequence{\alpha_n}{n\in\omega}$ of
+    countable ordinals, use countable choice to select injections $e_n:\alpha_n\to\omega$ simultaneously.
+    For each $\xi\in\bigcup_{n\in\omega}\alpha_n$, take the least $n$ with $\xi\in\alpha_n$ and send $\xi$ to
+    $\Pair{n}{e_n(\xi)}$. This injects the supremum into $\omega\times\omega$, so the supremum is countable.
+    Thus every countable subset of $\omegaOneOrd$ is bounded below $\omegaOneOrd$. This is why the Borel hierarchy
+    stabilizes at $\omegaOneOrd$ in §{sec:borel-hierarchy}.
 -/
 theorem countable_subset_omega_one_bounded (s : Set Ordinal.{u}) (hs : s.Countable)
     (hlt : ∀ a ∈ s, a < Ordinal.omega 1) :

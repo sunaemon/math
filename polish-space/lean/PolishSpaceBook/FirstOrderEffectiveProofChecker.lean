@@ -109,14 +109,15 @@ theorem program_closed : (program S).term.Closed := NumericalProofTrees.checker_
   excerpt: |
     Finally apply a structural lambda fold to the proposed tree, carrying the root labels of its children and their
     acceptance bits. Reject malformed labels, malformed tree structure, or any failed local test. Each numerical
-    subroutine is total, and the fold descends through proper syntax subtrees, so it halts on every numerical input.
+    subroutine is total, and each recursive call descends to a proper subtree, so it halts on every numerical input.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    For effectively presented languages such as $L_\in$, the set of proofs is decidable.
+    For effectively presented languages such as $L_\in$, §{sec:fol-proof-checking}
+    shows how to decide whether a given tree is a proof.
 -/
 theorem program_decides (n : ℕ) : Relation.ReflTransGen AlphaTerm.Beta
     (AlphaTerm.app (program S).term (AlphaTerm.numeral n))
@@ -163,7 +164,7 @@ theorem derives_iff_accepted_code (Γ : Context L) (φ : AlphaFormula L) :
   target: proof
   excerpt: |
     Induction on an accepted tree turns its verified local rules into a derivation. Conversely, induction on a
-    derivation produces a finite sequent-labelled tree; choose representatives of its finitely many formula classes
+    derivation produces a finite sequent-labeled tree; choose representatives of its finitely many formula classes
     and contexts and encode them. The local equivalences show that every node is accepted. This proves the stated
     equivalence with existence of an accepted code, while deciding only each supplied finite tree.
 -/

@@ -1,4 +1,4 @@
-import { test } from "node:test";
+import { test as baseTest } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -7,6 +7,9 @@ import { spawn } from "node:child_process";
 
 import { BookBuilder } from "./book-builder.ts";
 import type { Manifest } from "./projects.ts";
+
+const test = (name: string, fn: (t: import("node:test").TestContext) => void | Promise<void>) =>
+  baseTest(name, { concurrency: true }, fn);
 
 const MANIFEST: Manifest = {
   mount: "/bk",
@@ -26,14 +29,18 @@ function withBuilder(
   root?: string,
 ): Promise<void> {
   const saved = { ...process.env };
-  Object.assign(process.env, { BOOKLINK_MAKE: "true", BOOKLINK_AUTOBUILD_DEBOUNCE_MS: "5", ...env });
   const logs: string[] = [];
   const buildRoot = root ?? fs.mkdtempSync(path.join(os.tmpdir(), "book-builder-test-"));
-  const builder = new BookBuilder(buildRoot, manifests, (m) => logs.push(m));
+  let builder: BookBuilder;
+  try {
+    Object.assign(process.env, { BOOKLINK_MAKE: "true", BOOKLINK_AUTOBUILD_DEBOUNCE_MS: "5", ...env });
+    builder = new BookBuilder(buildRoot, manifests, (m) => logs.push(m));
+  } finally {
+    process.env = saved;
+  }
   return body(builder, logs).finally(async () => {
     await builder.shutdown();
     if (!root) fs.rmSync(buildRoot, { recursive: true, force: true });
-    process.env = saved;
   });
 }
 
@@ -47,6 +54,32 @@ async function waitFor(predicate: () => boolean, timeoutMs = 1000): Promise<void
 
 const spawned = (logs: string[]): string[] => logs.filter((m) => m.startsWith("book-builder: true "));
 const finished = (logs: string[]): string[] => logs.filter((m) => m.includes("build finished"));
+
+test("a filter edit retries a failed chapter preview without changing selection", async (t) => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "book-builder-retry-"));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const make = path.join(root, "fake-make");
+  fs.writeFileSync(make, "#!/bin/sh\ntest -f fixed\n", { mode: 0o755 });
+  await withBuilder(
+    { BOOKLINK_MAKE: make },
+    async (builder, logs) => {
+      const preview = "bk/build/bk-preview-chapter.pdf";
+      builder.setSelection("s1", preview);
+      await waitFor(() => finished(logs).length === 1);
+      assert.match(finished(logs)[0], /exit 1/);
+      fs.writeFileSync(path.join(root, "fixed"), "");
+      builder.notify("bk/build/generated.tex");
+      await new Promise((resolve) => setTimeout(resolve, 30));
+      assert.equal(finished(logs).length, 1);
+      builder.notify("tools/book-filter/Main.hs");
+      await waitFor(() => finished(logs).length === 2);
+      assert.match(finished(logs)[1], /exit 0/);
+      assert.equal(logs.filter((line) => line.includes(preview)).length, 2);
+    },
+    [MANIFEST],
+    root,
+  );
+});
 
 test("generated excerpt Markdown does not recursively trigger builds", () =>
   withBuilder(

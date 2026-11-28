@@ -27,11 +27,6 @@ universe u
     *   **Sum.** $\alpha + 0 = \alpha$, $\alpha + (\beta+1) = (\alpha+\beta)+1$, and at limits $\alpha + \lambda =
         \sup_{\beta<\lambda}(\alpha + \beta)$. Concretely, $\alpha + \beta$ is the order type of $\alpha$ followed by
         $\beta$.
-    *   **Product.** $\alpha \cdot 0 = 0$, $\alpha \cdot (\beta+1) = \alpha \cdot \beta + \alpha$, and at limits $\alpha
-        \cdot \lambda = \sup_{\beta<\lambda}(\alpha \cdot \beta)$. Concretely, the product is the order type of
-        $\beta$ copies of $\alpha$ stacked end-to-end.
-    *   **Exponentiation.** $\alpha^0 = 1$, $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$, and at limits $\alpha^\lambda =
-        \sup_{\beta<\lambda} \alpha^\beta$ (for $\alpha \ge 1$).
 -/
 theorem ordinal_add_recursion (a b : Ordinal.{u}) :
     a + 0 = a ∧ a + (b + 1) = (a + b) + 1 := by
@@ -46,11 +41,6 @@ theorem ordinal_add_recursion (a b : Ordinal.{u}) :
     *   **Sum.** $\alpha + 0 = \alpha$, $\alpha + (\beta+1) = (\alpha+\beta)+1$, and at limits $\alpha + \lambda =
         \sup_{\beta<\lambda}(\alpha + \beta)$. Concretely, $\alpha + \beta$ is the order type of $\alpha$ followed by
         $\beta$.
-    *   **Product.** $\alpha \cdot 0 = 0$, $\alpha \cdot (\beta+1) = \alpha \cdot \beta + \alpha$, and at limits $\alpha
-        \cdot \lambda = \sup_{\beta<\lambda}(\alpha \cdot \beta)$. Concretely, the product is the order type of
-        $\beta$ copies of $\alpha$ stacked end-to-end.
-    *   **Exponentiation.** $\alpha^0 = 1$, $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$, and at limits $\alpha^\lambda =
-        \sup_{\beta<\lambda} \alpha^\beta$ (for $\alpha \ge 1$).
 -/
 theorem ordinal_add_limit (a l : Ordinal.{u}) (hl : IsSuccLimit l) :
     a + l = ⨆ b : Set.Iio l, a + b.val := by
@@ -73,14 +63,9 @@ theorem ordinal_add_limit (a l : Ordinal.{u}) (hl : IsSuccLimit l) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   **Sum.** $\alpha + 0 = \alpha$, $\alpha + (\beta+1) = (\alpha+\beta)+1$, and at limits $\alpha + \lambda =
-        \sup_{\beta<\lambda}(\alpha + \beta)$. Concretely, $\alpha + \beta$ is the order type of $\alpha$ followed by
-        $\beta$.
     *   **Product.** $\alpha \cdot 0 = 0$, $\alpha \cdot (\beta+1) = \alpha \cdot \beta + \alpha$, and at limits $\alpha
         \cdot \lambda = \sup_{\beta<\lambda}(\alpha \cdot \beta)$. Concretely, the product is the order type of
         $\beta$ copies of $\alpha$ stacked end-to-end.
-    *   **Exponentiation.** $\alpha^0 = 1$, $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$, and at limits $\alpha^\lambda =
-        \sup_{\beta<\lambda} \alpha^\beta$ (for $\alpha \ge 1$).
 -/
 theorem ordinal_mul_recursion (a b : Ordinal.{u}) :
     a * 0 = 0 ∧ a * (b + 1) = a * b + a :=
@@ -92,14 +77,9 @@ theorem ordinal_mul_recursion (a b : Ordinal.{u}) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   **Sum.** $\alpha + 0 = \alpha$, $\alpha + (\beta+1) = (\alpha+\beta)+1$, and at limits $\alpha + \lambda =
-        \sup_{\beta<\lambda}(\alpha + \beta)$. Concretely, $\alpha + \beta$ is the order type of $\alpha$ followed by
-        $\beta$.
     *   **Product.** $\alpha \cdot 0 = 0$, $\alpha \cdot (\beta+1) = \alpha \cdot \beta + \alpha$, and at limits $\alpha
         \cdot \lambda = \sup_{\beta<\lambda}(\alpha \cdot \beta)$. Concretely, the product is the order type of
         $\beta$ copies of $\alpha$ stacked end-to-end.
-    *   **Exponentiation.** $\alpha^0 = 1$, $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$, and at limits $\alpha^\lambda =
-        \sup_{\beta<\lambda} \alpha^\beta$ (for $\alpha \ge 1$).
 -/
 theorem ordinal_mul_limit (a l : Ordinal.{u}) (hl : IsSuccLimit l) :
     a * l = ⨆ b : Set.Iio l, a * b.val := by
@@ -122,18 +102,22 @@ theorem ordinal_mul_limit (a l : Ordinal.{u}) (hl : IsSuccLimit l) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   **Sum.** $\alpha + 0 = \alpha$, $\alpha + (\beta+1) = (\alpha+\beta)+1$, and at limits $\alpha + \lambda =
-        \sup_{\beta<\lambda}(\alpha + \beta)$. Concretely, $\alpha + \beta$ is the order type of $\alpha$ followed by
-        $\beta$.
-    *   **Product.** $\alpha \cdot 0 = 0$, $\alpha \cdot (\beta+1) = \alpha \cdot \beta + \alpha$, and at limits $\alpha
-        \cdot \lambda = \sup_{\beta<\lambda}(\alpha \cdot \beta)$. Concretely, the product is the order type of
-        $\beta$ copies of $\alpha$ stacked end-to-end.
-    *   **Exponentiation.** $\alpha^0 = 1$, $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$, and at limits $\alpha^\lambda =
-        \sup_{\beta<\lambda} \alpha^\beta$ (for $\alpha \ge 1$).
+    *   **Exponentiation.** Set $\alpha^0 = 1$ and $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$.
 -/
 theorem ordinal_power_recursion (a b : Ordinal.{u}) :
     a ^ (0 : Ordinal) = 1 ∧ a ^ (b + 1) = a ^ b * a :=
   ⟨Ordinal.opow_zero a, Ordinal.opow_add_one a b⟩
+
+/-- The zero base has a separate nonzero limit clause. -/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  target: prose
+  excerpt: |
+    For a nonzero limit ordinal $\lambda$ we set $0^\lambda=0$.
+-/
+theorem ordinal_zero_power_limit (l : Ordinal.{u}) (hl : IsSuccLimit l) :
+    (0 : Ordinal.{u}) ^ l = 0 :=
+  Ordinal.zero_opow hl.ne_zero
 
 /-- The book restricts the limit formula to bases at least one. -/
 /-@ booklink:
@@ -141,14 +125,7 @@ theorem ordinal_power_recursion (a b : Ordinal.{u}) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   **Sum.** $\alpha + 0 = \alpha$, $\alpha + (\beta+1) = (\alpha+\beta)+1$, and at limits $\alpha + \lambda =
-        \sup_{\beta<\lambda}(\alpha + \beta)$. Concretely, $\alpha + \beta$ is the order type of $\alpha$ followed by
-        $\beta$.
-    *   **Product.** $\alpha \cdot 0 = 0$, $\alpha \cdot (\beta+1) = \alpha \cdot \beta + \alpha$, and at limits $\alpha
-        \cdot \lambda = \sup_{\beta<\lambda}(\alpha \cdot \beta)$. Concretely, the product is the order type of
-        $\beta$ copies of $\alpha$ stacked end-to-end.
-    *   **Exponentiation.** $\alpha^0 = 1$, $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$, and at limits $\alpha^\lambda =
-        \sup_{\beta<\lambda} \alpha^\beta$ (for $\alpha \ge 1$).
+    For $\alpha \ge 1$ we set $\alpha^\lambda = \sup_{\beta<\lambda} \alpha^\beta$.
 -/
 theorem ordinal_power_limit (a l : Ordinal.{u}) (ha : 1 ≤ a) (hl : IsSuccLimit l) :
     a ^ l = ⨆ b : Set.Iio l, a ^ b.val :=
@@ -163,11 +140,6 @@ theorem ordinal_power_limit (a l : Ordinal.{u}) (ha : 1 ≤ a) (hl : IsSuccLimit
     *   **Sum.** $\alpha + 0 = \alpha$, $\alpha + (\beta+1) = (\alpha+\beta)+1$, and at limits $\alpha + \lambda =
         \sup_{\beta<\lambda}(\alpha + \beta)$. Concretely, $\alpha + \beta$ is the order type of $\alpha$ followed by
         $\beta$.
-    *   **Product.** $\alpha \cdot 0 = 0$, $\alpha \cdot (\beta+1) = \alpha \cdot \beta + \alpha$, and at limits $\alpha
-        \cdot \lambda = \sup_{\beta<\lambda}(\alpha \cdot \beta)$. Concretely, the product is the order type of
-        $\beta$ copies of $\alpha$ stacked end-to-end.
-    *   **Exponentiation.** $\alpha^0 = 1$, $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$, and at limits $\alpha^\lambda =
-        \sup_{\beta<\lambda} \alpha^\beta$ (for $\alpha \ge 1$).
 -/
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
@@ -190,14 +162,9 @@ theorem ordinal_sum_type {α β : Type u} (r : α → α → Prop) (s : β → �
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   **Sum.** $\alpha + 0 = \alpha$, $\alpha + (\beta+1) = (\alpha+\beta)+1$, and at limits $\alpha + \lambda =
-        \sup_{\beta<\lambda}(\alpha + \beta)$. Concretely, $\alpha + \beta$ is the order type of $\alpha$ followed by
-        $\beta$.
     *   **Product.** $\alpha \cdot 0 = 0$, $\alpha \cdot (\beta+1) = \alpha \cdot \beta + \alpha$, and at limits $\alpha
         \cdot \lambda = \sup_{\beta<\lambda}(\alpha \cdot \beta)$. Concretely, the product is the order type of
         $\beta$ copies of $\alpha$ stacked end-to-end.
-    *   **Exponentiation.** $\alpha^0 = 1$, $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$, and at limits $\alpha^\lambda =
-        \sup_{\beta<\lambda} \alpha^\beta$ (for $\alpha \ge 1$).
 -/
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md

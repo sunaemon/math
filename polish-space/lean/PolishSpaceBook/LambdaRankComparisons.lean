@@ -36,8 +36,8 @@ theorem rootedSection_coordinatePreimage {ε : ℕ → ℕ} (T : PairTree ε)
     $$T_x:=\{\emptySeq\}\cup\{t:\Pair{\restrict{x}{\Length{t}}}{t}\in T\},\qquad
     A:=\{x:T_x\text{ is well founded}\}.$$
     Then $A=\SetDifference{\BaireSpace}{\pi_0([T])}$. On $A$ define $\varphi(x):=\rho(T_x)$.
-    Let $L(x,y)$ assert that there is a root-preserving map from $T_x$ to $T_y$ preserving strict extension.
-    Let $K(x,y)$ assert the existence of a strict-extension-preserving map that sends the root to a nonempty node.
+    Let $L(x,y)$ assert that there is a root-preserving map from $T_x$ to $T_y$ preserving proper extension.
+    Let $K(x,y)$ assert the existence of a map preserving proper extensions that sends the root to a nonempty node.
     Define the four relations on the whole ambient space by
     $$\begin{aligned}
     x\leq_\Sigma y&\quad\Longleftrightarrow\quad L(x,y),&
@@ -225,7 +225,7 @@ theorem sectionDomain_complement {ε : ℕ → ℕ} (T : PairTree ε) :
     \begin{proof}[Proof]
     The complement of $A$ is the projection of the recursive pair tree, so $A$ is coanalytic at the original
     parameter. Each node rank is countable. Indeed, well-founded induction shows that every ordinal below a node's
-    rank occurs as the rank of another node: in the defining supremum choose a successor whose rank still dominates
+    rank occurs as the rank of another node: in the defining supremum choose a child whose rank still dominates
     the desired ordinal and apply the induction hypothesis. There are only countably many nodes, so there are only
     countably many ordinals below each rank.
 -/

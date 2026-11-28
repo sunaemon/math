@@ -31,8 +31,8 @@ theorem closure_ball_dist_le {c x y : X} {r : ℝ}
   source: polish-space-book/perfect-sets-standard-borel-coding.md
   target: proof
   excerpt: |
-    Choose $r_0,r_1>0$ with $\Ball{x_i}{r_i}\IncludedIn U_s$ for $i=0,1$, and set
-    $$\epsilon:=\min\left\{\frac{r_0}{2},\frac{r_1}{2},\frac{d(x_0,x_1)}{3},2^{-(|s|+2)}\right\}>0.$$
+    Choose $r_0>0$ and $r_1>0$ with $\Ball{x_i}{r_i}\IncludedIn U_s$ for $i=0,1$, and set
+    $$\epsilon:=\min\left\{\frac{r_0}{2},\frac{r_1}{2},\frac{d(x_0,x_1)}{3},2^{-(\Length{s}+2)}\right\}>0.$$
 -/
 /-@ booklink:
   source: polish-space-book/perfect-sets-standard-borel-coding.md
@@ -164,7 +164,7 @@ noncomputable def root : Node X where
   source: polish-space-book/perfect-sets-standard-borel-coding.md
   target: prose
   excerpt: |
-    Let $(X,d)$ be a nonempty perfect Polish space, with $d$ complete and compatible. We build a
+    Let $\Pair{X}{d}$ be a nonempty perfect Polish space, with $d$ complete and compatible. We build a
     \termdefine{Cantor scheme} of nonempty open sets $\{U_s : s \in \finseq{2}\}$ satisfying:
 -/
 noncomputable def node (s : List Bool) : Node X :=
@@ -209,13 +209,13 @@ theorem U_child_disjoint (s : List Bool) :
   source: polish-space-book/perfect-sets-standard-borel-coding.md
   target: proof
   excerpt: |
-    Each closure has diameter at most $2\epsilon\le 2^{-(|s|+1)}$ by the triangle inequality.
+    Each closure has diameter at most $2\epsilon\le 2^{-(\Length{s}+1)}$ by the triangle inequality.
 -/
 /-@ booklink:
   source: polish-space-book/perfect-sets-standard-borel-coding.md
   target: prose
   excerpt: |
-    \item $\MetricDiameter{d}{U_s} \le 2^{-|s|}$.
+    \item $\MetricDiameter{d}{U_s} \le 2^{-\Length{s}}$.
     \end{enumerate}
 -/
 theorem U_dist (s : List Bool) {x y : X}
@@ -250,7 +250,7 @@ theorem sample_mem (a : ℕ → Bool) (n : ℕ) :
   source: polish-space-book/perfect-sets-standard-borel-coding.md
   target: proof
   excerpt: |
-    For $m,n\ge N$, both points belong to $\Closure{U_{\restrict{a}{N}}}$, so
+    For $m\ge N$ and $n\ge N$, both points belong to $\Closure{U_{\restrict{a}{N}}}$, so
     $$d(x_m,x_n)\le 2^{-N}.$$
     Thus $\Sequence{x_n}{n\in\omega}$ is Cauchy and converges to some point $h(a) \in X$ by completeness.
 -/

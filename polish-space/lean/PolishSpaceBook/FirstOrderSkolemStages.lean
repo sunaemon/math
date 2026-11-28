@@ -46,8 +46,9 @@ theorem countable_operationStages [Countable (Σ n, L.Functions n)] {X : Set M} 
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Every finite tuple from $B$ lies in one $B_n$: choose a stage for each entry and take the maximum, or use stage zero
-    for the empty tuple. Applying any $F\in\mathcal F$ to this tuple gives an element of $B_{n+1}$.
+    All entries of a finite tuple from $B$ belong to a common stage $B_n$. Choose a stage for each entry and
+    take the maximum, using stage zero for the empty tuple. Applying a function $F\in\mathcal F$ of the
+    corresponding arity to this tuple gives an element of $B_{n+1}$.
     Consequently $B$ is closed under the original function interpretations and under the chosen Skolem functions.
 -/
 theorem tuple_in_operationStage (X : Set M) {n : ℕ} (s : Fin n → M)

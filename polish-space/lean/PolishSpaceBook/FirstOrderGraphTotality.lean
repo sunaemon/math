@@ -95,8 +95,8 @@ variable (D : FunctionDefinitions L ι)
     The resulting existential formula can be renamed to the desired inputs and output: their names are distinct,
     so the finite bijection extends to a permutation by pairing the remaining names in the union of its domain and
     range. Apply the renaming rule to the derivation. The assumptions from $T$ are sentences and hence are fixed
-    as $\alpha$-classes. Comparison of simultaneous instances identifies the renamed defining graph with the required
-    operation graph.
+    as $\alpha$-classes. The permutation sends the free occurrences of the input and output variables
+    to the prescribed names, exactly as simultaneous substitution does. This gives the required operation graph.
 -/
 theorem proves_operationGraph_exists {T : Set (AlphaFormula L)} (hT : T ⊆ Sentences L)
     (hu : ∀ n (f : ι n), ProvesFrom T (D.uniqueExistence f)) {n : ℕ}

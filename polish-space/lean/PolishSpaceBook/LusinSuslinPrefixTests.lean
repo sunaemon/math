@@ -65,14 +65,14 @@ theorem slice_analytic (hF : IsClosed F) {f : F → Y} (hf : Continuous f) (s : 
   excerpt: |
     This union is disjoint from $A_s$.
     The \termuse{Lusin separation theorem} therefore gives a Borel set $C_s$ containing $A_s$ and disjoint from every
-    $A_t$ with $|t|=|s|$ and $t\ne s$.
+    $A_t$ with $\Length{t}=\Length{s}$ and $t\ne s$.
 -/
 /-@ booklink:
   source: polish-space-book/separation-uniformization-lusin-souslin.md
   target: prose
   excerpt: |
     Fix an injective numbering $\iota:\finseq{\omega}\to\omega$ of finite sequences. For each $s$, the union
-    $$\bigcup_{\substack{|t|=|s|\\t\ne s}}A_t
+    $$\bigcup_{\substack{\Length{t}=\Length{s}\\t\ne s}}A_t
 -/
 theorem exists_raw_tests (hF : IsClosed F) {f : F → Y}
     (hf : Continuous f) (hi : Function.Injective f) :
@@ -170,8 +170,8 @@ theorem compatibleTest_unique {C : List ℕ → Set Y} {s t : List ℕ} {y : Y}
   source: polish-space-book/separation-uniformization-lusin-souslin.md
   target: prose
   excerpt: |
-    For $|s|=k\ge1$, put
-    $$B_s^k:=\SetDifference{C_s}{\bigcup_{\substack{|t|=k\\\iota(t)<\iota(s)}}C_t}.$$
+    For $\Length{s}=k\ge1$, put
+    $$B_s^k:=\SetDifference{C_s}{\bigcup_{\substack{\Length{t}=k\\\iota(t)<\iota(s)}}C_t}.$$
     Only finitely many terms occur in this union, since $\iota$ is injective. No removed set meets $A_s$, so
     $A_s\IncludedIn B_s^k$. The sets $B_s^k$ are pairwise disjoint at each fixed level: if
     $\iota(s)<\iota(t)$, then $B_t^k$ misses $C_s$, which contains $B_s^k$. All these sets are Borel.
@@ -194,7 +194,7 @@ theorem slice_subset_disjointTest {f : F → Y} {C : List ℕ → Set Y}
   source: polish-space-book/separation-uniformization-lusin-souslin.md
   target: prose
   excerpt: |
-    Make the tests compatible along prefixes by setting, for $|s|=k\ge 1$,
+    Make the tests compatible along prefixes by setting, for $\Length{s}=k\ge 1$,
     $$
     H_s := \bigcap_{1\le j\le k} B_{\restrict{s}{j}}^j.
     $$

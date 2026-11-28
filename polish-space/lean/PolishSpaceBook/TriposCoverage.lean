@@ -15,8 +15,8 @@ realizer itself contains only the two component realizers. -/
   target: prose
   excerpt: |
     For a functional relation $F:Z\to\RealizabilityFunctionSpace{X}{Y}$, define its application relation by
-    $$\UncurriedRelation{F}((z,x),y):=
-     \bigcup_{R\in|\RealizabilityFunctionSpace{X}{Y}|}\bigl(F(z,R)\land R(x,y)\bigr).$$
+    $$\UncurriedRelation{F}(\Pair{z}{x},y):=
+     \bigcup_{R\in\UnderlyingSet{\RealizabilityFunctionSpace{X}{Y}}}\bigl(F(z,R)\land R(x,y)\bigr).$$
     Its realizers are numerical pairs $\NatPair{a}{b}$. The relation $R$ witnessing membership is not part of the code.
 -/
 theorem uncurryRelation_mem_iff {Z X Y : RealizerPER.{u}}

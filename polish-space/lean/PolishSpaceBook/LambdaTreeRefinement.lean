@@ -30,7 +30,7 @@ def swapPairTerm : AlphaTerm :=
     $$\lambdaab{z}{\LambdaNumericPair\,(\LambdaNumericProjection{2}z)\,(\LambdaNumericProjection{1}z)}.$$
     On the numeral for a numerical pair it returns the numeral for the reversed pair, by the two projection
     equations and the pairing equation. Mapping this operation over the first finite word of a pair-tree
-    node, while leaving its witness word unchanged, gives the inverse-image tree for the swapped relation.
+    node, while leaving its witness word unchanged, gives the preimage tree for the swapped relation.
     Thus replacing a directed edge also supplies the presentation for its reverse.
 -/
 theorem swapPair_computes : NumericalComputes swapPairTerm (fun z => Nat.pair z.unpair.2 z.unpair.1) :=
@@ -116,31 +116,33 @@ analytic indices, even when the input index is a partial program. -/
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    For one step, restrict an edge by taking the inverse image of the new node set under the first point
+    For one step, restrict an edge by taking the preimage of the new node set under the first point
     projection and intersecting with the edge relation. Project to the second coordinate. These are the
     lambda tree operations of §{sec:edst-coordinate-projections}. Iterating them along a finite path gives
     its propagated set; equivalently, compose the relational-image index transformations from
     §{sec:edst-hkl-kernel}. The empty path uses the identity transformation. Every input index is allowed
     because the delayed tree presentation is defined on all indices.
 
-    To restrict both endpoints, take both coordinate inverse images and intersect them with the edge.
+    To restrict both endpoints, take both coordinate preimages and intersect them with the edge.
     To reverse an edge, apply numerical coordinate swap to every entry of its coded point. List mapping
-    and numerical pairing compute this inverse image. Thus the two propagation passes and the final edge
+    and numerical pairing compute this preimage. Thus the two propagation passes and the final edge
     replacement preserve the original parameter. The explicit swap and path-composition terms are given
     in §{sec:lambda-lusin-image-programs}. Nonemptiness and containment are hypotheses on the chosen
-    shrinking sets; the finite programs do not test these properties.
+    shrinking sets; the programs do not test these properties.
     \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    For a fixed finite path with $k$ edges, let the closed numerical terms $\LambdaTermName{edgeMap}_0, \ldots,
-    \LambdaTermName{edgeMap}_{k-1}$ compute
+    For a fixed finite path with $k$ edges, let the closed numerical terms $\LambdaTermName{edgeMap}_0$, $\ldots$,
+    $\LambdaTermName{edgeMap}_{k-1}$ compute
     the relational-image index transformations of its successive directed edges. Put
-    $$\LambdaTermName{pathStage}_0:=\lambdaab{e}{e},\qquad
-    \LambdaTermName{pathStage}_{j+1}:= \lambdaab{e}{ \LambdaTermName{edgeMap}_j( \LambdaTermName{pathStage}_j e)}
-    \quad(0 \le j<k).$$
+    $$\begin{aligned}
+    &\LambdaTermName{pathStage}_0:=\lambdaab{e}{e},\\
+    &\LambdaTermName{pathStage}_{j+1}:= \lambdaab{e}{ \LambdaTermName{edgeMap}_j( \LambdaTermName{pathStage}_j e)}
+    \quad(0 \le j<k).
+    \end{aligned}$$
     Expand the supplied closed terms and choose fresh binders. Induction on the path length proves that
     $\LambdaTermName{pathStage}_j$ computes the index of the set obtained after the first $j$ propagation steps.
     Each step terminates
@@ -176,19 +178,19 @@ those formulas certify that its refinement stays in the same parameter. -/
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    For one step, restrict an edge by taking the inverse image of the new node set under the first point
+    For one step, restrict an edge by taking the preimage of the new node set under the first point
     projection and intersecting with the edge relation. Project to the second coordinate. These are the
     lambda tree operations of §{sec:edst-coordinate-projections}. Iterating them along a finite path gives
     its propagated set; equivalently, compose the relational-image index transformations from
     §{sec:edst-hkl-kernel}. The empty path uses the identity transformation. Every input index is allowed
     because the delayed tree presentation is defined on all indices.
 
-    To restrict both endpoints, take both coordinate inverse images and intersect them with the edge.
+    To restrict both endpoints, take both coordinate preimages and intersect them with the edge.
     To reverse an edge, apply numerical coordinate swap to every entry of its coded point. List mapping
-    and numerical pairing compute this inverse image. Thus the two propagation passes and the final edge
+    and numerical pairing compute this preimage. Thus the two propagation passes and the final edge
     replacement preserve the original parameter. The explicit swap and path-composition terms are given
     in §{sec:lambda-lusin-image-programs}. Nonemptiness and containment are hypotheses on the chosen
-    shrinking sets; the finite programs do not test these properties.
+    shrinking sets; the programs do not test these properties.
     \end{proof}
 -/
 /-@ booklink:
@@ -278,19 +280,19 @@ remains exactly the chosen relation, with both coordinate projections. -/
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    For one step, restrict an edge by taking the inverse image of the new node set under the first point
+    For one step, restrict an edge by taking the preimage of the new node set under the first point
     projection and intersecting with the edge relation. Project to the second coordinate. These are the
     lambda tree operations of §{sec:edst-coordinate-projections}. Iterating them along a finite path gives
     its propagated set; equivalently, compose the relational-image index transformations from
     §{sec:edst-hkl-kernel}. The empty path uses the identity transformation. Every input index is allowed
     because the delayed tree presentation is defined on all indices.
 
-    To restrict both endpoints, take both coordinate inverse images and intersect them with the edge.
+    To restrict both endpoints, take both coordinate preimages and intersect them with the edge.
     To reverse an edge, apply numerical coordinate swap to every entry of its coded point. List mapping
-    and numerical pairing compute this inverse image. Thus the two propagation passes and the final edge
+    and numerical pairing compute this preimage. Thus the two propagation passes and the final edge
     replacement preserve the original parameter. The explicit swap and path-composition terms are given
     in §{sec:lambda-lusin-image-programs}. Nonemptiness and containment are hypotheses on the chosen
-    shrinking sets; the finite programs do not test these properties.
+    shrinking sets; the programs do not test these properties.
     \end{proof}
 -/
 theorem tree_edge_refinement (hG : G.IsTree) (S : AnalyticTreeSystem G FusionReal)

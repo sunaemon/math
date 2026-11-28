@@ -157,7 +157,7 @@ theorem inputCertificateBody_subst (T C W : AlphaTerm) (x : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    We implement the finite-table reduction tests by closed lambda terms. At this stage the answer table is numerical data:
+    We implement answer-table tests by closed lambda terms. At this stage the answer table is numerical data:
     the programs inspect the stored pairs without querying any input name. Agreement of these stored answers with the actual
     name is the separate finite check in §{sec:lambda-input-certificates}. Choose the distinguished input variable to be
     $o=x_0$, whose syntax code is zero. All other syntax codes are positive.
@@ -256,10 +256,16 @@ private theorem inputCertificateStepTerm_code (t : Term.AnswerTable) {R : AlphaT
     For a fixed table $t$, define closed values recursively by
     $$\begin{aligned}
     W_{t,[]}&:=\LambdaAlphaTest,\\
-    W_{t,(A,B)::c}&:=H_c\ChurchNumeral{\LambdaAnswerTableCode{t}}\,
+    W_{t,\Pair{A}{B}::c}&:=H_c\ChurchNumeral{\LambdaAnswerTableCode{t}}\,
      \ChurchNumeral{\NatPair{\LambdaSyntaxCode{A}}{\LambdaSyntaxCode{B}}}\,W_{t,c}.
     \end{aligned}$$
-    List recursion reduces the checker on the table and certificate codes to this value. Induct on the certificate, keeping both endpoints arbitrary. For the empty certificate, alpha-equivalence decision is precisely the required check. In the nonempty case, projections extract the listed source and target. The alpha test checks the source join, the finite-table step program checks the listed step, and the induction hypothesis checks the tail at the new source. These are exactly the three conditions defining the certificate check. Coding and decoding extend the conclusion to arbitrary inputs. If a rejected certificate also reduced to one, it would have the two distinct numeral outputs zero and one, contradicting confluence and numeral injectivity.
+    List recursion reduces the checker on the table and certificate codes to this value. Induct on the certificate, keeping
+    both endpoints arbitrary. For the empty certificate, alpha-equivalence decision is precisely the required check. In the
+    nonempty case, projections extract the listed source and target. The alpha test checks the source join, the answer-table
+    step program checks the listed step, and the induction hypothesis checks the tail at the new source. These are exactly
+    the three conditions defining the certificate check. Coding and decoding extend the conclusion to arbitrary inputs. If a
+    rejected certificate also reduced to one, it would have the two distinct numeral outputs zero and one, contradicting
+    confluence and numeral injectivity.
     \end{proof}
 -/
 theorem inputCertificateValue_code (t : Term.AnswerTable) (cs : List (Term × Term)) (M N : Term) :
@@ -286,7 +292,7 @@ theorem inputCertificateValue_code (t : Term.AnswerTable) (cs : List (Term × Te
   source: polish-space-book/appendix-type-two-computation.md
   target: statement
   kind: theorem
-  title: Finite-table certificate checking by a lambda term
+  title: Checking certificates with an answer table by a lambda term
 -/
 theorem inputCertificateTerm_code (t : Term.AnswerTable) (cs : List (Term × Term)) (M N : Term) :
     Relation.ReflTransGen Beta
@@ -302,7 +308,7 @@ theorem inputCertificateTerm_code (t : Term.AnswerTable) (cs : List (Term × Ter
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    We implement the finite-table reduction tests by closed lambda terms. At this stage the answer table is numerical data:
+    We implement answer-table tests by closed lambda terms. At this stage the answer table is numerical data:
     the programs inspect the stored pairs without querying any input name. Agreement of these stored answers with the actual
     name is the separate finite check in §{sec:lambda-input-certificates}. Choose the distinguished input variable to be
     $o=x_0$, whose syntax code is zero. All other syntax codes are positive.
@@ -323,7 +329,7 @@ theorem inputCertificateTerm_apply (t c e d : ℕ) :
   source: polish-space-book/appendix-type-two-computation.md
   target: statement
   kind: theorem
-  title: Finite-table certificate checking by a lambda term
+  title: Checking certificates with an answer table by a lambda term
 -/
 theorem inputCertificateTerm_accepts_iff (t c e d : ℕ) :
     Relation.ReflTransGen Beta
@@ -351,7 +357,8 @@ theorem inputCertificateTerm_accepts_iff (t c e d : ℕ) :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Apply the finite-certificate equivalence of §{sec:lambda-input-certificates} and the exact acceptance assertion just proved. The coding inverses turn the finite witnesses into numerical inputs and recover them in the reverse direction.
+    Apply the certificate equivalence of §{sec:lambda-input-certificates} and the exact acceptance assertion just
+    proved. The coding inverses turn the finite witnesses into numerical inputs and recover them in the reverse direction.
     \end{proof}
 -/
 theorem oracle_steps_iff_lambda_certificate (p : ℕ → ℕ) (M N : Term) :

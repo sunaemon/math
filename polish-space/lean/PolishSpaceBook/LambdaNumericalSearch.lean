@@ -47,7 +47,7 @@ theorem curryNumerical_apply {F : AlphaTerm} (hF : F.Closed) (n k : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Let $P$ be a closed program deciding $(s,t)\in T_i$ at parameter $\varepsilon$ on input
+    Let $P$ be a closed program deciding $\Pair{s}{t}\in T_i$ at parameter $\varepsilon$ on input
     $\NatPair{i}{\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}}$.
     Throughout this subsection, expand all abbreviations before abstraction and choose distinct fresh binders.
     For a node code $z$, put
@@ -65,7 +65,8 @@ theorem curryNumerical_apply {F : AlphaTerm} (hF : F.Closed) (n k : ℕ) :
   target: prose
   excerpt: |
     Here we give the programs used for effective separation. A pair tree is a downward-closed set of equal-length
-    pairs of finite words. Its section at $x$ consists of the words $u$ with $(\restrict{x}{|u|},u)$ in the tree,
+    pairs of finite words. Its section at $x$ consists of the words $s$ with $\Pair{\restrict{x}{\Length{s}}}{s}$ in the
+    tree,
     with the empty word added. Suppose closed programs $P_T,P_S$ decide two families of pair trees at the same
     parameter, on input $\NatPair{i}{\NatPair{a}{b}}$, where $a,b$ are word codes. In this subsection,
     expand all abbreviations before abstraction and choose fresh binders. The symbol $Z$ denotes the numerical
@@ -79,7 +80,7 @@ def reverseZeroTerm : AlphaTerm :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Let $P$ be a closed program deciding $(s,t)\in T_i$ at parameter $\varepsilon$ on input
+    Let $P$ be a closed program deciding $\Pair{s}{t}\in T_i$ at parameter $\varepsilon$ on input
     $\NatPair{i}{\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}}$.
     Throughout this subsection, expand all abbreviations before abstraction and choose distinct fresh binders.
     For a node code $z$, put
@@ -120,7 +121,7 @@ theorem reverseZero_computes : NumericalComputes reverseZeroTerm (fun n => if n 
       \ChurchNumeral{1}\,\ChurchNumeral{0}},\\
     S_T&:=\lambdaab{z}{\LambdaResultSearch\,G_z\,I}.
     \end{aligned}$$
-    All these computations use ordinary beta reduction. There is no input-name variable.
+    All these computations use ordinary beta-reduction. There is no input-name variable.
 -/
 def numericalSearch (F : AlphaTerm) : AlphaTerm :=
   lam 42 (app (app resultSearchTerm
@@ -190,7 +191,7 @@ theorem numericalSearch_hit {F : AlphaTerm} {f : ℕ → ℕ} (hf : NumericalCom
       \ChurchNumeral{1}\,\ChurchNumeral{0}},\\
     S_T&:=\lambdaab{z}{\LambdaResultSearch\,G_z\,I}.
     \end{aligned}$$
-    All these computations use ordinary beta reduction. There is no input-name variable.
+    All these computations use ordinary beta-reduction. There is no input-name variable.
 -/
 theorem numericalSearch_domain {F : AlphaTerm} {f : ℕ → ℕ} (hf : NumericalComputes F f) (n : ℕ) :
     (∃ m, Relation.ReflTransGen Beta (app (numericalSearch F) (numeral n)) (numeral m)) ↔

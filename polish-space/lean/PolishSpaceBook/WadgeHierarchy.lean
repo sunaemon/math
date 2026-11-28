@@ -174,6 +174,25 @@ theorem isSelfDual_iff_reduction_to_compl (A : Set X) :
   · intro h
     exact ⟨h, by simpa only [compl_compl] using h.compl⟩
 
+/-@ booklink:
+  source: polish-space-book/wadge-hierarchy.md
+  target: prose
+  excerpt: |
+    More generally, use the discrete two-point space to tag the two parts of
+    the join of $A$ with its complement in $\TwoPointSpace\times X$ by setting
+    $$J=(\{0\}\times A)\cup(\{1\}\times(\SetDifference{X}{A})).$$
+    Swapping the two tags and keeping the second coordinate fixed gives a continuous map interchanging $J$
+    and its complement. This map witnesses both reductions, so the join is self-dual.
+-/
+/-- The same tag flip reduces a disjointly tagged union to its complement and conversely. -/
+theorem selfDual_taggedJoin (A : Set X) :
+    IsSelfDual (({false} ×ˢ A) ∪ ({true} ×ˢ Aᶜ) : Set (Bool × X)) := by
+  apply (isSelfDual_iff_reduction_to_compl _).mpr
+  have h : Continuous (fun b : Bool => !b) := continuous_of_discreteTopology
+  refine ⟨fun p => (!p.1, p.2), (h.comp continuous_fst).prodMk continuous_snd, ?_⟩
+  ext ⟨b, x⟩
+  cases b <;> simp
+
 end Reducibility
 
 section ClopenDegrees
@@ -275,8 +294,8 @@ theorem wadgeEquivalent_compl_of_isClopen {C : Set X}
     $$
     f(x)=
     \begin{cases}
-    d_1, & x\in C,\\
-    d_0, & x\notin C
+    d_1, & \CaseIf{x\in C},\\
+    d_0, & \CaseIf{x\notin C}
     \end{cases}
     $$
     is continuous because $C$ is clopen, and $C=f^{-1}(D)$. Thus $C\le_W D$. The reverse reduction is identical, so
@@ -436,8 +455,10 @@ def CoarseWadgeReducible (A B : Set X) : Prop :=
     using this complement law shows that the relation on representatives is reflexive and transitive.
     Write $A\preceq B$ for this relation. We claim that $A\preceq B$ and $B\preceq A$ hold exactly when
     $A\equiv_W B$ or $A\equiv_W\SetDifference{\BaireSpace}{B}$.
-    If the two reductions use the same complement parity, their composition gives the required mutual reductions
-    directly. If their parities differ, composition gives $A\le_W\SetDifference{\BaireSpace}{A}$ and
+    If neither reduction takes a complement, we have $A\equiv_W B$. If both do, complementing both sides of
+    the reduction from $B$ to $\SetDifference{\BaireSpace}{A}$ gives the reverse reduction from
+    $\SetDifference{\BaireSpace}{B}$ to $A$, hence $A\equiv_W\SetDifference{\BaireSpace}{B}$.
+    If exactly one reduction takes a complement, composition gives $A\le_W\SetDifference{\BaireSpace}{A}$ and
     $B\le_W\SetDifference{\BaireSpace}{B}$. Complementing these reductions makes both sets self-dual,
     so the complement choices can be removed and again yield mutual reductions. The converse is immediate.
     Thus mutual coarse reducibility means precisely equality of coarse degrees. Transitivity now also shows that

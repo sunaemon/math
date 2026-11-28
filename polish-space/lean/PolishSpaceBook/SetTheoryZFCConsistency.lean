@@ -18,7 +18,7 @@ universe u w
   target: prose
   excerpt: |
     The existence of an inaccessible $\kappa$ implies that $V_\kappa$ is a transitive model of ZFC, hence implies
-    $\mathrm{Con}(\mathrm{ZFC})$.
+    $\ConsistentTheory{\mathrm{ZFC}}$.
 -/
 def namedFullZFCTheory : Set (AlphaFormula membershipLanguage) :=
   (fun φ => AlphaFormula.mk (boundedToNamed φ)) '' fullZFCTheory
@@ -30,7 +30,7 @@ def namedFullZFCTheory : Set (AlphaFormula membershipLanguage) :=
   target: prose
   excerpt: |
     The existence of an inaccessible $\kappa$ implies that $V_\kappa$ is a transitive model of ZFC, hence implies
-    $\mathrm{Con}(\mathrm{ZFC})$.
+    $\ConsistentTheory{\mathrm{ZFC}}$.
 -/
 theorem namedFullZFCTheory_sentences {ψ : AlphaFormula membershipLanguage}
     (hψ : ψ ∈ namedFullZFCTheory) : ψ.fv = ∅ := by
@@ -44,7 +44,7 @@ theorem namedFullZFCTheory_sentences {ψ : AlphaFormula membershipLanguage}
   target: prose
   excerpt: |
     The existence of an inaccessible $\kappa$ implies that $V_\kappa$ is a transitive model of ZFC, hence implies
-    $\mathrm{Con}(\mathrm{ZFC})$.
+    $\ConsistentTheory{\mathrm{ZFC}}$.
 -/
 theorem namedFullZFCTheory_realize {M : Type w} [membershipLanguage.Structure M]
     (hM : M ⊨ fullZFCTheory) (s : ℕ → M) {ψ : AlphaFormula membershipLanguage}
@@ -59,7 +59,7 @@ theorem namedFullZFCTheory_realize {M : Type w} [membershipLanguage.Structure M]
   target: prose
   excerpt: |
     The existence of an inaccessible $\kappa$ implies that $V_\kappa$ is a transitive model of ZFC, hence implies
-    $\mathrm{Con}(\mathrm{ZFC})$.
+    $\ConsistentTheory{\mathrm{ZFC}}$.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-internal-models.md
@@ -80,7 +80,7 @@ theorem namedFullZFCTheory_consistent_of_model {M : Type w}
   target: prose
   excerpt: |
     The existence of an inaccessible $\kappa$ implies that $V_\kappa$ is a transitive model of ZFC, hence implies
-    $\mathrm{Con}(\mathrm{ZFC})$.
+    $\ConsistentTheory{\mathrm{ZFC}}$.
 -/
 theorem inaccessible_implies_namedZFC_consistent {κ : Cardinal.{u}} (hκ : κ.IsInaccessible) :
     NamedFirstOrder.Consistent namedFullZFCTheory := by

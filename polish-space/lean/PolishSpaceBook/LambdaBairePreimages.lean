@@ -107,6 +107,7 @@ theorem graphClause_decidable (ε : ℕ → ℕ) (e : ℕ) :
       Term.oracleOutputCandidate (fun j => Nat.pair (ε j)
         (((NatListCode.decode z.unpair.2.unpair.1).getD j 0).unpair.1))
         e z.unpair.1.unpair.1 z.unpair.1.unpair.2 = true) := by
+    apply LambdaRelative.decidablePredicate_iff_bits.mpr
     refine ⟨graphCandidateProgram e,hc.1,fun z => ⟨?_,?_⟩⟩ <;> intro hz
     · simpa only [Encodable.encode_nat,hz,ite_true] using hc.2 ε z
     · simpa only [Encodable.encode_nat,hz,ite_false] using hc.2 ε z
@@ -324,7 +325,7 @@ theorem Projected.computablePreimage_index {ε : ℕ → ℕ} {e : ℕ}
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: statement
   kind: proposition
-  title: Computable inverse images at a fixed parameter
+  title: Computable preimages at a fixed parameter
 -/
 theorem Projected.computablePreimage {ε : ℕ → ℕ} {P : AlphaTerm}
     {F : (ℕ → ℕ) → (ℕ → ℕ)} {A : Set (ℕ → ℕ)} (hA : Projected ε A)

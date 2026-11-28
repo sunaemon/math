@@ -23,7 +23,6 @@ import split_skip_blocks as split
 import validate_afk_chart_limit as afk
 from booklink_fixtures import lean_booklink
 
-GETTEXT = all(shutil.which(name) for name in ("msgfmt", "msgcmp", "msgattrib", "msggrep"))
 HEADER = "Project-Id-Version: tests\nPO-Revision-Date: 2026-01-01 00:00+0000\nLast-Translator: Test <test@example.invalid>\nLanguage-Team: tests\nLanguage: ja\nMIME-Version: 1.0\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-Encoding: 8bit\nPlural-Forms: nplurals=1; plural=0;\n"
 
 
@@ -101,33 +100,30 @@ class RemainingToolContractTest(unittest.TestCase):
                 self.assertEqual(projection.main(args), 1)
             self.assertIn("source map root must be an object", errors.getvalue())
 
-    @unittest.skipUnless(GETTEXT, "GNU gettext is required for catalog integration")
     def test_real_catalog_comparison_and_completeness_checks(self):
+        import po_markdown
+
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            po, pot, refreshed = [root / name for name in ("chapter.po", "chapter.pot", "refreshed.po")]
+            po, pot = root / "chapter.po", root / "chapter.pot"
             messages = [("First.", "第一．", ""), ("Second.", "第二．", "")]
             catalog(po, messages)
             catalog(pot, [(source, "", "") for source, _, _ in messages])
-            catalog(refreshed, list(reversed(messages)))
-            workflow._compare_message_sets(root, po, refreshed)
-            for changed in (messages[:1], messages + [("Extra.", "追加．", "")]):
-                catalog(refreshed, changed)
+            po_cat = po_markdown.read_po(po)
+            workflow._compare_message_sets(po, po_cat, {"First.", "Second."})
+            for expected in ({"First."}, {"First.", "Second.", "Extra."}):
                 with self.assertRaises(workflow.TranslationCheckError):
-                    workflow._compare_message_sets(root, po, refreshed)
-            chapter = workflow.Chapter("chapter.md", root / "source.md", root / "ja.md", po, pot, "unused")
-            workflow._check_catalogs(root, [chapter])
+                    workflow._compare_message_sets(po, po_cat, expected)
+            self.assertEqual(po_markdown.catalog_problems(po_cat, po), [])
             for bad, message in [
                 ([("First.", "第一．", "fuzzy")], "fuzzy"),
                 ([("First.", "", "")], "empty 'msgstr'|untranslated"),
             ]:
                 catalog(po, bad)
-                with self.assertRaisesRegex(workflow.TranslationCheckError, message):
-                    workflow._check_catalogs(root, [chapter])
+                problems = po_markdown.catalog_problems(po_markdown.read_po(po), po)
+                self.assertRegex("; ".join(problems), message)
 
-    @unittest.skipUnless(
-        GETTEXT and shutil.which("pandoc"), "GNU gettext and Pandoc are required for workflow integration"
-    )
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is required for workflow integration")
     def test_workflow_and_terminology_clis_use_real_checks(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()
@@ -136,8 +132,8 @@ class RemainingToolContractTest(unittest.TestCase):
             source.write_text("A fact.\n", encoding="utf-8")
             l10n = root / "l10n"
             po, pot = l10n / "ja/chapter.po", l10n / "pot/chapter.pot"
-            catalog(po, [("A fact.", "事実である．", "")])
-            catalog(pot, [("A fact.", "", "")])
+            catalog(po, [("A fact.\n", "事実である．\n", "")])
+            catalog(pot, [("A fact.\n", "", "")])
             glossary = l10n / "glossary-ja.yaml"
             glossary.write_text(
                 json.dumps(
@@ -174,21 +170,10 @@ class RemainingToolContractTest(unittest.TestCase):
             config.write_text(
                 "[type: book-markdown] $(source)/chapter.md $lang:$(output)/chapter.md\n", encoding="utf-8"
             )
-            # The external renderer is a bounded contract fake. All catalog,
-            # glossary, structure and CLI checks here run their real code/tools;
-            # the repository lint separately exercises the installed po4a.
-            renderer = root / "render-po4a"
-            renderer.write_text(
-                f"#!{sys.executable}\nimport pathlib, shutil, sys\nvalues=dict(arg.split('=',1) for arg in sys.argv if arg.startswith(('l10n=','output=')))\nshutil.copyfile({str(pot)!r}, pathlib.Path(values['l10n'])/'pot/chapter.pot')\n(pathlib.Path(values['output'])/'chapter.md').write_text('事実である．\\n',encoding='utf-8')\n",
-                encoding="utf-8",
-            )
-            renderer.chmod(0o755)
             translated = root / "translated"
             args = [
                 "--repo-root",
                 str(root),
-                "--po4a",
-                str(renderer),
                 "--config",
                 str(config),
                 "--l10n-dir",
@@ -203,7 +188,7 @@ class RemainingToolContractTest(unittest.TestCase):
                 self.assertEqual(workflow.main(args), 0)
                 self.assertEqual(terms.main(["--glossary", str(glossary), str(po)]), 0)
             self.assertEqual((translated / "chapter.md").read_text(encoding="utf-8"), "事実である．\n")
-            catalog(po, [("A fact.", "誤記", "")])
+            catalog(po, [("A fact.\n", "誤記\n", "")])
             with contextlib.redirect_stderr(io.StringIO()) as errors:
                 self.assertEqual(terms.main(["--glossary", str(glossary), str(po)]), 1)
                 self.assertEqual(workflow.main(args), 1)

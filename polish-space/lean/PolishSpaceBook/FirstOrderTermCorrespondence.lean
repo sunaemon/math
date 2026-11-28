@@ -17,25 +17,6 @@ open FirstOrder Language
 universe u v
 variable {L : Language.{u,v}}
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  exclude-books: polish-space-ch1
-  target: prose
-  excerpt: |
-    To prove that substitution respects $\alpha$-equivalence, compare expressions under a relation $R$ between variable
-    names. Write $\FirstOrderNameCorrespondence{R}{t}{t'}$ when corresponding variables satisfy $R$ and function
-    symbols and argument positions agree. For formulas, write $\FirstOrderNameCorrespondence{R}{\varphi}{\psi}$ when
-    the outer constructors agree and their components compare. At an atomic formula, require the same relation symbol
-    or equality sign and compare corresponding terms. At a binary connective, compare its two pairs of subformulas.
-    The formula $\bot$ compares with itself.
-    At quantifiers of the same kind with binders $x,y$, compare their bodies under the relation defined by
-    $$\begin{aligned}
-    \FirstOrderBoundNames{R}{x}{y}(a,b)\quad\Longleftrightarrow\quad
-    &(a=x\land b=y)\\
-    &{}\lor(a\ne x\land b\ne y\land R(a,b)).
-    \end{aligned}$$
-    Thus the new binders replace any earlier correspondence involving either bound name.
--/
 inductive TermRel : (ℕ → ℕ → Prop) → L.Term ℕ → L.Term ℕ → Prop where
   | var {R : ℕ → ℕ → Prop} {a b : ℕ} : R a b → TermRel R (.var a) (.var b)
   | func {R : ℕ → ℕ → Prop} {n : ℕ} (f : L.Functions n)
@@ -97,25 +78,6 @@ theorem trans {R S T : ℕ → ℕ → Prop} {t r a : L.Term ℕ}
     cases h' with
     | func _ h' => exact .func f (fun i => ih i (h' i))
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    The key renaming fact is that $\FirstOrderNameCorrespondence{R}{\varphi}{\psi}$ implies
-    $\FirstOrderNameCorrespondence{S}{\varphi\subst{x}{z}}{\psi}$ whenever, for corresponding free names $a,b$,
-    $$\begin{aligned}
-    R(a,b)\land a=x&\ \Longrightarrow\ S(z,b),\\
-    R(a,b)\land a\ne x&\ \Longrightarrow\ S(a,b).
-    \end{aligned}$$
-    Prove this by strong induction on the number of formula constructors, allowing both relations to vary.
-    Terms follow by structural induction; atomic formulas and binary connectives follow componentwise.
-    At a binder for $x$, substitution stops and the binder correspondence masks that name.
-    At any other binder different from $z$, apply the induction hypothesis to the body.
-    If the binder is $z$, the substitution rule first renames it to a fresh name.
-    Apply the induction hypothesis to this renaming and then to the remaining substitution.
-    Both calls concern bodies of the original body's size. Freshness ensures that only the intended correspondence changes.
-    The same assertion holds on the right by symmetry.
--/
 theorem rename_left {R S : ℕ → ℕ → Prop} {t r : L.Term ℕ} (h : TermRel R t r)
     (x z : ℕ)
     (hs : ∀ a ∈ t.varFinset, ∀ b ∈ r.varFinset, R a b → S (if a = x then z else a) b) :

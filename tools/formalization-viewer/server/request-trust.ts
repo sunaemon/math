@@ -1,10 +1,21 @@
 // Request provenance checks for the formalization viewer's bridge.
 //
 // Only the listening address is trusted: loopback names for the default local
-// server, or the explicitly configured IP or DNS name for a VPN listener. An Origin, when
-// present, must match Host exactly, including the port.
+// server, or the explicitly configured IP or DNS name for a VPN listener. When
+// the server is bound to loopback behind a local `tailscale serve` HTTPS proxy,
+// requests bearing the machine's MagicDNS Host and the owner's
+// `Tailscale-User-Login` identity header are also trusted (Funnel requests are
+// always rejected). An Origin, when present, must match Host exactly, including
+// the port.
 
+import type { IncomingHttpHeaders } from "node:http";
 import { isIP } from "node:net";
+
+export interface TailscaleServeTrust {
+  hostname: string;
+  port: number;
+  login: string;
+}
 
 function splitHostPort(value: string | undefined): [string | null, string | null] {
   const host = (value ?? "").trim();
@@ -86,12 +97,44 @@ function originMatchesHost(origin: string, host: string): boolean {
   );
 }
 
+function headerString(headers: IncomingHttpHeaders | undefined, name: string): string {
+  const raw = headers?.[name];
+  const val = Array.isArray(raw) ? raw[0] : raw;
+  return typeof val === "string" ? val.trim() : "";
+}
+
+function isTrustedTailscaleServe(
+  host: string | undefined,
+  origin: string | undefined,
+  headers: IncomingHttpHeaders | undefined,
+  ts: TailscaleServeTrust,
+): boolean {
+  if (headerString(headers, "tailscale-funnel-request") !== "") return false;
+  const userLogin = headerString(headers, "tailscale-user-login").toLowerCase();
+  if (!userLogin || userLogin !== ts.login.trim().toLowerCase()) return false;
+
+  const expectedHost = ts.hostname.trim().replace(/\.+$/, "").toLowerCase();
+  const expectedPort = ts.port === 443 ? null : String(ts.port);
+  const candidateHost = headerString(headers, "x-forwarded-host") || (host ?? "");
+  const [hostName, hostPort] = splitHostPort(candidateHost);
+  if (hostName !== expectedHost || hostPort !== expectedPort) return false;
+
+  if (!origin) return true;
+  const canonicalHostHeader = expectedPort ? `${expectedHost}:${expectedPort}` : expectedHost;
+  return origin.toLowerCase().startsWith("https://") && originMatchesHost(origin, canonicalHostHeader);
+}
+
 export function isTrustedRequest(
   host: string | undefined,
   origin: string | undefined,
   bindHost = "127.0.0.1",
+  headers?: IncomingHttpHeaders,
+  tailscale?: TailscaleServeTrust | null,
 ): boolean {
   const configuredHost = bindHost.trim().replace(/\.+$/, "").toLowerCase();
+  if (isLoopbackName(configuredHost) && tailscale && isTrustedTailscaleServe(host, origin, headers, tailscale)) {
+    return true;
+  }
   const trustedHost = isLoopbackName(configuredHost)
     ? isLoopbackHost(host)
     : configuredHost !== "" && hostWithoutPort(host) === configuredHost;

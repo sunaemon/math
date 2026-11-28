@@ -20,9 +20,9 @@ universe u
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{forcing notion} in $M$ is a nonempty partially ordered set $(P,\le) \in M$. Its elements are
-    \termdefineas{condition}{conditions}. The order is read as refinement:
-    $$q \le p \quad\text{means that } q \text{ is stronger than } p.$$
+    A \termdefine{forcing notion} in $M$ is a nonempty partially ordered set $\Pair{P}{\le} \in M$. Its elements are
+    \termdefineas{condition}{conditions}. When $q \le p$, we say that $q$ is *stronger* than $p$ and that $p$ is *weaker*
+    than $q$.
 -/
 structure GroundForcingNotion (M : ZFSet.{u}) where
   conditions : ZFSet.{u}
@@ -52,8 +52,8 @@ theorem GroundForcingNotion.relation_mem {M : ZFSet.{u}} (F : GroundForcingNotio
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Two conditions $p,q$ are \termdefine{compatible}, written $p \parallel q$, if they have a common strengthening $r \le
-    p,q$; otherwise they are \termdefine{incompatible}, written $p \perp q$.
+    Two conditions $p,q$ are \termdefine{compatible}, written $p \ForcingCompatible q$, if some $r \in P$
+    satisfies $r \le p$ and $r \le q$; otherwise they are \termdefine{incompatible}, written $p \ForcingIncompatible q$.
 -/
 def ForcingCompatible {P : Type*} [Preorder P] (p q : P) : Prop :=
   ∃ r : P, r ≤ p ∧ r ≤ q
@@ -65,13 +65,6 @@ theorem incompatible_iff_not_compatible {P : ZFSet.{u}} [Preorder (Condition P)]
 def ForcingOpenDense {P : Type*} [Preorder P] (D : Set P) : Prop :=
   IsCoinitial D ∧ IsLowerSet D
 
-/-@ booklink:
-  source: polish-space-book/appendix-forcing.md
-  exclude-books: polish-space-ch1
-  target: prose
-  excerpt: |
-    *   \termdefine{predense below p} if every $q \le p$ is compatible with some element of $D$.
--/
 def ForcingPredenseBelow {P : Type*} [Preorder P] (D : Set P) (p : P) : Prop :=
   ∀ q ≤ p, ∃ d ∈ D, ForcingCompatible q d
 
@@ -80,7 +73,8 @@ def ForcingPredenseBelow {P : Type*} [Preorder P] (D : Set P) (p : P) : Prop :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   \termdefine{dense} if every $p \in P$ has some $q \le p$ with $q \in D$;
+    *   \termdefine{dense} if every $q \in P$ has some $r \le q$ with $r \in D$, and *dense below $p$* if every $q \le p$
+        has some $r \le q$ with $r \in D$;
 -/
 theorem forcing_dense_iff {P : Type*} [Preorder P] (D : Set P) :
     IsCoinitial D ↔ ∀ p, ∃ q ≤ p, q ∈ D := by
@@ -97,7 +91,8 @@ theorem forcing_dense_iff {P : Type*} [Preorder P] (D : Set P) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   \termdefine{open dense} if it is dense and downward closed: $p \in D$ and $q \le p$ imply $q \in D$;
+    *   \termdefineas{open dense}{dense open} if it is dense and downward closed: $q \in D$ and $r \le q$ imply $r \in D$,
+        and *dense open below $p$* if it is dense below $p$ and $q \le p$, $q \in D$, and $r \le q$ imply $r \in D$.
 -/
 theorem forcing_open_dense_iff {P : Type*} [Preorder P] (D : Set P) :
     ForcingOpenDense D ↔ (∀ p, ∃ q ≤ p, q ∈ D) ∧
@@ -108,6 +103,52 @@ theorem forcing_open_dense_iff {P : Type*} [Preorder P] (D : Set P) :
     exact ⟨hd, fun _ hp _ hqp => hl hqp hp⟩
   · rintro ⟨hd, hl⟩
     exact ⟨hd, fun p q hqp hp => hl p hp q hqp⟩
+
+/-@ booklink:
+  source: polish-space-book/appendix-forcing.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    *   \termdefine{dense} if every $q \in P$ has some $r \le q$ with $r \in D$, and *dense below $p$* if every $q \le p$
+        has some $r \le q$ with $r \in D$;
+-/
+def ForcingDenseBelow {P : Type*} [Preorder P] (D : Set P) (p : P) : Prop :=
+  ∀ q ≤ p, ∃ r ≤ q, r ∈ D
+
+/-@ booklink:
+  source: polish-space-book/appendix-forcing.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    *   \termdefineas{open dense}{dense open} if it is dense and downward closed: $q \in D$ and $r \le q$ imply $r \in D$,
+        and *dense open below $p$* if it is dense below $p$ and $q \le p$, $q \in D$, and $r \le q$ imply $r \in D$.
+-/
+def ForcingOpenDenseBelow {P : Type*} [Preorder P] (D : Set P) (p : P) : Prop :=
+  ForcingDenseBelow D p ∧ ∀ q ≤ p, q ∈ D → ∀ r ≤ q, r ∈ D
+
+theorem forcing_dense_below_top_iff {P : Type*} [Preorder P] (D : Set P) (top : P)
+    (htop : ∀ q : P, q ≤ top) :
+    ForcingDenseBelow D top ↔ IsCoinitial D := by
+  rw [ForcingDenseBelow, forcing_dense_iff]
+  exact ⟨fun h q => h q (htop q), fun h q _ => h q⟩
+
+/-@ booklink:
+  source: polish-space-book/appendix-forcing.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    When $P$ has a greatest element $1_P$, every condition satisfies $q \le 1_P$, so being dense or dense open below $1_P$
+    is equivalent to being dense or dense open.
+-/
+theorem forcing_open_dense_below_top_iff {P : Type*} [Preorder P] (D : Set P) (top : P)
+    (htop : ∀ q : P, q ≤ top) :
+    ForcingOpenDenseBelow D top ↔ ForcingOpenDense D := by
+  rw [ForcingOpenDenseBelow, ForcingDenseBelow, forcing_open_dense_iff]
+  constructor
+  · rintro ⟨hd, hl⟩
+    exact ⟨fun q => hd q (htop q), fun q hq r hrq => hl q (htop q) hq r hrq⟩
+  · rintro ⟨hd, hl⟩
+    exact ⟨fun q _ => hd q, fun q _ hq r hrq => hl q hq r hrq⟩
 
 /-- The book's two filter clauses and nonemptiness are precisely IsPFilter. -/
 /-@ booklink:
@@ -122,8 +163,8 @@ theorem forcing_open_dense_iff {P : Type*} [Preorder P] (D : Set P) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    1.  $G$ is upward closed toward weaker conditions: if $p \in G$ and $p \le q$, then $q \in G$;
-    2.  $G$ is directed downward: if $p,q \in G$, then some $r \in G$ satisfies $r \le p,q$.
+    1.  $G$ is upward closed, that is, closed under weaker conditions;
+    2.  $G$ is directed downward, that is, any two conditions in $G$ have a common stronger condition in $G$.
 -/
 theorem forcing_filter_iff {P : Type*} [Preorder P] (G : Set P) :
     Order.IsPFilter G ↔ G.Nonempty ∧

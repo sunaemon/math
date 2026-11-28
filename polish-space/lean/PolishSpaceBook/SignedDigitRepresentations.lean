@@ -39,8 +39,8 @@ theorem signedDigitValue_abs_le (d : Fin 3) : |signedDigitValue d| ≤ 1 := by
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    The standard repair is the **\termdefine{signed-digit representation}**
-    $$\rho_{\mathrm{sd}} : \funcspace{\omega}{\{-1,0,1\}} \to [0,1], \qquad
+    The standard repair is the \termdefine{signed-digit representation}
+    $$\rho_{\mathrm{sd}} : \funcspace{\omega}{\{-1,0,1\}} \to \ClosedInterval{0}{1}, \qquad
     \rho_{\mathrm{sd}}(a)
     = \frac12 + \sum_{n \in \omega} a(n)\,2^{-(n+2)}.$$
 -/
@@ -94,9 +94,9 @@ noncomputable def selectSignedDigit (h r : ℝ) : Fin 3 :=
   target: prose
   excerpt: |
     If $a(n)=-1$, then $x-c_n < -h/4$, while the induction hypothesis gives $x-c_n \ge -2h$, so
-    $$|x-(c_n-h)| \le h.$$
-    The case $a(n)=1$ is symmetric. If $a(n)=0$, then $|x-c_n| \le 3h/4 < h$. Thus in every case
-    $$|x-c_{n+1}| \le R_{n+1}, \qquad c_{n+1}=c_n+a(n)2^{-(n+2)}.$$
+    $$\Abs{x-(c_n-h)} \le h.$$
+    The case $a(n)=1$ is symmetric. If $a(n)=0$, then $\Abs{x-c_n} \le 3h/4 < h$. Thus in every case
+    $$\Abs{x-c_{n+1}} \le R_{n+1}, \qquad c_{n+1}=c_n+a(n)2^{-(n+2)}.$$
     Therefore $c_n \to x$, and the produced signed-digit sequence names $x$.
 -/
 /-@ booklink:
@@ -104,14 +104,14 @@ noncomputable def selectSignedDigit (h r : ℝ) : Fin 3 :=
   target: prose
   excerpt: |
     Set $h:=2^{-(n+2)}$, so $R_n=2h$ and $R_{n+1}=h$. The workhorse bound gives
-    $$|q_{p(n+4)}-x| \le 2^{-(n+4)} = h/4.$$
+    $$\Abs{q_{p(n+4)}-x} \le 2^{-(n+4)} = h/4.$$
     Let $r:=q_{p(n+4)}-c_n$, and choose
     $$
     a(n)=
     \begin{cases}
-    -1, & r < -h/2,\\
-    1, & r > h/2,\\
-    0, & |r| \le h/2.
+    -1, & \CaseIf{r < -h/2},\\
+    1, & \CaseIf{r > h/2},\\
+    0, & \CaseIf{\Abs{r} \le h/2}.
     \end{cases}
     $$
 -/
@@ -156,10 +156,11 @@ theorem signedDigitCenter_eq_partial (t : ℕ → ℝ) (n : ℕ) :
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    Conversely, $\rho_{[0,1]} \ContinuouslyReducesTo \rho_{\mathrm{sd}}$. Let $p$ be a Cauchy name for $x \in [0,1]$. We
+    Conversely, $\rho_{\ClosedInterval{0}{1}} \ContinuouslyReducesTo \rho_{\mathrm{sd}}$. Let $p$ be a Cauchy name for $x
+    \in \ClosedInterval{0}{1}$. We
     recursively choose signed digits $a(0),a(1),\ldots$. After $n$ digits, put
     $$c_n := \frac12 + \sum_{k<n} a(k)\,2^{-(k+2)}, \qquad R_n := 2^{-(n+1)},$$
-    and maintain the invariant $|x-c_n| \le R_n$. It holds at $n=0$ because $c_0=1/2$ and $x \in [0,1]$.
+    and maintain the invariant $\Abs{x-c_n} \le R_n$. It holds at $n=0$ because $c_0=1/2$ and $x \in \ClosedInterval{0}{1}$.
 -/
 theorem signedDigitCenter_error {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1)
     (t : ℕ → ℝ) (ht : ∀ n, |t n - x| ≤ (1 / 2 : ℝ) ^ (n + 4)) (n : ℕ) :
@@ -201,10 +202,10 @@ theorem signedDigitsFromApproximations_value {x : ℝ} (hx : x ∈ Icc (0 : ℝ)
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    The centering at $1/2$ ensures that every value lies in $[0,1]$, since
+    The centering at $1/2$ ensures that every value lies in $\ClosedInterval{0}{1}$, since
     $$\sum_{n \in \omega}2^{-(n+2)}=\frac12$$
     is the maximum displacement in either direction. The converse translation below constructs a signed-digit name for
-    every $x\in[0,1]$, so the range is exactly $[0,1]$.
+    every $x\in\ClosedInterval{0}{1}$, so the range is exactly $\ClosedInterval{0}{1}$.
 -/
 theorem range_signedDigitExpansionValue : range signedDigitExpansionValue = Icc (0 : ℝ) 1 := by
   apply Set.Subset.antisymm
@@ -343,7 +344,8 @@ theorem continuous_signedDigitCauchyIndices (q : ℕ → ℝ) : Continuous (sign
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    **Equivalence with Cauchy.** First, $\rho_{\mathrm{sd}} \ContinuouslyReducesTo \rho_{[0,1]}$. Given a signed-digit name
+    **Equivalence with Cauchy.** First, $\rho_{\mathrm{sd}} \ContinuouslyReducesTo \rho_{\ClosedInterval{0}{1}}$. Given a
+    signed-digit name
     $a$, send it to the Cauchy name whose $N$-th approximation is the dyadic partial sum
     $$s_N := \frac12 + \sum_{n<N} a(n)\,2^{-(n+2)}.$$
     The omitted tail has absolute value at most $2^{-(N+1)}$, so the partial sums form a fast Cauchy sequence and converge
@@ -409,7 +411,7 @@ theorem isClosed_signedDigitNameDomain : IsClosed signedDigitNameDomain := by
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    Here $\funcspace{\omega}{\{-1,0,1\}}$ is a finite-alphabet sequence space, hence naturally homeomorphic to a closed
+    Here $\funcspace{\omega}{\{-1,0,1\}}$ is a sequence space over a finite alphabet, hence homeomorphic to a closed
     subspace of $\BaireSpace$ after coding $-1,0,1$ by natural numbers.
 -/
 def signedDigitCoding : signedDigitSpace ≃ₜ signedDigitNameDomain where
@@ -455,7 +457,7 @@ interval-valued representation objects. -/
   target: prose
   excerpt: |
     The $n$-th output digit depends only on the finite tuple $p(0),\ldots,p(n+4)$ and the earlier output digits, so the
-    translation is continuous. Hence $\rho_{\mathrm{sd}} \ContinuouslyEquivalentTo \rho_{[0,1]}$, so by the
+    translation is continuous. Hence $\rho_{\mathrm{sd}} \ContinuouslyEquivalentTo \rho_{\ClosedInterval{0}{1}}$, so by the
     \termuseas{Kreitz--Weihrauch admissibility theorem}{Kreitz–Weihrauch theorem} $\rho_{\mathrm{sd}}$ is admissible.
 -/
 /-@ booklink:
@@ -463,7 +465,8 @@ interval-valued representation objects. -/
   target: prose
   excerpt: |
     The \termuse{signed-digit representation} from §{sec:signed-digit-representation} illustrates why admissibility
-    matters. The \termuse{binary expansion} is a representation of $[0,1]$, but it is not admissible because dyadic
+    matters. The \termuse{binary expansion} is a representation of $\ClosedInterval{0}{1}$, but it is not admissible because
+    dyadic
     rationals force discontinuous choices of tails. Signed digits add redundancy, making enough room for continuous choices
     and restoring equivalence with the Cauchy representation.
 -/

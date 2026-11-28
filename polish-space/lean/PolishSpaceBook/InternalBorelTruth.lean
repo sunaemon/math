@@ -252,7 +252,7 @@ include hM hinf hpair hunion hpower hsep hrep h hle hη hpos hrepSet in
   source: polish-space-book/forcing-polish-spaces.md
   target: prose
   excerpt: |
-    By the internal Borel truth theorem of §{sec:internal-random-borel-truth}, membership would give a
+    By the theorem on internal Borel truth at every node in §{sec:internal-random-borel-truth}, membership would give a
     positive condition below $q(\BorelInterpretation{c_N}{M})$.
     The measure is zero, so this class is zero, a contradiction.
 -/

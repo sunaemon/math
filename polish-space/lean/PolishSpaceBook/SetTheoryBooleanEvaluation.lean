@@ -25,15 +25,15 @@ universe u
   target: prose
   excerpt: |
     Let $T$ be a set of nodes and $R\IncludedIn T\times T$ a well-founded child relation, with
-    $\langle t,s\rangle\in R$ meaning that $t$ is a child of $s$. Let $U,C,L\IncludedIn T$ be parameters.
+    $\Pair{t}{s}\in R$ meaning that $t$ is a child of $s$. Let $U\IncludedIn T$, $C\IncludedIn T$, and $L\IncludedIn T$ be parameters.
     The sets $U$ and $C$ specify union and complement nodes; $L$ specifies the true leaves. Define
     $$\begin{aligned}
-    \eta(E,s)&:\equiv\exists t\in T\;(\langle t,s\rangle\in R\land t\in E),\\
+    \eta(E,s)&:\equiv\exists t\in T\;(\Pair{t}{s}\in R\land t\in E),\\
     \theta(E,s)&:\equiv
     \begin{cases}
-    \eta(E,s),&s\in U,\\
-    \neg\eta(E,s),&s\notin U,\ s\in C,\\
-    s\in L,&s\notin U,\ s\notin C.
+    \eta(E,s),&\CaseIf{s\in U},\\
+    \neg\eta(E,s),&\CaseIf{s\notin U,\ s\in C},\\
+    s\in L,&\CaseIf{s\notin U,\ s\notin C}.
     \end{cases}
     \end{aligned}$$
 -/

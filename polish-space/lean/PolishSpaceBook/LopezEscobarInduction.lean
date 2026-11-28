@@ -181,7 +181,8 @@ local instance : BorelSpace (ModelCode L) := ⟨rfl⟩
     $$
     The same construction allows repeated entries: an empty coset gives a false non-meager condition and a true
     comeager condition. The crucial point is that the coset varies with $\bar a$. Consequently these conditions are
-    invariant under the diagonal action on $\mathrm{Mod}_L\times\NN^{|\bar s|}$; a fixed basic group neighborhood would
+    invariant under the diagonal action on $\mathrm{Mod}_L\times\NN^{\Length{\bar s}}$; a fixed basic group neighborhood
+    would
     not have this invariance.
 -/
 /-- Simultaneous construction of the two formulas, for every finite target tuple. -/

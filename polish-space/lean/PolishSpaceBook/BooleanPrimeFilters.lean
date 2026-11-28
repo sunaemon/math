@@ -11,6 +11,13 @@ open Set Order
 
 /-- A proper order filter is completely prime when membership in an arbitrary
 join is witnessed by a member of the joined family. -/
+/-@ booklink:
+  source: polish-space-book/tripos-topos-forcing-realizability.md
+  target: prose
+  excerpt: |
+    A proper filter on a frame is a \termdefine{completely prime filter} if, whenever an arbitrary join belongs
+    to the filter, some member of the joined family belongs to it.
+-/
 def IsCompletelyPrimePFilter {B : Type*} [CompleteBooleanAlgebra B] (F : PFilter B) : Prop :=
   (⊥ : B) ∉ F ∧ ∀ S : Set B, sSup S ∈ F → ∃ b ∈ S, b ∈ F
 
@@ -18,7 +25,8 @@ def IsCompletelyPrimePFilter {B : Type*} [CompleteBooleanAlgebra B] (F : PFilter
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    This is not an assertion that the ground-model locale has a point: an atomless complete Boolean algebra
+    Such filters are the points of the locale.
+    Genericity does not give a point in the ground model. An atomless complete Boolean algebra
     has no completely prime filter in the ground model.
 -/
 theorem completelyPrimePFilter_exists_atom {B : Type*} [CompleteBooleanAlgebra B]
@@ -57,7 +65,8 @@ theorem completelyPrimePFilter_exists_atom {B : Type*} [CompleteBooleanAlgebra B
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    This is not an assertion that the ground-model locale has a point: an atomless complete Boolean algebra
+    Such filters are the points of the locale.
+    Genericity does not give a point in the ground model. An atomless complete Boolean algebra
     has no completely prime filter in the ground model.
 -/
 theorem no_completelyPrimePFilter_of_no_atoms {B : Type*} [CompleteBooleanAlgebra B]

@@ -18,7 +18,7 @@ universe u
   excerpt: |
     For a sequence $A=\Sequence{A_n}{n\in\omega}$, put
     $$\begin{gathered}
-    G_A=\{\langle n,A_n\rangle:n\in\omega\},\qquad
+    G_A=\{\Pair{n}{A_n}:n\in\omega\},\qquad
     P_n(A)=\bigcup_{i<n}A_i,\\
     B_n=\SetDifference{A_n}{A_{n+1}},\qquad I=\bigcap_n A_n.
     \end{gathered}$$

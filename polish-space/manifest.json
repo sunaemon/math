@@ -1,7 +1,8 @@
 {
-  "name": "polish-space",
-  "selectorLabel": "English",
+  "name": "Definability and Realizability in Polish Spaces",
+  "selectorLabel": "Polish Spaces · English",
   "mount": "/polish-space",
+  "legacyMounts": ["/polish-space-ch1"],
   "dir": "polish-space",
   "repository": "https://github.com/sunaemon/math",
   "served": {
@@ -26,16 +27,8 @@
     "summary": "Mixed licensing: source code is MIT-licensed; written and rendered content is CC BY 4.0; bundled third-party components retain their upstream licenses.",
     "vendorManifests": ["polish-space/vendor/manifest.json"],
     "items": [
-      {
-        "scope": "Source code",
-        "spdx": "MIT",
-        "file": "LICENSE-MIT"
-      },
-      {
-        "scope": "Written content",
-        "spdx": "CC BY 4.0",
-        "file": "LICENSE-CC-BY-4.0"
-      }
+      { "scope": "Source code", "spdx": "MIT", "file": "LICENSE-MIT" },
+      { "scope": "Written content", "spdx": "CC BY 4.0", "file": "LICENSE-CC-BY-4.0" }
     ]
   }
 }

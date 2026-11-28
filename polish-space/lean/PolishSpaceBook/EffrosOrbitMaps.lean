@@ -59,7 +59,8 @@ theorem not_isMeagre_open_orbit_image [SeparableSpace G] (x : X)
     $g_nW\cdot
     x$ is non-meager. Applying the homeomorphism $g_n^{-1}:Y\to Y$ shows that $W\cdot x$ is non-meager.
 
-    The set $W\cdot x$ is analytic, hence has the Baire property by §{sec:regularity-independence}. Baire-property
+    The set $W\cdot x$ is analytic, hence has the \termuse{Baire property} by the
+    \termforward{closed-projection Baire lemma} in §{sec:edst-gh-topology}. Baire-property
     localization therefore gives a nonempty relatively open $\Omega\IncludedIn Y$ such that $W\cdot x$ is comeager in
     $\Omega$. Pick $k\in W$ with $k\cdot x\in\Omega$, and set
     $$O:=k^{-1}\Omega.$$
@@ -229,7 +230,7 @@ theorem continuous_quotientStabilizerOrbitMap (x : X) :
     To prove openness, let $O\IncludedIn G$ be open and $h\in O$. Choose an open identity neighborhood $V$ with
     $hV\IncludedIn O$. The lemma shows that $hV\cdot x$ contains a relative neighborhood of $h\cdot x$ in the orbit.
     Thus every point of $O\cdot x$ is an interior point of that set, so $O\cdot x$ is open in the orbit.
-    Applying this to the inverse image of an open subset of the quotient proves that
+    Applying this to the preimage of an open subset of the quotient proves that
     $\pi_x:G/G_x\to G\cdot x$ is open. It is already a continuous bijection, hence a homeomorphism.
     \end{proof}
 -/

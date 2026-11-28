@@ -42,12 +42,12 @@ def symm (e : AEMeasureEquiv μ ν) : AEMeasureEquiv ν μ where
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    Construct $f_Y,g_Y$ in the same way for $(Y,\nu)$, and set
+    Construct $f_Y,g_Y$ in the same way for $\Pair{Y}{\nu}$, and set
     $$h:=g_Y\circ f_X:X\to Y,\qquad k:=g_X\circ f_Y:Y\to X.$$
     These Borel maps preserve measure. They satisfy $k(h(x))=x$ for $\mu$-almost every $x$ and
     $h(k(y))=y$ for $\nu$-almost every $y$. For example, the first identity follows from
     $$k(h(x))=g_X(f_Y(g_Y(f_X(x))))=g_X(f_X(x))=x.$$
-    The middle equality fails only when $f_X(x)$ belongs to a $\lambda$-null exceptional set, whose inverse image
+    The middle equality fails only when $f_X(x)$ belongs to a $\lambda$-null exceptional set, whose preimage
     is $\mu$-null because $(f_X)_*\mu=\lambda$. The other identity follows in the same way.
 -/
 /-- Composition transports each exceptional set through a measure-preserving map. -/
@@ -143,7 +143,7 @@ namespace MeasureAlgebra
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    Inverse images under $h$ and $k$ preserve null sets, so these maps are well-defined.
+    Preimages under $h$ and $k$ preserve null sets, so these maps are well-defined.
 -/
 /-- Inverse image descends to null-equivalence classes under a measure-preserving map. -/
 def pullback {f : X → Y} (hf : MeasurePreserving f μ ν) : MeasureAlgebra ν → MeasureAlgebra μ :=
@@ -177,7 +177,7 @@ lemma pullback_inverse (e : AEMeasureEquiv μ ν) (a : MeasureAlgebra μ) :
   target: prose
   excerpt: |
     They preserve Boolean operations
-    because inverse images do. The almost-everywhere inverse identities imply that $\Phi$ and $\Psi$ are inverse.
+    because preimages do. The almost-everywhere inverse identities imply that $\Phi$ and $\Psi$ are inverse.
 -/
 /-- The two inverse-image maps give an order isomorphism, hence a Boolean algebra isomorphism. -/
 def ofAEEquiv (e : AEMeasureEquiv μ ν) : MeasureAlgebra μ ≃o MeasureAlgebra ν where

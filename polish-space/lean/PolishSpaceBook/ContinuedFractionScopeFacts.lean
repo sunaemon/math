@@ -131,8 +131,8 @@ previous prefix. The earlier convergent coefficients are retained. -/
     \theta_{a_0}^{-1}(\cyl{s \concat (k)})
     \;=\;
     \begin{cases}
-    \SetDifference{\left(a_0 + F_s(k+1), a_0 + F_s(k)\right)}{\QQ}, & n \text{ even}, \\[0.8em]
-    \SetDifference{\left(a_0 + F_s(k), a_0 + F_s(k+1)\right)}{\QQ}, & n \text{ odd}.
+    \SetDifference{\OpenInterval{a_0 + F_s(k+1)}{a_0 + F_s(k)}}{\QQ}, & \CaseIf{n \text{ is even}}, \\[0.8em]
+    \SetDifference{\OpenInterval{a_0 + F_s(k)}{a_0 + F_s(k+1)}}{\QQ}, & \CaseIf{n \text{ is odd}}.
     \end{cases}
     $$
 -/
@@ -164,8 +164,8 @@ coefficients depend only on `pref`, as proved by the prefix-invariance lemmas. -
     \theta_{a_0}^{-1}(\cyl{s \concat (k)})
     \;=\;
     \begin{cases}
-    \SetDifference{\left(a_0 + F_s(k+1), a_0 + F_s(k)\right)}{\QQ}, & n \text{ even}, \\[0.8em]
-    \SetDifference{\left(a_0 + F_s(k), a_0 + F_s(k+1)\right)}{\QQ}, & n \text{ odd}.
+    \SetDifference{\OpenInterval{a_0 + F_s(k+1)}{a_0 + F_s(k)}}{\QQ}, & \CaseIf{n \text{ is even}}, \\[0.8em]
+    \SetDifference{\OpenInterval{a_0 + F_s(k)}{a_0 + F_s(k+1)}}{\QQ}, & \CaseIf{n \text{ is odd}}.
     \end{cases}
     $$
 -/

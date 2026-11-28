@@ -188,25 +188,27 @@ theorem compactContinuous_step_approximation {g : ℝ → ℂ} (hg : Continuous 
     \begin{proof}[Proof]
     Fix $f\in L^1(\R,\C)$ and $\varepsilon>0$. By this density, choose a continuous function $g$ with compact support and
     $\LpNorm{1}{f-g}\le\varepsilon/2$. Take a positive integer
-    $R$ such that $g(x)=0$ outside $(-R,R)$, and put $\eta:=\varepsilon/(8R)$. Uniform continuity on $[-R,R]$ gives a
+    $R$ such that $g(x)=0$ outside $\OpenInterval{-R}{R}$, and put $\eta:=\varepsilon/(8R)$. Uniform continuity on
+    $\ClosedInterval{-R}{R}$ gives a
     $\delta>0$ such that
-    $$|g(x)-g(y)|<\eta\qquad(x,y\in[-R,R],\ |x-y|<\delta).$$
+    $$\Abs{g(x)-g(y)}<\eta\qquad(x,y\in\ClosedInterval{-R}{R},\ \Abs{x-y}<\delta).$$
     Choose an integer $N\ge1$ with $2R/N<\delta$, and set
     $$a_i:=-R+\frac{2Ri}{N}\qquad(0\le i\le N).$$
-    For each $i<N$, choose $v_i\in\QQ+\mathrm i\QQ$ with $|g(a_i)-v_i|<\eta$. Define
+    For each $i<N$, choose $\nu_i\in\QQ+\mathrm i\QQ$ with $\Abs{g(a_i)-\nu_i}<\eta$. Define
     $$s(x):=\begin{cases}
-    v_i,&a_i<x\le a_{i+1}\text{ for some }i<N,\\
-    0,&x\notin(-R,R].
+    \nu_i,&\CaseIf{i<N\text{ and }a_i<x\le a_{i+1}},\\
+    0,&\CaseIf{x\notin\RightClosedInterval{-R}{R}}.
     \end{cases}$$
-    The intervals are disjoint and cover $(-R,R]$, so this defines a rational interval step function. On its $i$th
+    The intervals are disjoint and cover $\RightClosedInterval{-R}{R}$, so this defines a rational interval step function.
+    On its $i$th
     interval,
-    $$|g(x)-s(x)|\le|g(x)-g(a_i)|+|g(a_i)-v_i|<2\eta.$$
-    Outside $(-R,R]$, both functions vanish. Hence
+    $$\Abs{g(x)-s(x)}\le\Abs{g(x)-g(a_i)}+\Abs{g(a_i)-\nu_i}<2\eta.$$
+    Outside $\RightClosedInterval{-R}{R}$, both functions vanish. Hence
     $$\LpNorm{1}{g-s}\le2R\cdot2\eta=\varepsilon/2,\qquad
     \LpNorm{1}{f-s}\le\LpNorm{1}{f-g}+\LpNorm{1}{g-s}\le\varepsilon.$$
-    
+
     Applying this construction with $\varepsilon=2^{-n}$ for each $n$ gives the required name. The rational endpoints and
-    rational complex values have finite numerical codes, so each approximant has the list code used by the name
+    rational complex values have natural-number codes, so each approximant has the list code used by the name
     transformer below. This proves that every $L^1$ element has a name; it does not supply a computable choice of a name
     from an element given without any representation.
     \end{proof}
@@ -247,14 +249,15 @@ theorem L1_exists_step_approximation (f : ComplexL1) {ε : ℝ} (hε : 0 < ε) :
   target: prose
   excerpt: |
     For functions on the whole real line, specify how the input controls the integral. Let $L^1(\R,\C)$ consist of
-    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}|f(x)|\,dx$. Use finite sums
+    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}\Abs{f(x)}\,dx$. Use finite
+    sums
     of interval indicators with rational endpoints and coefficients in $\QQ+\mathrm i\QQ$ as dense approximants; each such
     step function vanishes outside a bounded interval. An input name supplies such functions $s_n$ with
     $\LpNorm{1}{f-s_n}\le2^{-n}$. Define
     $$\FourierTransform{f}(\xi):=\int_{\R}f(x)e^{-2\pi\mathrm i x\xi}\,dx.$$
     For the output in $C(\R,\C)$, a name supplies, for each positive integer $R$ and precision $n$, a polynomial with
-    rational complex coefficients approximating the function uniformly on $[-R,R]$ within $2^{-n}$. This is the locally
-    uniform representation.
+    rational complex coefficients approximating the function uniformly on $\ClosedInterval{-R}{R}$ within $2^{-n}$. This
+    representation corresponds to locally uniform convergence, that is, uniform convergence on each compact interval.
 -/
 theorem exists_L1StepName (f : ComplexL1) : ∃ p : ℕ → ℕ, IsL1StepName f p := by
   choose p hp using (fun n : ℕ => L1_exists_step_approximation f

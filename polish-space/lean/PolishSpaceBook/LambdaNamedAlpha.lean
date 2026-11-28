@@ -17,10 +17,12 @@ namespace PolishSpaceBook.NamedLambda.Term
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    Define \termdefine{alpha-equivalence}, written $\AlphaEquivalent{M}{N}$, as the least equivalence relation preserved by application and abstraction and containing the fresh binder renamings
+    Define \termdefineas{lambda alpha-equivalence}{alpha-equivalence}, written $\AlphaEquivalent{M}{N}$, as the least
+    equivalence relation preserved by application and abstraction and containing the fresh binder renamings
     $$\AlphaEquivalent{\lambdaab{x}{M}}{\lambdaab{z}{(\SubstLambda{M}{x}{z})}},
     \qquad z\notin\FreeVarsLambda{M}.$$
-    Thus a bound variable may be renamed inside any subterm, provided substitution avoids capture. Alpha-equivalence records a finite sequence of such changes, used in either direction.
+    Thus a bound variable may be renamed inside any subterm, provided substitution avoids capture. Alpha-equivalence records
+    a finite sequence of such changes, used in either direction.
 -/
 inductive RenameEq : Term → Term → Prop where
   | refl (M : Term) : RenameEq M M
@@ -161,6 +163,12 @@ theorem constructorTag_substFuel_var (k : ℕ) (M : Term) (x z : ℕ) :
     | lam y M => simp only [substFuel]; split_ifs <;> rfl
 
 /-- A named term is redex-free when no application has an abstraction as operator. -/
+/-@ booklink:
+  source: polish-space-book/appendix-lambda-calculus-computability.md
+  target: prose
+  excerpt: |
+    A subterm of the form $(\lambdaab{x}{B})A$ is a \termdefine{beta-redex}.
+-/
 def RedexFree : Term → Prop
   | .var _ => True
   | .app M N => M.RedexFree ∧ N.RedexFree ∧ M.constructorTag ≠ 2

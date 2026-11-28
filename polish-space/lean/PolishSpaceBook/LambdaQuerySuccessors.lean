@@ -525,7 +525,7 @@ theorem inputStepTestBody_subst (T E D W : AlphaTerm) (x : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    We implement the finite-table reduction tests by closed lambda terms. At this stage the answer table is numerical data:
+    We implement answer-table tests by closed lambda terms. At this stage the answer table is numerical data:
     the programs inspect the stored pairs without querying any input name. Agreement of these stored answers with the actual
     name is the separate finite check in §{sec:lambda-input-certificates}. Choose the distinguished input variable to be
     $o=x_0$, whose syntax code is zero. All other syntax codes are positive.
@@ -759,7 +759,7 @@ theorem queryAbstractionHandlerTerm_code (t : Term.AnswerTable) (x : ℕ) (M : T
   source: polish-space-book/appendix-type-two-computation.md
   target: statement
   kind: theorem
-  title: Finite-table step programs
+  title: Step programs with answer tables
 -/
 theorem querySuccessorsTerm_code (t : Term.AnswerTable) (M : Term) :
     Relation.ReflTransGen Beta
@@ -788,7 +788,7 @@ theorem querySuccessorsTerm_apply (t e : ℕ) :
   source: polish-space-book/appendix-type-two-computation.md
   target: statement
   kind: theorem
-  title: Finite-table step programs
+  title: Step programs with answer tables
 -/
 theorem inputSuccessorsTerm_code (t : Term.AnswerTable) (M : Term) :
     Relation.ReflTransGen Beta
@@ -814,14 +814,14 @@ instance namedInputStepDecidable (t : Term.AnswerTable) (M N : Term) :
   source: polish-space-book/appendix-type-two-computation.md
   target: statement
   kind: theorem
-  title: Finite-table step programs
+  title: Step programs with answer tables
 -/
 /-@ booklink:
   source: polish-space-book/appendix-type-two-computation.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    We implement the finite-table reduction tests by closed lambda terms. At this stage the answer table is numerical data:
+    We implement answer-table tests by closed lambda terms. At this stage the answer table is numerical data:
     the programs inspect the stored pairs without querying any input name. Agreement of these stored answers with the actual
     name is the separate finite check in §{sec:lambda-input-certificates}. Choose the distinguished input variable to be
     $o=x_0$, whose syntax code is zero. All other syntax codes are positive.
@@ -847,7 +847,7 @@ theorem inputStepTestTerm_code (t : Term.AnswerTable) (M N : Term) :
   source: polish-space-book/appendix-type-two-computation.md
   target: statement
   kind: theorem
-  title: Finite-table step programs
+  title: Step programs with answer tables
 -/
 theorem inputStepTestTerm_apply (t e d : ℕ) :
     Relation.ReflTransGen Beta

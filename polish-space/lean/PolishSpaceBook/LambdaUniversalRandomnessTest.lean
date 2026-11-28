@@ -33,7 +33,7 @@ def binaryCheckProgram : AlphaTerm := numericalCompose
     Enumerate all closed numerical lambda programs by their syntax codes, replacing an invalid code by a fixed
     closed term as in §{sec:lambda-program-input-codes}. The program with index $e$ need not terminate or enumerate
     valid entries. Instead of waiting for it, use the total finite-certificate test $\LambdaOutputCandidate$.
-    At stage $t=\NatPair{s}{k}$ of row $(e,n)$, unpair $k$ into an output $a$ and a certificate bound. Emit $a$ if
+    At stage $t=\NatPair{s}{k}$ of row $\Pair{e}{n}$, unpair $k$ into an output $a$ and a certificate bound. Emit $a$ if
     the certificate verifies output $a$ on input $\NatPair{n}{s}$ and $a$ is a valid cylinder entry; otherwise emit zero.
     Call this total table $c(\NatPair{\NatPair{e}{n}}{t})$.
 -/

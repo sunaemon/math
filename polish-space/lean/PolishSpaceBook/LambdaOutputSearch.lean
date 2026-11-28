@@ -233,11 +233,16 @@ theorem outputSearchTerm_runs_iff (e n m : ℕ) :
     For each $e$, define the partial numerical function $\varphi_e$ by
     $$\varphi_e(n)=m\quad\Longleftrightarrow\quad
     P_e\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{m}.$$
-    Uniqueness of numeral outputs makes this a partial function. Write $\simeq$ for equality of partial values: either both sides are undefined or both are defined and equal. The closed term $\LambdaOutputSearch$ just constructed computes a \termdefineas{universal program}{universal evaluator}, a partial function $\PartialFunctionMap{U}{\omega\times\omega}{\omega}$ satisfying
+    Uniqueness of numeral outputs makes this a partial function. Write $\simeq$ for equality of partial values: either both
+    sides are undefined or both are defined and equal. The closed term $\LambdaOutputSearch$ just constructed computes a
+    \termdefineas{universal program}{universal evaluator}, a partial function
+    $\PartialFunctionMap{U}{\omega\times\omega}{\omega}$ satisfying
     $$
     U(e,n)\simeq\varphi_e(n).
     $$
-    Indeed, the exact-output proposition proves equality of every numerical value and of the domains. The evaluator searches finite reduction certificates and extracts an output only after its certificate is accepted. Thus program indices and the search over computations are both handled by lambda terms on natural-number codes.
+    Indeed, the exact-output proposition proves equality of every numerical value and of the domains. The evaluator searches
+    reduction certificates and extracts an output only after its certificate is accepted. Thus program indices and
+    the search over computations are both handled by lambda terms on natural-number codes.
 -/
 theorem outputSearchTerm_domain_iff (e n : ℕ) :
     (∃ m, Relation.ReflTransGen Beta

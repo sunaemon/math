@@ -51,12 +51,12 @@ theorem diagonal_inverse_related (X : RealizerPER.{r,u} K) :
   source: polish-space-book/appendix-category-theory-realizability.md
   target: proof
   excerpt: |
-    The function $x\mapsto(x,x)$ preserves equality into this restriction, and first projection preserves
+    The function $x\mapsto\Pair{x}{x}$ preserves equality into this restriction, and first projection preserves
     equality back to $X$. Their composite on $X$ is the identity. For the other composite, an extent
     realizer in the restriction has the form $\PCAPair{\PCAPair{a}{b}}{c}$, where the three components
     realize $E(x),E(y),\rho(x,y)$. The transformation
     $$\PCAPair{\PCAPair{a}{b}}{c}\longmapsto\PCAPair{\PCAPair{a}{c}}{a}$$
-    realizes equality between $(x,x)$ and $(x,y)$ in the restriction. Hence the graphs of the two functions
+    realizes equality between $\Pair{x}{x}$ and $\Pair{x}{y}$ in the restriction. Hence the graphs of the two functions
     are inverse arrows.
 -/
 def diagonalIso (X : RealizerPER.{r,u} K) : X ≅ X.equalityPredicate.restriction where

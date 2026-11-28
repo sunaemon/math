@@ -25,3 +25,11 @@ See §{sec:beta}.
 \end{mathmeta}
 
 Now $\Ball{x}{r}$.
+
+### Opening questions {#sec:opener .unnumbered}
+
+See §{sec:opener}.
+
+\begin{quote}
+See §{sec:opener} and §{sec:beta}.
+\end{quote}

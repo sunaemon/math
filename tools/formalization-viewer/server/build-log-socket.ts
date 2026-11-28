@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 import type { Duplex } from "node:stream";
 import { isTrustedRequest } from "./request-trust.ts";
+import type { TailscaleServeTrust } from "./request-trust.ts";
 
 const LIMIT = 1024 * 1024;
 
@@ -22,9 +23,14 @@ function frame(opcode: number, payload: Buffer): Buffer {
 
 export class BuildLogSockets {
   private readonly bindHost: string;
+  private tailscale: TailscaleServeTrust | null = null;
 
   constructor(bindHost = "127.0.0.1") {
     this.bindHost = bindHost;
+  }
+
+  setTailscaleTrust(trust: TailscaleServeTrust | null): void {
+    this.tailscale = trust;
   }
 
   private readonly logs = new Map<string, string>();
@@ -53,7 +59,7 @@ export class BuildLogSockets {
     const key = req.headers["sec-websocket-key"];
     if (
       url.pathname !== "/build/log" ||
-      !isTrustedRequest(req.headers.host, req.headers.origin, this.bindHost) ||
+      !isTrustedRequest(req.headers.host, req.headers.origin, this.bindHost, req.headers, this.tailscale) ||
       req.method !== "GET" ||
       req.headers.upgrade?.toLowerCase() !== "websocket" ||
       req.headers["sec-websocket-version"] !== "13" ||

@@ -87,6 +87,32 @@ PROFILES = {
         "declarations": [],
         "conventions": {},
     },
+    "finite-words": {
+        "constants": {},
+        "declarations": [
+            "PolishSpaceBook." + name
+            for name in (
+                "finseq",
+                "concat",
+                "prefixOf",
+                "prefixOfSeq",
+                "notPrefixOf",
+                "notPrefixOfSeq",
+                "properPrefixOf",
+                "extendsPrefix",
+                "wordRepeat",
+                "seqPrefix",
+                "cyl",
+                "treeBody",
+                "cylinderCode",
+                "openCylinderCode",
+                "closedTreeCode",
+                "firstDiffIndex",
+                "seqMetric",
+            )
+        ],
+        "conventions": {"finiteWords": "PolishSpaceBook.finseq", "setRelationChains": "conjunction"},
+    },
     "polish-spaces": {
         "constants": {
             "Fsigma": "(@PolishSpaceBook.IsFsigma)",

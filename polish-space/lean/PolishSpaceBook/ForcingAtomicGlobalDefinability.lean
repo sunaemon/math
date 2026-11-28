@@ -113,7 +113,8 @@ lemma realize_atomicForceFormula_witnesses {M : ZFSet.{u}} (hM : M.IsTransitive)
     M\models\delta_0(P,R,p,\sigma,\tau)&\Longleftrightarrow p\forces^*\sigma\in\tau,\\
     M\models\delta_1(P,R,p,\sigma,\tau)&\Longleftrightarrow p\forces^*\sigma=\tau.
     \end{aligned}$$
-    This requires the ground-model axioms used for internal transitive bounds, but no generic filter or Choice axiom.
+    This step additionally assumes Infinity and Replacement in $M$ for the distinct tags and internal transitive bounds,
+    and still uses no generic filter or Choice axiom.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md

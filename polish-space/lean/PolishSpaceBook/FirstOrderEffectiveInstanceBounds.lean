@@ -8,7 +8,7 @@ public import PolishSpaceBook.FirstOrderEffectiveQuantifierBounds
 /-! # Finite witness completeness for general quantifier instances
 
 The candidates are all raw term codes below a proved syntax bound. Grammar,
-capture-avoiding substitution and alpha comparison are actual closed lambda
+capture-free substitution and alpha comparison are actual closed lambda
 programs. Completeness works for arbitrary raw representatives of the source
 and target, including function terms and vacuous substitutions.
 -/
@@ -49,13 +49,13 @@ theorem raw_instance_iff {A B C : LTerm} {φ ψ : Formula L} {r : L.Term ℕ} (x
   target: proof
   excerpt: |
     For $(\forall\mathrm E)$ and $(\exists\mathrm I)$, suppose the displayed instance has raw code $b$ and the
-    designated variable occurs freely in the quantified body. Such a substitution inserts the whole replacement
-    syntax, so its node count is at most that of the instance; every free name of the replacement also survives.
+    designated variable occurs freely in the quantified body. The entire replacement term occurs as a subtree of
+    the resulting formula, so it has at most as many nodes as the formula. All its free variables remain free.
     The canonical encoding of that replacement
-    has at most $2b+1$ nodes and all its names at most $b$, since its tag binders have index zero.
+    has at most $2b+1$ nodes and all its names at most $b$, since its tag binders have index $0$.
     It therefore suffices to search codes through $\LambdaSyntaxSizeBound{b}{2b+1}$, retaining only term codes and
     testing the actual substitution up to $\alpha$-equivalence. If the designated variable is absent, the variable of
-    index zero supplies an instance whenever any term does.
+    index $0$ supplies an instance whenever any term does.
 -/
 /-- The bound depends only on the observed raw target code. -/
 theorem instance_witness_bounded (a b x : ℕ) (φ ψ : Formula L)

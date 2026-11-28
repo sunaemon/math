@@ -27,7 +27,7 @@ import { terminate } from "./process-group.ts";
 // md/lean/tex/pdf are the rendered panes; json covers the booklink source map
 // and the chapter manifest; js/css/html are the viewer's own assets, whose
 // change triggers a full page reload.
-const EXTENSIONS = "md,lean,pdf,tex,json,js,css,html";
+const EXTENSIONS = "md,lean,pdf,tex,json,js,css,html,hs,bib,csl";
 
 interface WatchTag {
   kind?: string;
@@ -39,6 +39,7 @@ type WatchProc = ChildProcessByStdio<null, Readable, null>;
 interface WatchOptions {
   spawn?: (root: string, args: string[]) => WatchProc;
   retryMs?: number;
+  debounceMs?: number;
 }
 
 export class FileWatcher {
@@ -51,6 +52,7 @@ export class FileWatcher {
   private retry: NodeJS.Timeout | null = null;
   private retryMs: number;
   private readonly initialRetryMs: number;
+  private readonly debounceMs: number;
   private readonly spawnWatch: (root: string, args: string[]) => WatchProc;
   private clients = new Set<Sink>();
 
@@ -67,6 +69,8 @@ export class FileWatcher {
     this.onChange = onChange;
     this.initialRetryMs = options.retryMs ?? 500;
     this.retryMs = this.initialRetryMs;
+    const envDebounce = Number.parseInt(process.env.BOOKLINK_WATCH_DEBOUNCE_MS ?? "", 10);
+    this.debounceMs = options.debounceMs ?? (Number.isFinite(envDebounce) && envDebounce >= 1 ? envDebounce : 20);
     this.spawnWatch =
       options.spawn ??
       ((cwd, args) =>
@@ -113,10 +117,15 @@ export class FileWatcher {
     let proc: ChildProcessByStdio<null, Readable, null>;
     try {
       // --no-vcs-ignore so the gitignored build/ PDFs are still watched.
+      // --debounce 20ms coalesces multi-syscall editor saves once at the watcher
+      // boundary (down from watchexec's 50ms default) so downstream consumers like
+      // FastPreviewService do not need a second timer debounce.
       proc = this.spawnWatch(this.root, [
         "--only-emit-events",
         "--emit-events-to=json-stdio",
         "--no-vcs-ignore",
+        "--debounce",
+        `${this.debounceMs}ms`,
         "--exts",
         EXTENSIONS,
         ...watched,

@@ -44,7 +44,7 @@ variable {M : Type w} [L.Structure M] [(L.sum (functionSymbols ι)).Structure M]
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    The recursive-graph lemma forces the witnesses of an atom to be exactly its argument values. Conversely, these
+    The lemma on term graphs forces the witnesses of an atom to be exactly its argument values. Conversely, these
     values supply witnesses, so the original and translated atoms have the same truth value.
 -/
 theorem realize_withValues {n : ℕ} (ts : Fin n → (L.sum (functionSymbols ι)).Term ℕ)

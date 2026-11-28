@@ -15,11 +15,11 @@ semidecider for the joint rational distance-interval relation. -/
   target: prose
   excerpt: |
     A \termdefine{computable metric presentation} is a triple
-    $$\mathcal X=(X,d,\Sequence{q_n}{n\in\omega})$$
-    where $(X,d)$ is a nonempty complete separable metric space, $\Sequence{q_n}{n\in\omega}$ is dense in $X$, and the
+    $$\mathcal X=\Tuple{X,d,\Sequence{q_n}{n\in\omega}}$$
+    where $\Pair{X}{d}$ is a nonempty complete separable metric space, $\Sequence{q_n}{n\in\omega}$ is dense in $X$, and the
     distance data is effective
     in the following uniform sense: the set
-    $$\{(i,j,a,b)\in\omega^2\times\QQ^2 : a<d(q_i,q_j)<b\}$$
+    $$\{\Tuple{i,j,a,b}\in\omega^2\times\QQ^2 : a<d(q_i,q_j)<b\}$$
     is recursively enumerable after fixing an effective coding of rationals. The next proposition justifies the equivalent
     formulation by rational approximations.
 -/
@@ -44,7 +44,8 @@ theorem separableSpace (P : LambdaComputableMetricPresentation X) : TopologicalS
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    A \termuse{computable metric presentation} $\mathcal X=(X,d,(q_n))$ gives a represented space $(X,\rho_X)$ by its fast
+    A \termuse{computable metric presentation} $\mathcal X=\Tuple{X,d,(q_n)}$ gives a represented space $\Pair{X}{\rho_X}$
+    by its fast
     Cauchy representation. A \termdefine{computable Polish space} is a Polish space equipped with such a computable metric
     presentation, viewed through its fast Cauchy representation. The preceding constructions specialize to the expected
     operations on computable Polish spaces.
@@ -61,11 +62,11 @@ of metric approximation from an unspecified presentation. -/
   target: prose
   excerpt: |
     A \termdefine{computable metric presentation} is a triple
-    $$\mathcal X=(X,d,\Sequence{q_n}{n\in\omega})$$
-    where $(X,d)$ is a nonempty complete separable metric space, $\Sequence{q_n}{n\in\omega}$ is dense in $X$, and the
+    $$\mathcal X=\Tuple{X,d,\Sequence{q_n}{n\in\omega}}$$
+    where $\Pair{X}{d}$ is a nonempty complete separable metric space, $\Sequence{q_n}{n\in\omega}$ is dense in $X$, and the
     distance data is effective
     in the following uniform sense: the set
-    $$\{(i,j,a,b)\in\omega^2\times\QQ^2 : a<d(q_i,q_j)<b\}$$
+    $$\{\Tuple{i,j,a,b}\in\omega^2\times\QQ^2 : a<d(q_i,q_j)<b\}$$
     is recursively enumerable after fixing an effective coding of rationals. The next proposition justifies the equivalent
     formulation by rational approximations.
 -/
@@ -88,7 +89,8 @@ and the actual limit map of these basic points. -/
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    A \termuse{computable metric presentation} $\mathcal X=(X,d,(q_n))$ gives a represented space $(X,\rho_X)$ by its fast
+    A \termuse{computable metric presentation} $\mathcal X=\Tuple{X,d,(q_n)}$ gives a represented space $\Pair{X}{\rho_X}$
+    by its fast
     Cauchy representation. A \termdefine{computable Polish space} is a Polish space equipped with such a computable metric
     presentation, viewed through its fast Cauchy representation. The preceding constructions specialize to the expected
     operations on computable Polish spaces.

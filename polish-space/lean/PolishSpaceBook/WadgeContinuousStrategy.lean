@@ -31,10 +31,10 @@ abbrev Baire := ℕ → ℕ
     Use code $0$ for a pass and code $m+1$ for a genuine move $m$. After I has supplied $x(0),\ldots,x(n)$,
     put $s_n:=\restrict{x}{n+1}$. Start with $k_0:=0$ and apply the rule
     $$
-    (c_n,k_{n+1}):=
+    \Pair{c_n}{k_{n+1}}:=
     \begin{cases}
-    (f(\widehat{s_n})(k_n)+1,\ k_n+1),&K_f(s_n,k_n),\\
-    (0,\ k_n),&\text{otherwise}.
+    \Pair{f(\widehat{s_n})(k_n)+1}{k_n+1},&\CaseIf{K_f(s_n,k_n)},\\
+    \Pair{0}{k_n},&\CaseOtherwise.
     \end{cases}
     $$
     Here $c_n$ is II's next coded move, and $k_n$ is the number of genuine moves already made. The count and all

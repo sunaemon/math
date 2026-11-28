@@ -28,7 +28,7 @@ abbrev exponential (X Y : Assembly.{u,v} K) : Assembly.{u,v} K where
     Each function in this underlying set has a tracker by definition, so the prescribed realizer sets give an
     assembly. Evaluation and its tracker are
     $$\evalMap:\catExp{X}{Y}\times X\to Y,\qquad
-    \evalMap(f,x)=f(x),\qquad
+    \evalMap(\Pair{f}{x})=f(x),\qquad
     \mathsf e:=\PCAAbstract{w}{(\mathsf l w)(\mathsf r w)}.$$
     Indeed, if $r$ tracks $f$ and $b\Vdash_X x$, then
     $\mathsf e\PCAPair{r}{b}\simeq rb$ is defined and realizes $f(x)$.

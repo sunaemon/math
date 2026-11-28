@@ -4,7 +4,7 @@ public import PolishSpaceBook.LambdaFreshVariables
 
 @[expose] public section
 
-/-! # Capture-avoiding substitution as a closed lambda program
+/-! # Capture-free substitution as a closed lambda program
 
 The numerical recursor iterates functions of a term code, a variable index,
 and a replacement code. Each iteration implements exactly one layer of
@@ -374,7 +374,7 @@ theorem substitutionApprox_code (k : ℕ) (M N : Term) (x : ℕ) :
     The termination proof in §{sec:lambda-calculus} used a depth-bounded substitution procedure. Write
     $\LambdaBoundedSubst{k}{M}{x_i}{N}$ for its result at budget $k$. Budget zero returns $M$. At budget $k+1$, each
     recursive call in the substitution clauses receives budget $k$, including both calls in the renaming branch. We now
-    implement that very procedure on numerical codes. The recursor's state will be a function of three inputs: the source
+    implement this procedure on natural-number codes. The recursor's state will be a function of three inputs: the source
     code, the variable index, and the replacement code.
 -/
 def substitutionFuelTerm : AlphaTerm := app (app recursorTerm substitutionStep) substitutionBase
@@ -386,7 +386,7 @@ def substitutionFuelTerm : AlphaTerm := app (app recursorTerm substitutionStep) 
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: statement
   kind: theorem
-  title: Capture-avoiding substitution by a lambda term
+  title: Capture-free substitution by a lambda term
 -/
 /-@ booklink:
   source: polish-space-book/appendix-lambda-calculus-computability.md
@@ -396,7 +396,7 @@ def substitutionFuelTerm : AlphaTerm := app (app recursorTerm substitutionStep) 
     The termination proof in §{sec:lambda-calculus} used a depth-bounded substitution procedure. Write
     $\LambdaBoundedSubst{k}{M}{x_i}{N}$ for its result at budget $k$. Budget zero returns $M$. At budget $k+1$, each
     recursive call in the substitution clauses receives budget $k$, including both calls in the renaming branch. We now
-    implement that very procedure on numerical codes. The recursor's state will be a function of three inputs: the source
+    implement this procedure on natural-number codes. The recursor's state will be a function of three inputs: the source
     code, the variable index, and the replacement code.
 -/
 theorem substitutionFuelTerm_code (k : ℕ) (M N : Term) (x : ℕ) :
@@ -456,14 +456,18 @@ theorem substitutionTerm_start (e x d : ℕ) :
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    For the final program, three beta steps pass the input codes and index. Node counting computes $\LambdaNodeCount{M}$. The preceding result then gives the bounded substitution at that budget, which equals $\SubstLambda{M}{x_i}{N}$ by the termination lemma. All constants used above are closed, and all displayed variables are bound, so both programs are closed. Finally, decoding and recoding any natural number gives that number back, extending the result to arbitrary numerical codes.
+    For the final program, three beta steps pass the input codes and index. Node counting computes $\LambdaNodeCount{M}$.
+    The preceding result then gives the bounded substitution at that budget, which equals $\SubstLambda{M}{x_i}{N}$ by the
+    termination lemma. All constants used above are closed, and all displayed variables are bound, so both programs are
+    closed. Finally, decoding and recoding any natural number gives that number back, extending the result to arbitrary
+    natural-number codes.
     \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: statement
   kind: theorem
-  title: Capture-avoiding substitution by a lambda term
+  title: Capture-free substitution by a lambda term
 -/
 theorem substitutionTerm_code (M N : Term) (x : ℕ) :
     Relation.ReflTransGen Beta
@@ -478,7 +482,7 @@ theorem substitutionTerm_code (M N : Term) (x : ℕ) :
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: statement
   kind: theorem
-  title: Capture-avoiding substitution by a lambda term
+  title: Capture-free substitution by a lambda term
 -/
 theorem substitutionTerm_apply (e x d : ℕ) :
     Relation.ReflTransGen Beta

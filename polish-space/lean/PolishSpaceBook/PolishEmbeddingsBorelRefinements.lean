@@ -223,7 +223,7 @@ theorem exists_polish_refinement_clopen
   source: polish-space-book/polish-embeddings-borel-refinements.md
   target: proof
   excerpt: |
-    Apply \termuse{Kuratowski's refinement theorem} to the countable family
+    Apply \termuse{Kuratowski's refinement theorem} to the family
     $\{f^{-1}(V_n):n\in\omega\}$, where $\{V_n\}$ is a countable base of $Y$. In the refined topology these preimages are
     clopen, so $f$ has open preimages of basic opens.
 -/
@@ -263,7 +263,8 @@ refinement of their common domain. -/
   source: polish-space-book/polish-embeddings-borel-refinements.md
   target: statement
   excerpt: |
-    \begin{theorem*}[\termdefineas{compatible Polish topologies theorem}{Compatible Polish topologies}] Let $(X, \mathcal
+    \begin{theorem*}[\termdefineas{compatible Polish topologies theorem}{Compatible Polish topologies}] Let
+    $\Pair{X}{\mathcal
 -/
 /-@ booklink:
   source: polish-space-book/polish-embeddings-borel-refinements.md
@@ -319,13 +320,14 @@ variable {X : Type u}
   source: polish-space-book/polish-embeddings-borel-refinements.md
   target: prose
   excerpt: |
-    We first record a joining observation. Suppose $\Sequence{\tau_m}{m\in\omega}$ is a countable sequence of Polish
+    We first record a joining observation. Suppose $\Sequence{\tau_m}{m\in\omega}$ is a sequence of Polish
     topologies on $X$ such that each $\tau_m$ refines $\tau$ and $\mathcal B(\tau_m)=\mathcal B(\tau)$. Let $\tau_\infty$ be
     the topology induced by the diagonal map
     $$
-    x\longmapsto (x,x,x,\ldots)
+    x\longmapsto \Tuple{x,x,x,\ldots}
     $$
-    from $X$ into $\prod_m (X,\tau_m)$. The diagonal image is closed. Indeed, if two coordinates have distinct values, the
+    from $X$ into $\prod_m \Pair{X}{\tau_m}$. The diagonal image is closed. Indeed, if two coordinates have distinct values,
+    the
     original Hausdorff topology $\tau$ separates them by disjoint open sets, and these sets are open in the corresponding
     $\tau_m$'s. Hence $\tau_\infty$ is Polish by the closed-subspace and countable-product results of
     §{sec:polish-key-properties}. It refines every $\tau_m$. Conversely, its diagonal model has a countable base of
@@ -386,12 +388,12 @@ theorem polish_borel_iInf_of_common_refinement
   excerpt: |
     Start with $\tau_0=\tau$. Suppose that a Polish topology $\tau_n$ with the same Borel sets has been constructed.
     Choose a countable base $\{U_{n,k}:k\in\omega\}$ for $\tau_n$. Each $f_m$ is Borel for $\tau_n$, since its Borel
-    $\sigma$-algebra agrees with the original one. Apply \termuse{Kuratowski's refinement theorem} to the countable family
+    $\sigma$-algebra agrees with the original one. Apply \termuse{Kuratowski's refinement theorem} to the family
     $$
     \{f_m^{-1}(U_{n,k}):m,k\in\omega\}
     $$
     to obtain a Polish topology $\tau_{n+1}\supseteq\tau_n$ with the same Borel sets in which these sets are clopen.
-    Then each $f_m:(X,\tau_{n+1})\to(X,\tau_n)$ is continuous.
+    Then each $f_m:\Pair{X}{\tau_{n+1}}\to\Pair{X}{\tau_n}$ is continuous.
 -/
 /-- One stage opens the inverse images of a countable base. -/
 theorem exists_polish_refinement_selfmaps_step
@@ -422,8 +424,8 @@ theorem exists_polish_refinement_selfmaps_step
   target: prose
   excerpt: |
     For every $U\in\tau_n$, the construction gives $f_m^{-1}(U)\in\tau_{n+1}\IncludedIn\tau_*$. Since the sets in
-    $\bigcup_n\tau_n$ generate $\tau_*$ and inverse images commute with unions and finite intersections, each $f_m$
-    is continuous from $(X,\tau_*)$ to itself.
+    $\bigcup_n\tau_n$ generate $\tau_*$ and preimages commute with unions and finite intersections, each $f_m$
+    is continuous from $\Pair{X}{\tau_*}$ to itself.
 -/
 /-- Repeated refinement makes all self-maps continuous for the same topology. -/
 /-@ booklink:
@@ -432,7 +434,7 @@ theorem exists_polish_refinement_selfmaps_step
   excerpt: |
     For a map from a space to itself, both the domain and the codomain acquire the new topology. A single application of
     the continuity-refinement corollary only gives continuity into the old codomain topology. We resolve this by refining
-    repeatedly, making the inverse images of each stage's open sets open at the next stage.
+    repeatedly, making the preimages of each stage's open sets open at the next stage.
 -/
 theorem exists_polish_refinement_continuous_selfmaps
     [t : TopologicalSpace X] [PolishSpace X]

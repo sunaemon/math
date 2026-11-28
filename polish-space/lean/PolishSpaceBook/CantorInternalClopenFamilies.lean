@@ -87,7 +87,7 @@ theorem internalCylinderUnion_sequence_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
     \InternalTreeLevel{M}{T}{n}&:=\{g\in Y_M:\exists \sigma\in L_n\;(\sigma\IncludedIn g)\},\\
     \InternalTreeBody{M}{T}&:=\{g\in Y_M:\forall n\in\omega\;(g\in\InternalTreeLevel{M}{T}{n})\}.
     \end{aligned}$$
-    The relation $\sigma\IncludedIn g$ says that the finite word is an initial segment of the point represented by $g$.
+    The relation $\sigma\IncludedIn g$ says that the finite word is a prefix of the point represented by $g$.
 -/
 def internalLevelSet (M : ZFSet.{u}) (T : Set (List Bool)) (n : ℕ) : ZFSet.{u} :=
   internalCylinderUnion M (finiteWordLevel (binaryLift T) n)
@@ -198,7 +198,7 @@ lemma cantorPointGraph_mem_all_internalLevelSet (M : ZFSet.{u}) (T : Set (List B
     \InternalTreeLevel{M}{T}{n}&:=\{g\in Y_M:\exists \sigma\in L_n\;(\sigma\IncludedIn g)\},\\
     \InternalTreeBody{M}{T}&:=\{g\in Y_M:\forall n\in\omega\;(g\in\InternalTreeLevel{M}{T}{n})\}.
     \end{aligned}$$
-    The relation $\sigma\IncludedIn g$ says that the finite word is an initial segment of the point represented by $g$.
+    The relation $\sigma\IncludedIn g$ says that the finite word is a prefix of the point represented by $g$.
 -/
 def internalLevelIntersection (M : ZFSet.{u}) (T : Set (List Bool)) : ZFSet.{u} :=
   (internalCantor M).sep (fun g => ∀ n, g ∈ internalLevelSet M T n)

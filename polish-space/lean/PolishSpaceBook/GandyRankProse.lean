@@ -18,8 +18,8 @@ recursive reduction, with its domain transported by literal set equality. -/
   excerpt: |
     Then set $\varphi(x):=\rho(T_x)$, the well-founded rank of $T_x$. The assertion $\rho(T_x)\le\alpha$ is Borel once
     $\alpha$ is fixed, because it is checked by induction through a fixed countable well-order coding $\alpha$. The
-    starred comparison relations are obtained from strict-extension maps between trees and their well-founded duals, as in
-    the tree-rank comparison lemma.
+    starred comparison relations are obtained from maps between trees that preserve proper extensions
+    and from the corresponding well-founded duals, as in the tree-rank comparison lemma.
 -/
 theorem exists_effective_tree_rank {ε : ℕ → ℕ} {A : Set (ℕ → ℕ)}
     (hA : Projected ε Aᶜ) :
@@ -42,7 +42,7 @@ Every layer and every bound refers to that same norm. -/
     For equivalence relations, the rank is applied to the graph. If $E\IncludedIn X\times X$ is $\lPi^1_1$, fix
     the tree-rank $\lPi^1_1$
     norm $\varphi$ on $E$ and write
-    $$E_{\le\alpha}:=\{(x,y):x\mathrel E y\text{ and }\varphi(x,y)\le\alpha\}.$$
+    $$E_{\le\alpha}:=\{\Pair{x}{y}:x\mathrel E y\text{ and }\varphi(x,y)\le\alpha\}.$$
     Each $E_{\le\alpha}$ is Borel, and $E=\bigcup_{\alpha<\omegaOneOrd}E_{\le\alpha}$. Rank boundedness says that
     every analytic subset of $E$ is already contained in some Borel approximation $E_{\le\alpha}$.
 -/

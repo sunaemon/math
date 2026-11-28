@@ -46,22 +46,26 @@ noncomputable local instance (e : ℕ) : Decidable (diagonalHalts e) := Classica
     Choose an index $d$ of $S_T$ in the fixed enumeration of closed programs. On input $d$, the definition of $K$ gives
     $$d\in K\quad\Longleftrightarrow\quad
       S_T\ChurchNumeral{d}\text{ has a numeral output}\quad\Longleftrightarrow\quad d\notin K,$$
-    a contradiction. Both the search and the evaluation use ordinary beta reduction.
+    a contradiction. Both the search and the evaluation use ordinary beta-reduction.
     \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    If $K$ were decidable, define a partial computable function
+    Suppose $K$ is decidable. Define a partial function
     $$
     d(e)=
     \begin{cases}
-    \uparrow, & \varphi_e(e)\downarrow,\\
-    0, & \varphi_e(e)\uparrow.
+    \uparrow, & \CaseIf{\varphi_e(e)\downarrow},\\
+    0, & \CaseIf{\varphi_e(e)\uparrow}.
     \end{cases}
     $$
-    Let $d=\varphi_m$ for some index $m$. Then
+    Choose a decider $D$ returning zero on $K$ and one elsewhere. By composing with the first numerical projection,
+    obtain a total test $T(\NatPair{e}{k})=D(e)$. Apply the parameterized numerical search $S_T$ of
+    §{sec:lambda-rational-ball-programs}. If $e\notin K$, the first trial succeeds and the search returns zero.
+    If $e\in K$, all trials fail and the search has no numeral output. Thus $d$ is partial computable.
+    Choose an index $m$ with $d=\varphi_m$. Then
     $$
     \varphi_m(m)\downarrow
     \quad\Longleftrightarrow\quad

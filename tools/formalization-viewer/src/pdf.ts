@@ -25,7 +25,7 @@ import {
 import { dismissTermPopup } from "./term-preview.js";
 import { flashPdfDestination } from "./pdf-destination-highlight.js";
 import { renderedPdfPath } from "./appearance.js";
-import { lightPdfPath } from "./pdf-theme.js";
+import { lightPdfPath, themedPdfPath } from "./pdf-theme.js";
 import { type PdfScrollAnchor } from "./permalink.js";
 // The PDF pane: loads the book PDF with pdf.js, lazily rasterizes visible
 // pages (cropped to the text column and zoomed to the pane), resolves each
@@ -136,7 +136,12 @@ export function pdfLabel(path: string): string {
   const stem = debug?.replace(/-debug\.pdf$/, "");
   if (stem && file.startsWith(`${stem}-preview-`) && file.endsWith(".pdf")) {
     const chapter = file.slice(`${stem}-preview-`.length, -4);
-    return project.previewSections?.[chapter] || project.chapterTitles?.[chapter] || chapter.replace(/-/g, " ");
+    return (
+      project.previewSections?.[chapter] ||
+      project.chapterTitles?.[chapter] ||
+      project.partTitles?.[chapter] ||
+      chapter.replace(/-/g, " ")
+    );
   }
   if (file === debug) return t("Full book · Annotated");
   if (stem && file === `${stem}.pdf`) return t("Full book · Release");
@@ -667,6 +672,11 @@ let retainedScroll: { path: string; anchor: PdfScrollAnchor } | null = null;
 let loadedLayoutPath: string | null = null;
 let pdfRequest = 0;
 let pendingPdfTask: any = null;
+let activeFastPreview: { sectionKey: string; sectionId: string | null } | null = null;
+
+export function isShowingFastPreview(): boolean {
+  return activeFastPreview !== null;
+}
 
 let pdfLoadPromise: Promise<void> | null = null;
 
@@ -693,6 +703,14 @@ async function loadSelectedPdf(
   options: { preserveScroll?: boolean; scrollToActive?: boolean } = {},
 ): Promise<void> {
   dismissTermPopup();
+  const leavingFast = activeFastPreview;
+  activeFastPreview = null;
+  if (leavingFast) {
+    retainedScroll = null;
+    if (leavingFast.sectionId && !pendingDestination) {
+      pendingDestination = { dest: leavingFast.sectionId, preferDefinition: false };
+    }
+  }
   const request = ++pdfRequest;
   const current = () => request === pdfRequest;
   if (pendingPdfTask) void pendingPdfTask.destroy().catch(() => {});
@@ -876,6 +894,94 @@ export async function renderPdfChoices(choices: any[], initialPath: string): Pro
   pdfControlChoices = choices;
   syncPdfControls(initialPath);
   await setPdf(initialPath);
+}
+
+export async function loadFastPreviewPdf(
+  fastLightPath: string,
+  options: { sectionKey: string; sectionId: string | null; statusMessage: string },
+): Promise<void> {
+  if (!visiblePaneNames().includes("pdf")) return;
+  notePdfContentChanged();
+  dismissTermPopup();
+  const sameSection = activeFastPreview?.sectionKey === options.sectionKey;
+  const savedAnchor = sameSection ? capturePdfScrollAnchor() : null;
+  activeFastPreview = { sectionKey: options.sectionKey, sectionId: options.sectionId };
+
+  const request = ++pdfRequest;
+  const current = () => request === pdfRequest;
+  if (pendingPdfTask) void pendingPdfTask.destroy().catch(() => {});
+  pendingPdfTask = null;
+
+  let task: any = null;
+  try {
+    const pdfjs = await loadPdfJs();
+    if (!current()) return;
+    const isDark = document.documentElement.dataset.theme === "dark";
+    const url = themedPdfPath(fastLightPath, isDark);
+    task = pdfjs.getDocument({ url: cacheBustedUrl(url) });
+    pendingPdfTask = task;
+    const doc = await task.promise;
+    if (!current()) return;
+    const initialPage = savedAnchor ? Math.max(1, Math.min(doc.numPages, savedAnchor.pageNumber)) : 1;
+    const prepared = await preparePdf(
+      doc,
+      fastLightPath,
+      els.pdfViewer.clientWidth,
+      isDark,
+      current,
+      () => {},
+      initialPage,
+    );
+    if (!prepared || !current()) return;
+    const anchor = sameSection ? (capturePdfScrollAnchor() ?? savedAnchor) : null;
+    if (anchor) {
+      const at = Math.max(prepared.start, Math.min(doc.numPages, anchor.pageNumber));
+      const page = prepared.pages.get(at);
+      if (page && !page.rendered) {
+        page.el.style.aspectRatio = await paintPdfPage(
+          await doc.getPage(at),
+          page.canvas,
+          prepared.crop,
+          els.pdfViewer.clientWidth,
+        );
+        page.rendered = true;
+      }
+    }
+    if (!current()) return;
+    const oldTask = state.pdf.loadingTask;
+    const token = ++state.pdf.renderToken;
+    state.pdf.loadingTask = task;
+    pendingPdfTask = null;
+    state.pdf.document = doc;
+    state.pdf.loadedPath = fastLightPath;
+    loadedLayoutPath = lightPdfPath(url);
+    state.pdf.pending = false;
+    state.pdf.pageCount = doc.numPages;
+    state.pdf.currentPage = prepared.start;
+    state.pdf.pageStates = prepared.pages;
+    state.pdf.crop = prepared.crop;
+    state.pdf.targets = new Map();
+    state.pdf.entryBands = [];
+    state.pdf.skipBands = [];
+    linkResolvedPages.clear();
+    els.pdfViewer.replaceChildren(prepared.fragment);
+    if (oldTask && oldTask !== task) void oldTask.destroy().catch(() => {});
+    if (anchor) restorePdfScrollAnchor(anchor);
+    else {
+      suppressPaneSync("pdf");
+      scrollPane(els.pdfViewer, { top: 0, left: els.pdfViewer.scrollLeft, behavior: "auto" });
+    }
+    renderVisiblePdfPages();
+    for (const page of prepared.pages.values()) if (page.rendered) void resolvePageLinks(page.pageNumber, token);
+    pdfLoadStatus(els.pdfViewer, options.statusMessage);
+  } catch (error) {
+    if (current()) console.error("[booklink] fast preview load failed:", error);
+  } finally {
+    if (task && state.pdf.loadingTask !== task) {
+      if (pendingPdfTask === task) pendingPdfTask = null;
+      void task.destroy().catch(() => {});
+    }
+  }
 }
 
 export function reloadPdf(): void {

@@ -1,5 +1,5 @@
 # Borel Measures on Polish Spaces {#sec:borel-measures}
-\index{Borel measure}
+\termref{Borel measure}
 
 \begin{mathmeta}
   \forward{ProbMeasures,EventualEqualityER}
@@ -7,52 +7,34 @@
 
 <!-- formalization: skip-begin (chapter motivation) -->
 
-This chapter is not a replacement for measure theory; it isolates the measure facts that become especially clean on
-Polish and standard Borel spaces.
-\termforwardas{Ulam theorem}{Ulam regularity} says finite Borel measures are controlled by
-compact and open approximation. The weak topology on $\ProbMeasures{X}$ and
-\termforward{Prokhorov's theorem} make measures
-themselves into Polish-space objects, so the coding and compactness tools of the earlier chapters can be applied to
-laws, not only to points. \termforwardas{Lusin theorem}{Lusin's theorem} explains why Borel maps are continuous on large
-compact pieces, and disintegration supplies regular conditional probabilities as families of probability measures
-that depend Borel measurably on the parameter, rather than merely as almost-everywhere scalar identities.
+On a Polish space, which operations on measures are Borel, and how can we approximate a measurable set or map?
+By \termforwardas{Ulam theorem}{Ulam regularity}, we can approximate a Borel set for a finite measure from
+inside by compact sets and from outside by open sets. The weak topology makes $\ProbMeasures{X}$ itself Polish,
+and \termforward{Prokhorov's theorem} tests relative compactness of families of laws.
+By \termforwardas{Lusin theorem}{Lusin's theorem} a Borel map is continuous on large compact pieces.
+Disintegration gives conditional probabilities that depend Borel measurably on the parameter.
 
-The \termforwardas{zero-one law}{zero-one laws} and \termforwardas{Maharam theorem}{Maharam uniqueness}
-connect this regular
-measure theory back to the rest of the book. Tail events in product spaces give the measure-side analogue of
-Baire-category genericity, while the classification of non-atomic standard probability spaces identifies the
-measure algebra behind
-\termforward{random forcing}. In short, Polish spaces make measure theory regular, codable, and compatible with the
-descriptive-set-theoretic machinery used in determinacy, forcing, and classification.
+The \termforwardas{zero-one law}{zero-one laws} for product spaces will explain why eventual equality is
+nonsmooth. The classification of non-atomic standard probability spaces by
+\termforwardas{Maharam theorem}{Maharam's theorem} identifies the measure algebra used for
+\termforward{random forcing} in §{sec:random-forcing-detail}.
 <!-- formalization: skip-end -->
 
-<!-- formalization: skip-begin (chapter overview, scope, and reference) -->
-The standard Borel structure of §{sec:standard-borel-spaces} captures the measurable scaffolding of a Polish space.
-Equipping that scaffolding with measures is what makes Polish spaces the standard setting for analysis and probability:
-regularity, approximation, and disintegration theorems that fail in general topological measure theory all hold for
-\termforwardas{Borel measure}{Borel measures} on Polish spaces. This chapter records the measure-theoretic facts the
-rest of the text uses — regularity of finite Borel measures, the Polish topology on the space of probability measures,
-Prokhorov's compactness criterion, Lusin's continuity theorem, disintegration, zero-one laws, and measure-algebra
-uniqueness — and supplies the measure theory that the random forcing of §{sec:random-forcing-detail} will use. The
-standard descriptive-set-theoretic reference is [@Kechris1995, Ch. 17].
+<!-- formalization: skip-begin (prerequisites and cited results) -->
+We use standard Borel spaces as defined in §{sec:standard-borel-spaces}, the topology refinements in
+§{sec:polish-topology-refinement}, and the measure theory listed in §{sec:expected-reader}. A reference for
+\termforwardas{Borel measure}{Borel measures} on Polish spaces is [@Kechris1995, Ch. 17].
 
-Proof scope: this chapter proves the measure facts used later. It proves the Polish-space
-regularity, compactness, zero-one, and measure-algebra statements in the forms used by the forcing and classification
-chapters. It records the Prokhorov–Varadarajan and Portmanteau theorems with citations because they are standard weak-
-convergence infrastructure. For disintegration, it uses conditional expectation and its measurable factorization
-as standard measure-theoretic inputs, then constructs Borel conditional measures and proves their concentration
-on fibers and uniqueness.
+We cite the Prokhorov–Varadarajan and Portmanteau theorems on weak convergence. For disintegration we take
+conditional expectation and its measurable factorization as given. From them we construct the Borel family of
+conditional measures and prove concentration on fibers and uniqueness.
 <!-- formalization: skip-end -->
 
-<!-- formalization: skip-begin (chapter prerequisites and learning goals) -->
+<!-- formalization: skip-begin (first reading) -->
 
-The prerequisites are the definition of a standard Borel space in §{sec:standard-borel-spaces}, the refinement
-tools in §{sec:polish-topology-refinement}, and the measure theory listed in §{sec:expected-reader}. For
-disintegration, use conditional expectation and its measurable factorization as stated inputs; their proofs
-are outside this chapter. First follow regularity, weak convergence, and the statements of disintegration and
-the zero-one laws. Return to the conditional-measure construction for the dependence on the parameter. The
-goal is to recognize which operations on measures can be expressed as Borel maps and why null ideals and zero-one
-arguments support random forcing and nonsmoothness. Games, Wadge ranks, and effective DST are not prerequisites.
+On a first reading follow regularity and weak convergence, then the statements of disintegration and the
+zero-one laws. For the dependence on the parameter, return to the construction of conditional measures.
+Games, Wadge ranks, and effective descriptive set theory are not prerequisites.
 
 <!-- formalization: skip-end -->
 
@@ -61,7 +43,7 @@ arguments support random forcing and nonsmoothness. Games, Wadge ranks, and effe
 \begin{mathmeta}
   \vars{n}{Nat}
 \end{mathmeta}
-\index{Radon measure}
+\termref{Radon measure}
 
 A \termdefine{Borel measure} on a Polish space $X$ is a measure on the Borel $\sigma$-algebra $\mathcal B(X)$. We focus
 on \termdefineas{finite Borel measure}{finite} Borel measures and especially
@@ -139,17 +121,18 @@ every finite Borel measure on a Polish space is Radon, and the descriptive and a
 measure" coincide.
 
 ## The Polish Space of Probability Measures {#sec:prob-measure-space}
-\index{probability measure}
+\termref{probability measure}
 
 The \termdefine{weak topology} on $\ProbMeasures{X}$ — also called the weak* topology — is generated by the maps $\mu
-\mapsto \int f \, d\mu$ for bounded continuous $f : X \to \R$.
+\mapsto \int f \, d\mu$ for bounded continuous $f : X \to \R$. A sequence of probability measures converges weakly
+if and only if the integrals converge to the corresponding integral of the limit measure for every such function.
 
 \begin{theorem*}[\termdefineas{Prokhorov--Varadarajan theorem}{Prokhorov–Varadarajan}]
 <!-- formalization: skip-begin (Polishness and Levy--Prokhorov metric quoted from Kechris;
 compactness remains linked) -->
 Let $X$ be Polish and fix a complete compatible metric $d$ on $X$. Then $\ProbMeasures{X}$ is Polish in the weak
 topology.
-A compatible complete metric is the Lévy–Prokhorov metric
+A complete compatible metric is the Lévy–Prokhorov metric
 $$
 d_{\mathrm{LP}}(\mu, \nu)
 := \inf\left\{\varepsilon > 0 :
@@ -289,11 +272,11 @@ group actions, and central-limit-style weak convergence proofs. The reverse dire
   \vars{C,F}{Nat}
 \end{mathmeta}
 
-Borel measurable functions are not in general continuous, but they are continuous after removing a small set:
+Borel-measurable functions are not in general continuous, but they are continuous after removing a small set:
 
 \begin{theorem*}[\termdefineas{Lusin theorem}{Lusin}] Let $X, Y$ be Polish, $\mu \in \ProbMeasures{X}$, and $f : X \to
 Y$
-Borel-measurable. For every $\varepsilon > 0$ there is a closed $F \IncludedIn X$ with $\mu(\SetDifference{X}{F}) <
+Borel measurable. For every $\varepsilon > 0$ there is a closed $F \IncludedIn X$ with $\mu(\SetDifference{X}{F}) <
 \varepsilon$
 such that $\restrict{f}{F}$ is continuous.
 
@@ -311,8 +294,9 @@ compact space to a Hausdorff space, hence a homeomorphism. Composing its inverse
 restriction of $f$ shows that $\restrict{f}{F}$ is continuous for the original topology.
 \end{proof}
 
-For the category analogue, let $\{V_n\}$ be a countable base for $Y$. Each Borel set $f^{-1}(V_n)$ has the Baire
-property, so choose an open $U_n\IncludedIn X$ with $f^{-1}(V_n)\mathbin{\triangle}U_n$ meager. Set
+For the category analogue, let $\{V_n\}$ be a countable base for $Y$. Each Borel set $f^{-1}(V_n)$ has the
+\termuse{Baire property} by §{sec:regularity-independence}, so choose an open $U_n\IncludedIn X$ with
+$f^{-1}(V_n)\mathbin{\triangle}U_n$ meager. Set
 $$M:=\bigcup_n\bigl(f^{-1}(V_n)\mathbin{\triangle}U_n\bigr).$$
 Then $M$ is meager, and for every $n$,
 $$f^{-1}(V_n)\cap\SetDifference{X}{M}=U_n\cap\SetDifference{X}{M}.$$
@@ -329,7 +313,8 @@ $$q_n\in W_n,\qquad \lambda(W_n)<2^{-(n+2)}.$$
 Then $O:=\bigcup_n W_n$ is open and dense, while
 $$\lambda(O)\le\sum_{n=0}^{\infty}\lambda(W_n)\le\frac12.$$
 Thus $K:=\SetDifference{X}{O}$ is closed and nowhere dense, with $\lambda(K)\ge1/2$. Let $g$ be its indicator:
-$g=1$ on $K$ and $g=0$ on $\SetDifference{X}{K}$. For any conull $C\IncludedIn X$, the set $K\cap C$ is nonempty,
+$g=1$ on $K$ and $g=0$ on $\SetDifference{X}{K}$. A set is conull if its complement has measure zero. For any
+conull $C\IncludedIn X$, the set $K\cap C$ is nonempty,
 because $K$ has positive measure. Also $C$ is dense: every nonempty relatively open subset of the interval has positive
 Lebesgue measure. Since $\SetDifference{X}{K}$ is open and dense, $C\cap\SetDifference{X}{K}$ is dense in $X$, and
 hence dense in $C$. If $\restrict{g}{C}$ were continuous, its value $0$ on this dense subset would force it to be
@@ -340,12 +325,12 @@ identically $0$ on $C$, contradicting its value $1$ at a point of $K\cap C$.
 \begin{mathmeta}
   \vars{n}{Nat}
 \end{mathmeta}
-\index{disintegration}
-\index{Markov kernel}
-\index{regular conditional probability}
+\termref{disintegration}
+\termref{Markov kernel}
+\termref{regular conditional probability}
 
 The most consequential measure-theoretic fact about Polish/standard Borel spaces is that conditional measures can always
-be chosen Borel-measurably:
+be chosen Borel measurably:
 
 A \termdefine{Markov kernel} from a standard Borel space $Y$ to a standard Borel space $X$ is a map
 $$K : Y \times \mathcal B(X) \to \ClosedInterval{0}{1}$$
@@ -457,7 +442,7 @@ $g_C$, this map is Borel.
 \end{proof}
 
 \begin{theorem*}[\termdefineas{disintegration theorem}{Disintegration}] Let $X, Y$ be standard Borel spaces, $\pi : X
-\to Y$ Borel-measurable, and $\mu \in \ProbMeasures{X}$. Set $\nu := \pi_*\mu \in \ProbMeasures{Y}$. Then there is a
+\to Y$ Borel measurable, and $\mu \in \ProbMeasures{X}$. Set $\nu := \pi_*\mu \in \ProbMeasures{Y}$. Then there is a
 Borel
 family $\IndexedFamily{\mu_y}{y\in Y}$ of probability measures on $X$, called a \termdefine{disintegration} of $\mu$
 along $\pi$,
@@ -482,7 +467,9 @@ according to $\mu_y$.
 countable clopen algebra to probability measures. Measurability follows from the evaluation maps on that algebra.
 
 Use the classification theorem in §{sec:standard-borel-classification} to realize $X$ as a Borel subset of
-$\CantorSpace$. Let $\mathcal C$ be the countable Boolean algebra of clopen subsets of $\CantorSpace$.
+$\CantorSpace$. Let $\mathcal C$ be the countable Boolean algebra of clopen subsets of $\CantorSpace$. A
+Boolean algebra of sets contains the empty set and is closed under complements and finite unions, hence also
+under finite intersections.
 Since $\mu$ is a probability measure, $X$ is nonempty; fix $x_0\in X$ for the null-set modifications below.
 
 For each $C\in\mathcal C$, choose a $\pi^{-1}\mathcal B(Y)$-measurable representative of the
@@ -512,8 +499,8 @@ Since $\mathcal C$ and $\mathcal C\times\mathcal C$ are countable, $H$ is Borel 
 Define the corrected functions by
 $$\widehat g_C(y)=
 \begin{cases}
-g_C(y),&y\in H,\\
-1_C(x_0),&y\notin H.
+g_C(y),&\CaseIf{y\in H},\\
+1_C(x_0),&\CaseIf{y\notin H}.
 \end{cases}$$
 They are Borel. On $H$ the probability identities already hold; outside $H$ they are the identities for the
 point mass at $x_0$. Thus $C\mapsto\widehat g_C(y)$ is a finitely additive probability on $\mathcal C$ for
@@ -549,8 +536,8 @@ is Borel and has $\nu$-measure $1$.
 Make a second null-set modification by setting
 $$\lambda_y=
 \begin{cases}
-\tilde\mu_y,&y\in H_X,\\
-\delta_{x_0},&y\notin H_X.
+\tilde\mu_y,&\CaseIf{y\in H_X},\\
+\delta_{x_0},&\CaseIf{y\notin H_X}.
 \end{cases}$$
 This remains a Borel probability family on the ambient space, and now $\lambda_y(X)=1$ for every $y$.
 Every Borel subset $A$ of $X$ is also Borel in the ambient space, since $X$ is Borel. Define
@@ -561,7 +548,7 @@ $D\IncludedIn Y$,
 $$\int_D\mu_y(A)\,d\nu(y)=\mu(A\cap\pi^{-1}(D)).$$
 Taking $D=Y$ gives the integral formula in the theorem.
 
-Choose a countable family $\Sequence{G_n}{n\in\omega}$ generating $\mathcal B(Y)$ and separating points.
+Choose a family $\Sequence{G_n}{n\in\omega}$ generating $\mathcal B(Y)$ and separating points.
 For each $n$ and every Borel $D\IncludedIn Y$, the extended identity gives
 $$\begin{aligned}
 \int_D\mu_y(\pi^{-1}(G_n))\,d\nu(y)
@@ -573,8 +560,8 @@ $\mu_y(\pi^{-1}(G_n))=1_{G_n}(y)$ almost everywhere. Countability lets us remove
 so that these identities hold for all $n$ simultaneously. For any remaining $y$, put
 $$V_n(y)=
 \begin{cases}
-\pi^{-1}(G_n),&y\in G_n,\\
-\SetDifference{X}{\pi^{-1}(G_n)},&y\notin G_n.
+\pi^{-1}(G_n),&\CaseIf{y\in G_n},\\
+\SetDifference{X}{\pi^{-1}(G_n)},&\CaseIf{y\notin G_n}.
 \end{cases}$$
 Each $V_n(y)$ has $\mu_y$-measure $1$, including the second case because the excluded set has measure zero.
 Their countable intersection also has measure $1$. Moreover,
@@ -593,7 +580,7 @@ $\pi^{-1}(D)$ is constant and equals membership of $y$ in $D$; the complement of
 Apply the theorem's integral formula to $A\cap\pi^{-1}(D)$ to obtain
 $$\int_D\mu_y(A)\,d\nu(y)=\mu(A\cap\pi^{-1}(D)).$$
 
-Let $(\mu_y)$ and $(\rho_y)$ be two such families. Choose a countable generating family
+Let $(\mu_y)$ and $(\rho_y)$ be two such families. Choose a generating family
 $\Sequence{A_n}{n\in\omega}$ for $\mathcal B(X)$. For every finite $F\IncludedIn\omega$, set
 $$A_F=\bigcap_{n\in F}A_n,\qquad A_\emptyset=X.$$
 These sets form a countable $\pi$-system generating $\mathcal B(X)$: intersections correspond to unions of
@@ -769,7 +756,7 @@ formalization: skip-begin (引用・背景説明・読書案内:
 直後のHewitt–Savage定理への導入で、Cesàro極限とE0飽和集合を証明なしに例示する。
 有限置換不変性を仮定した定理とその局所証明は別に対応済み。)
 --> The strengthening to permutation-invariance covers events like the Cesàro-mean limit and any
-$\EventualEqualityER$-saturated set:<!--
+$\EventualEqualityER$-saturated Borel set:<!--
 formalization: skip-end
 -->
 
@@ -882,7 +869,7 @@ In particular, if $P$ is nonempty, this applies with $W=P$.
 For the forward direction, cover $W\times B$ by closed nowhere-dense sets $F_n$.
 Choose a countable base of nonempty open sets $U_m$ in $P$, and put
 $$D_{n,m}:=\{y\in Y:U_m\times\{y\}\IncludedIn F_n\}.$$
-Each $D_{n,m}$ is closed, since it is the intersection, over $p\in U_m$, of the inverse images of $F_n$
+Each $D_{n,m}$ is closed, since it is the intersection, over $p\in U_m$, of the preimages of $F_n$
 under the continuous maps $y\mapsto\Pair{p}{y}$. If $D_{n,m}$ contained a nonempty open set $V$, then
 $U_m\times V$ would be a nonempty open subset of $F_n$, contrary to nowhere density.
 Thus every $D_{n,m}$ is nowhere dense.
@@ -898,7 +885,7 @@ $W\times B$, is meager.
 
 For an arbitrary subset $A\IncludedIn\prod_nX_n$, say that $A$ is a \termdefine{tail set} if changing finitely many
 coordinates does not change membership in $A$. For Borel $A$, this is equivalent to $A\in\mathcal T$.
-Indeed, tail invariance writes $A$ as the inverse image, under restriction to the remaining coordinates, of its
+Indeed, tail invariance writes $A$ as the preimage, under restriction to the remaining coordinates, of its
 Borel section at any fixed finite prefix. Thus $A\in\sigma(\pi_n:n\ge N)$ for every $N$.
 Conversely, a member of $\sigma(\pi_n:n\ge N)$ cannot distinguish points that agree at all coordinates $n\ge N$.
 Membership in $\mathcal T$ therefore implies tail invariance.
@@ -939,12 +926,12 @@ The same rectangle consequence shows the complement is meager, since the right f
 comeager.
 \end{proof}
 
-These three theorems explain several facts used elsewhere in the text. The non-smoothness of $\EventualEqualityER$
+These three theorems explain several facts used elsewhere in the text. The nonsmoothness of $\EventualEqualityER$
 in §{sec:e0-glimm-effros} reduces to \termuseas{Hewitt--Savage 0-1 law}{Hewitt--Savage}: every
 $\EventualEqualityER$-invariant Borel set is invariant under finite-support permutations for the fair-coin product.
 Hence any $\EventualEqualityER$-invariant Borel function with values in a standard Borel space is
 $\mu$-almost everywhere constant. To see this, take a countable point-separating Borel family in the target and
-intersect the full-measure side of each inverse image; all points in this conull intersection have the same value.
+intersect the full-measure side of each preimage; all points in this conull intersection have the same value.
 
 <!-- formalization: skip-begin (forward comparison with the later forcing characterizations) -->
 The \termforward{Cohen forcing} / \termforward{random forcing} duality of
@@ -993,9 +980,9 @@ is continuous and nondecreasing, with $F(0)=0$ and $F(1)=1$. Define the generali
 $$G(u):=\inf\{t\in\ClosedInterval{0}{1}:F(t)\ge u\}.$$
 
 For each $u\in\ClosedInterval{0}{1}$, the set $C_u:=\{t\in\ClosedInterval{0}{1}:u\le F(t)\}$ contains $1$ and is closed.
-It therefore contains its infimum, so $u\le F(G(u))$. Monotonicity of $F$ now gives
-$$G(u)\le t\quad\Longleftrightarrow\quad u\le F(t)
-\qquad\Pair{u}{t}\in \ClosedInterval{0}{1}.$$
+It therefore contains its infimum, so $u\le F(G(u))$. Monotonicity of $F$ now gives, for all
+$u, t \in \ClosedInterval{0}{1}$,
+$$G(u)\le t\quad\Longleftrightarrow\quad u\le F(t).$$
 In particular, $G$ is nondecreasing. By the intermediate value theorem, choose $t$ with $F(t)=u$.
 The equivalence gives $G(u)\le t$, whence
 $$u\le F(G(u))\le F(t)=u.$$
@@ -1039,7 +1026,7 @@ $$\begin{aligned}
 (g_X)_*\lambda&=q_*\eta=\mu.
 \end{aligned}$$
 
-Moreover, $g_X(f_X(x))=x$ for $\mu$-almost every $x$: outside the inverse image of the exceptional set
+Moreover, $g_X(f_X(x))=x$ for $\mu$-almost every $x$: outside the preimage of the exceptional set
 for $G\circ F$, this follows from $q\circ\theta=\mathrm{id}$. Since $G_*\lambda=\eta$ and $\eta(B)=1$,
 we have $G(u)\in B$ for $\lambda$-almost every $u$. At these points,
 $$f_X(g_X(u))=F(\theta(q(G(u))))=F(G(u))=u.$$
@@ -1050,7 +1037,7 @@ $$h:=g_Y\circ f_X:X\to Y,\qquad k:=g_X\circ f_Y:Y\to X.$$
 These Borel maps preserve measure. They satisfy $k(h(x))=x$ for $\mu$-almost every $x$ and
 $h(k(y))=y$ for $\nu$-almost every $y$. For example, the first identity follows from
 $$k(h(x))=g_X(f_Y(g_Y(f_X(x))))=g_X(f_X(x))=x.$$
-The middle equality fails only when $f_X(x)$ belongs to a $\lambda$-null exceptional set, whose inverse image
+The middle equality fails only when $f_X(x)$ belongs to a $\lambda$-null exceptional set, whose preimage
 is $\mu$-null because $(f_X)_*\mu=\lambda$. The other identity follows in the same way.
 
 To obtain exact inverse maps on Borel subspaces, put
@@ -1069,8 +1056,8 @@ $$\begin{aligned}
 \Phi([S])&:=[h(S\cap X_0)]=[k^{-1}(S)],\\
 \Psi([T])&:=[h^{-1}(T)].
 \end{aligned}$$
-Inverse images under $h$ and $k$ preserve null sets, so these maps are well-defined. They preserve Boolean operations
-because inverse images do. The almost-everywhere inverse identities imply that $\Phi$ and $\Psi$ are inverse.
+Preimages under $h$ and $k$ preserve null sets, so these maps are well-defined. They preserve Boolean operations
+because preimages do. The almost-everywhere inverse identities imply that $\Phi$ and $\Psi$ are inverse.
 Finally,
 $$\nu(k^{-1}(S))=\mu(S),\qquad \mu(h^{-1}(T))=\nu(T),$$
 so the isomorphisms preserve measure.
@@ -1093,12 +1080,12 @@ $$w(S):=\sum_{x\in S}\mu(\{x\}).$$
 \end{proposition*}
 
 \begin{proof}[Proof]
-First let $E$ be an atom, and choose a countable point-separating Borel family $\Sequence{G_n}{n\in\omega}$.
+First let $E$ be an atom, and choose a point-separating family of Borel sets $\Sequence{G_n}{n\in\omega}$.
 For each $n$, put
 $$V_n:=
 \begin{cases}
-G_n,&\mu(E\cap G_n)=\mu(E),\\
-\SetDifference{X}{G_n},&\mu(E\cap G_n)=0.
+G_n,&\CaseIf{\mu(E\cap G_n)=\mu(E)},\\
+\SetDifference{X}{G_n},&\CaseIf{\mu(E\cap G_n)=0}.
 \end{cases}$$
 Then $\mu(\SetDifference{E}{V_n})=0$. Consequently
 $$C:=E\cap\bigcap_n V_n\qquad\text{satisfies}\qquad\mu(C)=\mu(E)>0.$$
@@ -1234,7 +1221,7 @@ Every non-atomic standard probability algebra has such a sequence of finite Bool
 
 \begin{proof}[Proof]
 The map $S\mapsto[\pi_n^{-1}(S)]$ preserves Boolean operations. It is injective: if two sets of words differ,
-the symmetric difference of their inverse images contains a cylinder of measure $2^{-n}>0$.
+the symmetric difference of their preimages contains a cylinder of measure $2^{-n}>0$.
 Thus $\mathcal A_n$ is isomorphic to the powerset algebra of the $2^n$ binary words of length $n$.
 Its atoms correspond precisely to the singletons, giving the stated atom count and measures.
 
@@ -1254,7 +1241,7 @@ which proves density.
 
 For a non-atomic standard probability space $\Pair{X}{\mu}$, choose the isomorphism
 $$\Phi:\MeasureAlg{\CantorSpace}{\lambda}\longrightarrow\MeasureAlg{X}{\mu}$$
-constructed in the proof of \termuseas{Maharam theorem}{Maharam's theorem}. Its inverse-image formula commutes
+constructed in the proof of \termuseas{Maharam theorem}{Maharam's theorem}. Its preimage formula commutes
 with symmetric difference and preserves measure, so
 $$\MeasureAlgDistance{\mu}{\Phi(a)}{\Phi(b)}=\MeasureAlgDistance{\lambda}{a}{b}.$$
 Transport each $\mathcal A_n$ by $\Phi$. The finite Boolean structure, atom counts, atom measures, and equal
@@ -1280,16 +1267,14 @@ nonatomic標準確率代数の同型の説明もMaharamStandardBorel.maharamへ�
 --> The cylinder partitions translate finite approximations in this algebra into
 fair-coin probability statements.<!--
 formalization: skip-end
--->  Positivity of the measure makes the Boolean algebra ccc:
+-->  An antichain here is a family of nonzero elements whose pairwise meets are zero. The countable chain
+condition (ccc) says that every antichain is countable. It follows from positivity of the measure:
 for each positive integer $n$, an antichain has only finitely many members of measure at least $1/n$,
 so every antichain is countable.
 
 <!-- formalization: skip-begin (classification comparison and chapter summary) -->
-**Classification reading.** Probability-measure isomorphism is the tame counterpart to the wild classification problems
-in §{sec:borel-reducibility}. For non-atomic standard probability spaces the invariant is trivial: every such
-probability algebra is the Lebesgue one. With atoms allowed, the invariant is still concrete and countable data: total
-non-atomic mass plus the multiset of atom masses. Thus measure algebras give a useful positive example of
-\termforward{smooth} classification, using only the standard-Borel and measure regularity machinery already developed
-here.
+**Classification.** Compare the classification problems in §{sec:borel-reducibility}. For probability algebras
+of standard probability spaces we have a complete invariant for isomorphism: the total non-atomic mass and the
+multiset of atom masses. In the non-atomic case every such algebra is isomorphic to the Lebesgue algebra.
 
 <!-- formalization: skip-end -->

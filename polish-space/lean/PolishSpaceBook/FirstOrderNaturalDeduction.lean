@@ -9,7 +9,7 @@ public import PolishSpaceBook.FirstOrderDeductionSemantics
 
 Contexts are finite sets of alpha-classes. Constructors are exactly the printed
 primitive rules, including the existential eigenvariable side condition and
-equality elimination by capture-avoiding substitution. Soundness is proved by
+equality elimination by capture-free substitution. Soundness is proved by
 induction on derivations.
 -/
 
@@ -116,16 +116,17 @@ local instance : DecidableEq (AlphaFormula L) := Classical.decEq _
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    **Deduction.** The formal derivability relation is the syntactic side of the later comparison with classical semantic
-    truth. A \termdefine{sequent} in a language $L$ is a pair $\Gamma \vdash \varphi$ in which the
+    **Deduction.** We first define derivability in terms of formal proofs. Later we compare it with truth in all
+    models of a theory. A \termdefine{sequent} in a language $L$ is a pair $\Gamma \vdash \varphi$ in which the
     \termdefineas{hypothesis}{hypotheses} $\Gamma$ form a finite set of $L$-formulas and the \termdefine{conclusion}
-    $\varphi$ is an $L$-formula. We write $\Gamma,\varphi$ for $\Gamma \cup \{\varphi\}$. Thus an assumption may be used
-    repeatedly inside a proof; this is contraction, built into the finite-set convention. Each \termdefine{inference rule}
-    below — one or two rules per connective, plus an axiom (Ax) for assumption, equality rules ($=$I, $=$E), and classically
-    the law of excluded middle (LEM) — is a syntactic relation between a finite list of premise sequents and a conclusion
-    sequent: given a candidate $(S_1, \ldots, S_n; S)$, one checks whether the tuple matches the rule schema and satisfies
-    its side condition. \termdefineas{introduction rule}{Introduction} rules (I) build a connective into the conclusion;
-    \termdefineas{elimination rule}{elimination} rules (E) decompose a connective in a hypothesis or premise. A
+    $\varphi$ is an $L$-formula. We write $\Gamma,\varphi$ for $\Gamma \cup \{\varphi\}$. We call the set of assumptions the
+    context. Each \termdefine{inference rule} relates a finite list of sequents, its premises, to a single sequent,
+    its conclusion. The rules below cover the connectives, the quantifiers, the assumption rule (Ax), equality
+    ($=$I, $=$E), and, in classical logic, the law of excluded middle (LEM). To check a proposed rule instance
+    $\Tuple{S_1, \ldots, S_n; S}$, check that it matches the rule schema and satisfies its side conditions.
+    \termdefineas{introduction rule}{Introduction} rules (I) introduce a connective or quantifier in the conclusion.
+    The corresponding \termdefineas{elimination rule}{elimination}
+    rules (E) use a premise whose principal connective or quantifier is the one being eliminated. A
     \termdefine{proof} is a finite rooted tree whose nodes are labeled by sequents such that, at each non-leaf node $S$, the
     labels of its children are the premises of some rule instance with conclusion $S$, and each leaf is the conclusion of a
     nullary rule.
@@ -135,10 +136,11 @@ local instance : DecidableEq (AlphaFormula L) := Classical.decEq _
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Since hypotheses are
-    finite sets, exchange and contraction are built in. A sequent $\Gamma \vdash\varphi$ is
-    \termdefine{derivable} iff some proof has it as root. The renaming and weakening lemma below justifies enlarging
-    the hypothesis set, including the necessary changes of eigenvariables.
+    Since contexts are sets, the order and repetition of assumptions do not matter. This accounts for exchange and
+    contraction. A sequent $\Gamma \vdash\varphi$ is
+    \termdefine{derivable} iff it labels the root of some proof tree. Checking a given tree is different from deciding
+    whether such a tree exists. The renaming and weakening lemma below allows us to enlarge the context, renaming
+    eigenvariables as needed.
 -/
 inductive Derives : Context L → AlphaFormula L → Prop where
   | hyp (Γ : Context L) (φ : AlphaFormula L) : Derives (insert φ Γ) φ
@@ -343,10 +345,12 @@ end Derives
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{theory} in a language $L$ is a set $T$ of $L$-sentences, called its \termdefineas{axiom}{axioms}; the
-    notation $T\vdash\varphi$ means that $\Gamma\vdash\varphi$ for some finite $\Gamma\IncludedIn T$. The
-    consequences of $T$ are the sentences in its \termdefine{deductive closure} $\{\varphi : T \vdash \varphi\}$. When an
-    axiom schema is written using an open formula, each instance is its universal closure: all free variables not explicitly
+    For any set $S$ of formulas, possibly open, write $S\vdash\varphi$ if $\Gamma\vdash\varphi$ for some finite
+    $\Gamma\IncludedIn S$. A \termdefine{theory} in a language $L$ is a set $T$ of $L$-sentences, called its
+    \termdefineas{axiom}{axioms}.
+    The \termdefine{deductive closure} of $T$ consists of the sentences $\varphi$ such that $T\vdash\varphi$.
+    We call these sentences theorems of $T$ or deductive consequences of $T$.
+    When we write an axiom schema using an open formula, we take its universal closure. All free variables not explicitly
     bound in the displayed formula are universally quantified outside the displayed expression. In schemas with parameters,
     such as Replacement and Separation, the parameters are precisely those additional free variables before this universal
     closure is applied. \termdefine{ZFC} is the $L_\in$-theory whose axioms are listed in §{sec:zfc-axioms}.
@@ -388,9 +392,13 @@ theorem ProvesFrom.sound {T : Set (AlphaFormula L)} {φ : AlphaFormula L}
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    If $\varphi$ is a sentence, its truth does not depend on $s$, and we write $\mathcal M \models \varphi$. A model
-    $\mathcal M$ satisfies a theory $T$, written $\mathcal M \models T$, if $\mathcal M \models \sigma$ for every sentence
-    $\sigma \in T$.
+    When distinct variables $x_1,\ldots,x_n$ include $\FreeVars{\varphi}$, written $\varphi(x_1,\ldots,x_n)$, and
+    $a_1,\ldots,a_n \in M$, \termuseas{assignment locality lemma}{assignment locality} makes the truth value of
+    $\mathcal M,s \models \varphi$ independent of the assignment $s$ provided $s(x_i)=a_i$ for each $i$. We write
+    $\mathcal M \models \varphi(a_1,\ldots,a_n)$, or $\mathcal M \models \varphi(\vec a)$ for the tuple $\vec a$, and call
+    $a_1,\ldots,a_n$ *parameters* in $M$. In particular, if $\varphi$ is a sentence, its truth does not depend on $s$, and
+    we write $\mathcal M \models \varphi$. A structure $\mathcal M$ satisfies a theory $T$, written $\mathcal M \models T$,
+    if $\mathcal M \models \sigma$ for every sentence $\sigma \in T$.
 -/
 theorem not_proves_falsum_of_model [Nonempty M] {T : Set (AlphaFormula L)}
     (hT : ∀ (s : ℕ → M) ψ, ψ ∈ T → ψ.Realize s) : ¬ProvesFrom T falsum := by

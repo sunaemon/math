@@ -38,8 +38,8 @@ lemma separation_reindex {α : Type*} {n : ℕ} (xs : Fin n → α) (τ P R A z 
     To put this specified name in the model, use the actual defining formula from §{sec:internal-forcing-formulas}:
     $$\begin{aligned}
     &\chi(z)\;:\equiv\;\exists\sigma\in A\;\exists q\in P\;\exists r\in P\,
-     \bigl[z=\langle\sigma,q\rangle\\
-    &\qquad{}\land\langle\sigma,r\rangle\in\tau\land\langle q,r\rangle\in R\\
+     \bigl[z=\Pair{\sigma}{q}\\
+    &\qquad{}\land\Pair{\sigma}{r}\in\tau\land\Pair{q}{r}\in R\\
     &\qquad{}\land\rho_\varphi(P,R,q,\vec\nu,\sigma)\bigr].
     \end{aligned}$$
     Its parameters are the finite tuple $\vec\nu$ and the sets $\tau,P,R,A$, all in $M$.
@@ -101,7 +101,7 @@ include hM hinf hpair hunion hpower hsep hrep hR
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The defining formulas and the truth theorem now let us build names for definable subsets.
+    We now use the defining formulas and the theorem on truth for every generic filter to name definable subsets.
     The construction is uniform in the finite tuple of name parameters and does not depend on the generic filter.
 -/
 theorem separationName_mem_ground {n : ℕ} (τ : Name P.val M)
@@ -163,7 +163,8 @@ theorem separationName_mem_ground {n : ℕ} (τ : Name P.val M)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The construction in §{sec:generic-separation} proves the full Separation schema using the truth theorem.
+    The construction in §{sec:generic-separation} proves the full Separation schema using the theorem
+    on truth for every generic filter.
 -/
 theorem extension_models_separation (G : Order.PFilter (Condition P.val)) (hG : ModelGeneric P.val M G)
     {n : ℕ} (φ : ForcingFormulas.Formula (n + 1)) : Extension P.val M G ⊨ separationSentence φ := by

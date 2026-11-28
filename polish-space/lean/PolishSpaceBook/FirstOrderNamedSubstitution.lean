@@ -5,11 +5,10 @@ public import PolishSpaceBook.FirstOrderNamedSyntax
 @[expose] public section
 
 /-!
-# Capture-avoiding substitution in named first-order formulas
+# Capture-free substitution in named first-order formulas
 
 The fresh name is the least natural outside the finite set in the book.
-Counting formula constructors, rather than term constructors, makes substitution
-size-preserving. This justifies both recursive calls in the renaming case.
+Substitution preserves formula length because each atom has length one. This justifies both recursive calls in the renaming case.
 -/
 
 namespace PolishSpaceBook.NamedFirstOrder
@@ -25,30 +24,28 @@ namespace Formula
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The \termuse{substitution} $\varphi\subst{x}{t}$ of $t$ for $x$ in a formula $\varphi$ replaces every free occurrence of
-    $x$ by $t$, defined by induction on $\varphi$:
+    To replace each free occurrence of $x$ in $\varphi$ by $t$, first define an auxiliary \termuse{substitution}
+    $\varphi\subst{x}{t}_n$ by recursion on the natural number $n$.
+    The subscript $n$ bounds the depth of recursion on formulas.
+    At $n=0$ we leave the formula unchanged. Substitution into terms is already defined and needs no subscript.
     $$\begin{aligned}
-    \bot\subst{x}{t} &:= \bot, \\
-    R(t_1,\ldots,t_n)\subst{x}{t} &:= R(t_1\subst{x}{t},\ldots,t_n\subst{x}{t}), \\
-    (t_0=t_1)\subst{x}{t} &:= t_0\subst{x}{t}=t_1\subst{x}{t}, \\
-    (\varphi \land \psi)\subst{x}{t} &:= \varphi\subst{x}{t} \land \psi\subst{x}{t}, \\
-    (\varphi \lor \psi)\subst{x}{t} &:= \varphi\subst{x}{t} \lor \psi\subst{x}{t}, \\
-    (\varphi \to \psi)\subst{x}{t} &:= \varphi\subst{x}{t} \to \psi\subst{x}{t}, \\
-    (\forallbind{y}{\varphi})\subst{x}{t} &:= \begin{cases}
-    \forallbind{y}{\varphi} & \text{if } y = x, \\
-    \forallbind{y}{(\varphi\subst{x}{t})} & \text{if } y \ne x \text{ and } y \notin \FreeVars{t}, \\
-    \forallbind{z}{(\varphi\subst{y}{z}\subst{x}{t})} & \text{if } y \ne x \text{ and } y \in \FreeVars{t},
-    \end{cases}\\
-    (\existsbind{y}{\varphi})\subst{x}{t} &:= \begin{cases}
-    \existsbind{y}{\varphi} & \text{if } y = x, \\
-    \existsbind{y}{(\varphi\subst{x}{t})} & \text{if } y \ne x \text{ and } y \notin \FreeVars{t}, \\
-    \existsbind{z}{(\varphi\subst{y}{z}\subst{x}{t})} & \text{if } y \ne x \text{ and } y \in \FreeVars{t},
+    \varphi\subst{x}{t}_0 &:= \varphi, \\
+    \bot\subst{x}{t}_{n+1} &:= \bot, \\
+    R(t_1,\ldots,t_k)\subst{x}{t}_{n+1} &:= R(t_1\subst{x}{t},\ldots,t_k\subst{x}{t}), \\
+    (t_0=t_1)\subst{x}{t}_{n+1} &:= t_0\subst{x}{t}=t_1\subst{x}{t}, \\
+    (\varphi\star\psi)\subst{x}{t}_{n+1} &:= \varphi\subst{x}{t}_n\star\psi\subst{x}{t}_n.
+    \end{aligned}$$
+    $$\begin{aligned}
+    &(\Qbind{y}{\varphi})\subst{x}{t}_{n+1}\\
+    &\quad:= \begin{cases}
+    \Qbind{y}{\varphi} & \CaseIf{y = x}, \\
+    \Qbind{y}{(\varphi\subst{x}{t}_n)} & \CaseIf{y \ne x \text{ and } y \notin \FreeVars{t}}, \\
+    \Qbind{z}{(\varphi\subst{y}{z}_n\subst{x}{t}_n)} & \CaseIf{y \ne x \text{ and } y \in \FreeVars{t}}.
     \end{cases}
     \end{aligned}$$
-    where in the renaming clauses $z$ is the first variable (in the well-order on $\mathrm{Var}$) not in $\FreeVars{\varphi}
-    \cup \FreeVars{t} \cup \{x\}$. By construction, substitution is \termdefine{capture-avoiding}: a bound variable $y$ that
-    would otherwise capture a free occurrence in $t$ is first renamed to a fresh $z$, so $\varphi\subst{x}{t}$ is defined
-    for every $\varphi$, $x$, $t$.
+    In the last case, let $z$ be the first variable in the well-order on $\mathrm{Var}$ outside
+    $\FreeVars{\varphi}\cup\FreeVars{t}\cup\{x\}$. First rename $y$ to $z$ to prevent the quantifier from capturing
+    a free occurrence of $y$ in $t$. Then substitute $t$ for $x$ in the renamed body. Both steps use subscript $n$.
 -/
 def substFuel : ℕ → Formula L → ℕ → L.Term ℕ → Formula L
   | 0, φ, _, _ => φ
@@ -63,7 +60,25 @@ def substFuel : ℕ → Formula L → ℕ → L.Term ℕ → Formula L
       let z := NamedLambda.Term.fresh (φ.fv ∪ a.varFinset ∪ {x})
       .quant q z (substFuel k (substFuel k φ y (.var z)) x a)
 
-/-- Atomic terms can grow, but the number of formula constructors is unchanged. -/
+/-- Atomic terms can grow, but formula length is unchanged. -/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: prose
+  excerpt: |
+    Induction on $n$ shows that $\FormulaLength{\varphi\subst{x}{t}_n}=\FormulaLength{\varphi}$.
+    For $n=0$ the formula is unchanged. Assume the equality holds for $n$ and consider $n+1$.
+    The cases of atomic formulas and binary connectives are immediate.
+    When we rename $y$ to $z$, the induction hypothesis gives the following two equalities in turn.
+    $$\begin{aligned}
+    \FormulaLength{\varphi\subst{y}{z}_n}
+    &=\FormulaLength{\varphi},\\
+    \FormulaLength{\varphi\subst{y}{z}_n\subst{x}{t}_n}
+    &=\FormulaLength{\varphi\subst{y}{z}_n}=\FormulaLength{\varphi}.
+    \end{aligned}$$
+    Thus in all three cases for the quantifier we have
+    $$\FormulaLength{(\Qbind{y}{\varphi})\subst{x}{t}_{n+1}}
+    =\FormulaLength{\varphi}+1=\FormulaLength{\Qbind{y}{\varphi}}.$$
+-/
 theorem nodes_substFuel (k : ℕ) (φ : Formula L) (x : ℕ) (a : L.Term ℕ) :
     (substFuel k φ x a).nodes = φ.nodes := by
   induction k generalizing φ x a with
@@ -81,14 +96,18 @@ theorem nodes_substFuel (k : ℕ) (φ : Formula L) (x : ℕ) (a : L.Term ℕ) :
   source: polish-space-book/appendix-logic.md
   target: prose
   excerpt: |
-    To justify the recursion in the renaming clauses, count formula constructors, counting each atomic formula as one
-    regardless of the sizes of its terms. Substitution preserves this count. More precisely, first evaluate the displayed
-    clauses with a finite recursion budget: at budget zero return the original formula, and at each recursive call
-    use one less unit. Induction on the budget proves that the formula-constructor count is unchanged, including through
-    both calls in a renaming clause. A second induction shows that any two budgets at least the original formula's count
-    give the same result. In the renaming case, the intermediate body has the same count as the original body, so both
-    recursive calls have sufficient smaller budgets. Taking the original count as budget therefore defines a total
-    operation satisfying the displayed clauses.
+    If $n\ge\FormulaLength{\varphi}$ and $m\ge\FormulaLength{\varphi}$, then
+    $$\varphi\subst{x}{t}_n=\varphi\subst{x}{t}_m.$$
+    We prove this by induction on $n$ for all formulas, variables, terms and $m$.
+    Every formula has positive length, so both indices are positive. Write them as $k+1$ and $\ell+1$.
+    For an atom the two evaluations use the same term substitutions. At a binary connective,
+    both $k$ and $\ell$ suffice for each subformula, so the induction hypothesis applies to each.
+    At a quantifier, substitution either stops or proceeds into the body with indices $k$ and $\ell$.
+    If the binder stays in place, one application of the induction hypothesis suffices.
+    If it must change, both evaluations choose the same $z$, since the choice is independent of the index.
+    Apply the induction hypothesis first to the renaming. The two renamed bodies are identical and have
+    the same length as the original body. Thus $k$ and $\ell$ still suffice, and a second application
+    of the induction hypothesis gives the same result for the substitution into that body.
 -/
 theorem substFuel_stable (k : ℕ) (φ : Formula L) (x : ℕ) (a : L.Term ℕ) (l : ℕ)
     (hk : φ.nodes ≤ k) (hl : φ.nodes ≤ l) :
@@ -125,7 +144,15 @@ theorem substFuel_stable (k : ℕ) (φ : Formula L) (x : ℕ) (a : L.Term ℕ) (
               (by simpa only [nodes_substFuel] using hφl)
             rw [ho, hr]
 
-/-- Total capture-avoiding substitution with the prescribed least fresh name. -/
+/-- Total capture-free substitution with the prescribed least fresh name. -/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: prose
+  excerpt: |
+    Henceforth we write $\varphi\subst{x}{t}$ for $\varphi\subst{x}{t}_{\FormulaLength{\varphi}}$.
+    We call this operation \termdefine{capture-free substitution}. It preserves formula length.
+    $$\FormulaLength{\varphi\subst{x}{t}}=\FormulaLength{\varphi}.$$
+-/
 def subst (φ : Formula L) (x : ℕ) (a : L.Term ℕ) : Formula L :=
   substFuel φ.nodes φ x a
 
@@ -138,30 +165,28 @@ theorem substFuel_eq_subst (φ : Formula L) (x : ℕ) (a : L.Term ℕ) (k : ℕ)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The \termuse{substitution} $\varphi\subst{x}{t}$ of $t$ for $x$ in a formula $\varphi$ replaces every free occurrence of
-    $x$ by $t$, defined by induction on $\varphi$:
+    To replace each free occurrence of $x$ in $\varphi$ by $t$, first define an auxiliary \termuse{substitution}
+    $\varphi\subst{x}{t}_n$ by recursion on the natural number $n$.
+    The subscript $n$ bounds the depth of recursion on formulas.
+    At $n=0$ we leave the formula unchanged. Substitution into terms is already defined and needs no subscript.
     $$\begin{aligned}
-    \bot\subst{x}{t} &:= \bot, \\
-    R(t_1,\ldots,t_n)\subst{x}{t} &:= R(t_1\subst{x}{t},\ldots,t_n\subst{x}{t}), \\
-    (t_0=t_1)\subst{x}{t} &:= t_0\subst{x}{t}=t_1\subst{x}{t}, \\
-    (\varphi \land \psi)\subst{x}{t} &:= \varphi\subst{x}{t} \land \psi\subst{x}{t}, \\
-    (\varphi \lor \psi)\subst{x}{t} &:= \varphi\subst{x}{t} \lor \psi\subst{x}{t}, \\
-    (\varphi \to \psi)\subst{x}{t} &:= \varphi\subst{x}{t} \to \psi\subst{x}{t}, \\
-    (\forallbind{y}{\varphi})\subst{x}{t} &:= \begin{cases}
-    \forallbind{y}{\varphi} & \text{if } y = x, \\
-    \forallbind{y}{(\varphi\subst{x}{t})} & \text{if } y \ne x \text{ and } y \notin \FreeVars{t}, \\
-    \forallbind{z}{(\varphi\subst{y}{z}\subst{x}{t})} & \text{if } y \ne x \text{ and } y \in \FreeVars{t},
-    \end{cases}\\
-    (\existsbind{y}{\varphi})\subst{x}{t} &:= \begin{cases}
-    \existsbind{y}{\varphi} & \text{if } y = x, \\
-    \existsbind{y}{(\varphi\subst{x}{t})} & \text{if } y \ne x \text{ and } y \notin \FreeVars{t}, \\
-    \existsbind{z}{(\varphi\subst{y}{z}\subst{x}{t})} & \text{if } y \ne x \text{ and } y \in \FreeVars{t},
+    \varphi\subst{x}{t}_0 &:= \varphi, \\
+    \bot\subst{x}{t}_{n+1} &:= \bot, \\
+    R(t_1,\ldots,t_k)\subst{x}{t}_{n+1} &:= R(t_1\subst{x}{t},\ldots,t_k\subst{x}{t}), \\
+    (t_0=t_1)\subst{x}{t}_{n+1} &:= t_0\subst{x}{t}=t_1\subst{x}{t}, \\
+    (\varphi\star\psi)\subst{x}{t}_{n+1} &:= \varphi\subst{x}{t}_n\star\psi\subst{x}{t}_n.
+    \end{aligned}$$
+    $$\begin{aligned}
+    &(\Qbind{y}{\varphi})\subst{x}{t}_{n+1}\\
+    &\quad:= \begin{cases}
+    \Qbind{y}{\varphi} & \CaseIf{y = x}, \\
+    \Qbind{y}{(\varphi\subst{x}{t}_n)} & \CaseIf{y \ne x \text{ and } y \notin \FreeVars{t}}, \\
+    \Qbind{z}{(\varphi\subst{y}{z}_n\subst{x}{t}_n)} & \CaseIf{y \ne x \text{ and } y \in \FreeVars{t}}.
     \end{cases}
     \end{aligned}$$
-    where in the renaming clauses $z$ is the first variable (in the well-order on $\mathrm{Var}$) not in $\FreeVars{\varphi}
-    \cup \FreeVars{t} \cup \{x\}$. By construction, substitution is \termdefine{capture-avoiding}: a bound variable $y$ that
-    would otherwise capture a free occurrence in $t$ is first renamed to a fresh $z$, so $\varphi\subst{x}{t}$ is defined
-    for every $\varphi$, $x$, $t$.
+    In the last case, let $z$ be the first variable in the well-order on $\mathrm{Var}$ outside
+    $\FreeVars{\varphi}\cup\FreeVars{t}\cup\{x\}$. First rename $y$ to $z$ to prevent the quantifier from capturing
+    a free occurrence of $y$ in $t$. Then substitute $t$ for $x$ in the renamed body. Both steps use subscript $n$.
 -/
 theorem subst_quant (q : Quantifier) (y : ℕ) (φ : Formula L) (x : ℕ) (a : L.Term ℕ) :
     (quant q y φ).subst x a =
@@ -257,7 +282,7 @@ theorem realize_substFuel (k : ℕ) (φ : Formula L) (x : ℕ) (t : L.Term ℕ) 
           by_cases hwy : w = y <;> by_cases hwx : w = x <;>
             simp_all
 
-/-- The capture-avoiding substitution lemma for the book's named formula syntax. -/
+/-- The capture-free substitution lemma for the book's named formula syntax. -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
   target: statement

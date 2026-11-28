@@ -190,12 +190,16 @@ theorem familyLengthEquality_computes : NumericalComputes familyLengthEqualityTe
   excerpt: |
     For the family input $z=\NatPair{e}{w}$, let
     $$\begin{aligned}
-    \LambdaTermName{firstLength}(z)&:=\LambdaListLength(\LambdaNumericProjection{1}(\LambdaNumericProjection{2}z)),\\
-    \LambdaTermName{secondLength}(z)&:=\LambdaListLength(\LambdaNumericProjection{2}(\LambdaNumericProjection{2}z)),\\
-    \LambdaTermName{sameLength}(z)&:=\LambdaEqual\,\LambdaTermName{firstLength}(z)\,\LambdaTermName{secondLength}(z),\\
-    \LambdaTermName{indexedTree}&:=\lambdaab{o}{\lambdaab{z}{\LambdaMul\,\LambdaTermName{sameLength}(z)\,
-     \bigl( \LambdaRelativeProduct{ \LambdaTermName{acceptTrial}}\,o\,( \LambdaNumericPair\,z\,
-    \LambdaTermName{firstLength}(z)) \bigr)}}.
+    &\LambdaTermName{firstLength}(z):=\LambdaListLength(\LambdaNumericProjection{1}(\LambdaNumericProjection{2}z)),\\
+    &\LambdaTermName{secondLength}(z):=\LambdaListLength(\LambdaNumericProjection{2}(\LambdaNumericProjection{2}z)),\\
+    &\LambdaTermName{sameLength}(z):=\LambdaEqual\,\LambdaTermName{firstLength}(z)\,\LambdaTermName{secondLength}(z),\\
+    &\LambdaTermName{indexedTree}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaMul\,\LambdaTermName{sameLength}(z)\,
+     \bigl( \LambdaRelativeProduct{ \LambdaTermName{acceptTrial}}\,o\,( \LambdaNumericPair\,\\
+    &\quad z\,
+    \LambdaTermName{firstLength}(z)) \bigr)
+    \end{aligned}}}.
     \end{aligned}$$
     As throughout, expand the abbreviations before abstraction and choose distinct fresh binders.
     For a fixed parameter $\varepsilon$, define
@@ -228,10 +232,12 @@ local instance indexedNodesMembership (ε : ℕ → ℕ) (e : ℕ) (z : List ℕ
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    For a finite pair $(s,t)$, require $|s|=|t|$ and put $n=|s|$. For each $i<n$, decode $i=\NatPair{j}{b}$ and
+    For a pair $\Pair{s}{t}$ of finite sequences, require $\Length{s}=\Length{t}$ and put $n=\Length{s}$.
+    For each $i<n$, decode
+    $i=\NatPair{j}{b}$ and
     perform the test
     $$C\!\left(e,\NatPair{\LambdaListCode{\restrict{s}{j}}}{\LambdaListCode{\restrict{t}{j}}},b\right).$$
-    Put $(s,t)\in T_e$ exactly when all these answers are zero. There are only finitely many terminating tests,
+    Put $\Pair{s}{t}\in T_e$ exactly when all these answers are zero. There are only finitely many terminating tests,
     so one program decides the family. The empty pair passes because there are no trials. The numerical pairing
     satisfies $j\le i$. On truncation to length $m\le n$, every trial $i<m$ therefore examines the same pair of
     prefixes as before. Thus membership is preserved by truncation, for every index, including indices of partial
@@ -303,6 +309,7 @@ def indexedTree (ε : ℕ → ℕ) (e : ℕ) : PairTree ε where
   synchronized := fun _ h => h.1
   downward := fun _ h n => indexedNodes_downward ε e h n
   decidable := by
+    apply LambdaRelative.decidablePredicate_iff_bits.mpr
     have hF := indexedFamily_computes ε
     have hcode := (numericalConstant_computes e).pair numericalIdentity_computes
     refine ⟨reindexProgram indexedFamilyProgram (pairNumerical (numericalConstant e) numericalIdentity),
@@ -323,7 +330,7 @@ theorem empty_mem_indexedTree (ε : ℕ → ℕ) (e : ℕ) :
   target: prose
   excerpt: |
     The construction delays rejection; it preserves the body and projection of a correctly decided tree, rather than
-    its individual finite nodes or well-founded rank. If a program never returns zero on any numerical input,
+    its individual nodes or well-founded rank. If a program never returns zero on any numerical input,
     its tree is the full synchronized tree, since no rejecting certificate exists. This family therefore requires
     no decision of totality and does not enumerate the characteristic functions of all recursive trees.
 -/
@@ -350,6 +357,7 @@ theorem indexedTree_of_no_zero (ε : ℕ → ℕ) (e : ℕ)
 theorem indexedTree_family_decidable (ε : ℕ → ℕ) :
     LambdaRelative.DecidablePredicate ε
       (fun z : ℕ × (List ℕ × List ℕ) => z.2 ∈ (indexedTree ε z.1).tree) := by
+  apply LambdaRelative.decidablePredicate_iff_bits.mpr
   have h := indexedFamily_computes ε
   refine ⟨indexedFamilyProgram,h.1,fun z => ⟨?_,?_⟩⟩
   all_goals
@@ -360,18 +368,20 @@ theorem indexedTree_family_decidable (ε : ℕ → ℕ) :
     change OracleRuns ε indexedFamilyProgram (Nat.pair e (Nat.pair (NatListCode.encode s) (NatListCode.encode t))) _
     simpa [indexedTree,hz] using hr
 
-/-- A deciding index is a genuine closed lambda decision program on the book's codes. -/
+/-- An index of the numerical characteristic function on the book's pair codes. -/
 def TreeIndex (ε : ℕ → ℕ) (e : ℕ) (T : Set (List ℕ × List ℕ)) : Prop :=
-  LambdaRelative.Decides ε (Term.closedProgram e) (· ∈ T)
+  LambdaRelative.ComputesDecisionBit ε (Term.closedProgram e) (· ∈ T)
 
 /-@ booklink:
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    Now suppose $P_e$ decides $T$. If $(p,q)\in[T]$, every tested prefix has answer one from the decider, so no
-    sound certificate can prove answer zero; all finite pairs on this branch belong to $T_e$. Conversely, if a
-    prefix of length $j$ fails membership in $T$, its decision returns zero. Choose a certificate bound $b$, put
-    $i=\NatPair{j}{b}$, and take $n=i+1$. The length-$n$ pair fails trial $i$, so $(p,q)\notin[T_e]$. This proves
+    Now suppose $P_e$ computes the characteristic function of $T$. If $\Pair{p}{q}\in[T]$, every tested prefix has
+    characteristic bit one, so no sound certificate can prove answer zero. All equal-length prefix pairs
+    on this branch belong to $T_e$.
+    Conversely, if a
+    prefix of length $j$ fails membership in $T$, its characteristic bit is zero. Choose a certificate bound $b$, put
+    $i=\NatPair{j}{b}$, and take $n=i+1$. The length-$n$ pair fails trial $i$, so $\Pair{p}{q}\notin[T_e]$. This proves
     both body inclusions and hence equality of projections. Every relative pair tree has a deciding index, and
     every index in the displayed family gives a relative pair tree, proving the final assertion.
 -/
@@ -410,8 +420,10 @@ theorem pairTreeProjection_indexedTree (ε : ℕ → ℕ) (e : ℕ) (T : Set (Li
   unfold pairTreeProjection
   rw [pairTreeBody_indexedTree ε e T he]
 
-theorem exists_treeIndex (ε : ℕ → ℕ) (T : PairTree ε) : ∃ e, TreeIndex ε e T.tree :=
-  T.decidable.exists_index
+theorem exists_treeIndex (ε : ℕ → ℕ) (T : PairTree ε) : ∃ e, TreeIndex ε e T.tree := by
+  obtain ⟨P, hP⟩ := LambdaRelative.decidablePredicate_iff_bits.mp T.decidable
+  obtain ⟨e, he⟩ := Term.closedProgram_surjective P hP.1
+  exact ⟨e, by simpa only [TreeIndex, he] using hP⟩
 
 def indexedProjection (ε : ℕ → ℕ) (e : ℕ) : Set (ℕ → ℕ) :=
   pairTreeProjection (indexedTree ε e).tree

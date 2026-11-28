@@ -74,7 +74,7 @@ lemma MeetsFormulaTests.existsDecision {G : Order.PFilter (Condition P)}
   target: proof
   excerpt: |
     \emph{Conjunction.} If the conjunction is true in $M[G]$, induction gives conditions $p,q\in G$
-    forcing its two conjuncts. Choose $r\in G$ with $r\le p,q$. Monotonicity and the conjunction clause
+    forcing its two conjuncts. Choose $r\in G$ with $r\le p$ and $r\le q$. Monotonicity and the conjunction clause
     show that $r$ forces the conjunction. Conversely, a condition forcing the conjunction forces each conjunct,
     so induction makes both true in the extension. This proves (‡), and (†) follows by the general argument.
 -/
@@ -99,7 +99,7 @@ lemma formula_and_truth_step (G : Order.PFilter (Condition P)) {n : ℕ}
     $$D:=\{q:q\forces^*\varphi\}\cup\{q:q\forces^*\neg\varphi\}.$$
     If $\varphi$ is false, the first alternative is impossible, so some condition in $G$ forces its negation.
     Conversely, suppose $p\in G$ forces $\neg\varphi$. If $\varphi$ were true, induction would supply
-    $q\in G$ forcing $\varphi$. A common strengthening $r\in G$ of $p,q$ would force $\varphi$ by monotonicity,
+    $q\in G$ forcing $\varphi$. Choosing $r\in G$ with $r\le p$ and $r\le q$ would make $r$ force $\varphi$ by monotonicity,
     contrary to the negation clause at $p$. This proves (‡), and hence (†), for negation.
 -/
 lemma formula_not_truth_step (G : Order.PFilter (Condition P))
@@ -118,7 +118,7 @@ lemma formula_not_truth_step (G : Order.PFilter (Condition P))
   excerpt: |
     \emph{Existential.} If $M[G]\models\exists x\,\varphi(x)$, choose a witness.
     By the definition of the extension, it is $\tau^G$ for some $\tau\in M^P$.
-    Induction supplies $q\in G$ forcing $\varphi(\tau)$. Every strengthening of $q$ is therefore an existential witness
+    Induction supplies $q\in G$ forcing $\varphi(\tau)$. Every $r\le q$ is therefore an existential witness
     condition, so $q$ forces the existential formula.
     Conversely, if $p\in G$ forces the existential formula, its witness conditions are dense below $p$.
     Meet their decision test, just as in the membership case, to obtain $q\in G$ and a name $\tau$ with
@@ -265,7 +265,7 @@ lemma formulaTests_dense : ∀ D ∈ formulaTests P M, IsCoinitial D := by
   target: prose
   excerpt: |
     The entire argument can be run with an explicit countable family of tests.
-    There are countably many finite formulas and, when $M$ is countable, countably many finite tuples of names in $M$.
+    There are countably many first-order formulas and, when $M$ is countable, countably many finite tuples of names in $M$.
     Take the atomic tests and the implication and universal tests for every such formula and tuple.
     The descending-chain construction meets this whole family through any prescribed condition.
 -/

@@ -122,7 +122,7 @@ theorem internalCantorInterpretation_restrict {M N : ZFSet.{u}} (hMN : M ⊆ N)
   target: prose
   excerpt: |
     For the binary cylinders used in random forcing, §{sec:internal-cantor-borel-sets} restricts this construction
-    to the internal Cantor space. Inverse images under the inclusion into Baire space commute with every node equation,
+    to the internal Cantor space. Preimages under the inclusion into Baire space commute with every node equation,
     including complements. Consequently, for Cantor-space codes the corresponding identity is
     $$\BorelInterpretation{c}{N}\cap(\CantorSpace\cap M)=\BorelInterpretation{c}{M}.$$
     Here again points are identified with their function graphs. This proves membership agreement on old binary points;

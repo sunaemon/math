@@ -25,7 +25,8 @@ set_option maxHeartbeats 800000
     Here uniform effective openness means that one closed numerical lambda term $P$ computes a table
     $p(\NatPair{n}{s})$ of valid cylinder entries, with
     $$U_n=\bigcup_s V_{p(\NatPair{n}{s})}.$$
-    Both the row $n$ and the enumeration stage $s$ are numerical inputs to the same program. The entry convention
+    Uniformity means that a single program takes both the row $n$ and the enumeration stage $s$ as numerical inputs.
+    Having a separate program for each row would not suffice. The entry convention
     is that of §{sec:tte-cantor-open-measure}; in particular, empty stages and repetitions are allowed.
 -/
 /-@ booklink:
@@ -158,13 +159,12 @@ def UniformComputableMass (U : ℕ → Set (ℕ → Bool)) : Prop :=
   source: polish-space-book/algorithmic-randomness.md
   target: prose
   excerpt: |
-    \termdefine{Schnorr randomness} tightens the measure side of the test [@Schnorr1971]. A \termdefine{Schnorr test} is a
-    Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which the real number $\mu(U_n)$ is computable uniformly in $n$. Every
-    Martin-Löf random
-    point is Schnorr random. The converse fails already for fair-coin measure on Cantor space. The distinction
-    matters because Schnorr randomness treats the measure of
-    the test itself as part of the effective data, matching the computable-analysis principle that negative information
-    should be supplied with a usable modulus rather than only an existence proof.
+    A \termdefine{Schnorr test} [@Schnorr1971] is a Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which
+    the measures $\mu(U_n)$ are computable uniformly in the row number $n$. A point $x$ is
+    \termdefineas{Schnorr randomness}{Schnorr random} if $x\notin\bigcap_n U_n$ for every Schnorr test.
+    Every Martin-Löf random point is therefore Schnorr random. The converse fails already for fair-coin measure on
+    Cantor space. The additional data required of a Schnorr test concern the measures of the individual open sets.
+    The intersection already has measure zero for every Martin-Löf test.
 -/
 def SchnorrTest (U : ℕ → Set (ℕ → Bool)) : Prop := MLTest U ∧ UniformComputableMass U
 
@@ -172,13 +172,12 @@ def SchnorrTest (U : ℕ → Set (ℕ → Bool)) : Prop := MLTest U ∧ UniformC
   source: polish-space-book/algorithmic-randomness.md
   target: prose
   excerpt: |
-    \termdefine{Schnorr randomness} tightens the measure side of the test [@Schnorr1971]. A \termdefine{Schnorr test} is a
-    Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which the real number $\mu(U_n)$ is computable uniformly in $n$. Every
-    Martin-Löf random
-    point is Schnorr random. The converse fails already for fair-coin measure on Cantor space. The distinction
-    matters because Schnorr randomness treats the measure of
-    the test itself as part of the effective data, matching the computable-analysis principle that negative information
-    should be supplied with a usable modulus rather than only an existence proof.
+    A \termdefine{Schnorr test} [@Schnorr1971] is a Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which
+    the measures $\mu(U_n)$ are computable uniformly in the row number $n$. A point $x$ is
+    \termdefineas{Schnorr randomness}{Schnorr random} if $x\notin\bigcap_n U_n$ for every Schnorr test.
+    Every Martin-Löf random point is therefore Schnorr random. The converse fails already for fair-coin measure on
+    Cantor space. The additional data required of a Schnorr test concern the measures of the individual open sets.
+    The intersection already has measure zero for every Martin-Löf test.
 -/
 def SchnorrRandom (x : ℕ → Bool) : Prop := ∀ U, SchnorrTest U → AvoidsTest x U
 
@@ -260,13 +259,12 @@ theorem W2Random.mlRandom {x : ℕ → Bool} (h : W2Random x) : MLRandom x :=
   source: polish-space-book/algorithmic-randomness.md
   target: prose
   excerpt: |
-    \termdefine{Schnorr randomness} tightens the measure side of the test [@Schnorr1971]. A \termdefine{Schnorr test} is a
-    Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which the real number $\mu(U_n)$ is computable uniformly in $n$. Every
-    Martin-Löf random
-    point is Schnorr random. The converse fails already for fair-coin measure on Cantor space. The distinction
-    matters because Schnorr randomness treats the measure of
-    the test itself as part of the effective data, matching the computable-analysis principle that negative information
-    should be supplied with a usable modulus rather than only an existence proof.
+    A \termdefine{Schnorr test} [@Schnorr1971] is a Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which
+    the measures $\mu(U_n)$ are computable uniformly in the row number $n$. A point $x$ is
+    \termdefineas{Schnorr randomness}{Schnorr random} if $x\notin\bigcap_n U_n$ for every Schnorr test.
+    Every Martin-Löf random point is therefore Schnorr random. The converse fails already for fair-coin measure on
+    Cantor space. The additional data required of a Schnorr test concern the measures of the individual open sets.
+    The intersection already has measure zero for every Martin-Löf test.
 -/
 theorem MLRandom.schnorrRandom {x : ℕ → Bool} (h : MLRandom x) : SchnorrRandom x :=
   fun U hU => h U hU.1

@@ -77,7 +77,7 @@ theorem toConstant_subobject (A : Assembly.{r,u} K) :
     For an assembly $X$ over $A$, put
     $$\begin{aligned}
     E(x)&:=\{a\in A:a\Vdash_X x\},\\
-    \delta(x,y)&:=\begin{cases}E(x),&x=y,\\\emptyset,&x\ne y,\end{cases}\\
+    \delta(x,y)&:=\begin{cases}E(x),&\CaseIf{x=y},\\\emptyset,&\CaseIf{x\ne y},\end{cases}\\
     D(x,y)&:=E(x)\land E(y).
     \end{aligned}$$
     In the PER presentation, $\neg\neg$-separation says that equality is stable under double negation

@@ -75,8 +75,8 @@ theorem quantified_mem_pi {X : Type*} [MetricSpace X] (n : ℕ)
     Induct on $k$. For $k=1$, the set $B$ is closed. Enumerate all finite words as $s_i$ and put
     $$
     C_i:=\begin{cases}
-    \SetDifference{\BaireSpace}{\cyl{s_i}},&\cyl{s_i}\IncludedIn\SetDifference{\BaireSpace}{B},\\
-    \BaireSpace,&\text{otherwise}.
+    \SetDifference{\BaireSpace}{\cyl{s_i}},&\CaseIf{\cyl{s_i}\IncludedIn\SetDifference{\BaireSpace}{B}},\\
+    \BaireSpace,&\CaseOtherwise.
     \end{cases}
     $$
     Each $C_i$ is clopen and $B=\bigcap_i C_i$, since every point outside $B$ lies in a cylinder contained in its open
@@ -186,8 +186,8 @@ theorem completeSet_mem_pi (n : ℕ) : completeSet (n + 1) ∈ borelPi (↑n + 1
     $$
     f(x)(n_1,\ldots,n_k)=
     \begin{cases}
-    0,&x\in C_{n_1,\ldots,n_k},\\
-    1,&x\notin C_{n_1,\ldots,n_k}.
+    0,&\CaseIf{x\in C_{n_1,\ldots,n_k}},\\
+    1,&\CaseIf{x\notin C_{n_1,\ldots,n_k}}.
     \end{cases}
     $$
     Each coordinate of $f$ is continuous because its two fibers are clopen. Therefore $f$ is continuous, and
@@ -364,10 +364,10 @@ theorem unboundedSet_mem_sigma_omega : unboundedSet ∈ borelSigma Ordinal.omega
     $$
     \bigcup_n A_n
     \qquad\text{with}\qquad
-    A_n \in \bPi^0_{\beta_n}(\R),\;\beta_n<\omega,
+    A_n \in \bPi^0_{\beta_n}(\BaireSpace),\;\beta_n<\omega,
     $$
-    with no finite bound on the ranks $\beta_n$. The naive rule would give only $\bigcup_{m<\omega}\bSigma^0_m(\R)$, the
-    sets appearing at some finite level. The construction in §{sec:borel-hierarchy-baire} exhibits a set at level $\omega$
+    with no finite bound on the ranks $\beta_n$. The naive rule gives $\bigcup_{1\le m<\omega}\bSigma^0_m(\BaireSpace)$,
+    the sets at finite levels. The construction in §{sec:borel-hierarchy-baire} exhibits a set at level $\omega$
     that lies at no finite level.
 -/
 theorem unboundedSet_not_sigma (n : ℕ) : unboundedSet ∉ borelSigma (↑n + 1) := by

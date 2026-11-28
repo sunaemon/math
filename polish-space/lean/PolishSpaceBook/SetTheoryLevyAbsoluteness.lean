@@ -19,7 +19,7 @@ universe u
   excerpt: |
     A formula $\varphi$ is \termdefineas{absoluteness}{absolute} between transitive classes $M \IncludedIn N$ if
     $\varphi^M \leftrightarrow
-    \varphi^N$ on parameters in $M$. The standard absoluteness theorem:
+    \varphi^N$ on parameters in $M$.
 -/
 def IsAbsoluteBetween (M N : ZFClass.{u}) (hMN : M ⊆ N)
     {n : ℕ} (φ : ForcingFormulas.Formula n) : Prop :=
@@ -27,6 +27,13 @@ def IsAbsoluteBetween (M N : ZFClass.{u}) (hMN : M ⊆ N)
     φ.Realize Empty.elim xs ↔ φ.Realize Empty.elim (inclusion hMN ∘ xs)
 
 /-- Bounded formulas satisfy the book's parameter-preserving definition. -/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: statement
+  kind: theorem
+  title: Lévy absoluteness
+-/
 theorem delta_zero_isAbsoluteBetween (M N : ZFClass.{u}) (hMN : M ⊆ N)
     (hM : ∀ a, M a → ∀ b ∈ a, M b) {n : ℕ} {φ : ForcingFormulas.Formula n}
     (hφ : IsDeltaZero φ) : IsAbsoluteBetween M N hMN φ :=
@@ -39,23 +46,99 @@ theorem fullZFC_model_nonempty (M : Type*) [membershipLanguage.Structure M]
   obtain ⟨x, _⟩ := (AbstractMembership.models_infinity_iff M).mp hi
   exact ⟨x⟩
 
-/-- ZFC equivalence can be unfolded on both domains before applying raw Sigma-one absoluteness. -/
+open NamedFirstOrder
+
+/-- Soundness on exactly the finite context used by a derivation, including for empty tuples. -/
+theorem finite_equivalence_realize {n : ℕ} {φ ψ : ForcingFormulas.Formula n}
+    {Γ : Context membershipLanguage}
+    (hd : Derives Γ (AlphaFormula.biimp
+      (AlphaFormula.mk (boundedToNamed φ)) (AlphaFormula.mk (boundedToNamed ψ))))
+    {D : Type*} [membershipLanguage.Structure D] (hne : Nonempty D)
+    (hΓ : ∀ s : ℕ → D, Γ.Realize s) (xs : Fin n → D) :
+    φ.Realize Empty.elim xs ↔ ψ.Realize Empty.elim xs := by
+  obtain ⟨d⟩ := hne
+  let s (k : ℕ) : D := if hk : k < n then xs ⟨k, hk⟩ else d
+  have he : (fun i : Fin n => s i.val) = xs := by
+    funext i
+    simp only [s, dite_eq_left i.isLt]
+  have ht := hd.sound s (hΓ s)
+  simp only [AlphaFormula.biimp, AlphaFormula.realize_binary, Connective.eval,
+    AlphaFormula.realize_mk, realize_boundedToNamed, he] at ht
+  exact ⟨ht.1, ht.2⟩
+
+/-- Extract the finite support before choosing either domain or the parameter tuple. -/
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
   exclude-books: polish-space-ch1
-  target: prose
-  excerpt: |
-    *   $\Delta_0$ formulas are absolute between any two transitive models.
-    *   $\Sigma_1$ formulas are upward absolute (preserved going from $M$ to $N \supseteq M$).
-    *   $\Pi_1$ formulas are downward absolute.
+  target: statement
+  kind: theorem
+  title: Lévy absoluteness
 -/
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    For a formula merely provably equivalent over ZFC to one of those forms, both domains must also satisfy
-    axioms sufficient for that equivalence.
+    For a formula provably equivalent over ZFC to one of those forms, fix a proof and collect its finite set of axioms.
+    In each nonempty domain satisfying those axioms, extend the parameter tuple to an assignment by using a fixed
+    element at the remaining variables. Soundness gives the equivalence in both domains. Apply the syntactic result
+    between the two uses of this equivalence.
+-/
+theorem levySigma_one_upward_finite {n : ℕ} {φ : ForcingFormulas.Formula n}
+    (hφ : LevySigma 1 φ) :
+    ∃ Γ : Context membershipLanguage, (∀ θ ∈ Γ, θ ∈ namedFullZFCTheory) ∧
+      ∀ (M N : ZFClass.{u}) (hMN : M ⊆ N), (∀ a, M a → ∀ b ∈ a, M b) →
+      Nonempty (ClassDomain M) → Nonempty (ClassDomain N) →
+      (∀ s : ℕ → ClassDomain M, Γ.Realize s) → (∀ s : ℕ → ClassDomain N, Γ.Realize s) →
+      ∀ xs : Fin n → ClassDomain M,
+        φ.Realize Empty.elim xs → φ.Realize Empty.elim (inclusion hMN ∘ xs) := by
+  obtain ⟨ψ, hψ, Γ, hΓ, hd⟩ := (levySigma_one_iff φ).mp hφ
+  refine ⟨Γ, hΓ, ?_⟩
+  intro M N hMN hM hm hn hmΓ hnΓ xs h
+  apply (finite_equivalence_realize hd hn hnΓ (inclusion hMN ∘ xs)).mpr
+  exact sigma_one_upward M N hMN hM hψ xs
+    ((finite_equivalence_realize hd hm hmΓ xs).mp h)
+
+/-- Extract the finite support before choosing either domain or the parameter tuple. -/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: statement
+  kind: theorem
+  title: Lévy absoluteness
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    For a formula provably equivalent over ZFC to one of those forms, fix a proof and collect its finite set of axioms.
+    In each nonempty domain satisfying those axioms, extend the parameter tuple to an assignment by using a fixed
+    element at the remaining variables. Soundness gives the equivalence in both domains. Apply the syntactic result
+    between the two uses of this equivalence.
+-/
+theorem levyPi_one_downward_finite {n : ℕ} {φ : ForcingFormulas.Formula n}
+    (hφ : LevyPi 1 φ) :
+    ∃ Γ : Context membershipLanguage, (∀ θ ∈ Γ, θ ∈ namedFullZFCTheory) ∧
+      ∀ (M N : ZFClass.{u}) (hMN : M ⊆ N), (∀ a, M a → ∀ b ∈ a, M b) →
+      Nonempty (ClassDomain M) → Nonempty (ClassDomain N) →
+      (∀ s : ℕ → ClassDomain M, Γ.Realize s) → (∀ s : ℕ → ClassDomain N, Γ.Realize s) →
+      ∀ xs : Fin n → ClassDomain M,
+        φ.Realize Empty.elim (inclusion hMN ∘ xs) → φ.Realize Empty.elim xs := by
+  obtain ⟨ψ, hψ, Γ, hΓ, hd⟩ := (levyPi_one_iff φ).mp hφ
+  refine ⟨Γ, hΓ, ?_⟩
+  intro M N hMN hM hm hn hmΓ hnΓ xs h
+  apply (finite_equivalence_realize hd hm hmΓ xs).mpr
+  exact pi_one_downward M N hMN hM hψ xs
+    ((finite_equivalence_realize hd hn hnΓ (inclusion hMN ∘ xs)).mp h)
+
+/-- ZFC equivalence can be unfolded on both domains before applying raw Sigma-one absoluteness. -/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: statement
+  kind: theorem
+  title: Lévy absoluteness
 -/
 theorem levySigma_one_upward (M N : ZFClass.{u}) (hMN : M ⊆ N)
     (hM : IsTransitiveClassModel M fullZFCTheory) (hN : IsTransitiveClassModel N fullZFCTheory)
@@ -74,11 +157,9 @@ theorem levySigma_one_upward (M N : ZFClass.{u}) (hMN : M ⊆ N)
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
   exclude-books: polish-space-ch1
-  target: prose
-  excerpt: |
-    *   $\Delta_0$ formulas are absolute between any two transitive models.
-    *   $\Sigma_1$ formulas are upward absolute (preserved going from $M$ to $N \supseteq M$).
-    *   $\Pi_1$ formulas are downward absolute.
+  target: statement
+  kind: theorem
+  title: Lévy absoluteness
 -/
 theorem levyPi_one_downward (M N : ZFClass.{u}) (hMN : M ⊆ N)
     (hM : IsTransitiveClassModel M fullZFCTheory) (hN : IsTransitiveClassModel N fullZFCTheory)

@@ -17,7 +17,7 @@ model. Neither cited theorem is replaced by an axiom or claimed as proved here.
 
 noncomputable section
 namespace PolishSpaceBook.SetTheoryModels
-open FirstOrder Language ZFSet ForcingFormulas BorelExpression ForcingNames
+open FirstOrder Language ZFSet ForcingFormulas BorelExpression ForcingNames NamedLambda
 universe u
 
 /-- The models contain exactly the same actual ordinals. -/
@@ -43,6 +43,57 @@ def CoanalyticBasisInput (N : ZFSet.{u}) {a : ℕ → ℕ} (T : LambdaTree.PairT
     (constructibleReals : Set (ℕ → ℕ)) : Prop :=
   InternalSigmaTwoTruth N T →
     ∃ x ∈ constructibleReals, ¬ InternalAnalyticTruth N T.tree x
+
+/-- The finite-computation input is stated uniformly for closed lambda terms.
+Its first-order formula recognizes a run ending at one, with the parameter
+graph and a pair of finite-word graphs as its two arguments. It does not
+assume that the tree or any set of accepting inputs is in the model. -/
+def AbsoluteNodeRuns (M : ZFSet.{u}) {a : ℕ → ℕ} (ha : pointGraph a ∈ M) : Prop :=
+  ∀ P : NamedLambda.AlphaTerm, P.Closed → ∃ φ : ForcingFormulas.Formula 2,
+    ∀ (z : M) (s t : List ℕ), z.val = pair (wordGraph s) (wordGraph t) →
+      (φ.Realize Empty.elim (Fin.snoc ![⟨pointGraph a, ha⟩] z) ↔
+        NamedLambda.AlphaTerm.OracleRuns a P (Nat.pair (NatListCode.encode s) (NatListCode.encode t)) 1)
+
+/-@ booklink:
+  source: polish-space-book/forcing-polish-spaces.md
+  target: prose
+  excerpt: |
+    Each node test is a finite computation absolute between the transitive models. Separation
+    on the set of finite pairs therefore puts the same tree code in $M$ and $N$.
+-/
+/-- From absoluteness of finite computations, construct the whole tree
+internally by Separation, before taking any section at a real. -/
+theorem pairWordTreeSet_mem_of_absolute_runs {M : ZFSet.{u}} (hM : M.IsTransitive)
+    (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)
+    (hunion : M ⊨ unionSentence) (hpower : M ⊨ powerSentence)
+    (hsep : ∀ {k : ℕ} (φ : ForcingFormulas.Formula (k + 1)), M ⊨ separationSentence φ)
+    {a : ℕ → ℕ} (ha : pointGraph a ∈ M) (habs : AbsoluteNodeRuns M ha) (T : LambdaTree.PairTree a) :
+    pairWordTreeSet T.tree ∈ M := by
+  let : Encodable (List ℕ × List ℕ) := LambdaTree.wordPairEncodable
+  obtain ⟨P, hP⟩ := LambdaRelative.decidablePredicate_iff_bits.mp T.decidable
+  obtain ⟨φ, hφ⟩ := habs P hP.1
+  have hF := finiteSequences_mem hM hinf hpair hunion hpower hsep
+  have hD := prod_mem_of_separation hM hpair hunion hpower (hsep _) hF hF
+  have hmem := separation_mem_of_absolute hM φ (hsep _) ![⟨pointGraph a, ha⟩] hD
+    (fun z => z ∈ pairWordTreeSet T.tree) (by
+      intro z hz
+      obtain ⟨v, hv, w, hw, he⟩ := ZFSet.mem_prod.mp hz
+      obtain ⟨s, rfl⟩ := mem_finiteSequences.mp hv
+      obtain ⟨t, rfl⟩ := mem_finiteSequences.mp hw
+      rw [hφ z s t he, he, pair_mem_pairWordTreeSet]
+      refine ⟨fun hrun => ?_, (hP.2 (s,t)).1⟩
+      by_contra hnot
+      exact Nat.one_ne_zero (hrun.output_unique ((hP.2 (s,t)).2 hnot)))
+  have he : (ZFSet.prod finiteSequences finiteSequences).sep
+      (fun z => z ∈ pairWordTreeSet T.tree) = pairWordTreeSet.{u} T.tree := by
+    apply ZFSet.ext
+    intro z
+    rw [ZFSet.mem_sep]
+    refine ⟨And.right, fun hz => ⟨?_, hz⟩⟩
+    obtain ⟨w, rfl⟩ := ZFSet.mem_range.mp hz
+    exact ZFSet.pair_mem_prod.mpr ⟨mem_finiteSequences.mpr ⟨w.val.1, rfl⟩,
+      mem_finiteSequences.mpr ⟨w.val.2, rfl⟩⟩
+  exact he ▸ hmem
 
 variable {M N : ZFSet.{u}} (hM : M.IsTransitive) (hN : N.IsTransitive) (hMN : M ⊆ N)
   (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)
@@ -111,6 +162,17 @@ theorem shoenfield_from_cited_inputs {a : ℕ → ℕ} (T : LambdaTree.PairTree 
   have h := sigma_two_absolute_from_basis hM hN hMN hinf hpair hunion hpower hsep hrep hchoice
     T hT ha hord L hbasis
   exact ⟨h, not_congr h⟩
+
+/-- The finite-computation input suffices in place of a separate tree-code
+membership hypothesis, since transitivity and Separation internalize the code. -/
+theorem shoenfield_from_absolute_node_runs {a : ℕ → ℕ} (T : LambdaTree.PairTree a)
+    (ha : pointGraph a ∈ M) (habs : AbsoluteNodeRuns M ha) (hord : SameOrdinals M N)
+    (L : RelativeConstructibleInput M N a) (hbasis : CoanalyticBasisInput N T L.largeReals) :
+    (InternalSigmaTwoTruth M T ↔ InternalSigmaTwoTruth N T) ∧
+      ((¬ InternalSigmaTwoTruth M T) ↔ ¬ InternalSigmaTwoTruth N T) := by
+  have hT := pairWordTreeSet_mem_of_absolute_runs hM hinf hpair hunion hpower hsep ha habs T
+  exact shoenfield_from_cited_inputs hM hN hMN hinf hpair hunion hpower hsep hrep hchoice
+    T hT ha hord L hbasis
 
 omit hN hMN hchoice in
 /-- The existing forcing ordinal theorem supplies the same-ordinals premise. -/

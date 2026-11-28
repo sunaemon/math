@@ -13,8 +13,8 @@ open Filter Set TopologicalSpace Topology
   source: polish-space-book/cantor-baire-space.md
   target: prose
   excerpt: |
-    Such a space is automatically \termuseas{perfect space}{perfect}: an isolated point would have its singleton as a
-    compact neighborhood.
+    A space in which no point has a compact neighborhood is \termuseas{perfect space}{perfect}, since an isolated
+    point would have its singleton as a compact neighborhood.
 -/
 theorem NoCompactNeighborhoods.perfectSpace {Y : Type*} [TopologicalSpace Y]
     (hY : NoCompactNeighborhoods Y) : PerfectSpace Y := by

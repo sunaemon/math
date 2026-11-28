@@ -22,10 +22,10 @@ open Set
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    Associate to each finite L/R word $w$ a closed interval $J_w$ in $[0,\infty]$. Start with
-    $J_{\emptySeq}=[0/1,1/0]=[0,\infty]$, where $1/0$ denotes the endpoint $\infty$.
-    If $J_w=[a/b,c/d]$, put $m=(a+c)/(b+d)$ and define
-    $$J_{w\concat(L)}=[a/b,m],\qquad J_{w\concat(R)}=[m,c/d].$$
+    Associate to each finite L/R word $w$ a closed interval $J_w$ in $\ClosedInterval{0}{\infty}$. Start with
+    $J_{\emptySeq}=\ClosedInterval{0/1}{1/0}=\ClosedInterval{0}{\infty}$, where $1/0$ denotes the endpoint $\infty$.
+    If $J_w=\ClosedInterval{a/b}{c/d}$, put $m=(a+c)/(b+d)$ and define
+    $$J_{w\concat(L)}=\ClosedInterval{a/b}{m},\qquad J_{w\concat(R)}=\ClosedInterval{m}{c/d}.$$
 -/
 /-- The endpoints `a/b < c/d`; `1/0` denotes the endpoint at infinity. -/
 @[ext] structure MediantFrame where
@@ -270,10 +270,10 @@ end MediantFrame
     of length
     $$u(c/d)-u(a/b)=\frac{1}{(a+b)(c+d)}.$$
     This formula also holds for the endpoint $1/0$. Put $A=a+b$ and $B=c+d$. Initially $A=B=1$, and each subdivision
-    replaces one of $A,B$ by $A+B$. Thus $A+B\ge |w|+2$, and
-    $$AB\ge A+B-1\ge |w|+1.$$
+    replaces one of $A,B$ by $A+B$. Thus $A+B\ge \Length{w}+2$, and
+    $$AB\ge A+B-1\ge \Length{w}+1.$$
     Along every branch, the image intervals are nonempty, nested, and have lengths tending to zero. Their intersection
-    in $[0,1]$ is a singleton, and applying $u^{-1}$ proves the claim.
+    in $\ClosedInterval{0}{1}$ is a singleton, and applying $u^{-1}$ proves the claim.
 -/
 /-- Nested mediant intervals have exactly one common point in `[0,∞]`.
 The proof uses the determinant and shrinking compactified widths above. -/
@@ -306,7 +306,7 @@ theorem mediantBranchFrame_extended_existsUnique (z : ℕ → Bool) :
   target: prose
   excerpt: |
     Define the \termdefine{mediant-limit map}
-    $$\MediantLimitMap : \CantorSpace \longrightarrow [0,\infty]$$
+    $$\MediantLimitMap : \CantorSpace \longrightarrow \ClosedInterval{0}{\infty}$$
     by taking $\MediantLimitMap(z)$ to be the unique point of $\bigcap_n J_{\restrict{z}{n}}$.
 -/
 /-- The geometric mediant-limit map, defined on every binary branch. -/

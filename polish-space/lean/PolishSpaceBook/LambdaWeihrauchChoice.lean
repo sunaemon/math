@@ -39,8 +39,8 @@ def closedChoice : NameProblem := fun a => {q | q 0 ∈ allowedNaturals a}
     has a nonzero coordinate:
     $$\LimitedOmniscienceProblem(p)=
     \begin{cases}
-    0,&\forall k\in\NN,\ p(k)=0,\\
-    1,&\exists k\in\NN,\ p(k)\ne0.
+    0,&\CaseIf{\forall k\in\NN,\ p(k)=0},\\
+    1,&\CaseIf{\exists k\in\NN,\ p(k)\ne0}.
     \end{cases}$$
 -/
 def lpo : NameProblem := fun p =>
@@ -54,9 +54,9 @@ def lpo : NameProblem := fun p =>
     \emph{Preprocessing.} Decode a stage as $s=\NatPair{t}{k}$ and define the negative name $K(p)$ by
     $$K(p)(\NatPair{t}{k})=
     \begin{cases}
-    k+2,&t=0\text{ and }p(k)=0,\\
-    1,&t=1\text{ and }p(k)\ne0,\\
-    0,&\text{otherwise}.
+    k+2,&\CaseIf{t=0\text{ and }p(k)=0},\\
+    1,&\CaseIf{t=1\text{ and }p(k)\ne0},\\
+    0,&\CaseOtherwise.
     \end{cases}$$
 -/
 def preprocess (p : baire_space) (s : ℕ) : ℕ :=
@@ -72,7 +72,7 @@ def preprocess (p : baire_space) (s : ℕ) : ℕ :=
   target: prose
   excerpt: |
     Define a constant output name by
-    $$H(q)(n):=\begin{cases}0,&q(0)=0,\\1,&q(0)\ne0.\end{cases}$$
+    $$H(q)(n):=\begin{cases}0,&\CaseIf{q(0)=0},\\1,&\CaseIf{q(0)\ne0}.\end{cases}$$
 -/
 def postprocess (q : baire_space) : baire_space := fun _ => if q 0 = 0 then 0 else 1
 
@@ -92,8 +92,8 @@ def postprocess (q : baire_space) : baire_space := fun _ => if q 0 = 0 then 0 el
     Row $1$ excludes $0$ as soon as any nonzero input coordinate is found. Hence
     $$\NaturalChoiceSet{K(p)}=
     \begin{cases}
-    \{0\},&\forall k\in\NN,\ p(k)=0,\\
-    \{k+1:k\in\NN,\ p(k)\ne0\},&\exists k\in\NN,\ p(k)\ne0.
+    \{0\},&\CaseIf{\forall k\in\NN,\ p(k)=0},\\
+    \{k+1:k\in\NN,\ p(k)\ne0\},&\CaseIf{\exists k\in\NN,\ p(k)\ne0}.
     \end{cases}$$
 -/
 theorem zero_allowed_iff (p : baire_space) :
@@ -210,10 +210,11 @@ theorem zeroCase_steps {p : baire_space} {C A B : AlphaTerm} {c a b : ℕ}
     \emph{Closed lambda programs.} The numerical projections, equality test, addition, and zero test are the
     closed terms of §{sec:lambda-basic-data}. For variables $o,z$, abbreviate
     $$\begin{aligned}
-    \LambdaTermName{tag}(z)&:=\LambdaNumericProjection{1}\,z,& \LambdaTermName{index}(z)&:=\LambdaNumericProjection{2}\,z,\\
-    \LambdaTermName{rowZero}(o,z)&:= \LambdaZeroTest\,(o( \LambdaTermName{index}(z)))\,( \LambdaAdd\,
+    &\LambdaTermName{tag}(z):=\LambdaNumericProjection{1}\,z,\\
+    &\LambdaTermName{index}(z):=\LambdaNumericProjection{2}\,z,\\
+    &\LambdaTermName{rowZero}(o,z):= \LambdaZeroTest\,(o( \LambdaTermName{index}(z)))\,( \LambdaAdd\,
     \LambdaTermName{index}(z)\, \ChurchNumeral{2})\, \ChurchNumeral{0},\\
-    \LambdaTermName{rowOne}(o,z)&:=\LambdaZeroTest\,(o(\LambdaTermName{index}(z)))\,\ChurchNumeral{0}\,\ChurchNumeral{1}.
+    &\LambdaTermName{rowOne}(o,z):=\LambdaZeroTest\,(o(\LambdaTermName{index}(z)))\,\ChurchNumeral{0}\,\ChurchNumeral{1}.
     \end{aligned}$$
 -/
 def preBody (O S : AlphaTerm) : AlphaTerm :=
@@ -248,11 +249,14 @@ theorem preBody_subst (O S R : AlphaTerm) (x : ℕ) :
   excerpt: |
     Now put
     $$\begin{aligned}
-    \LambdaTermName{prepareChoice}&:=\lambdaab{o}{\lambdaab{z}{
-    \LambdaZeroTest\,\LambdaTermName{tag}(z)\,\LambdaTermName{rowZero}(o,z)\,
+    &\LambdaTermName{prepareChoice}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaZeroTest\,\LambdaTermName{tag}(z)\,\LambdaTermName{rowZero}(o,z)\,
     \bigl(\LambdaZeroTest\,(\LambdaEqual\,\LambdaTermName{tag}(z)\,\ChurchNumeral{1})\,
-    \ChurchNumeral{0}\,\LambdaTermName{rowOne}(o,z)\bigr)}},\\
-    \LambdaTermName{readChoice}&:=\lambdaab{o}{\lambdaab{z}{
+    \ChurchNumeral{0}\,\\
+    &\quad \LambdaTermName{rowOne}(o,z)\bigr)
+    \end{aligned}}},\\
+    &\LambdaTermName{readChoice}:=\lambdaab{o}{\lambdaab{z}{
     \LambdaZeroTest\,(o\ChurchNumeral{0})\,\ChurchNumeral{0}\,\ChurchNumeral{1}}}.
     \end{aligned}$$
 -/
@@ -262,7 +266,7 @@ def preProgram : AlphaTerm := lam 1 (lam 2 (preBody (var 1) (var 2)))
   source: polish-space-book/weihrauch-reducibility.md
   target: prose
   excerpt: |
-    Expand $\LambdaTermName{tag}, \LambdaTermName{index}, \LambdaTermName{rowZero}, \LambdaTermName{rowOne}$ inside
+    Expand $\LambdaTermName{tag}$, $\LambdaTermName{index}$, $\LambdaTermName{rowZero}$, $\LambdaTermName{rowOne}$ inside
     these abstractions. The numerical routines are closed, and all remaining variables are
     bound, so $\LambdaTermName{prepareChoice}$ and $\LambdaTermName{readChoice}$ are closed lambda terms.
 -/

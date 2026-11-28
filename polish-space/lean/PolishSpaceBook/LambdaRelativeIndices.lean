@@ -195,7 +195,7 @@ theorem pairCodeProgram_computes (b : ℕ) : NumericalComputes (pairCodeProgram 
   target: prose
   excerpt: |
     The source program code may also be supplied as an input. Keep only the representative of numerical pairing
-    fixed. In the preceding code recipe, replace the constant source code by the first input projection and compute
+    fixed. In the preceding code construction, replace the constant source code by the first input projection and compute
     the inserted numeral code from the second projection. This gives a total numerical map $\Pair{u}{a}\mapsto \kappa(u,a)$.
     Whenever $u$ decodes to a closed term, its output is the syntax code of a closed term satisfying
     $$P_{\kappa(u,a)}=\lambdaab{o}{\lambdaab{z}{P_uo(\LambdaNumericPair\,\ChurchNumeral{a}\,z)}}.$$
@@ -225,9 +225,9 @@ theorem uniform_pair_specialization_indices :
   simpa only [Term.code_decode, hp] using
     Term.closedProgram_pairSpecializationCode (Term.decode u) B hu hb a
 
-theorem Decides.specializePair {α : Type u} [Encodable α] {ε : ℕ → ℕ} {P : AlphaTerm}
-    {R : ℕ → α → Prop} (hP : Decides ε P (fun z : ℕ × α => R z.1 z.2)) (i : ℕ) :
-    Decides ε (specializePairProgram P i) (R i) := by
+theorem ComputesDecisionBit.specializePair {α : Type u} [Encodable α] {ε : ℕ → ℕ} {P : AlphaTerm}
+    {R : ℕ → α → Prop} (hP : ComputesDecisionBit ε P (fun z : ℕ × α => R z.1 z.2)) (i : ℕ) :
+    ComputesDecisionBit ε (specializePairProgram P i) (R i) := by
   refine ⟨specializePairProgram_closed hP.1 i,fun a => ⟨?_,?_⟩⟩
   · intro h
     exact specializePairProgram_runs hP.1 ((hP.2 (i,a)).1 h)
@@ -239,12 +239,12 @@ theorem Decides.specializePair {α : Type u} [Encodable α] {ε : ℕ → ℕ} {
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    Fix a closed family decider $P$. Insert the numeral for $i$ into the template
+    Fix a closed program $P$ computing the joint characteristic function. Insert the numeral for $i$ into the template
     $$\lambdaab{o}{\lambdaab{z}{Po(\LambdaNumericPair\,\ChurchNumeral{i}\,z)}}.$$
     Two outer beta steps and numerical pairing reduce this program to the family decision on the pair of $i$ and
     the node code. The syntax-code constructors and numeral-code program compute the code of this template from
     $i$, without querying $\varepsilon$. This is the required function $f$. The preceding theorem gives the body
-    identity. The concrete code recipe and the finite-test program are detailed in §{sec:lambda-pair-tree-programs}.
+    identity. The concrete code construction and the finite-test program are detailed in §{sec:lambda-pair-tree-programs}.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -261,8 +261,8 @@ theorem DecidablePredicate.specialized_indices {α : Type u} [Encodable α]
     {ε : ℕ → ℕ} {R : ℕ → α → Prop}
     (hR : DecidablePredicate ε (fun z : ℕ × α => R z.1 z.2)) :
     ∃ f : ℕ → ℕ, (∃ F, NumericalComputes F f) ∧
-      ∀ i, Decides ε (Term.closedProgram (f i)) (R i) := by
-  obtain ⟨P,hP⟩ := hR
+      ∀ i, ComputesDecisionBit ε (Term.closedProgram (f i)) (R i) := by
+  obtain ⟨P,hP⟩ := decidablePredicate_iff_bits.mp hR
   obtain ⟨U,hU⟩ := Quotient.exists_rep P
   obtain ⟨B,hB⟩ := Quotient.exists_rep numericalPairTerm
   have hu : mk U = P := hU

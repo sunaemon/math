@@ -8,7 +8,7 @@ public import PolishSpaceBook.FirstOrderRelationDefinitions
 # Unique existence in named syntax
 
 The uniqueness clause uses a fresh comparison variable. Its interpretation is
-proved from capture-avoiding substitution and assignment locality.
+proved from capture-free substitution and assignment locality.
 -/
 
 namespace PolishSpaceBook.NamedFirstOrder
@@ -47,7 +47,7 @@ def uniqueAt (x z : ℕ) (φ : AlphaFormula L) : AlphaFormula L :=
     \quad:\equiv\quad
     \exists y\,\bigl(\theta(\vec{x},y)\land
     \forall z\,(\theta(\vec{x},z)\to z=y)\bigr),$$
-    where $z$ is fresh, and $\theta(\vec{x},z)$ is obtained by capture-avoiding substitution for $y$.
+    where $z$ is fresh, and $\theta(\vec{x},z)$ is obtained by capture-free substitution for $y$.
     The substitution lemma and assignment locality show that this formula says exactly that there is one and only one
     possible value of $y$. The comparison variable introduces no additional free parameter.
 -/
@@ -93,7 +93,7 @@ theorem realize_uniqueAt {M : Type w} [L.Structure M] (x z : ℕ) (φ : AlphaFor
     \quad:\equiv\quad
     \exists y\,\bigl(\theta(\vec{x},y)\land
     \forall z\,(\theta(\vec{x},z)\to z=y)\bigr),$$
-    where $z$ is fresh, and $\theta(\vec{x},z)$ is obtained by capture-avoiding substitution for $y$.
+    where $z$ is fresh, and $\theta(\vec{x},z)$ is obtained by capture-free substitution for $y$.
     The substitution lemma and assignment locality show that this formula says exactly that there is one and only one
     possible value of $y$. The comparison variable introduces no additional free parameter.
 -/

@@ -104,7 +104,7 @@ theorem before_of_strict_prefix {s t : List ℕ} (h : s.IsPrefix t) (hne : s ≠
   excerpt: |
     \begin{proof}[Proof]
     The comparison clauses give irreflexivity, transitivity, and trichotomy by induction on words. We prove
-    well-foundedness by induction on strict extension in $T$. At a node $s$, the induction assertion is that
+    well-foundedness by induction on proper extension in $T$. At a node $s$, the induction assertion is that
     every nonempty subset $A$ of its cone has a least element in the Kleene--Brouwer order. If $A$ contains
     no proper extension of $s$, its only element is $s$. Otherwise, choose the least $n$ such that the cone
     above $s\concat(n)$ meets $A$, where $s\concat(n)$ denotes appending $n$ to $s$. The child $s\concat(n)$ belongs to
@@ -115,14 +115,14 @@ theorem before_of_strict_prefix {s t : List ℕ} (h : s.IsPrefix t) (hne : s ≠
     the empty tree is immediate. The choices here prove well-foundedness and are not asserted to be
     computable from an arbitrary subset $A$.
 
-    List encoding is a bijection with $\NN$, so the original membership program decides the domain of
+    List coding is a bijection with $\NN$, so the original membership program decides the domain of
     codes without any extra validity test. The comparison clauses give a total lambda program by recursion
     on the first word, as constructed in §{sec:lambda-kleene-brouwer}. This comparison makes no parameter
     queries. Consequently the coded order is a presentation at the original $\varepsilon$, and its order
     type $\alpha$ is below $\relativeChurchKleeneOrd{\varepsilon}$.
 
-    Every strict extension precedes its prefix in this order. Induction on strict extension therefore
-    bounds the rank of each node by its position in the well order: the successor of each child rank is
+    Every proper extension precedes its prefix in this order. Induction on proper extension therefore
+    bounds the rank of each node by its position in the well-order: the successor of each child rank is
     at most the position of its parent, and taking their supremum preserves that inequality. Each such
     position is strictly below $\alpha$, proving the displayed bound. For a rooted tree apply it at the
     root. The constant-zero parameter gives the final assertion.

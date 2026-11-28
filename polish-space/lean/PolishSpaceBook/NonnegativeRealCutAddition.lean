@@ -19,7 +19,7 @@ universe u
   excerpt: |
     For $a,b\in\omega$, put
     $$\RealCutApprox{C}{a}{b}\longleftrightarrow
-    0<b\ \land\ (a=0\ \lor\ \langle a,b\rangle\in C).$$
+    0<b\ \land\ (a=0\ \lor\ \Pair{a}{b}\in C).$$
     If $C=\NonnegativeRealCut{r}$ with $r\ge0$, every such fraction satisfies $a/b\le r$.
     For every $\varepsilon>0$ one can choose such a fraction with $r-\varepsilon<a/b$:
     use $0/1$ when $r<\varepsilon$, and otherwise choose a rational strictly between $r-\varepsilon$ and $r$.
@@ -42,7 +42,7 @@ def cutLowerApproximation (C : ZFSet.{u}) (a b : ℕ) : Prop :=
   excerpt: |
     For $a,b\in\omega$, put
     $$\RealCutApprox{C}{a}{b}\longleftrightarrow
-    0<b\ \land\ (a=0\ \lor\ \langle a,b\rangle\in C).$$
+    0<b\ \land\ (a=0\ \lor\ \Pair{a}{b}\in C).$$
     If $C=\NonnegativeRealCut{r}$ with $r\ge0$, every such fraction satisfies $a/b\le r$.
     For every $\varepsilon>0$ one can choose such a fraction with $r-\varepsilon<a/b$:
     use $0/1$ when $r<\varepsilon$, and otherwise choose a rational strictly between $r-\varepsilon$ and $r$.
@@ -60,7 +60,7 @@ lemma cutLowerApproximation_le {r : ℝ} (hr : 0 ≤ r) {a b : ℕ}
   excerpt: |
     For $a,b\in\omega$, put
     $$\RealCutApprox{C}{a}{b}\longleftrightarrow
-    0<b\ \land\ (a=0\ \lor\ \langle a,b\rangle\in C).$$
+    0<b\ \land\ (a=0\ \lor\ \Pair{a}{b}\in C).$$
     If $C=\NonnegativeRealCut{r}$ with $r\ge0$, every such fraction satisfies $a/b\le r$.
     For every $\varepsilon>0$ one can choose such a fraction with $r-\varepsilon<a/b$:
     use $0/1$ when $r<\varepsilon$, and otherwise choose a rational strictly between $r-\varepsilon$ and $r$.
@@ -82,7 +82,7 @@ lemma exists_cutLowerApproximation (r : ℝ) {ε : ℝ} (hε : 0 < ε) :
   excerpt: |
     Define $\RealCutSum{C}{D}\IncludedIn\omega\times\omega$ by
     $$\begin{aligned}
-    \langle a,b\rangle\in\RealCutSum{C}{D}
+    \Pair{a}{b}\in\RealCutSum{C}{D}
     &\longleftrightarrow 0<b\ \land\ \exists c,d,e,f\in\omega\;[\\
     &\qquad\RealCutApprox{C}{c}{d}\ \land\ \RealCutApprox{D}{e}{f}\\
     &\qquad{}\land\ a(df)<(cf+ed)b].
@@ -106,7 +106,7 @@ lemma rationalSumLess_iff (a b c d e f : ℕ) (hb : 0 < b) (hd : 0 < d) (hf : 0 
   excerpt: |
     Define $\RealCutSum{C}{D}\IncludedIn\omega\times\omega$ by
     $$\begin{aligned}
-    \langle a,b\rangle\in\RealCutSum{C}{D}
+    \Pair{a}{b}\in\RealCutSum{C}{D}
     &\longleftrightarrow 0<b\ \land\ \exists c,d,e,f\in\omega\;[\\
     &\qquad\RealCutApprox{C}{c}{d}\ \land\ \RealCutApprox{D}{e}{f}\\
     &\qquad{}\land\ a(df)<(cf+ed)b].

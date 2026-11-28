@@ -43,11 +43,11 @@ lemma realize_predecessorFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: prose
   excerpt: |
     We now construct the representing ordinal and its graph inside the model.
-    For $W,R\in M$ and $a\in W$, retain $D_a=\{x\in W:\langle x,a\rangle\in R\}$ and define
+    For $W,R\in M$ and $a\in W$, retain $D_a=\{x\in W:\Pair{x}{a}\in R\}$ and define
     $$\begin{aligned}
     \psi(W,R,a,\beta)\;:\equiv\;&\exists D\,\exists g\,\bigl[
       \forall x\,(x\in D\leftrightarrow
-         (x\in W\land\langle x,a\rangle\in R))\\
+         (x\in W\land\Pair{x}{a}\in R))\\
      &\hspace{6em}{}\land\iota(D,R,\beta,g)\bigr].
     \end{aligned}$$
     This is a first-order formula whose set witnesses range over the model.

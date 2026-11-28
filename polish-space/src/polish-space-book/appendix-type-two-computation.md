@@ -1,4 +1,4 @@
-# Appendix: Input Names and Type-Two Computation {#sec:appendix-type-two-computation}
+# Appendix: Input Names and Type-2 Computation {#sec:appendix-type-two-computation}
 
 This appendix extends the numerical lambda calculus of §{sec:appendix-lambda-computability} to computation with
 an arbitrary input name. Baire space consists of the functions $\NN\to\NN$, with the product topology obtained
@@ -25,8 +25,7 @@ formalization: skip-end
 For a real parameter $a\in\BaireSpace$, identify $a$ with a function $\NN\to\NN$.
 \termdefineas{relativization}{Relativization} is the operation of allowing a fixed real parameter as background input. A
 \termdefine{program relative to a real} is a lambda program that may use $a$ as an input function and query values
-$a(n)$ during evaluation. This replaces the oracle-tape picture by the syntax that better matches later domain theory: a
-real parameter is an argument of function type, not a separate machine component.
+$a(n)$ during evaluation.
 
 A real $b\in\BaireSpace$ is \termdefineas{Turing reducibility}{Turing reducible} to $a$, written $b\leq_T a$, if some
 lambda program relative to $a$ computes the function $n\mapsto b(n)$. Two reals $a,b$ are
@@ -46,7 +45,7 @@ Lightface definitions use no real input parameter; boldface definitions allow an
 formalization: skip-end
 -->
 
-## Input names and Type-Two realizers {#sec:lambda-input-realizers}
+## Input names and Type-2 realizers {#sec:lambda-input-realizers}
 
 \begin{mathmeta}
   \vars{m,n}{Nat}
@@ -81,10 +80,11 @@ returns $m$ on this input when
 $$
 \LambdaInputSteps{p}{\Phi\,o\,\ChurchNumeral{n}}{\ChurchNumeral{m}}.
 $$
-The name $p$ supplies query answers; it is not required to have a finite lambda description. Church numerals admit no
+The name $p$ supplies query answers and need not be computable by a lambda term. Church numerals admit no
 further steps: they are closed beta-normal forms, and a query requires a free occurrence of the input parameter.
 
-A \termuse{Type-Two lambda realizer} for a partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is one closed
+A \termuseas{Type-Two lambda realizer}{Type-2 lambda realizer} for a partial map
+$\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is one closed
 term $\Phi$ such that, for every $p\in\DomainOf{F}$ and $n,m\in\NN$,
 $$
 \LambdaInputSteps{p}{\Phi\,o\,\ChurchNumeral{n}}{\ChurchNumeral{m}}
@@ -93,7 +93,8 @@ $$
 Thus each output coordinate is obtained, and every numeral output has the specified value. No condition is imposed
 outside the domain. In particular, the domain may be smaller than the set of names on which all coordinate computations
 terminate. The same closed term must work for every valid name and every coordinate; choosing a different term
-separately for each name does not suffice. A partial map on names is called computable when it has such a realizer.
+separately for each name does not suffice. A partial map on names admitting such a realizer is called a
+\termdefine{computable map on Baire space}.
 \end{definition*}
 
 ### Confluence with an input name {#sec:lambda-input-confluence}
@@ -169,12 +170,13 @@ $\LambdaInputHeadStep{p}{M}{P}$, then $N=P$.
 \begin{proof}[Proof]
 Expand a grouped query into its argument reduction followed by the query; lift through the operator context when
 necessary. For determinism, inspect the operator. An abstraction permits the root contraction and has no head step of
-its own. The input variable permits a grouped query and has no head step of its own. If the query argument reduces to
-two numerals, confluence makes their values equal, so both queries give the same answer. In every other case, any head
+its own. The input variable itself has no head step. In operator position it permits a grouped query only
+when the argument reduces to a Church numeral. If two numerals are reachable, confluence makes their values
+equal, so both queries give the same answer. In every other case, any head
 step comes from the operator, where induction gives uniqueness.
 \end{proof}
 
-Use the inductive standard-reduction rules of §{sec:lambda-head-exposure}, replacing their head prefixes by the present
+Use the standard-reduction rules of §{sec:lambda-head-exposure}, replacing their head prefixes by the present
 head prefixes. More explicitly, define $\LambdaInputStandardSteps{p}{L}{M}$ by
 $$\frac{\LambdaInputHeadSteps{p}{L}{x}}{\LambdaInputStandardSteps{p}{L}{x}},$$
 $$\frac{\LambdaInputHeadSteps{p}{L}{AB}\quad
@@ -186,7 +188,7 @@ $$\frac{\LambdaInputHeadSteps{p}{L}{\lambdaab{x}{A}}\quad
 The binder restriction keeps the input variable free during the body reduction; fresh alpha-renaming supplies such a
 binder for every abstraction.
 
-\begin{lemma*}[\termdefineas{inductive standard input reduction}{Inductive standard reduction with input queries}]
+\begin{lemma*}[\termdefineas{inductive standard input reduction}{Standard reduction with input queries}]
 For all terms $M,N$,
 $$\LambdaInputSteps{p}{M}{N}\quad\Longleftrightarrow\quad
 \LambdaInputStandardSteps{p}{M}{N}.$$
@@ -197,8 +199,8 @@ $\LambdaInputHeadSteps{p}{M}{\lambdaab{x}{A}}$. In particular, a numerical outpu
 \begin{proof}[Proof]
 Fresh-binder induction proves reflexivity, and expanding head steps shows that every standard derivation is a finite
 beta/query reduction. A head prefix may be prepended to any standard derivation. For the substitution property, use two
-finite substitution lists that leave $o$ fixed and relate their images of each variable by standard reduction. Head
-prefixes are preserved by either list: root contractions use capture-avoiding substitution, and a grouped query uses the
+substitution lists that leave $o$ fixed and relate their images of each variable by standard reduction. Head
+prefixes are preserved by either list: root contractions use capture-free substitution, and a grouped query uses the
 substitution property for its finite argument reduction, with $o$ and the closed numeral fixed. Induction on a standard
 derivation now proves compatibility with the two lists. At an abstraction, rename its binder outside both bodies, both
 lists' forbidden variables, and $\{o\}$; prepend this renaming to each list. The old binder differs from $o$, so both
@@ -268,7 +270,7 @@ and the new step. Every name agreeing on this prefix therefore admits the same r
 includes queries whose coordinates depend on earlier answers.
 \end{proof}
 
-### Finite certificates with input answers {#sec:lambda-input-certificates}
+### Input answer tables and reduction certificates {#sec:lambda-input-certificates}
 
 \begin{mathmeta}
   \define{LambdaQuerySuccessors,LambdaInputSuccessors,LambdaInputCertificate}
@@ -277,8 +279,8 @@ includes queries whose coordinates depend on earlier answers.
 \end{mathmeta}
 
 Finite-use statements describe how an existing computation depends on its input. To search for computations, we also
-need finite objects that certify them. An \termdefine{input answer table} is a finite list $t$ of pairs $\Pair{i}{v}$ of
-natural numbers. It agrees with a name $p$ if $p(i)=v$ for every pair in the list. Repeated pairs are allowed, and the
+need finite records. An \termdefine{input answer table} is a finite list $t$ of pairs $\Pair{i}{v}$ giving a
+query address and its answer. It agrees with a name $p$ if $p(i)=v$ for each listed pair. Pairs may repeat, and the
 table need not be minimal. Agreement rules out conflicting answers at the same address.
 
 Work first with named terms and the fixed named representatives of Church numerals from
@@ -287,17 +289,17 @@ $AB$, first scan $t$: a pair $\Pair{i}{v}$ contributes $\ChurchNumeral{v}$ exact
 literally the fixed representative of $\ChurchNumeral{i}$. Then append the lists obtained by taking a query step in the
 left and right subterms, restoring the other subterm in each case. At an abstraction with binder different from $o$,
 restore that binder around each query reduct of the body. At an abstraction binding $o$, and at a variable, the list is
-empty. Equality in the root test is syntactic equality of finite named terms.
+empty. Equality in the root test is syntactic equality of named terms.
 
-Combine this list with the ordinary beta reducts:
+Combine this list with the ordinary beta reducts using list concatenation from §{sec:lambda-finite-lists}:
 $$\LambdaInputSuccessors{t}{M}:=
-\LambdaBetaSuccessors{M}\mathbin{+\!+}\LambdaQuerySuccessors{t}{M}.$$
-Here $+\!+$ denotes list concatenation. Beta steps are still allowed under every binder; only queries are blocked by a
+\ListConcat{\LambdaBetaSuccessors{M}}{\LambdaQuerySuccessors{t}{M}}.$$
+Beta steps are still allowed under every binder; only queries are blocked by a
 binder equal to $o$. Every list is finite. The chosen traversal order and repeated entries do not affect membership.
 
-\begin{lemma*}[\termdefineas{finite-table input steps}{One-step reductions with finite answer tables}]
+\begin{lemma*}[\termdefineas{finite-table input steps}{One-step reductions with answer tables}]
 If $t$ agrees with $p$ and $N\in\LambdaInputSuccessors{t}{M}$, then $\LambdaInputStep{p}{[M]}{[N]}$. Conversely, every
-input-query step between alpha-classes has named representatives $M,N$ and a finite table $t$ agreeing with $p$ such
+input-query step between alpha-classes has named representatives $M,N$ and an answer table $t$ agreeing with $p$ such
 that $N\in\LambdaInputSuccessors{t}{M}$. Enlarging the table retains all previously listed one-step possibilities.
 \end{lemma*}
 
@@ -311,6 +313,7 @@ application contexts or an allowed abstraction. Finally, adding table entries pr
 query contexts by induction, while the beta list is unchanged.
 \end{proof}
 
+A separate list $c$ records the source and target terms of each reduction step as a pair.
 For a table $t$, define the Boolean certificate check $\LambdaInputCertificate{t}{M}{N}{c}$ just as in
 §{sec:lambda-reduction-certificates}, using $\LambdaInputSuccessors{t}{A}$ for each listed step. The empty certificate
 is accepted exactly when $M$ and $N$ are alpha-equivalent. A certificate beginning with $\Pair{A}{B}$ is accepted
@@ -319,9 +322,9 @@ $M$ is alpha-equivalent to $A$, the term $B$ belongs to $\LambdaInputSuccessors{
 accepted from $B$ to $N$. All checks on terms and lists are finite. Changes of representative are checked at the joins,
 so the use of fixed numeral representatives in root queries loses no reductions.
 
-\begin{proposition*}[\termdefineas{input-query reduction certificates}{Finite certificates for input-query reduction}]
-For every name $p$ and named terms $M,N$, the relation $\LambdaInputSteps{p}{[M]}{[N]}$ holds if and only if there are a
-finite table $t$ agreeing with $p$ and a finite certificate $c$ such that
+\begin{proposition*}[\termdefineas{input-query reduction certificates}{Certificates for input-query reduction}]
+For every name $p$ and named terms $M,N$, the relation $\LambdaInputSteps{p}{[M]}{[N]}$ holds if and only if there are
+an answer table $t$ agreeing with $p$ and a certificate $c$ such that
 $\LambdaInputCertificate{t}{M}{N}{c}=\mathrm{true}$.
 \end{proposition*}
 
@@ -404,14 +407,14 @@ $H(s+1)=\max(H(s),K(t_s))$ therefore gives $H(s+1)\le s+1$.
 Apply the preceding input-agreement lemma with this bound.
 \end{proof}
 
-### Programs for finite-table certificates {#sec:lambda-input-certificate-programs}
+### Programs for checking certificates with answer tables {#sec:lambda-input-certificate-programs}
 
 \begin{mathmeta}
   \define{LambdaSyntaxRecursor,LambdaRootQueryProgram,LambdaQueryReductListCode}
   \define{LambdaQueryReductProgram,LambdaInputReductProgram,LambdaInputStepTest,LambdaInputCertificateCheck}
 \end{mathmeta}
 
-We implement the finite-table reduction tests by closed lambda terms. At this stage the answer table is numerical data:
+We implement answer-table tests by closed lambda terms. At this stage the answer table is numerical data:
 the programs inspect the stored pairs without querying any input name. Agreement of these stored answers with the actual
 name is the separate finite check in §{sec:lambda-input-certificates}. Choose the distinguished input variable to be
 $o=x_0$, whose syntax code is zero. All other syntax codes are positive.
@@ -475,8 +478,8 @@ L&:=\lambdaab{i}{\lambdaab{s}{
 All abbreviations are expanded within the indicated abstractions. Every displayed program is closed. The full reduct
 list concatenates the beta list with the query list, and the last program tests membership of the target code.
 
-\begin{theorem*}[\termdefineas{lambda finite-table step programs}{Finite-table step programs}]
-For every finite answer table $t$ and named terms $M,N$,
+\begin{theorem*}[\termdefineas{lambda finite-table step programs}{Step programs with answer tables}]
+For every answer table $t$ and named terms $M,N$,
 $$\begin{aligned}
 \LambdaQueryReductProgram\,\ChurchNumeral{\LambdaAnswerTableCode{t}}\,
  \ChurchNumeral{\LambdaSyntaxCode{M}}
@@ -487,7 +490,7 @@ $$\begin{aligned}
 \end{aligned}$$
 The term $\LambdaInputStepTest$ on the table, source and target codes reduces to $\ChurchNumeral{1}$ exactly when
 $N\in\LambdaInputSuccessors{t}{M}$, and reduces to $\ChurchNumeral{0}$ otherwise. These computations extend to arbitrary
-numerical codes by decoding. No consistency assumption on the finite table is required.
+natural-number codes by decoding. No consistency assumption on the answer table is required.
 \end{theorem*}
 
 \begin{proof}[Proof]
@@ -522,7 +525,7 @@ endpoints are supplied after the table and certificate. The empty certificate co
 alpha-equivalence. At a nonempty certificate, a failed join or failed one-step check returns zero; otherwise the tail
 function receives the new source. All these terms are closed.
 
-\begin{theorem*}[\termdefineas{lambda finite-table certificate checker}{Finite-table certificate checking by a
+\begin{theorem*}[\termdefineas{lambda finite-table certificate checker}{Checking certificates with an answer table by a
 lambda term}]
 For every table $t$, certificate $c$ and named endpoints $M,N$,
 $$\begin{aligned}
@@ -531,12 +534,12 @@ $$\begin{aligned}
  \ChurchNumeral{\LambdaSyntaxCode{M}}\,\ChurchNumeral{\LambdaSyntaxCode{N}}\\
 &\qquad\to_\beta^*
 \begin{cases}
-\ChurchNumeral{1},&\LambdaInputCertificate{t}{M}{N}{c}=\mathrm{true},\\
-\ChurchNumeral{0},&\LambdaInputCertificate{t}{M}{N}{c}=\mathrm{false}.
+\ChurchNumeral{1},&\CaseIf{\LambdaInputCertificate{t}{M}{N}{c}=\mathrm{true}},\\
+\ChurchNumeral{0},&\CaseIf{\LambdaInputCertificate{t}{M}{N}{c}=\mathrm{false}}.
 \end{cases}
 \end{aligned}$$
 The same holds for arbitrary numerical inputs after decoding. In particular, reduction to one is equivalent to
-acceptance by the finite certificate check.
+acceptance by the certificate check.
 \end{theorem*}
 
 \begin{proof}[Proof]
@@ -548,7 +551,7 @@ W_{t,\Pair{A}{B}::c}&:=H_c\ChurchNumeral{\LambdaAnswerTableCode{t}}\,
 \end{aligned}$$
 List recursion reduces the checker on the table and certificate codes to this value. Induct on the certificate, keeping
 both endpoints arbitrary. For the empty certificate, alpha-equivalence decision is precisely the required check. In the
-nonempty case, projections extract the listed source and target. The alpha test checks the source join, the finite-table
+nonempty case, projections extract the listed source and target. The alpha test checks the source join, the answer-table
 step program checks the listed step, and the induction hypothesis checks the tail at the new source. These are exactly
 the three conditions defining the certificate check. Coding and decoding extend the conclusion to arbitrary inputs. If a
 rejected certificate also reduced to one, it would have the two distinct numeral outputs zero and one, contradicting
@@ -557,13 +560,13 @@ confluence and numeral injectivity.
 
 \begin{corollary*}[\termdefineas{lambda checked input-query certificates}{Input-query reductions certified by a
 closed checker}]
-For any name $p$ and named terms $M,N$, the relation $\LambdaInputSteps{p}{[M]}{[N]}$ holds if and only if there are a
-finite table agreeing with $p$ and a finite certificate for which the closed checker, supplied with their codes and the
+For any name $p$ and named terms $M,N$, the relation $\LambdaInputSteps{p}{[M]}{[N]}$ holds if and only if there are
+an answer table agreeing with $p$ and a certificate for which the closed checker, supplied with their codes and the
 codes of $M,N$, reduces to $\ChurchNumeral{1}$.
 \end{corollary*}
 
 \begin{proof}[Proof]
-Apply the finite-certificate equivalence of §{sec:lambda-input-certificates} and the exact acceptance assertion just
+Apply the certificate equivalence of §{sec:lambda-input-certificates} and the exact acceptance assertion just
 proved. The coding inverses turn the finite witnesses into numerical inputs and recover them in the reverse direction.
 \end{proof}
 
@@ -584,12 +587,12 @@ Here $a,b$ are distinct variables different from $o$. The identity is computed b
 \begin{proof}[Proof]
 Fix a valid input name $p$ and let $q$ be its image under the inner map. Put $R=Q\,o$. For every $i$, the term
 $R\ChurchNumeral{i}$ reduces with input $p$ to $\ChurchNumeral{q(i)}$. In a finite reduction of the outer program with
-input $q$, replace the free variable $o$ by $R$. A beta step remains a beta step by capture-avoiding substitution. A
+input $q$, replace the free variable $o$ by $R$. A beta step remains a beta step by capture-free substitution. A
 query at $i$ is replaced by the finite reduction just described; closed numerals are unaffected by substitution.
 Application contexts lift these finite reductions. Under an abstraction, choose a binder fresh for both bodies, the
 replacement, and $o$, then lift the reduction through that binder.
 
-To justify fresh renaming within this induction, strengthen the claim to finite substitution lists: require that the
+To justify fresh renaming within this induction, strengthen the claim to substitution lists: require that the
 substituted image of $o$, applied to each numeral, produces the corresponding digit of $q$. Prepending a renaming of a
 binder different from $o$ preserves that image. The induction therefore applies to the renamed bodies. Concatenating the
 resulting finite reductions proves the substitution assertion for the whole computation.
@@ -601,7 +604,7 @@ The identity computation was verified above.
 \end{proof}
 
 \begin{proposition*}[\termdefineas{Substitution of a computable input name}{Substitution of a computable input name}]
-Let $A,P$ be closed terms, and suppose $A$ computes every digit of a name $p$ by ordinary beta reduction.
+Let $A,P$ be closed terms, and suppose $A$ computes every digit of a name $p$ by ordinary beta-reduction.
 If $P$ returns $m$ with input name $p$ and numerical input $n$, then
 $$PA\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{m}.$$
 In particular, if $P$ computes a map $F$ on a domain containing $p$, the closed term $PA$ computes the
@@ -610,17 +613,17 @@ ordinary numerical function $n\mapsto F(p)(n)$.
 
 \begin{proof}[Proof]
 Use the preceding substitution argument with replacement $A$. Every input query is replaced by the given finite
-beta reduction computing that digit. Beta steps remain beta steps under substitution, and the same fresh-binder
+beta-reduction computing that digit. Beta steps remain beta steps under substitution, and the same fresh-binder
 argument handles abstractions. Equivalently, apply the beta/query substitution result with any auxiliary input
 name: after substitution the initial term is closed, so no query step is possible. A query requires a free
-occurrence of $o$, whereas beta reduction preserves closedness. Induction through the finite reduction therefore
+occurrence of $o$, whereas beta-reduction preserves closedness. Induction through the finite reduction therefore
 leaves only ordinary beta steps. Closedness of $PA$ and uniqueness of numerical outputs give the last assertion.
 \end{proof}
 
 For a uniform family of constant input names $p_i(n)=i$, put
 $$K_i:=\lambdaab{u}{\ChurchNumeral{i}},\qquad H:=\lambdaab{a}{P\,(\lambdaab{u}{a})}.$$
 One beta step gives $\BetaConvertible{H\ChurchNumeral{i}}{PK_i}$. Thus whenever $P$ terminates on every constant name,
-$H\ChurchNumeral{i}\ChurchNumeral{k}$ returns the program's $k$th output on $p_i$ by ordinary beta reduction.
+$H\ChurchNumeral{i}\ChurchNumeral{k}$ returns the program's $k$th output on $p_i$ by ordinary beta-reduction.
 The single closed term
 $$\lambdaab{z}{H\,(\LambdaNumericProjection{1}z)\,(\LambdaNumericProjection{2}z)}$$
 computes these outputs jointly from $\NatPair{i}{k}$. No decision procedure for the program's domain of names is
@@ -633,10 +636,9 @@ needed: validity of the constant names alone supplies termination.
 \end{mathmeta}
 
 A point $p\in\BaireSpace$ is \termdefineas{computable point}{computable} if some index $e$ computes its digits, so
-$\varphi_e(n)=p(n)$ for every $n$. A partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is a
-\termdefine{computable map on Baire space} if it has a Type-Two lambda realizer in the preceding definition. Thus the
-same closed term computes every output coordinate at every point of the specified domain. It may also produce outputs
-outside that domain.
+$\varphi_e(n)=p(n)$ for every $n$. For a partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ we use
+the definition of a \termuse{computable map on Baire space} in §{sec:lambda-input-realizers}. One closed term
+computes all output coordinates throughout the specified domain. Outputs elsewhere are allowed.
 
 Every such map is continuous on its domain with the subspace topology. Indeed, fix a valid name and one coordinate.
 Finite use gives a cylinder on which the required numeral is still returned; intersect this cylinder with the domain.
@@ -644,8 +646,8 @@ Output uniqueness makes the coordinate function constant there. All coordinates 
 $\NN$, which is equivalent to continuity into Baire space. Neither openness nor decidability of the domain is required.
 
 The converse is false as stated: not every continuous map is computable. Even when finite-prefix bounds are effectively
-available, the output values themselves may contain non-computable information; for example, the constant map with value
-a non-computable point of Baire space is continuous with trivial modulus but is not computable. Computability is
+available, the output values themselves may contain noncomputable information; for example, the constant map with value
+a noncomputable point of Baire space is continuous with trivial modulus but is not computable. Computability is
 continuity together with an effective procedure which, from the requested coordinate and the finite input information
 used, produces the corresponding output value.
 
@@ -656,45 +658,42 @@ used, produces the corresponding output value.
   \vars{\varepsilon}{Name}
 \end{mathmeta}
 
-Fix $\varepsilon:\NN\to\NN$ and an injective numerical coding $c:S\to\NN$. A closed term $P$ decides a predicate
-$R$ on $S$ relative to $\varepsilon$ when, for every $s\in S$, it returns one on code $c(s)$ if $R(s)$ holds and
-zero otherwise, using the beta/query rule with input $\varepsilon$. Both alternatives must terminate. This definition
-requires no decision procedure for the range of $c$ and says nothing about other numerical inputs.
+Fix $\varepsilon:\NN\to\NN$ and an injective natural-number coding $c:S\to\NN$. A closed term $P$ decides a predicate
+$R$ on $S$ relative to $\varepsilon$ when, for every $s\in S$, it returns $\LambdaTrue$ on code $c(s)$ if $R(s)$ holds
+and $\LambdaFalse$ otherwise, using the beta/query rule with input $\varepsilon$. Both alternatives must terminate.
+This definition requires no decision procedure for the range of $c$ and says nothing about other numerical inputs.
 
 \begin{lemma*}[\termdefineas{Relative Boolean decision programs}{Relative Boolean decision programs}]
 Predicates decidable relative to one fixed parameter are closed under complement and finite intersection.
 \end{lemma*}
 
 \begin{proof}[Proof]
-Let $P,Q$ decide the two predicates. For complement, compute the output of $P$ and apply the closed numerical term
-that returns one on zero and zero on a positive input. For intersection, compute both outputs and multiply them.
-The multiplication term returns one exactly when both answers are one. Beta/query reductions lift through the
-application contexts, and both component computations terminate on every valid input code. These
-compositions are closed because their component terms are closed and their input variables are bound.
-Iterating intersection handles any nonempty finite family; the constant-one program handles the empty family.
+For a Church boolean $b$, the term $b\,\ChurchNumeral{1}\,\ChurchNumeral{0}$ gives its numerical bit.
+For a bit $v$, the term $\LambdaZeroTest\,v\,\LambdaFalse\,\LambdaTrue$ recovers its truth value.
+Encode the outputs of the two deciders this way. Complement reverses the bit and intersection multiplies the bits.
+Decode the resulting bit to obtain the decision. These closed operations preserve termination on every valid input.
+Iterate intersection for a finite family and return $\LambdaTrue$ for the empty family.
 \end{proof}
 
 For a sequence of predicates $R_i$ on $S$, define a parameter $\varepsilon$ by
 $$
 \varepsilon(\NatPair{i}{n})=
 \begin{cases}
-1,&\exists s\in S\ (c(s)=n\ \land\ R_i(s)),\\
-0,&\text{otherwise}.
+1,&\CaseIf{\exists s\in S\ (c(s)=n\ \land\ R_i(s))},\\
+0,&\CaseOtherwise.
 \end{cases}
 $$
-The fixed row $i$ is read by the closed term
-$$P_i:=\lambdaab{o}{\lambdaab{z}{o\bigl(\LambdaNumericPair\,\ChurchNumeral{i}\,z\bigr)}}.$$
-Two beta steps, the numerical pairing reduction, and one input query return
-$\ChurchNumeral{\varepsilon(\NatPair{i}{c(s)})}$ on input code $c(s)$. Injectivity of $c$ makes this numeral one
-exactly when $R_i(s)$ holds, and zero otherwise. This proves the common-parameter proposition of
-§{sec:edst-relative-programs} with an explicit program for each row. The parameter may be noncomputable.
+To decide the fixed row $i$, let $v:=o(\LambdaNumericPair\,\ChurchNumeral{i}\,z)$ in the closed term
+$$P_i:=\lambdaab{o}{\lambdaab{z}{\LambdaZeroTest\,v\,\LambdaFalse\,\LambdaTrue}}.$$
+Expand $v$ inside the abstraction. On input $c(s)$ the query yields $\ChurchNumeral{\varepsilon(\NatPair{i}{c(s)})}$.
+Injectivity of $c$ makes this bit one exactly when $R_i(s)$ holds, so the zero test gives the required truth value.
+This proves the common-parameter proposition of §{sec:edst-relative-programs}. The parameter may be noncomputable.
 
 For completeness, the countability assertion in §{sec:edst-relative-programs} uses the syntax coding already
 constructed here. Every closed alpha-class has a named representative and hence a natural-number program index.
 Choose such an index for each relatively computable function or predicate. If two chosen indices coincide,
-output uniqueness applied with the same parameter and input code equates their numerical outputs. Injectivity
-of the output coding equates function values; for predicates, opposite truth values would give the distinct
-outputs zero and one. Thus each assignment of indices is injective.
+confluence equates their normal forms on every valid input. The numerical output coding is injective, and
+$\LambdaTrue$ and $\LambdaFalse$ are distinct normal forms. Thus each assignment of indices is injective.
 
 ## Basic operations on names {#sec:tte-name-operations}
 
@@ -735,11 +734,11 @@ $$\begin{aligned}
 \LambdaPairOutputs{P}{Q}&:=\lambdaab{a}{\lambdaab{b}{\LambdaNumericPair\,(Pab)\,(Qab)}},\\
 \LambdaProjectOutput{i}{P}&:=\lambdaab{a}{\lambdaab{b}{\LambdaNumericProjection{i}\,(Pab)}}\qquad(i=1,2).
 \end{aligned}$$
-Both constructions yield closed finite lambda terms. The arguments $a,b$ pass the same input name and output coordinate
+Both constructions yield closed lambda terms. The arguments $a,b$ pass the same input name and output coordinate
 to the component programs.
 
 \begin{lemma*}[\termdefineas{lambda pairing and projection of names}{Pairing and projection of names}]
-Let $P,Q$ be Type-Two lambda realizers of $F,G:D\to\BaireSpace$. Then $\LambdaPairOutputs{P}{Q}$ realizes
+Let $P,Q$ be Type-2 lambda realizers of $F,G:D\to\BaireSpace$. Then $\LambdaPairOutputs{P}{Q}$ realizes
 $p\mapsto\NamePair{F(p)}{G(p)}$, and $\LambdaProjectOutput{i}{P}$ realizes $p\mapsto\NameProjection{i}{F(p)}$ for
 $i=1,2$, all on the same domain $D$.
 \end{lemma*}
@@ -801,7 +800,7 @@ $$\LambdaTagBranch{P}{Q}:=\lambdaab{a}{\lambdaab{b}{
 Use the composition term $C_{P,Q}$ from §{sec:lambda-input-composition} to form
 $$\LambdaCoproductCase{P}{Q}:=
 \LambdaTagBranch{C_{P,\LambdaNameTail}}{C_{Q,\LambdaNameTail}}.$$
-All component programs are inserted as closed lambda terms. Both constructions are therefore closed and finite.
+All component programs are inserted as closed lambda terms. Both constructions therefore yield closed terms.
 
 \begin{lemma*}[\termdefineas{tag-directed computation lemma}{Tag-directed computation}]
 Let $P,Q$ be closed programs and let $p$ be a name. If $p(0)=0$ and $P$ returns $m$ on name $\NameTail{p}$ at coordinate
@@ -834,7 +833,7 @@ unique.
 The recursor from §{sec:lambda-primitive-recursion} also permits queries to an input name during the update. Use the
 input variable $o$ and finite reductions $\LambdaInputSteps{p}{M}{N}$ just defined. Besides beta steps, these reductions
 allow $o\ChurchNumeral{i}$ to return $\ChurchNumeral{p(i)}$. Choose the recursor's internal binders distinct from $o$,
-so that they do not capture the input variable. The program is still an ordinary finite lambda term; only the behavior
+so that they do not capture the input variable. The program is still an ordinary lambda term; only the behavior
 of the supplied argument is specified by the query rule.
 
 \begin{theorem*}[\termdefineas{lambda recursion with an input name}{Primitive recursion with an input name}]
@@ -848,7 +847,7 @@ Define
 $$r_p(0):=a(p),\qquad r_p(k+1):=g(p,k,r_p(k)).$$
 Then the single closed term $\LambdaParamRec{B}{H}$ satisfies
 $$\LambdaInputSteps{p}{\LambdaParamRec{B}{H}\,o\,\ChurchNumeral{n}}{\ChurchNumeral{r_p(n)}}$$
-for every $p\in D$ and $n\in\NN$. It is a \termuse{Type-Two lambda realizer} of the name map
+for every $p\in D$ and $n\in\NN$. It is a \termuseas{Type-Two lambda realizer}{Type-2 lambda realizer} of the name map
 $p\mapsto\Sequence{r_p(n)}{n\in\NN}$ on $D$.
 \end{theorem*}
 
@@ -917,7 +916,7 @@ terms are closed. Apply the theorem with $a(p)=0$ and $g(p,k,r)=p(r)$.
   \vars{s_*}{Seq(Nat)}
 \end{mathmeta}
 
-To read the first $n$ values of an input name, store the values already read as a numerical list code and append one new
+To read the first $n$ values of an input name, store the values already read as a list code and append one new
 value at each stage. For a term $A$, put
 $$\begin{aligned}
 \LambdaPrefixStep{A}&:=\lambdaab{k}{\lambdaab{u}{
@@ -953,7 +952,7 @@ the code of $s_n$. For $n=0$ there is no update and no input query is needed.
 For $A=o$ and $q=p$, each required computation is one input-query step. This proves existence of the stated output;
 confluence and normality of numerals exclude every different numerical output. More generally, agreement of two names
 below $n$ gives the same prefix code, with no condition on their later values. Conversely, equal output codes imply
-equal prefixes because list encoding is injective.
+equal prefixes because list coding is injective.
 \end{proof}
 
 ### Checking input answers and bounded certificates {#sec:lambda-input-check-programs}
@@ -1000,13 +999,13 @@ proposed one, returning zero on a mismatch and otherwise retaining the tail resu
 Repeated addresses require no special treatment: every listed answer must agree with the same input name.
 
 \begin{proposition*}[\termdefineas{lambda answer table agreement program}{Comparing a table with the input}]
-For every name $p$ and finite answer table $t$,
+For every name $p$ and answer table $t$,
 $$\begin{aligned}
 &\LambdaAnswerAgreementCheck\,o\,\ChurchNumeral{\LambdaAnswerTableCode{t}}
 \\
 &\qquad\LambdaInputSteps{p}{}{\begin{cases}
-\ChurchNumeral{1},&\forall\Pair{i}{v}\in t\;p(i)=v,\\
-\ChurchNumeral{0},&\exists\Pair{i}{v}\in t\;p(i)\ne v.
+\ChurchNumeral{1},&\CaseIf{\forall\Pair{i}{v}\in t\;p(i)=v},\\
+\ChurchNumeral{0},&\CaseIf{\exists\Pair{i}{v}\in t\;p(i)\ne v}.
 \end{cases}}
 \end{aligned}$$
 This holds for every numerical table code after decoding. Reduction to one is equivalent to agreement of the decoded
@@ -1017,11 +1016,11 @@ table with $p$.
 At a nonempty entry, the projections return its address and proposed answer. One input-query step returns the actual
 answer, and equality testing decides whether the two numbers coincide. Apply the list-recursion lemma with $V_l$ equal
 to one or zero according as every decoded pair in $l$ agrees with $p$ or not. The empty case is one, and the handler has
-exactly the required conjunction behavior. The numerical coding inverses give the arbitrary-code assertion. Confluence
+exactly the required conjunction behavior. The inverse laws extend the result to arbitrary codes. Confluence
 with input queries excludes reduction to one when the computed answer is zero.
 \end{proof}
 
-Combine this comparison with the closed certificate checker. Using numerical codes throughout, put
+Combine this comparison with the closed certificate checker. Using natural-number codes throughout, put
 $$\begin{aligned}
 D(o,e,d,t,c)&:=\LambdaZeroTest\,(\LambdaAnswerAgreementCheck\,o\,t)
  \,\ChurchNumeral{0}\\
@@ -1030,7 +1029,7 @@ D(o,e,d,t,c)&:=\LambdaZeroTest\,(\LambdaAnswerAgreementCheck\,o\,t)
  D(o,e,d,\LambdaNumericProjection{1}\,b,\LambdaNumericProjection{2}\,b)}}}}.
 \end{aligned}$$
 Expand $D$ in the last line. For a candidate code $b$, this program returns one exactly when its decoded table agrees
-with $p$ and its decoded certificate passes the finite-table check for the decoded endpoints $e,d$; otherwise it returns
+with $p$ and its decoded certificate passes the answer-table check for the decoded endpoints $e,d$; otherwise it returns
 zero. Indeed, the projections extract the two codes, the preceding proposition checks agreement, and
 §{sec:lambda-input-certificate-programs} supplies the certificate result. Zero testing forms their conjunction.
 
@@ -1053,8 +1052,8 @@ $$\begin{aligned}
  \,\ChurchNumeral{\LambdaSyntaxCode{N}}\,\ChurchNumeral{s}
  \\
 &\qquad\LambdaInputSteps{p}{}{\begin{cases}
-\ChurchNumeral{1},&\LambdaInputTest{p}{s}{M}{N}=\mathrm{true},\\
-\ChurchNumeral{0},&\LambdaInputTest{p}{s}{M}{N}=\mathrm{false}.
+\ChurchNumeral{1},&\CaseIf{\LambdaInputTest{p}{s}{M}{N}=\mathrm{true}},\\
+\ChurchNumeral{0},&\CaseIf{\LambdaInputTest{p}{s}{M}{N}=\mathrm{false}}.
 \end{cases}}
 \end{aligned}$$
 The assertion also holds for arbitrary numerical endpoint codes after decoding. Reduction to one is equivalent to a
@@ -1083,7 +1082,7 @@ $$\begin{aligned}
 
 \begin{proof}[Proof]
 The finite-stage detection theorem in §{sec:lambda-input-certificates} characterizes the left side by success of some
-bounded test. Apply the exact acceptance statement just proved. The existential bound concerns finite certificate codes;
+bounded test. Apply the exact acceptance statement just proved. The existential bound concerns certificate codes;
 it imposes no predetermined bound on the length of a reduction.
 \end{proof}
 
@@ -1108,7 +1107,7 @@ and that for every $k<j(p,n)$ there is $r\in\NN$ such that
 $$\LambdaInputSteps{p}{H\,o\,\ChurchNumeral{n}\,\ChurchNumeral{k}}{\ChurchNumeral{r+1}}.$$
 Then
 $$\LambdaInputSteps{p}{\LambdaSearchProgram{H}\,o\,\ChurchNumeral{n}}{\ChurchNumeral{j(p,n)}}.$$
-Consequently, $\LambdaSearchProgram{H}$ is a Type-Two lambda realizer of $p\mapsto\Sequence{j(p,n)}{n\in\NN}$ on $D$.
+Consequently, $\LambdaSearchProgram{H}$ is a Type-2 lambda realizer of $p\mapsto\Sequence{j(p,n)}{n\in\NN}$ on $D$.
 Tests
 after the successful candidate need not terminate.
 \end{theorem*}
@@ -1172,14 +1171,14 @@ $$H:=\lambdaab{a}{\lambdaab{b}{\lambdaab{k}{
 The coordinate argument $b$ is unused. Three beta steps, one query, and zero testing give
 $$\LambdaInputSteps{p}{H\,o\,\ChurchNumeral{n}\,\ChurchNumeral{k}}{
 \begin{cases}
-\ChurchNumeral{1},&p(k)=0,\\
-\ChurchNumeral{0},&p(k)\ne0.
+\ChurchNumeral{1},&\CaseIf{p(k)=0},\\
+\ChurchNumeral{0},&\CaseIf{p(k)\ne0}.
 \end{cases}}$$
 
 \begin{proposition*}[\termdefineas{lambda nonzero search}{Exact domain of nonzero search}]
 The term $\LambdaNonzeroSearch$ is closed. For every $p\in\BaireSpace$ and $n,m\in\NN$,
 $$\bigl(\LambdaInputSteps{p}{\LambdaNonzeroSearch\,o\,\ChurchNumeral{n}}{\ChurchNumeral{m}}\bigr)
-\iff p(m)\ne0\ \land\ (\forall k<m)\;p(k)=0.$$
+\iff p(m)\ne0\ \land\ \forall k<m\;p(k)=0.$$
 Consequently, it produces a numeral exactly when $p$ has a nonzero digit, and that numeral gives the least such
 coordinate.
 \end{proposition*}
@@ -1191,7 +1190,7 @@ sequential-search theorem therefore gives output $\ChurchNumeral{j}$. Closedness
 Suppose now that $p(k)=0$ for every $k$, but the program produces $\ChurchNumeral{m}$. By the finite-use argument in
 §{sec:lambda-input-finite-use}, some $N$ bounds every queried coordinate in this finite reduction. Set
 $j:=\max\{N,m+1\}$ and define
-$$q(k):=\begin{cases}1,&k=j,\\p(k),&k\ne j.\end{cases}$$
+$$q(k):=\begin{cases}1,&\CaseIf{k=j},\\p(k),&\CaseIf{k\ne j}.\end{cases}$$
 Since $q$ agrees with $p$ below $N$, the same reduction with input $q$ produces $\ChurchNumeral{m}$. However, the first
 nonzero coordinate of $q$ is $j$, so the preceding calculation also gives $\ChurchNumeral{j}$. Uniqueness of numeral
 outputs forces $m=j$, contradicting $j>m$. Thus the all-zero name admits no numeral output.
@@ -1208,40 +1207,14 @@ when the first nonzero coordinate is zero.
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
-成功時の値と失敗時の0を返す直前の有限trialを、既出のresult searchに渡す旨の参照案内。
+成功時の値と失敗時の0を返す有限trialを、入力名を保ったresult searchに渡す旨の案内。
 実際の値探索と無成功時の未定義性はresultSearchTerm_oracle_hit/no_output、
-入力名を保った全体の正確なdomainは後続の探索定理で扱っており、この案内を新たなrealizerの存在証明とは数えない。)
---> A successful finite trial records a value; a failed trial returns zero. The result-search theorem in
-§{sec:lambda-input-search} compiles these total trials into one partial computation, retaining the input name and
-numerical parameter.<!--
+入力名を保った全体の正確なdomainは直後の2補題で扱っており、この案内を新たなrealizerの存在証明とは数えない。)
+--> A successful finite trial records a value; a failed trial returns zero. Extending the result-search construction of
+§{sec:lambda-output-search} to terms with an input variable compiles these total trials into one partial computation,
+retaining the input name and numerical parameter.<!--
 formalization: skip-end
 -->
-
-\begin{lemma*}[\termdefineas{Uniform search through finite trials}{Uniform search through finite trials}]
-Suppose a finite oracle program, with oracle $p$, numerical parameter $a$, and stage $m$, always terminates and returns
-either failure or a natural-number value. There is a primitive-recursive transformation of its code into a program which
-returns the value at the first successful stage, and is undefined if no stage succeeds. The same transformed program
-works for every $p$ and $a$.
-\end{lemma*}
-
-\begin{proof}[Proof]
-Write $A$ for the given closed trial term, with failure encoded by zero and success with value $v$ encoded by $v+1$. For
-fixed input variable $o$ and numerical parameter $a$, put
-$$G:=\lambdaab{k}{\LambdaZeroTest\,(Aoak)\,\ChurchNumeral{1}\,\ChurchNumeral{0}},
-\qquad F:=\lambdaab{k}{\LambdaPred(Aoak)}.$$
-Use $\LambdaResultSearch\,G\,F$, abstracting $o,a$ to obtain one closed program. At the first successful stage, the test
-is zero and the result function returns the predecessor of a positive numeral, hence the recorded value. Before that
-stage the test is positive. If every stage fails, the no-output part of the result-search lemma excludes every numeral
-output. The predecessor is needed only in the successful branch. All binders can be chosen fresh once in this finite
-construction. Inserting the given syntax into this fixed expression and constructing its binders are primitive-recursive
-operations on syntax codes.
-\end{proof}
-
-#### Universal evaluation with an input name {#sec:lambda-input-universal-evaluation}
-
-\begin{mathmeta}
-  \define{LambdaQueryInputCodeProgram,LambdaQueryOutputCandidate,LambdaQueryOutputSearch}
-\end{mathmeta}
 
 \begin{lemma*}[\termdefineas{input search with result function}{Search with an input name and a result function}]
 Let $G,F$ have no free variables other than possibly $o$, and use the result-search term of §{sec:lambda-output-search},
@@ -1262,6 +1235,34 @@ test is positive, the stages $S_k$ satisfy the infinite-stage proposition in §{
 confluence and the terminality of numerals transfer any putative numeral output of the outer search term to $S_0$,
 giving a contradiction.
 \end{proof}
+
+\begin{lemma*}[\termdefineas{Uniform search through finite trials}{Uniform search through finite trials}]
+Let $e$ be the syntax code of a closed lambda term $A$. Suppose that for every input name $p$, numerical parameter $a$,
+and stage $m$, the trial $Ao\ChurchNumeral{a}\ChurchNumeral{m}$ reduces with input $p$ to a numeral, with zero encoding
+failure and $v+1$ encoding success with value $v$. A fixed primitive recursive function in the sense of
+§{sec:lambda-primitive-recursion}, computed by a closed lambda program, transforms $e$ into the code of a
+closed program returning the value at the first successful stage and
+producing no numeral output if every stage fails, uniformly in $p$ and $a$.
+\end{lemma*}
+
+\begin{proof}[Proof]
+Write $A$ for the given closed trial term, with failure encoded by zero and success with value $v$ encoded by $v+1$. For
+fixed input variable $o$ and numerical parameter $a$, put
+$$G:=\lambdaab{k}{\LambdaZeroTest\,(Aoak)\,\ChurchNumeral{1}\,\ChurchNumeral{0}},
+\qquad F:=\lambdaab{k}{\LambdaPred(Aoak)}.$$
+Use $\LambdaResultSearch\,G\,F$, abstracting $o,a$ to obtain one closed program. At the first successful stage, the test
+is zero and the result function returns the predecessor of a positive numeral, hence the recorded value. Before that
+stage the test is positive. If every stage fails, the no-output part of the result-search lemma excludes every numeral
+output. The predecessor is needed only in the successful branch. All binders can be chosen fresh once in this finite
+construction. Inserting the given syntax into this fixed expression and constructing its binders are primitive-recursive
+operations on syntax codes.
+\end{proof}
+
+#### Universal evaluation with an input name {#sec:lambda-input-universal-evaluation}
+
+\begin{mathmeta}
+  \define{LambdaQueryInputCodeProgram,LambdaQueryOutputCandidate,LambdaQueryOutputSearch}
+\end{mathmeta}
 
 Retain the indexed closed programs $P_e$ and their fixed named representatives from §{sec:lambda-program-input-codes}.
 The initial term on numerical input $n$ is now $P_eo\ChurchNumeral{n}$. Its named syntax code is computed by the closed
@@ -1346,7 +1347,7 @@ is determined by $k$.
 \end{lemma*}
 
 \begin{proof}[Proof]
-Decode $k=\NatPair{m}{s}$. A finite reduction certificate consists of a finite answer table and a finite list of
+Decode $k=\NatPair{m}{s}$. A reduction certificate consists of an answer table and a finite list of
 beta/query steps. Inspect all certificate codes below $s$. For each code, check the recorded steps, alpha-equivalence at
 their joins, the initial term $P_eo\ChurchNumeral{n}$, the final numeral $\ChurchNumeral{m}$, and agreement of every
 recorded answer with $p$. These are finite checks on lambda syntax and finite lists. Their recursions, numerical
@@ -1362,7 +1363,7 @@ Thus a rejected candidate returns zero, and an accepted candidate returns $m+1$.
 program need not terminate.
 
 An accepted certificate gives an actual finite beta/query reduction because all its answers agree with $p$. Conversely,
-every numeral output has a finite reduction, hence a certificate with a finite code. Some bound $s$ includes it.
+every numeral output has a finite reduction, hence a certificate with a natural-number code. Some bound $s$ includes it.
 Finally, only finitely many answer tables occur below $s$; the maximum of their queried addresses, plus one, bounds the
 prefix needed to determine every test result; take zero if there are no queries. This bound depends on $s$, hence on
 $k$, before the name is supplied. Failure at one stage asserts neither divergence nor nonmembership.
@@ -1471,7 +1472,7 @@ $$\LambdaDiagonalTerm{H}:=\lambdaab{n}{\lambdaab{x}{
  H(\LambdaSpecializationCodeProgram\,x\,x)n}}.$$
 Choose a named representative of this closed term, let $d$ be its syntax code, and set
 $$e:=\LambdaSpecializationCode{d}{d}.$$
-These are finite syntax constructions; no test of termination is involved.
+These operations construct syntax codes; no test of termination is involved.
 
 \begin{lemma*}[\termdefineas{lambda index self-reference}{Self-reference by specialization}]
 The index $e$ just constructed satisfies
@@ -1485,7 +1486,7 @@ The specialization-code identity gives $P_e=\LambdaIndexSpecialization{\LambdaDi
 One beta contraction supplies $N$, and two more supply $N$ and $\ChurchNumeral{d}$ to the diagonal term. Since
 $x_{81}$ is not free in $N$, this yields
 $$H(\LambdaSpecializationCodeProgram\,\ChurchNumeral{d}\,\ChurchNumeral{d})N.$$
-The specialization-code program reduces its inner argument to $\ChurchNumeral{e}$. Every step is a beta reduction,
+The specialization-code program reduces its inner argument to $\ChurchNumeral{e}$. Every step is a beta-reduction,
 and the code was fixed before $N$ was supplied.
 \end{proof}
 
@@ -1507,7 +1508,7 @@ e(u)&:=\LambdaSpecializationCode{d(u)}{d(u)}.
 \end{aligned}$$
 The constants $243$ and $240$ are the variable codes of $x_{81}$ and $x_{80}$, respectively.
 Thus $d(u)$ is the code of the displayed diagonal term with the decoded input term inserted for $H$.
-Application-code construction, abstraction-code construction and specialization compute $e(u)$ by beta reduction
+Application-code construction, abstraction-code construction and specialization compute $e(u)$ by beta-reduction
 for every input. If the decoded term is closed, the preceding self-reference proof applies to this very
 representative and gives the asserted reduction. The representative $S$ is fixed before $u$ is supplied.
 \end{proof}
@@ -1522,9 +1523,10 @@ The index map is total even when the supplied program is partial.
 \end{lemma*}
 
 \begin{proof}[Proof]
-Fix a named representative of $\LambdaNumericPair$ before the inputs are supplied. Abstraction and application
-of syntax codes give the code $c(u)$ of $\lambdaab{v}{\lambdaab{n}{P_u(\LambdaNumericPair\,v\,n)}}$,
-with the decoded input syntax inserted literally. If $\nu(a)$ is the code of $\ChurchNumeral{a}$, set
+Fix a named representative of $\LambdaNumericPair$. On every input $u$, use the syntax constructors to
+form the code $c(u)$ of $\lambdaab{v}{\lambdaab{n}{\LambdaSyntaxDecode{u}(\LambdaNumericPair\,v\,n)}}$.
+Insert the raw decoded term literally. Only when it is closed do we identify its alpha-class with $P_u$.
+If $\nu(a)$ is the code of $\ChurchNumeral{a}$, set
 $$p(u,a):=3\NatPair{c(u)}{\nu(a)}+1.$$
 Each code operation is computed by a closed numerical term on every input. For closed input syntax, the
 constructed term is closed and its alpha-class is the displayed application. Applying it to $\ChurchNumeral{n}$
@@ -1541,15 +1543,15 @@ $$a\longmapsto f\bigl(\NatPair{q(u)}{a}\bigr).$$
 
 \begin{proof}[Proof]
 Fix a representative of numerical pairing. The syntax constructors compute from $u$ the code $c(u)$ of
-$$\lambdaab{v}{\lambdaab{a}{P_u(\LambdaNumericPair\,v\,a)}}.$$
-Here the syntax decoded from the input is inserted literally; when it is closed, the displayed expression
-is its alpha-class. Set $q(u):=e(c(u))$. The preceding proposition gives the self-reference reduction,
+$$\lambdaab{v}{\lambdaab{a}{\LambdaSyntaxDecode{u}(\LambdaNumericPair\,v\,a)}}.$$
+Again insert the raw decoded term. For closed input syntax its alpha-class is $P_u$, and the constructed
+term is closed as well. Set $q(u):=e(c(u))$. The preceding proposition gives the self-reference reduction,
 and numerical pairing followed by the computation of $f$ gives the required numeral output.
 Computing $c(u)$ and $q(u)$ never runs $P_u$.
 \end{proof}
 
 \begin{theorem*}[\termdefineas{lambda index recursion theorem}{Recursion theorem for lambda indices}]
-Let $f:\NN\to\NN$ be total and computed by a closed lambda term $F$. There is an index $e$ such that
+Let $f:\NN\to\NN$ be computed by a closed lambda term $F$. There is an index $e$ such that
 $$\varphi_e(n)\simeq\varphi_{f(e)}(n)$$
 for every $n$. Equality here includes undefined values.
 \end{theorem*}
@@ -1580,7 +1582,7 @@ The transformer $f$ itself uses no input function. The programs it transforms ma
 Now use the closed term
 $$H:=\lambdaab{z}{\lambdaab{o}{\LambdaQueryOutputSearch\,o\,(Fz)}}.$$
 The self-reference construction fixes $e$ before $p$ is supplied. Apply its reduction to the argument $o=x_0$, then
-supply $\ChurchNumeral{n}$. Beta reduction and the computation of $F\ChurchNumeral{e}$ give
+supply $\ChurchNumeral{n}$. Beta-reduction and the computation of $F\ChurchNumeral{e}$ give
 $$P_eo\ChurchNumeral{n}\to_\beta^*
  \LambdaQueryOutputSearch\,o\,\ChurchNumeral{f(e)}\,\ChurchNumeral{n}.$$
 The exact evaluator theorem with input queries and confluence give both directions, just as above. Every query uses
@@ -1601,7 +1603,7 @@ formalization: skip-begin (引用・背景説明・読書案内:
 composeSyntax/pairSyntax/currySyntaxとCodeTransformの実際のコード生成を後続で対応し、
 代表元の選択を計算可能な無限選択や別言語のinterpreterとは扱わない。)
 -->
-The following construction concerns finite named lambda syntax. It does not interpret a second programming language. Fix
+We work with the syntax of named lambda terms. It does not interpret a second programming language. Fix
 named representatives of the numerical pairing, zero-test and predecessor terms. Fix also closed terms $E,L,R,A$, whose
 roles may be an evaluator, two name projections and a reassociation program. Their representatives and codes are chosen
 once, before any input code is supplied.<!--
@@ -1646,7 +1648,10 @@ is computed by $\LambdaNumeralCodeProgram$, by §{sec:lambda-program-specializat
 $x_1$ to the inner program, apply the outer program to that result and $x_2$, then add the two abstractions. For a
 pairing template, apply each inserted program to $x_1,x_2$, apply numerical pairing to those two results, then add the
 abstractions. For a prefix template, insert the numeral code, form the zero test and predecessor-query branch, then add
-the abstractions. Applying these finite recipes to the nested uncurrying template gives the third transformation.
+the abstractions. Applying these recipes to the nested uncurrying template gives the third transformation.
+For example, take $E$ as evaluator and $L,R$ as projections. From a paired name the projections extract
+names $z$ and $x$. The transformed program pairs $Q(z)$ with $x$ coordinate by coordinate and supplies
+the resulting name to the evaluator.
 
 For completeness, these arithmetic compositions have actual lambda implementations. If closed terms $F,G$ compute two
 numerical functions and a closed term $B$ computes a binary operation, the term
@@ -1663,7 +1668,7 @@ Finally, fix the code $u$ of a named representative of $\LambdaQueryOutputSearch
 compute $\LambdaSpecializationCode{u}{e}$. By §{sec:lambda-program-specialization}, it decodes to a closed term with
 exactly the same partial numerical behavior as $P_e$, even if the raw syntax decoded from $e$ is open. The preceding
 transformations therefore apply to this closed code. Composition preserves primitive recursiveness and the closed lambda
-implementations. No answers from an input name are placed in these finite codes.
+implementations. No answers from an input name are placed in these program codes.
 \end{proof}
 
 ### A fixed reader for continuous maps {#sec:lambda-continuous-reader}
@@ -1707,7 +1712,7 @@ $$\begin{aligned}
  \LambdaResultSearch\,\LambdaCylinderTest{a}{n}\,\LambdaNumericProjection{2}}}.
 \end{aligned}$$
 Expand all abbreviations before binding their parameters, choosing the internal binders fresh. This defines one closed
-finite lambda term, with no dependence on the domain or the map to be represented.
+lambda term, with no dependence on the domain or the map to be represented.
 
 \begin{lemma*}[\termdefineas{lambda cylinder certificate reader}{Lambda reader for cylinder certificates}]
 For arbitrary names $r,p$, put $w(j):=\NatPair{r(j)}{p(j)}$. At stage $k=\NatPair{N}{v}$ the term
@@ -1729,7 +1734,7 @@ reader preserve this conclusion by confluence.
 \end{proof}
 
 For a finite sequence $s$, write $\cyl{s}$ for the set of all names beginning with $s$. These prefix cylinders form a
-basis for the product topology on Baire space.
+base for the product topology on Baire space.
 
 \begin{theorem*}[\termdefineas{lambda coding of continuous maps}{Coding continuous maps by a fixed lambda reader}]
 For every subset $D\IncludedIn\BaireSpace$ and continuous map $F:D\to\BaireSpace$, there is a name $r$ such that, for
@@ -1766,7 +1771,7 @@ For representations $\delta_X,\delta_Y$, a partial name map $\PartialFunctionMap
 $f:X\to Y$ when its domain contains $\DomainOf{\delta_X}$, its values there belong to $\DomainOf{\delta_Y}$, and
 $$\delta_Y(F(p))=f(\delta_X(p))\qquad(p\in\DomainOf{\delta_X}).$$
 The function $f$ is \termdefineas{computable function between represented spaces}{computable} if such an $F$ has a
-Type-Two lambda realizer. Thus $F$ is the map between names, and the closed lambda term is the program computing it. One
+Type-2 lambda realizer. Thus $F$ is the map between names, and the closed lambda term is the program computing it. One
 program must work for every name of every input point.
 
 For Polish spaces with a chosen computable metric presentation, the representation $\rho_X$ used in

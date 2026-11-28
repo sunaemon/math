@@ -79,8 +79,8 @@ private theorem matrixSyntax_computable (M : Term) : SyntaxComputable (matrixSyn
 theorem matrix_index_transform :
     ∃ (F : AlphaTerm) (f : ℕ → ℕ), NumericalComputes F f ∧
       ∀ (e : ℕ) (ε : ℕ → ℕ) (T : Set (List ℕ)),
-        Decides ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
-        Decides ε (Term.closedProgram (f e)) (matrix T) := by
+        ComputesDecisionBit ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
+        ComputesDecisionBit ε (Term.closedProgram (f e)) (matrix T) := by
   classical
   have hI : UniformNumericalComputes identityProgram (fun p n => p n) :=
     ⟨identityProgram_closed,identityProgram_runs⟩
@@ -91,7 +91,7 @@ theorem matrix_index_transform :
   refine ⟨F,(fun e => (matrixSyntax A e).code),hF,?_⟩
   intro e ε T hd
   let χ : ℕ → ℕ := fun n => if NatListCode.decode n ∈ T then 1 else 0
-  have hi : Decides χ identityProgram
+  have hi : ComputesDecisionBit χ identityProgram
       (fun n : ℕ => NatListCode.decode n ∈ T) := by
     refine ⟨hI.1,fun n => ⟨?_,?_⟩⟩
     · intro hn
@@ -125,8 +125,8 @@ theorem matrix_index_transform :
 theorem derivative_test_index_transform :
     ∃ (F : AlphaTerm) (f : ℕ → ℕ), NumericalComputes F f ∧
       ∀ (e : ℕ) (ε : ℕ → ℕ) (T : Set (List ℕ)),
-        Decides ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
-        Decides (fourthJump ε) (Term.closedProgram (f e))
+        ComputesDecisionBit ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
+        ComputesDecisionBit (fourthJump ε) (Term.closedProgram (f e))
           (fun s : ℕ => ∀ m, ∃ c, ∀ n, ∃ V, NumericTest T s m c n V) := by
   obtain ⟨F,f,hF,hf⟩ := matrix_index_transform
   obtain ⟨G,g,hG,hg⟩ := forall_exists_jump_index_transform
@@ -180,8 +180,8 @@ theorem derivative_code_iff {T : Set (List ℕ)} (hT : IsSubtree T) (s : ℕ) :
 theorem derivative_index_transform :
     ∃ (F : AlphaTerm) (f : ℕ → ℕ), NumericalComputes F f ∧
       ∀ (e : ℕ) (ε : ℕ → ℕ) (T : Set (List ℕ)), IsSubtree T →
-        Decides ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
-        Decides (fourthJump ε) (Term.closedProgram (f e))
+        ComputesDecisionBit ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
+        ComputesDecisionBit (fourthJump ε) (Term.closedProgram (f e))
           (fun s : ℕ => Binary s ∧ decodeWord s ∈ derivativeTree (binaryTree T)) := by
   obtain ⟨F,f,hF,hf⟩ := derivative_test_index_transform
   refine ⟨F,f,hF,fun e ε T hsub hd => ?_⟩
@@ -195,7 +195,7 @@ theorem derivative_index_transform :
 theorem derivative_word_index_transform :
     ∃ (F : AlphaTerm) (f : ℕ → ℕ), NumericalComputes F f ∧
       ∀ (e : ℕ) (ε : ℕ → ℕ) (T : Set (List ℕ)), IsSubtree T →
-        Decides ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
+        ComputesDecisionBit ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
         ∀ s : List Bool,
           (s ∈ derivativeTree (binaryTree T) →
             OracleRuns (fourthJump ε) (Term.closedProgram (f e)) (encodeWord s) 1) ∧

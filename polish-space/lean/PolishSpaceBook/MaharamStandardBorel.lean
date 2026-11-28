@@ -48,10 +48,12 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
   target: prose
   excerpt: |
     For a general standard Borel $X$ with non-atomic $\mu$, choose a Borel isomorphism
-    $$\theta:X\to B\IncludedIn[0,1]$$
+    $$\theta:X\to B\IncludedIn\ClosedInterval{0}{1}$$
     onto a Borel subset, using §{sec:standard-borel-classification}. Regard $\eta:=\theta_*\mu$ as a measure on
-    $[0,1]$, so $\eta(\SetDifference{[0,1]}{B})=0$. It is again a non-atomic probability measure.
-    Fix $x_0\in X$, and extend $\theta^{-1}$ to a Borel map $q:[0,1]\to X$ by setting $q(u)=x_0$ outside $B$.
+    $\ClosedInterval{0}{1}$, so $\eta(\SetDifference{\ClosedInterval{0}{1}}{B})=0$. It is again a non-atomic probability
+    measure.
+    Fix $x_0\in X$, and extend $\theta^{-1}$ to a Borel map $q:\ClosedInterval{0}{1}\to X$ by setting $q(u)=x_0$ outside
+    $B$.
     Then $q\circ\theta=\mathrm{id}$ everywhere and $\theta\circ q=\mathrm{id}$ $\eta$-almost everywhere.
     Apply the interval construction to $\eta$, and put
     $$f_X:=F\circ\theta,\qquad g_X:=q\circ G.$$
@@ -61,7 +63,7 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (g_X)_*\lambda&=q_*\eta=\mu.
     \end{aligned}$$
 
-    Moreover, $g_X(f_X(x))=x$ for $\mu$-almost every $x$: outside the inverse image of the exceptional set
+    Moreover, $g_X(f_X(x))=x$ for $\mu$-almost every $x$: outside the preimage of the exceptional set
     for $G\circ F$, this follows from $q\circ\theta=\mathrm{id}$. Since $G_*\lambda=\eta$ and $\eta(B)=1$,
     we have $G(u)\in B$ for $\lambda$-almost every $u$. At these points,
     $$f_X(g_X(u))=F(\theta(q(G(u))))=F(G(u))=u.$$

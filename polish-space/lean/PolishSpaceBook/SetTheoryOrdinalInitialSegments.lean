@@ -44,7 +44,7 @@ lemma orderPredecessors_mem {M A R a : ZFSet.{u}} (hM : M.IsTransitive)
     For $x\in D_a$, preservation of the order gives $f(x)\in f(a)=\beta_a$.
     Conversely, if $b\in\beta_a$, transitivity of $\alpha$ gives $b\in\alpha$.
     Surjectivity supplies $x\in W$ with $f(x)=b$, and reflection of the order gives
-    $\langle x,a\rangle\in R$. Hence $x\in D_a$.
+    $\Pair{x}{a}\in R$. Hence $x\in D_a$.
     The restriction is therefore onto $\beta_a$, remains injective, and preserves and reflects the relation.
     Since a member of an ordinal is an ordinal, the recognition lemma gives the displayed internal assertion.
     Its uniqueness clause proves the last assertion.

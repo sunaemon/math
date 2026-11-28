@@ -109,7 +109,7 @@ def alphaSetoid : Setoid Term where
     \qquad
     \dfrac{B\to_\beta B'}{\lambdaab{x}{B}\to_\beta \lambdaab{x}{B'}}\;(\lambda).
     $$
-    The rule $(\beta)$ contracts an actual redex and uses the capture-avoiding substitution just defined. The context rules
+    The rule $(\beta)$ contracts an actual redex and uses the capture-free substitution just defined. The context rules
     say that the outermost term need not itself have the form $(\lambdaab{x}{B})A$: a beta step may occur in the left side
     of an application, in the right side of an application, or in the body of an abstraction. The reflexive transitive
     closure of $\to_\beta$ is written $\to_\beta^*$.
@@ -166,7 +166,7 @@ theorem mk_eq_iff (M N : Term) : mk M = mk N ↔ M.Alpha N := Quotient.eq
     \qquad
     \dfrac{B\to_\beta B'}{\lambdaab{x}{B}\to_\beta \lambdaab{x}{B'}}\;(\lambda).
     $$
-    The rule $(\beta)$ contracts an actual redex and uses the capture-avoiding substitution just defined. The context rules
+    The rule $(\beta)$ contracts an actual redex and uses the capture-free substitution just defined. The context rules
     say that the outermost term need not itself have the form $(\lambdaab{x}{B})A$: a beta step may occur in the left side
     of an application, in the right side of an application, or in the body of an abstraction. The reflexive transitive
     closure of $\to_\beta$ is written $\to_\beta^*$.

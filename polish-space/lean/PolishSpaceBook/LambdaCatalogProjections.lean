@@ -49,7 +49,7 @@ theorem parameterLiftedDense_lower (ε : ℕ → ℕ) (P A : (parameterAnalyticC
     is dense, start with any $Q\IncludedIn P$. Its image is a nonempty condition below $A$ by
     §{sec:edst-coordinate-projections}. Choose $U\in D$ with $U\IncludedIn f[Q]$, and put
     $$V=Q\cap f^{-1}(U).$$
-    The set $V$ is nonempty because every point of $U$ has a preimage in $Q$. Coordinatewise inverse images
+    The set $V$ is nonempty because every point of $U$ has a preimage in $Q$. Coordinatewise preimages
     and intersections give it a presentation at the same parameter. Thus it is a stronger condition and
     $f[V]\IncludedIn U$, as required.
 -/
@@ -57,9 +57,9 @@ theorem parameterLiftedDense_lower (ε : ℕ → ℕ) (P A : (parameterAnalyticC
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    Projection preserves genericity for
-    $\GHConditions{2}$, since restricting one coordinate to a stronger analytic set gives a stronger pair condition
-    whenever the restriction is nonempty.
+    For $\GHConditions{2}$, a dense test on one coordinate lifts to a dense test on pairs. Refine the projection
+    into the test and restrict the pair condition to this smaller coordinate. The restriction remains nonempty.
+    Thus meeting these lifted tests ensures genericity of the projection for the specified coordinate tests.
 -/
 theorem parameterLiftedDense_coinitial (ε : ℕ → ℕ)
     (P A : (parameterAnalyticCatalog ε).Condition) (f : FusionReal → FusionReal)

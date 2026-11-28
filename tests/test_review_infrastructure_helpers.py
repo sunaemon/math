@@ -99,16 +99,15 @@ class BuildSelectionTests(unittest.TestCase):
 
 
 class SetupDryRunTests(unittest.TestCase):
-    def test_missing_perl_modules_with_existing_cpanm_does_not_install_or_fail(self):
+    def test_dry_run_does_not_invoke_curl_or_cpanm_or_create_perllib(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             binaries = root / "bin"
             binaries.mkdir()
             calls = root / "unexpected-installs"
-            for name in ("perl", "mise"):
-                executable = binaries / name
-                executable.write_text("#!/bin/sh\nexit 1\n")
-                executable.chmod(0o755)
+            mise = binaries / "mise"
+            mise.write_text("#!/bin/sh\nexit 1\n")
+            mise.chmod(0o755)
             for name in ("cpanm", "curl"):
                 executable = binaries / name
                 executable.write_text('#!/bin/sh\nprintf x >> "$TEST_INSTALL_CALLS"\nexit 77\n')
@@ -119,7 +118,6 @@ class SetupDryRunTests(unittest.TestCase):
                 TEST_INSTALL_CALLS=str(calls),
                 PROVISION_LEAN="0",
                 TEXLIVE_ROOT=str(root / ".texlive"),
-                PERL_LOCAL_LIB=str(root / ".perllib"),
             )
             result = subprocess.run(
                 ["bash", str(ROOT / "setup.sh"), "--dry-run"],
@@ -130,7 +128,8 @@ class SetupDryRunTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn(str(binaries / "cpanm"), result.stderr)
+            self.assertNotIn("cpanm", result.stderr)
+            self.assertNotIn(".perllib", result.stderr)
             self.assertFalse(calls.exists())
 
 
@@ -149,7 +148,7 @@ class CacheDeletionTests(unittest.TestCase):
             external.mkdir()
             alias = repo / "alias"
             alias.symlink_to(external, target_is_directory=True)
-            cache = repo / ".perllib"
+            cache = repo / ".texlive-test-cache"
             cache.mkdir()
             (cache / "derived").write_text("cache")
             for target in (base, repo, repo / ".git", tracked, external, alias):
@@ -201,7 +200,7 @@ class FileLockTests(unittest.TestCase):
             repo, worktree = base / "main", base / "worktree"
             repo.mkdir()
             subprocess.run(["git", "init", "-q", str(repo)], check=True)
-            (repo / ".gitignore").write_text(".perllib/\n")
+            (repo / ".gitignore").write_text(".texlive/\n")
             subprocess.run(["git", "-C", str(repo), "add", ".gitignore"], check=True)
             subprocess.run(
                 [
@@ -219,7 +218,7 @@ class FileLockTests(unittest.TestCase):
                 check=True,
             )
             subprocess.run(["git", "-C", str(repo), "worktree", "add", "--detach", "-q", str(worktree)], check=True)
-            cache = repo / ".perllib"
+            cache = repo / ".texlive"
             cache.mkdir()
             (cache / "compiled").write_text("derived")
             spy = base / "copy"
@@ -236,7 +235,7 @@ class FileLockTests(unittest.TestCase):
                 _, errors = process.communicate(timeout=20)
                 self.assertEqual(process.returncode, 0, errors.decode())
             self.assertEqual(calls.read_text(), "x")
-            self.assertEqual((worktree / ".perllib/compiled").read_text(), "derived")
+            self.assertEqual((worktree / ".texlive/compiled").read_text(), "derived")
 
 
 if __name__ == "__main__":

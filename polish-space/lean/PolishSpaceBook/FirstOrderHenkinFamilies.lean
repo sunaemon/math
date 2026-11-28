@@ -114,8 +114,8 @@ theorem mapLanguage_singleOut_prior {T : Set (AlphaFormula L)} {x : A → ℕ} {
     Map symbols from $K$ into this further language by sending $c_a$ to $d$ and keeping every other symbol fixed.
     The rule-by-rule proof of the \termuse{language inclusion lemma} applies to this map as well:
     arities and variable names are unchanged, and the map commutes with substitution.
-    It fixes every axiom of $T_F$, since each witness formula belongs to the old language and each witness
-    axiom uses only its own new constant. It sends $H_a$ to the newly adjoined axiom.
+    It fixes every axiom of $T_F$, since each witness formula belongs to the old language and the only new
+    constant that can occur in a witness axiom is its own. It sends $H_a$ to the newly adjoined axiom.
     Thus a derivation of falsity from $T_{F\cup\{a\}}$ would give one from the displayed consistent theory,
     a contradiction. This completes the induction.
 -/
@@ -170,8 +170,9 @@ theorem henkinTheory_finite_support (T : Set (AlphaFormula L)) (x : A → ℕ) (
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    A derivation from the whole family uses only finitely many axioms, hence only finitely many witness labels.
-    It is therefore already a derivation from some $T_F$ in the same language $K$.
+    A derivation from the whole family uses only finitely many axioms. For each Henkin axiom used, choose one
+    index giving that axiom. With $F$ the finite set of chosen indices, the derivation already works over $T_F$
+    in the same language $K$.
     The consistency just proved rules out a derivation of falsity.
     \end{proof}
 -/

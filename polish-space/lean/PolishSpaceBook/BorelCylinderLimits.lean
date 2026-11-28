@@ -76,7 +76,7 @@ def nonconvergence (f : List ℕ → ℝ) (b : ℝ) : Code :=
     \begin{proof}[Proof]
     For $b\in\{0,1\}$ and $k,N\in\omega$, form the open cylinder union
     $$\begin{aligned}
-    U^b_{k,N}&:=\bigcup_{\substack{s\in\finseq{2},\ N\le |s|\\ (k+1)^{-1}\le |\mu_s(A)-b|}}\cyl{s},\\
+    U^b_{k,N}&:=\bigcup_{\substack{s\in\finseq{2},\ N\le \Length{s}\\ (k+1)^{-1}\le \Abs{\mu_s(A)-b}}}\cyl{s},\\
     E_b&:=\bigcup_{k\in\omega}\bigcap_{N\in\omega}U^b_{k,N}.
     \end{aligned}$$
     A point lies in $E_b$ exactly when some fixed positive reciprocal tolerance is violated arbitrarily late.

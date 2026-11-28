@@ -1,2 +1,17 @@
-[sandbox_workspace_write]
-network_access = false
+default_permissions = "tailnet"
+
+[features]
+network_proxy = true
+
+[permissions.tailnet.filesystem]
+":root" = "read"
+":workspace_roots" = "write"
+":tmpdir" = "write"
+":slash_tmp" = "write"
+
+[permissions.tailnet.network]
+enabled = true
+allow_local_binding = true
+
+[permissions.tailnet.network.domains]
+"*.tail1004.ts.net" = "allow"

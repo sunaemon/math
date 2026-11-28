@@ -28,7 +28,7 @@ variable (D : FunctionDefinitions L ι)
     by the old structure. In
     §{sec:appendix-set-theory}, total term notations such as $\emptyset$, $\{a,b\}$, and $\bigcup x$ are
     introduced only where
-    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as total function
+    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as function
     symbols.
 -/
 def totalExistence {n : ℕ} (f : ι n) : AlphaFormula L :=
@@ -74,7 +74,7 @@ theorem skolemStructure_satisfies {M : Type w} [L.Structure M] (d : M)
     by the old structure. In
     §{sec:appendix-set-theory}, total term notations such as $\emptyset$, $\{a,b\}$, and $\bigcup x$ are
     introduced only where
-    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as total function
+    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as function
     symbols.
 -/
 theorem exists_skolem_expansion {T : Set (AlphaFormula L)} {M : Type w} (A : L.Structure M)
@@ -106,7 +106,7 @@ theorem exists_skolem_expansion {T : Set (AlphaFormula L)} {M : Type w} (A : L.S
     by the old structure. In
     §{sec:appendix-set-theory}, total term notations such as $\emptyset$, $\{a,b\}$, and $\bigcup x$ are
     introduced only where
-    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as total function
+    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as function
     symbols.
 -/
 theorem conservative_skolem {T : Set (AlphaFormula L)} (hT : T ⊆ Sentences L)
@@ -149,7 +149,7 @@ abbrev expandedLanguage := Language.empty.sum (functionSymbols (fun _ => Unit))
     by the old structure. In
     §{sec:appendix-set-theory}, total term notations such as $\emptyset$, $\{a,b\}$, and $\bigcup x$ are
     introduced only where
-    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as total function
+    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as function
     symbols.
 -/
 theorem interpretation_expands (b : Bool) :
@@ -186,7 +186,7 @@ theorem satisfies (b : Bool) : TheoryRealize (interpretation b) (definitions.the
     by the old structure. In
     §{sec:appendix-set-theory}, total term notations such as $\emptyset$, $\{a,b\}$, and $\bigcup x$ are
     introduced only where
-    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as total function
+    ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as function
     symbols.
 -/
 theorem distinct_expansions :

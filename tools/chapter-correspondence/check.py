@@ -16,7 +16,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from lean_export import cache_active, cache_provenance, export
+from lean_export import active_cache, cache_active, cache_provenance, export, export_many, export_many_uncached
+
+_DEFAULT_EXPORT = export
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from chapter_config import load_chapter
@@ -33,6 +35,7 @@ from notation_rules import (
     select_profiles,
 )
 from proof_contexts import inspection_source_many
+from review_units import ReviewPlan, fingerprints, plan
 
 CONFIG = load_chapter()
 SOURCE = CONFIG.source
@@ -224,15 +227,34 @@ run_cmd liftTermElabM do
     )
 
 
+def _call_export(source: str) -> dict:
+    if export is _DEFAULT_EXPORT:
+        return export(source, project=CONFIG.project)
+    return export(source)
+
+
 def evidence(declarations):
     roots = {name.split("@", 1)[0] for name in declarations}
-    records = export(declaration_export(roots)) if roots else {}
     local_targets = sorted(name for name in declarations if "@" in name)
-    contexts = (
-        export(inspection_source_many((target.split("@", 1) for target in local_targets), imports=CONFIG.imports()))
-        if local_targets
-        else {}
-    )
+    if roots and local_targets and export is _DEFAULT_EXPORT:
+        root_source = declaration_export(roots)
+        context_source = inspection_source_many(
+            (target.split("@", 1) for target in local_targets), imports=CONFIG.imports()
+        )
+        outcomes = export_many([root_source, context_source], project=CONFIG.project)
+        for res, _ in outcomes:
+            if isinstance(res, ValueError):
+                raise res
+        records, contexts = outcomes[0][0], outcomes[1][0]
+    else:
+        records = _call_export(declaration_export(roots)) if roots else {}
+        contexts = (
+            _call_export(
+                inspection_source_many((target.split("@", 1) for target in local_targets), imports=CONFIG.imports())
+            )
+            if local_targets
+            else {}
+        )
     for target in local_targets:
         root, _ = target.split("@", 1)
         if target not in contexts:
@@ -321,23 +343,33 @@ def translate(tree, variables, records=None, trace=None):
     return rendering["ordinary"], context
 
 
+_DEFAULT_TRANSLATE = translate
+
+
 def batch_check(rows, records):
+    if not rows:
+        return
     grouped = {}
     for row in rows:
         grouped.setdefault((row["lean"], row["context"]), []).append(row)
     groups = list(grouped.values())
-
-    def run(groups):
-        source = (
-            CONFIG.imports()
-            + CONFIG.opens()
-            + """set_option autoImplicit false
+    prefix = (
+        CONFIG.imports()
+        + CONFIG.opens()
+        + """set_option autoImplicit false
 -- This generated adapter retains the complete source telescope deliberately.
 set_option linter.unusedVariables false
 """
-            + prelude("metricPrelude")
+        + prelude("metricPrelude")
+        + CONFIG.levels()
+    )
+
+    def build_source(slice_groups):
+        return (
+            prefix
             + "\n".join(
-                expression_definition(group[0], records, f"ChapterExpression.f{i}") for i, group in enumerate(groups)
+                expression_definition(group[0], records, f"ChapterExpression.f{i}")
+                for i, group in enumerate(slice_groups)
             )
             + """
 open Lean Meta Elab Command
@@ -345,7 +377,7 @@ run_cmd liftTermElabM do
   for (name, contextSize) in ["""
             + ", ".join(
                 f"(``ChapterExpression.f{i}, {sum(b.get('value') is None for b in records[group[0]['context']]['binders']) if group[0]['context'] else 0})"
-                for i, group in enumerate(groups)
+                for i, group in enumerate(slice_groups)
             )
             + """] do
     let info ← getConstInfo name
@@ -354,27 +386,97 @@ run_cmd liftTermElabM do
         ("result", toJson (← ppExpr result).pretty)]).compress}"
 """
         )
-        try:
-            checked = export(source)
-        except ValueError as error:
-            if len(groups) > 1:
-                midpoint = len(groups) // 2
-                run(groups[:midpoint])
-                run(groups[midpoint:])
-            else:
-                for row in groups[0]:
-                    row.update(typeReason="Lean rejected the interpretation.", diagnostic=str(error))
-        else:
-            for i, group in enumerate(groups):
-                for row in group:
-                    row.update(typeStatus="typechecked", inferredType=checked[f"ChapterExpression.f{i}"]["result"])
-                    row.pop("typeReason", None)
-                    if cache_provenance() is not None:
-                        row["validationOrigin"] = cache_provenance()
 
-    batch_size = 1 if cache_active() else 2
-    for start in range(0, len(groups), batch_size):
-        run(groups[start : start + batch_size])
+    if export is not _DEFAULT_EXPORT:
+
+        def run_legacy(slice_groups):
+            try:
+                checked = export(build_source(slice_groups))
+            except ValueError as error:
+                if len(slice_groups) > 1:
+                    midpoint = len(slice_groups) // 2
+                    run_legacy(slice_groups[:midpoint])
+                    run_legacy(slice_groups[midpoint:])
+                else:
+                    for row in slice_groups[0]:
+                        row.update(typeReason="Lean rejected the interpretation.", diagnostic=str(error))
+            else:
+                for i, group in enumerate(slice_groups):
+                    for row in group:
+                        row.update(typeStatus="typechecked", inferredType=checked[f"ChapterExpression.f{i}"]["result"])
+                        row.pop("typeReason", None)
+                        if cache_provenance() is not None:
+                            row["validationOrigin"] = cache_provenance()
+
+        step = 1 if cache_active() else 2
+        for start in range(0, len(groups), step):
+            run_legacy(groups[start : start + step])
+        return
+
+    cache = active_cache()
+    if cache is not None:
+        single_sources = [build_source([g]) for g in groups]
+        miss_by_source: dict[str, list[int]] = {}
+        for idx, (group, src) in enumerate(zip(groups, single_sources, strict=True)):
+            hit, origin = cache.lookup(src)
+            if hit is not None:
+                inferred = hit["ChapterExpression.f0"]["result"]
+                origin_copy = dict(origin)
+                for row in group:
+                    row.update(typeStatus="typechecked", inferredType=inferred, validationOrigin=origin_copy)
+                    row.pop("typeReason", None)
+            else:
+                miss_by_source.setdefault(src, []).append(idx)
+        if miss_by_source:
+            unique_sources = list(miss_by_source.keys())
+            results = export_many_uncached(unique_sources, project=CONFIG.project)
+            for src, checked in zip(unique_sources, results, strict=True):
+                indices = miss_by_source[src]
+                if isinstance(checked, ValueError):
+                    for idx in indices:
+                        for row in groups[idx]:
+                            row.update(typeReason="Lean rejected the interpretation.", diagnostic=str(checked))
+                else:
+                    inferred = checked["ChapterExpression.f0"]["result"]
+                    single_res = {"ChapterExpression.f0": {"declaration": "ChapterExpression.f0", "result": inferred}}
+                    first_origin = dict(cache.store(src, single_res))
+                    for pos, idx in enumerate(indices):
+                        if pos == 0 or cache.force:
+                            origin_item = (
+                                first_origin
+                                if pos == 0
+                                else dict(cache.record(first_origin["probeKey"], src, "reused"))
+                            )
+                        else:
+                            _, looked_up = cache.lookup(src)
+                            origin_item = dict(looked_up) if looked_up is not None else first_origin
+                        for row in groups[idx]:
+                            row.update(typeStatus="typechecked", inferredType=inferred, validationOrigin=origin_item)
+                            row.pop("typeReason", None)
+        return
+
+    chunk_size = 2
+    waves = [list(range(start, min(start + chunk_size, len(groups)))) for start in range(0, len(groups), chunk_size)]
+    while waves:
+        sources = [build_source([groups[idx] for idx in chunk]) for chunk in waves]
+        results = export_many_uncached(sources, project=CONFIG.project)
+        next_waves = []
+        for chunk, checked in zip(waves, results, strict=True):
+            if isinstance(checked, ValueError):
+                if len(chunk) > 1:
+                    midpoint = len(chunk) // 2
+                    next_waves.append(chunk[:midpoint])
+                    next_waves.append(chunk[midpoint:])
+                else:
+                    for row in groups[chunk[0]]:
+                        row.update(typeReason="Lean rejected the interpretation.", diagnostic=str(checked))
+            else:
+                for i, idx in enumerate(chunk):
+                    inferred = checked[f"ChapterExpression.f{i}"]["result"]
+                    for row in groups[idx]:
+                        row.update(typeStatus="typechecked", inferredType=inferred)
+                        row.pop("typeReason", None)
+        waves = next_waves
 
 
 def lean_check(row, records):
@@ -382,27 +484,39 @@ def lean_check(row, records):
 
 
 def report(text, source_scopes, records, parse=syntax, check=lean_check, trusted=True):
+    approval = trusted if isinstance(trusted, ReviewPlan) else None
+    if approval is not None:
+        trusted = approval.complete
     parsed = None if parse is syntax else parse([row["book"] for row in occurrences(text)])
     prepared = analyze_chapter(
-        text, source_scopes, records, constants=CONSTANTS, conventions=CONVENTIONS, parsed=parsed, interpret=trusted
+        text,
+        source_scopes,
+        records,
+        constants=CONSTANTS,
+        conventions=CONVENTIONS,
+        parsed=parsed,
+        interpret=trusted or approval is not None,
     )
     rows = prepared["rows"]
     pending = []
     translation_jobs = []
-    for job in prepared["expressions"]:
+    if approval is not None:
+        for row, ok in zip(rows, approval.matched, strict=True):
+            row["reviewStatus"] = "reviewed" if ok else "stale"
+    for i, job in enumerate(prepared["expressions"]):
         row = rows[job["formulaIndex"]]
         candidate = row if job["fragmentIndex"] is None else row["expressionFragments"][job["fragmentIndex"]]
-        if trusted:
-            translation_jobs.append((candidate, job))
+        if trusted or (approval is not None and approval.matched[job["formulaIndex"]]):
+            translation_jobs.append((candidate, i))
         else:
-            candidate["typeReason"] = (
-                "Source or interpretation rules changed since review; no typechecked status granted."
-            )
+            reason = prepared["translations"][i].get("reason") if approval is not None else None
+            candidate["typeReason"] = reason or "Interpretation pending review; no typechecked status granted."
     if translation_jobs:
         translated = prepared["translations"]
-        if len(translated) != len(translation_jobs):
+        if len(translated) != len(prepared["expressions"]):
             raise ValueError("Semantic translation lost expression jobs")
-        for (candidate, _), result in zip(translation_jobs, translated, strict=True):
+        for candidate, i in translation_jobs:
+            result = translated[i]
             try:
                 if not result["supported"]:
                     raise Unsupported(result["reason"])
@@ -432,11 +546,14 @@ def report(text, source_scopes, records, parse=syntax, check=lean_check, trusted
         "configurationHash": CONFIG.fingerprint,
         "interpretationRulesHash": rules_hash(),
         "reviewStatus": "reviewed" if trusted else "stale",
+        **({"reviewCoverage": approval.summary()} if approval is not None else {}),
         "source": str(SOURCE.relative_to(ROOT)),
         "sourceHash": hashlib.sha256(text.encode()).hexdigest(),
         "offsetConvention": "zero-based Unicode character offsets, half-open; line numbers one-based",
         "meaning": "Structural TeX parsing, variable resolution and Lean expression typing are separate. Typing proves neither intended interpretation nor the book's assertion.",
-        "legacyProtection": "This chapter uses source-owned scopes and Lean expression/operator checks; no legacy sort annotations are required.",
+        "legacyProtection": "Pilot retains the book's sort checks alongside correspondence."
+        if CONFIG.pilot
+        else "This chapter uses source-owned scopes and Lean expression/operator checks; no legacy sort annotations are required.",
         "parsing": {"total": len(rows), "parsed": parsed_count, "unsupported": len(rows) - parsed_count},
         "variableResolution": {"total": len(variables), "resolved": resolved, "unresolved": len(variables) - resolved},
         "expressionTypes": {"total": len(rows), "typechecked": checked, "unresolved": len(rows) - checked},
@@ -451,6 +568,7 @@ def rules_hash():
     paths = [
         Path(__file__),
         Path(__file__).with_name("proof_contexts.py"),
+        Path(__file__).with_name("review_units.py"),
         Path(__file__).with_name("chapter_config.py"),
         Path(__file__).with_name("notation_rules.py"),
         Path(__file__).with_name("native.py"),
@@ -486,14 +604,17 @@ def rules_hash():
     ).hexdigest()
 
 
+def review_plan(review, text, source_scopes, records):
+    return plan(review, text, source_scopes, occurrences(text), records, rules_hash(), INTERPRETATION_DECLARATIONS)
+
+
 def review_matches(review, text, records):
+    if "schemaVersion" in review:
+        return review_plan(review, text, scopes(text), records).complete
     current = {
         "sourceHash": hashlib.sha256(text.encode()).hexdigest(),
         "rulesHash": rules_hash(),
-        "leanFingerprints": {
-            name: hashlib.sha256((record["signature"] + "\n" + record["body"]).encode()).hexdigest()
-            for name, record in records.items()
-        },
+        "leanFingerprints": fingerprints(records),
     }
     return request({"action": "reviewMatches", "recorded": review, "current": current})["matched"]
 
@@ -521,13 +642,13 @@ def main():
     names = source_declarations(source_scopes)
     records = evidence(names | INTERPRETATION_DECLARATIONS)
     review = json.loads(CONFIG.review.read_text())
-    trusted = review_matches(review, text, records)
+    trusted = review_plan(review, text, source_scopes, records)
     result = report(text, source_scopes, records, trusted=trusted)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
     print(json.dumps({k: result[k] for k in ("parsing", "variableResolution", "expressionTypes")}, indent=2))
     print("Report:", args.output)
-    if not trusted:
+    if not trusted.complete:
         raise SystemExit("Source or rules changed: interpretation review required.")
     if (
         result["parsing"]["unsupported"]

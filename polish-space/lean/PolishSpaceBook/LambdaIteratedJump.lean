@@ -76,7 +76,7 @@ private theorem limit_ne_one (e : ℕ) : limitCode e ≠ 1 := by
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    For uniqueness, induct on a derivation of $(a,B)$ and compare any other derivation with the same first
+    For uniqueness, induct on a derivation of $\Pair{a}{B}$ and compare any other derivation with the same first
     coordinate. The three numerical forms are disjoint, and both the successor and limit code functions are
     injective. Thus successor derivations have the same preceding notation, where the induction hypothesis
     identifies the sets. At a limit, the index $e$ is the same, and uniqueness of the output of $P_e$ identifies
@@ -115,7 +115,7 @@ theorem JumpHierarchy.unique {A B C : Set ℕ} {a : ℕ}
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Generate pairs $(a,B)$ by these three rules: start with $(1,A)$; from $(a,B)$ form $(2^a,B')$;
+    Generate pairs $\Pair{a}{B}$ by these three rules: start with $\Pair{1}{A}$; from $\Pair{a}{B}$ form $\Pair{2^a}{B'}$;
     and, for a permitted limit sequence, join the sets attached to its terms. Induction on the generation of
     $a\in\KleeneO$ gives at least one such set $B$. At a limit, choose the sets whose existence is already
     established for all sequence terms and take their effective join.
@@ -183,7 +183,7 @@ theorem iteratedJump_unique (A : Set ℕ) (H : ∀ a, Valid a → Set ℕ)
       \define{LambdaJoinSection}
     \end{mathmeta}
     $$\LambdaJoinSection{n}:=\lambdaab{o}{\lambdaab{m}{o(\LambdaNumericPair\,\ChurchNumeral{n}\,m)}}.$$
-    The numeral for the selected component is part of this finite term.
+    The numeral for the selected component is part of this term.
 -/
 def joinSectionProgram (n : ℕ) : AlphaTerm :=
   lam 1 (lam 2 (app (var 1) (app (app numericalPairTerm (numeral n)) (var 2))))
@@ -213,7 +213,7 @@ def joinSectionProgram (n : ℕ) : AlphaTerm :=
       \define{LambdaJoinSection}
     \end{mathmeta}
     $$\LambdaJoinSection{n}:=\lambdaab{o}{\lambdaab{m}{o(\LambdaNumericPair\,\ChurchNumeral{n}\,m)}}.$$
-    The numeral for the selected component is part of this finite term.
+    The numeral for the selected component is part of this term.
 -/
 theorem joinSectionProgram_uniform (n : ℕ) :
     UniformNumericalComputes (joinSectionProgram n) (fun ε m => ε (Nat.pair n m)) := by

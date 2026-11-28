@@ -15,6 +15,9 @@ public import PolishSpaceBook.PCADiagonalClosure
 public import PolishSpaceBook.PCASubobjectNegation
 public import PolishSpaceBook.PCAAssemblyDensity
 public import PolishSpaceBook.PCADiscreteSubquotients
+public import PolishSpaceBook.AssemblyModestVocabulary
+public import PolishSpaceBook.CategoryVocabulary
+public import PolishSpaceBook.SetTheoryCategorySize
 
 @[expose] public section
 

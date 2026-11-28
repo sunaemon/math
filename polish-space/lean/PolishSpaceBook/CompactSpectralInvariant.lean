@@ -78,9 +78,9 @@ linear isometric equivalence, over either real or complex scalars. -/
     Consequently, compact
     self-adjoint operators $A$ and $B$ are unitarily equivalent exactly when
     $$
-    \big(\Sequence{\lambda^+_n(A)}{n\in\omega},\Sequence{\lambda^-_n(A)}{n\in\omega},\kappa(A)\big)
+    \Tuple{\Sequence{\lambda^+_n(A)}{n\in\omega},\Sequence{\lambda^-_n(A)}{n\in\omega},\kappa(A)}
     =
-    \big(\Sequence{\lambda^+_n(B)}{n\in\omega},\Sequence{\lambda^-_n(B)}{n\in\omega},\kappa(B)\big).
+    \Tuple{\Sequence{\lambda^+_n(B)}{n\in\omega},\Sequence{\lambda^-_n(B)}{n\in\omega},\kappa(B)}.
     $$
 -/
 theorem spectralInvariant_eq_iff (A B : CompactSelfAdjoint 𝕜 H) :

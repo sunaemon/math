@@ -182,7 +182,7 @@ variable [TopologicalSpace D] [Topology.IsScott D univ]
     Thus $W_a$ is Scott-open. Finally, let $U$ be Scott-open with $x\in U$. Since $\DirectedSup B_x=x$, some
     $b\in B_x$ belongs to $U$. Upward closure gives
     $$x\in W_b\IncludedIn U,$$
-    which proves the basis assertion.
+    which proves that these Scott-open sets form a base.
 -/
 theorem IsDomainBasis.wayBelow_isOpen (hB : IsDomainBasis B) (a : D) :
     IsOpen {x | DomainWayBelow a x} := by

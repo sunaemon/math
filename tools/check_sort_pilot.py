@@ -323,7 +323,7 @@ def main() -> int:
             report["cases"][-1]["formulaTypes"] = formula_report
             if args.self_test and not case_findings:
                 report["formulaTypeChecks"] = formula_self_test(
-                    resolved_case, passage(case_text, case), case_text, export
+                    resolved_case, passage(case_text, case), case_text, export, formula_report
                 )
 
             output = ROOT / "build/sort-pilot/forcing.html"

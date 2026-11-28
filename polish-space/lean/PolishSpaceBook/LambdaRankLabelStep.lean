@@ -26,17 +26,17 @@ set_option maxHeartbeats 1200000
   target: prose
   excerpt: |
     For readability, in the following term bodies write $p_i:=\LambdaNumericProjection{i}$ and
-    $\langle X,Y\rangle_\lambda:=\LambdaNumericPair\,X\,Y$.
+    $\LambdaNumericPairValue{X}{Y}:=\LambdaNumericPair\,X\,Y$.
     These abbreviations denote numerical lambda terms, not semantic pairing of their values.
     Define
     $$\begin{aligned}
     A(z)&:=p_1(p_2z),&S(z)&:=p_1(p_2(p_2z)),\\
     W(z)&:=p_2(p_2(p_2z)),&T(z)&:=\LambdaListDrop\,(W(z))\,\ChurchNumeral{5},\\
-    H_i(z)&:=\LambdaListGet\,\langle W(z),\ChurchNumeral{i}\rangle_\lambda.
+    H_i(z)&:=\LambdaListGet\,\LambdaNumericPairValue{W(z)}{\ChurchNumeral{i}}.
     \end{aligned}$$
     Missing list entries are read as zero. The edge and relation input bodies are
-    $$U(z):=\langle H_1(z),\langle S(z),T(z)\rangle_\lambda\rangle_\lambda,
-    \qquad V(z):=\langle H_4(z),A(z)\rangle_\lambda.$$
+    $$U(z):=\LambdaNumericPairValue{H_1(z)}{\LambdaNumericPairValue{S(z)}{T(z)}},
+    \qquad V(z):=\LambdaNumericPairValue{H_4(z)}{A(z)}.$$
 -/
 def boundFieldTerm : AlphaTerm :=
   (numericalCompose
@@ -58,17 +58,17 @@ theorem boundField_computes : NumericalComputes boundFieldTerm boundFieldValue :
   target: prose
   excerpt: |
     For readability, in the following term bodies write $p_i:=\LambdaNumericProjection{i}$ and
-    $\langle X,Y\rangle_\lambda:=\LambdaNumericPair\,X\,Y$.
+    $\LambdaNumericPairValue{X}{Y}:=\LambdaNumericPair\,X\,Y$.
     These abbreviations denote numerical lambda terms, not semantic pairing of their values.
     Define
     $$\begin{aligned}
     A(z)&:=p_1(p_2z),&S(z)&:=p_1(p_2(p_2z)),\\
     W(z)&:=p_2(p_2(p_2z)),&T(z)&:=\LambdaListDrop\,(W(z))\,\ChurchNumeral{5},\\
-    H_i(z)&:=\LambdaListGet\,\langle W(z),\ChurchNumeral{i}\rangle_\lambda.
+    H_i(z)&:=\LambdaListGet\,\LambdaNumericPairValue{W(z)}{\ChurchNumeral{i}}.
     \end{aligned}$$
     Missing list entries are read as zero. The edge and relation input bodies are
-    $$U(z):=\langle H_1(z),\langle S(z),T(z)\rangle_\lambda\rangle_\lambda,
-    \qquad V(z):=\langle H_4(z),A(z)\rangle_\lambda.$$
+    $$U(z):=\LambdaNumericPairValue{H_1(z)}{\LambdaNumericPairValue{S(z)}{T(z)}},
+    \qquad V(z):=\LambdaNumericPairValue{H_4(z)}{A(z)}.$$
 -/
 def nodeFieldTerm : AlphaTerm :=
   (numericalCompose
@@ -93,17 +93,17 @@ theorem nodeField_computes : NumericalComputes nodeFieldTerm nodeFieldValue := b
   target: prose
   excerpt: |
     For readability, in the following term bodies write $p_i:=\LambdaNumericProjection{i}$ and
-    $\langle X,Y\rangle_\lambda:=\LambdaNumericPair\,X\,Y$.
+    $\LambdaNumericPairValue{X}{Y}:=\LambdaNumericPair\,X\,Y$.
     These abbreviations denote numerical lambda terms, not semantic pairing of their values.
     Define
     $$\begin{aligned}
     A(z)&:=p_1(p_2z),&S(z)&:=p_1(p_2(p_2z)),\\
     W(z)&:=p_2(p_2(p_2z)),&T(z)&:=\LambdaListDrop\,(W(z))\,\ChurchNumeral{5},\\
-    H_i(z)&:=\LambdaListGet\,\langle W(z),\ChurchNumeral{i}\rangle_\lambda.
+    H_i(z)&:=\LambdaListGet\,\LambdaNumericPairValue{W(z)}{\ChurchNumeral{i}}.
     \end{aligned}$$
     Missing list entries are read as zero. The edge and relation input bodies are
-    $$U(z):=\langle H_1(z),\langle S(z),T(z)\rangle_\lambda\rangle_\lambda,
-    \qquad V(z):=\langle H_4(z),A(z)\rangle_\lambda.$$
+    $$U(z):=\LambdaNumericPairValue{H_1(z)}{\LambdaNumericPairValue{S(z)}{T(z)}},
+    \qquad V(z):=\LambdaNumericPairValue{H_4(z)}{A(z)}.$$
 -/
 def wordFieldTerm : AlphaTerm :=
   (numericalCompose
@@ -196,17 +196,17 @@ theorem wordTail_computes : NumericalComputes wordTailTerm wordTailValue := by
   target: prose
   excerpt: |
     For readability, in the following term bodies write $p_i:=\LambdaNumericProjection{i}$ and
-    $\langle X,Y\rangle_\lambda:=\LambdaNumericPair\,X\,Y$.
+    $\LambdaNumericPairValue{X}{Y}:=\LambdaNumericPair\,X\,Y$.
     These abbreviations denote numerical lambda terms, not semantic pairing of their values.
     Define
     $$\begin{aligned}
     A(z)&:=p_1(p_2z),&S(z)&:=p_1(p_2(p_2z)),\\
     W(z)&:=p_2(p_2(p_2z)),&T(z)&:=\LambdaListDrop\,(W(z))\,\ChurchNumeral{5},\\
-    H_i(z)&:=\LambdaListGet\,\langle W(z),\ChurchNumeral{i}\rangle_\lambda.
+    H_i(z)&:=\LambdaListGet\,\LambdaNumericPairValue{W(z)}{\ChurchNumeral{i}}.
     \end{aligned}$$
     Missing list entries are read as zero. The edge and relation input bodies are
-    $$U(z):=\langle H_1(z),\langle S(z),T(z)\rangle_\lambda\rangle_\lambda,
-    \qquad V(z):=\langle H_4(z),A(z)\rangle_\lambda.$$
+    $$U(z):=\LambdaNumericPairValue{H_1(z)}{\LambdaNumericPairValue{S(z)}{T(z)}},
+    \qquad V(z):=\LambdaNumericPairValue{H_4(z)}{A(z)}.$$
 -/
 def edgeInputTerm : AlphaTerm :=
   (pairNumerical wordEntry1Term (pairNumerical nodeFieldTerm wordTailTerm))
@@ -225,17 +225,17 @@ theorem edgeInput_computes : NumericalComputes edgeInputTerm edgeInputValue := b
   target: prose
   excerpt: |
     For readability, in the following term bodies write $p_i:=\LambdaNumericProjection{i}$ and
-    $\langle X,Y\rangle_\lambda:=\LambdaNumericPair\,X\,Y$.
+    $\LambdaNumericPairValue{X}{Y}:=\LambdaNumericPair\,X\,Y$.
     These abbreviations denote numerical lambda terms, not semantic pairing of their values.
     Define
     $$\begin{aligned}
     A(z)&:=p_1(p_2z),&S(z)&:=p_1(p_2(p_2z)),\\
     W(z)&:=p_2(p_2(p_2z)),&T(z)&:=\LambdaListDrop\,(W(z))\,\ChurchNumeral{5},\\
-    H_i(z)&:=\LambdaListGet\,\langle W(z),\ChurchNumeral{i}\rangle_\lambda.
+    H_i(z)&:=\LambdaListGet\,\LambdaNumericPairValue{W(z)}{\ChurchNumeral{i}}.
     \end{aligned}$$
     Missing list entries are read as zero. The edge and relation input bodies are
-    $$U(z):=\langle H_1(z),\langle S(z),T(z)\rangle_\lambda\rangle_\lambda,
-    \qquad V(z):=\langle H_4(z),A(z)\rangle_\lambda.$$
+    $$U(z):=\LambdaNumericPairValue{H_1(z)}{\LambdaNumericPairValue{S(z)}{T(z)}},
+    \qquad V(z):=\LambdaNumericPairValue{H_4(z)}{A(z)}.$$
 -/
 def relationInputTerm : AlphaTerm :=
   (pairNumerical wordEntry4Term boundFieldTerm)
@@ -267,9 +267,9 @@ theorem initialRankState_computes : NumericalComputes initialRankStateTerm initi
     The update program and the initial input to the iterator are
     $$\begin{aligned}
     \Delta_{P,Q}&:=\lambdaab{o}{\lambdaab{z}{
-     Z\langle z,\langle Po(U(z)),Qo(V(z))\rangle_\lambda\rangle_\lambda}},\\
-    I&:=\lambdaab{x}{\langle\langle\ChurchNumeral{1},x\rangle_\lambda,
-     \LambdaSucc(\LambdaListLength(p_2(p_2x)))\rangle_\lambda}.
+     Z\LambdaNumericPairValue{z}{\LambdaNumericPairValue{Po(U(z))}{Qo(V(z))}}}},\\
+    I&:=\lambdaab{x}{\LambdaNumericPairValue{\LambdaNumericPairValue{\ChurchNumeral{1}}{x}}{
+    \LambdaSucc(\LambdaListLength(p_2(p_2x)))}}.
     \end{aligned}$$
     \begin{mathmeta}
       \define{LambdaRankLabelProgram}
@@ -456,12 +456,12 @@ theorem nextRankState_computes : NumericalComputes nextRankStateTerm nextRankSta
     z&:=p_1y,&\ell&:=\LambdaListLength\,(W(z)),&h_i&:=H_i(z),\\
     e&:=p_1(p_2y),&r&:=p_2(p_2y),&u&:=T(z).
     \end{aligned}$$
-    Further abbreviate $D(X):=\langle\ChurchNumeral{0},X\rangle_\lambda$ and
-    $C_k(X;Y,Z):=\LambdaLeCase{X}{\ChurchNumeral{k}}{Y}{Z}$.
+    Further abbreviate $D(X):=\LambdaNumericPairValue{\ChurchNumeral{0}}{X}$ and
+    $$C_k(X;Y,Z):=\LambdaLeCase{X}{\ChurchNumeral{k}}{Y}{Z}.$$
     Set
     $$\begin{aligned}
     B&:=C_0(u;\ChurchNumeral{2},C_1(u;\ChurchNumeral{3},\ChurchNumeral{0})),\\
-    N&:=\langle\ChurchNumeral{1},\langle h_4,\langle h_1,u\rangle_\lambda\rangle_\lambda\rangle_\lambda,\\
+    N&:=\LambdaNumericPairValue{\ChurchNumeral{1}}{\LambdaNumericPairValue{h_4}{\LambdaNumericPairValue{h_1}{u}}},\\
     J&:=C_0(h_4;D(e),D(\ChurchNumeral{0})),\\
     K&:=C_0(r;D(B),N),\\
     L&:=C_0(h_3;C_4(\ell;D(\ChurchNumeral{2}),J),C_4(\ell;D(\ChurchNumeral{1}),K)),\\
@@ -507,12 +507,12 @@ theorem emptyTailLabel_computes : NumericalComputes emptyTailLabelTerm emptyTail
     z&:=p_1y,&\ell&:=\LambdaListLength\,(W(z)),&h_i&:=H_i(z),\\
     e&:=p_1(p_2y),&r&:=p_2(p_2y),&u&:=T(z).
     \end{aligned}$$
-    Further abbreviate $D(X):=\langle\ChurchNumeral{0},X\rangle_\lambda$ and
-    $C_k(X;Y,Z):=\LambdaLeCase{X}{\ChurchNumeral{k}}{Y}{Z}$.
+    Further abbreviate $D(X):=\LambdaNumericPairValue{\ChurchNumeral{0}}{X}$ and
+    $$C_k(X;Y,Z):=\LambdaLeCase{X}{\ChurchNumeral{k}}{Y}{Z}.$$
     Set
     $$\begin{aligned}
     B&:=C_0(u;\ChurchNumeral{2},C_1(u;\ChurchNumeral{3},\ChurchNumeral{0})),\\
-    N&:=\langle\ChurchNumeral{1},\langle h_4,\langle h_1,u\rangle_\lambda\rangle_\lambda\rangle_\lambda,\\
+    N&:=\LambdaNumericPairValue{\ChurchNumeral{1}}{\LambdaNumericPairValue{h_4}{\LambdaNumericPairValue{h_1}{u}}},\\
     J&:=C_0(h_4;D(e),D(\ChurchNumeral{0})),\\
     K&:=C_0(r;D(B),N),\\
     L&:=C_0(h_3;C_4(\ell;D(\ChurchNumeral{2}),J),C_4(\ell;D(\ChurchNumeral{1}),K)),\\
@@ -605,12 +605,12 @@ def rankStepSelectorValue (z : ℕ) : ℕ :=
     z&:=p_1y,&\ell&:=\LambdaListLength\,(W(z)),&h_i&:=H_i(z),\\
     e&:=p_1(p_2y),&r&:=p_2(p_2y),&u&:=T(z).
     \end{aligned}$$
-    Further abbreviate $D(X):=\langle\ChurchNumeral{0},X\rangle_\lambda$ and
-    $C_k(X;Y,Z):=\LambdaLeCase{X}{\ChurchNumeral{k}}{Y}{Z}$.
+    Further abbreviate $D(X):=\LambdaNumericPairValue{\ChurchNumeral{0}}{X}$ and
+    $$C_k(X;Y,Z):=\LambdaLeCase{X}{\ChurchNumeral{k}}{Y}{Z}.$$
     Set
     $$\begin{aligned}
     B&:=C_0(u;\ChurchNumeral{2},C_1(u;\ChurchNumeral{3},\ChurchNumeral{0})),\\
-    N&:=\langle\ChurchNumeral{1},\langle h_4,\langle h_1,u\rangle_\lambda\rangle_\lambda\rangle_\lambda,\\
+    N&:=\LambdaNumericPairValue{\ChurchNumeral{1}}{\LambdaNumericPairValue{h_4}{\LambdaNumericPairValue{h_1}{u}}},\\
     J&:=C_0(h_4;D(e),D(\ChurchNumeral{0})),\\
     K&:=C_0(r;D(B),N),\\
     L&:=C_0(h_3;C_4(\ell;D(\ChurchNumeral{2}),J),C_4(\ell;D(\ChurchNumeral{1}),K)),\\
@@ -673,9 +673,9 @@ theorem rankStepSelector_computes : NumericalComputes rankStepSelectorTerm rankS
     The update program and the initial input to the iterator are
     $$\begin{aligned}
     \Delta_{P,Q}&:=\lambdaab{o}{\lambdaab{z}{
-     Z\langle z,\langle Po(U(z)),Qo(V(z))\rangle_\lambda\rangle_\lambda}},\\
-    I&:=\lambdaab{x}{\langle\langle\ChurchNumeral{1},x\rangle_\lambda,
-     \LambdaSucc(\LambdaListLength(p_2(p_2x)))\rangle_\lambda}.
+     Z\LambdaNumericPairValue{z}{\LambdaNumericPairValue{Po(U(z))}{Qo(V(z))}}}},\\
+    I&:=\lambdaab{x}{\LambdaNumericPairValue{\LambdaNumericPairValue{\ChurchNumeral{1}}{x}}{
+    \LambdaSucc(\LambdaListLength(p_2(p_2x)))}}.
     \end{aligned}$$
     \begin{mathmeta}
       \define{LambdaRankLabelProgram}

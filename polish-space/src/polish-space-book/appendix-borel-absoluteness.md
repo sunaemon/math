@@ -25,15 +25,16 @@ formalization: skip-end
 For a fixed point, evaluating a Borel code amounts to marking its true nodes. We construct this set of nodes
 inside a transitive model before comparing it with the external evaluation of §{sec:borel-codes}.
 Let $T$ be a set of nodes and $R\IncludedIn T\times T$ a well-founded child relation, with
-$\Pair{t}{s}\in R$ meaning that $t$ is a child of $s$. Let $U,C,L\IncludedIn T$ be parameters.
+$\Pair{t}{s}\in R$ meaning that $t$ is a child of $s$. Let $U\IncludedIn T$, $C\IncludedIn T$, and $L\IncludedIn T$
+be parameters.
 The sets $U$ and $C$ specify union and complement nodes; $L$ specifies the true leaves. Define
 $$\begin{aligned}
 \eta(E,s)&:\equiv\exists t\in T\;(\Pair{t}{s}\in R\land t\in E),\\
 \theta(E,s)&:\equiv
 \begin{cases}
-\eta(E,s),&s\in U,\\
-\neg\eta(E,s),&s\notin U,\ s\in C,\\
-s\in L,&s\notin U,\ s\notin C.
+\eta(E,s),&\CaseIf{s\in U},\\
+\neg\eta(E,s),&\CaseIf{s\notin U,\ s\in C},\\
+s\in L,&\CaseIf{s\notin U,\ s\notin C}.
 \end{cases}
 \end{aligned}$$
 For an actual Borel code, each complement node has exactly one child. The construction below also allows
@@ -89,7 +90,7 @@ The equation for $\Pair{D}{E}$ therefore proves the required equation at $s$.
 Now prove $D_*=T$ by well-founded induction. Suppose every child of $s\in T$ is in $D_*$.
 If $s\notin D_*$, extend the domain by $s$ and put
 $$D':=D_*\cup\{s\},\qquad
-E':=\begin{cases}E_*\cup\{s\},&\theta(E_*,s),\\E_*,&\neg\theta(E_*,s).\end{cases}$$
+E':=\begin{cases}E_*\cup\{s\},&\CaseIf{\theta(E_*,s)},\\E_*,&\CaseIf{\neg\theta(E_*,s)}.\end{cases}$$
 Both sets belong to $M$ by Pairing and Union. Old nodes retain their values, since their children already lie
 in $D_*$; the new node satisfies its equation by construction. Thus $\sigma(D',E')$ holds.
 This internal partial evaluation witnesses $s\in D_*$, a contradiction. Hence every node belongs to $D_*$.
@@ -125,8 +126,10 @@ In particular, the root test agrees with membership of $x$ in the external inter
 
 \begin{proof}[Proof]
 Let $E$ be the set of $e(s)$ such that $x$ belongs to the external set assigned to $s$.
-At a union node, this holds exactly when it holds at some present child. At a complement node, it holds
-exactly when it fails at the unique child. At a leaf, the condition is precisely $e(s)\in L$; absent nodes
+At a union node, this holds exactly when it holds at some present child. A complement node denotes the
+complement of the union over all present children, so the condition holds precisely when it fails at every
+such child. For a valid code there is exactly one such child at a complement node.
+At a leaf, the condition is precisely $e(s)\in L$; absent nodes
 are false. Thus $\sigma(T,E)$ holds. The bijection transports well-foundedness of the child relation to $R$.
 The theorem puts this very set $E$ in $M$, and the truth-formula equivalence proves the assertion at every
 node, including the root.
@@ -354,7 +357,7 @@ $$i^{-1}(A_s)=D_s.$$
 
 \begin{proof}[Proof]
 For every finite binary word $w$, the coordinate test gives $i^{-1}(\cyl{\widehat w})=\cyl{w}$,
-where $\widehat w$ is the same word over $\omega$. Inverse images preserve the empty set and countable unions,
+where $\widehat w$ is the same word over $\omega$. Preimages preserve the empty set and countable unions,
 and convert complements by
 $$i^{-1}(\SetDifference{\BaireSpace}{A})=\SetDifference{\CantorSpace}{i^{-1}(A)}.$$
 Thus $s\mapsto i^{-1}(A_s)$ satisfies exactly the node equations defining $D_s$.
@@ -549,7 +552,7 @@ formalization: skip-end
 
 Recall the finite certificate clauses of §{sec:edst-borel-validity}. A sequence $y\in\BaireSpace$ stores
 $\NatPair{u_s}{j_s}$ at coordinate $\LambdaListCode{s}$: $u_s$ is the truth bit and $j_s$ selects a child when a union
-node is true. For the row $i=\NatPair{\LambdaListCode{s}}{k}$, put $t=s\concat(k)$ and
+node is true. For the row $i=\NatPair{\LambdaListCode{s}}{k}$, put $t=s\concat\SingletonSeq{k}$ and
 $$b(i):=\max\{\LambdaListCode{s}+1,\LambdaListCode{t}+1,1,\Length{\LambdaListDecode{k}}\}.$$
 For $\varepsilon\in\{0,1\}$, let $P_i^\varepsilon(a,d)$ be the finite row test with prescribed root bit
 $\varepsilon$. It checks $u_s\le1$, the absent-node, union, complement, and leaf clauses, and
@@ -591,7 +594,7 @@ arguments. Thus all rows hold, and $y$ is a negative evaluation certificate for 
 Conversely, if $x\in\SetDifference{\TreeBody{T}}{B_c}$, choose such a certificate $y$
 and pair their entries coordinatewise.
 Every finite prefix passes all the required tests, giving a branch of $Q(c,T)$.
-A downward-closed tree has no branch exactly when its strict-extension relation is well-founded, by the tree-rank
+A downward-closed tree has no branch exactly when its proper-extension relation is well-founded, by the tree-rank
 construction in §{sec:edst-boundedness}. This proves the last assertion as well.
 \end{proof}
 
@@ -603,7 +606,7 @@ $A_c:=B_c\cap\CantorSpace$, with the intersection understood through this identi
 The inclusion $\TreeBody{T}\IncludedIn A_c$ holds if and only if there is an ordinal-valued function $\rho$ on
 $Q(c,T^\uparrow)$ such that
 $$u\properPrefixOf v\quad\Longrightarrow\quad\rho(v)<\rho(u)
-\qquad\Pair{u}{v}\in Q(c,T^\uparrow).$$
+\qquad\text{for }u,v\in Q(c,T^\uparrow).$$
 \end{corollary*}
 
 \begin{proof}[Proof]
@@ -619,7 +622,7 @@ a rational $r$, and an ordinal-valued function $\rho$ on $Q(c,T^\uparrow)$ satis
 $$\begin{gathered}
 q<r,\qquad\forall n\;r\le d_n(T),\\
 u\properPrefixOf v\quad\Longrightarrow\quad\rho(v)<\rho(u)
-\qquad\Pair{u}{v}\in Q(c,T^\uparrow).
+\qquad\text{for }u,v\in Q(c,T^\uparrow).
 \end{gathered}$$
 \end{corollary*}
 
@@ -662,7 +665,7 @@ a $\Delta_0$ formula.
 Let $M$ be transitive and let $W,R,\alpha,f\in M$. Then $M\models\kappa(W,R,\alpha,f)$ if and only if $\alpha$ is an
 actual ordinal and $f$ is an actual function graph from $W$ to $\alpha$ satisfying
 $$\Pair{x}{y}\in R\quad\Longrightarrow\quad f(x)\in f(y)
-\qquad\Pair{x}{y}\in W.$$
+\qquad\text{for }x,y\in W.$$
 No set-theoretic axiom in $M$ is needed for this recognition.
 \end{lemma*}
 
@@ -682,7 +685,7 @@ Moreover, either assertion implies that the actual relation $R$ restricted to $W
 
 \begin{proof}[Proof]
 Apply the recognition lemma in both domains. Both sides express the same external condition on the same graph.
-If an external descending sequence existed, applying $f$ to its entries would give a sequence of ordinal values
+If an external infinite descending chain existed, applying $f$ to its entries would give a sequence of ordinal values
 with each value a member of its predecessor. Foundation rules this out. Equivalently, pull back the well-founded
 membership relation along $f$ and use that every $R$-step is a step in that pullback.
 \end{proof}
@@ -698,9 +701,9 @@ $$R_W:=\{\Pair{a}{b}\in W\times W:b\IncludedIn a\land b\ne a\}.$$
 On $W_Q$ this is precisely strict word extension, with the longer word first.
 For a rank certificate on $W_Q$ with relation $R_{W_Q}$, the comparison therefore reads
 $$t\properPrefixOf s\quad\Longrightarrow\quad f(e(s))\in f(e(t))
-\qquad\Pair{t}{s}\in Q.$$
+\qquad\text{for }t,s\in Q.$$
 
-\begin{lemma*}[\termdefine{Internal strict-extension relation}]
+\begin{lemma*}[\termdefineas{Internal strict-extension relation}{Internal proper-extension relation}]
 Suppose $M$ is transitive and satisfies Pairing, Union, Power Set, and Separation. If $W\in M$, then $R_W\in M$.
 \end{lemma*}
 
@@ -724,7 +727,7 @@ Then $Q$ has no external branch, including no branch newly present in a transiti
 \begin{proof}[Proof]
 The certificate gives actual well-foundedness on $W_Q$. Pull this relation back along $e:Q\to W_Q$.
 The graph-inclusion equivalence identifies the pullback with strict word extension. Thus that extension relation
-is well-founded. The successive prefixes of any branch would give a descending sequence, a contradiction.
+is well-founded. The successive prefixes of any branch would give an infinite descending chain, a contradiction.
 \end{proof}
 
 \begin{corollary*}[\termdefine{Borel measure bounds from internal ranks}]
@@ -777,7 +780,7 @@ $$c(U)\in U,\qquad\forall y\in U\;\Pair{y}{c(U)}\notin R
 \end{lemma*}
 
 \begin{proof}[Proof]
-The internal subset-choice lemma in §{sec:internal-choice-recursion} gives $S\in M$ and a selector
+The internal subset-choice lemma in §{sec:internal-choice-recursion} gives $S\in M$ and a choice function
 $c_0:S\to W$ in $M$. For $U\in S$, define
 $$m_R(U):=\{x\in U:\forall y\in U\;\Pair{y}{x}\notin R\}.$$
 Its defining predicate is bounded, so Separation gives $m_R(U)\in M$. The assertion $M\models\chi(W,R)$ makes it
@@ -798,11 +801,11 @@ If $M\models\chi(W,R)$, there are an ordinal $\gamma\in M$ and a bijection $e:\g
 to $M$, such that
 $$\Pair{e(\alpha)}{e(\beta)}\in R
 \quad\Longrightarrow\quad\alpha\in\beta
-\qquad\Pair{\alpha}{\beta}\in \gamma.$$
+\qquad\text{for }\alpha,\beta\in \gamma.$$
 \end{theorem*}
 
 \begin{proof}[Proof]
-Use the selector $c$ from the lemma and the internal Hartogs bound $H$ for $W$ from §{sec:internal-hartogs-bound}.
+Use the lemma's choice function $c$ and the internal Hartogs bound $H$ for $W$ from §{sec:internal-hartogs-bound}.
 Run the internal selection recursion of §{sec:internal-choice-recursion} on $H$. At stage $\beta$, its remaining set is
 $$r_\beta:=\SetDifference{W}{\GraphRange{\restrict{f}{\beta}}}.$$
 The recurrence selects $c(r_\beta)$ if this set is nonempty and the empty set otherwise. Its graph $f$ belongs to
@@ -970,7 +973,7 @@ Consequently $T$ has no external branch either.
 Otherwise, some nonempty $B\in M$ with $B\IncludedIn W$ has no $R$-minimal element. Every $x\in B$ then has
 $y\in B$ with $\Pair{y}{x}\in R$. Choose $a\in B$ and apply internal dependent choice. It gives an internal
 graph $G_s$ of a sequence in $B$ satisfying $\Pair{s(n+1)}{s(n)}\in R$. Each $s(n)$ is the finite graph
-$e(t_n)$ of a unique node $t_n\in T$. The definition of $R_W$ says that $t_{n+1}$ strictly extends $t_n$.
+$e(t_n)$ of a unique node $t_n\in T$. The definition of $R_W$ says that $t_{n+1}$ properly extends $t_n$.
 The union lemma therefore produces a branch whose graph belongs to $M$, a contradiction.
 Thus $M\models\chi(W,R)$. §{sec:internal-rank-existence} now constructs an internal rank, and
 §{sec:internal-rank-certificates} excludes every external branch.
@@ -987,9 +990,11 @@ The theorem gives the internal subset-minimum assertion for $Q$. Apply the measu
 §{sec:internal-rank-existence}.
 \end{proof}
 
+In this construction, if the tree has no internal branch, every nonempty set of nodes belonging
+to the model has a minimal element for the extension relation. This gives a rank inside the model.
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
-内部branchがないことからminimaと内部rankを得る最後の数学的な主張はinternal_tree_minima_of_no_interna
+内部branchがないことからminimaと内部rankを得る直前の数学的な主張はinternal_tree_minima_of_no_interna
 l_branchとinternal_tree_rank_of_no_internal_branchへ接続した。後者は実際の内部rank
 graphを構成するinternal_rank_certificateを適用し、存在仕様を追加で仮定していない。
 残る868–874行前半はfinite tests、closed inclusions、measure bounds、clopen
@@ -998,13 +1003,12 @@ identificationの各節への参照と役割を列挙するroadmapであり、�
 --> §{sec:internal-finite-tests} constructs the finite-test node set internally, and
 §{sec:internal-closed-inclusions} connects its internal branches with internal Borel counterexamples.
 §{sec:internal-finite-measure-bounds} identifies internal counts and rational comparisons with the
-finite-level bounds. §{sec:internal-finite-measure-bounds} constructs internal clopen approximations
-for open codes. §{sec:internal-approximation-errors} extends these approximations to general Borel codes,
+finite-level bounds and constructs internal clopen approximations for open codes.
+§{sec:internal-approximation-errors} extends these approximations to general Borel codes,
 and §{sec:internal-borel-measure-identification} identifies their external measure with the value of the model's
 measure under the stated measure axioms.<!--
 formalization: skip-end
--->  Absence of internal branches supplies both the subset-minimum assertion
-and the rank.
+-->
 
 ## Finite-Test Infrastructure {#sec:appendix-borel-finite-test-infrastructure}
 
@@ -1115,7 +1119,7 @@ The pairing graph $\Gamma_p$ and the graphs of both inverse projections belong t
 
 \begin{proof}[Proof]
 Use the formula
-$$p(i,j)=\begin{cases}j^2+i,&i<j,\\i^2+i+j,&j\le i.\end{cases}$$
+$$p(i,j)=\begin{cases}j^2+i,&\CaseIf{i<j},\\i^2+i+j,&\CaseIf{j\le i}.\end{cases}$$
 For finite ordinals, $i<j$ is exactly $i\in j$. In the first case, quantify a natural number equal to $j\cdot j$
 using $\Gamma_\times$, then add $i$ using $\Gamma_+$. In the other case, quantify the intermediate values of
 $i\cdot i$ and $i^2+i$, then add $j$. Every intermediate value is in the actual $\omega$, so the formula recognizes
@@ -1182,9 +1186,10 @@ also proves the assertion about internal interpretation.
 Use the numbering from §{sec:lambda-finite-lists}:
 $$\LambdaListCode{[]}=0,\qquad
 \LambdaListCode{a::s}=p(a,\LambdaListCode{s})+1,$$
-where $p$ is the numerical pairing of the preceding section. Its inverse is $\LambdaListDecode{n}$.
+where $p$ is the numerical pairing of the preceding section. The inverse of the list numbering sends $n$
+to $\LambdaListDecode{n}$.
 
-\begin{theorem*}[\termdefine{Internal finite-list encoding graph}]
+\begin{theorem*}[\termdefineas{Internal finite-list encoding graph}{Internal graph of finite-list coding}]
 The graph
 $$E:=\{\Pair{e(s)}{\LambdaListCode{s}}:s\in\finseq{\omega}\}$$
 belongs to $M$.
@@ -1203,7 +1208,7 @@ $\Pair{e(a::s)}{p(a,n)+1}$ whenever $\Pair{e(s)}{n}\in C$.
 The displayed quantifiers are bounded by $F$ or $\omega$. The predicates $K$, successor, and nested
 pair membership also have bounded expansions. Thus the step is defined by a $\Delta_0$ formula, and transitivity
 makes its internal interpretation agree with the displayed operation. The internal least-fixed-point theorem in
-§{sec:internal-atomic-forcing} gives $C\in M$ with $C=\Phi(C)$.
+§{sec:internal-model-fixed-points} gives $C\in M$ with $C=\Phi(C)$.
 
 Induction on the finite list $s$ proves
 $$\Pair{e(s)}{n}\in C\quad\Longleftrightarrow\quad n=\LambdaListCode{s}.$$
@@ -1318,7 +1323,7 @@ formalization: skip-end
 
 We apply the principle to finite words. Continue to write $F$ for the internal set of finite word graphs and
 $e(s)$ for the graph of $s$. For a word $s$ and $i\in\omega$, define
-$$r(s,i):=\begin{cases}s(i),&i<\Length{s},\\0,&\Length{s}\le i.\end{cases}$$
+$$r(s,i):=\begin{cases}s(i),&\CaseIf{i<\Length{s}},\\0,&\CaseIf{\Length{s}\le i}.\end{cases}$$
 For any $n\in\omega$, the word $\restrict{s}{n}$ consists of the first $\min(n,\Length{s})$ entries.
 For $s,t\in F$ and $i,v,n,j\in\omega$, use the following predicate descriptions:
 $$\begin{aligned}
@@ -1487,7 +1492,7 @@ formalization: skip-begin (引用・背景説明・読書案内:
 この仮定の宣言だけを対象外とする。)
 --> We now connect the internal counterexample tree to the Borel interpretation. Throughout this section,
 $M$ is transitive and satisfies Infinity, Pairing, Union, Power Set, Separation, Replacement, and Choice.
-Use the standard cylinder basis, let $c$ be a valid Borel expression with its label graph in $M$, and let
+Use the standard cylinder base, let $c$ be a valid Borel expression with its label graph in $M$, and let
 $T\IncludedIn\finseq{\omega}$ have $W_T\in M$. Write $B_c$ for the external interpretation and
 $\BorelInterpretation{c}{M}$ for its internal interpretation, whose elements are point graphs.<!--
 formalization: skip-end
@@ -1524,7 +1529,7 @@ $g_x\notin\BorelInterpretation{c}{M}$.
 
 Conversely, let $x$ satisfy the right-hand side. Agreement at this internal point gives $x\notin B_c$,
 so §{sec:ranked-closed-inclusions} supplies an external branch of $Q$.
-The node set $W_Q$ belongs to $M$ by §{sec:internal-finite-tests}, and the strict-extension relation
+The node set $W_Q$ belongs to $M$ by §{sec:internal-finite-tests}, and the proper-extension relation
 $R_{W_Q}$ belongs to $M$ by §{sec:internal-rank-certificates}. If there were no internal branch,
 the theorem in §{sec:internal-tree-branches} would exclude every external branch, a contradiction.
 Thus an internal branch exists. This argument does not require the resulting branch to project to the

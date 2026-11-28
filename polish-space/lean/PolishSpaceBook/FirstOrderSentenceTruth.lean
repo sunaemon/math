@@ -7,8 +7,8 @@ public import PolishSpaceBook.FirstOrderMaximalQuantifiers
 /-!
 # The term-model truth lemma for sentences
 
-Strong induction counts formula constructors, not the size of terms. A closed
-instance of a quantified body has the body's constructor count, so the
+We induct on formula length. A closed
+instance of a quantified body has the same length as the body, so the
 induction hypothesis applies to every closed instance without assuming the
 assignment form of the truth lemma.
 -/
@@ -39,11 +39,11 @@ theorem exists_closedTerm (t : L.Term ℕ) (ht : t.varFinset = ∅) :
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Now prove the truth lemma for sentences by strong induction on the number of formula constructors, without counting
-    constructors inside terms. The atomic cases are the \termuse{term-model construction lemma}; the Boolean cases
+    Now prove the truth lemma for sentences by induction on formula length, counting
+    each atomic formula as one. The atomic cases are the \termuse{term-model construction lemma}; the Boolean cases
     follow from the membership rules above. For a quantified sentence, substitute a closed term for the quantified
-    variable in its body. The result is a sentence, and substitution leaves its number of formula constructors unchanged,
-    so it is smaller than the original quantified formula. Apply the induction hypothesis to every such instance.
+    variable in its body. The result is a sentence, and substitution leaves its length unchanged,
+    so it is shorter than the original quantified formula. Apply the induction hypothesis to every such instance.
     The substitution lemma and evaluation of closed terms identify the truth of the instance with truth of the body
     under the assignment of that term's class to the quantified variable. Every element of the model is represented
     by a closed term, so the displayed membership rules give exactly the semantic quantifier clauses.

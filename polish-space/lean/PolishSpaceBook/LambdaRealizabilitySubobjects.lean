@@ -22,7 +22,7 @@ namespace FunctionalRelation
     \begin{proof}[Proof]
     Use the tracker notation from §{sec:effective-topos-objects-morphisms}. We first extract uniform injectivity from
     categorical monicity. On $X\times X$ put
-    $$\kappa(x,x'):=\bigcup_{y\in|Y|}\bigl(M(x,y)\land M(x',y)\bigr).$$
+    $$\kappa(x,x'):=\bigcup_{y\in\UnderlyingSet{Y}}\bigl(M(x,y)\land M(x',y)\bigr).$$
     Strictness of $M$ gives both coordinate extents. Applying extensionality of $M$ in each coordinate, while retaining
     the same output, proves extensionality of $\kappa$. Thus the restriction
     $$K:=\PERRestriction{(X\times X)}{\kappa}$$
@@ -104,8 +104,9 @@ theorem kernel_transfer_of {X Y : RealizerPER.{u}} (M : FunctionalRelation X Y)
     transfers that output to the second coordinate. Swapping $a,b$ gives the converse; the equality components in the
     projection graphs are handled first by extensionality of $M$. Monicity now gives $p=q$. Fix the uniform conversion
     between these two projection relations supplied by that equality. From $a\in M(x,y)$ and $b\in M(x',y)$ we can
-    construct an extent realizer of $(x,x')\in K$, using their strictness outputs and $\NatPair{a}{b}$.
-    This gives a realizer of $p((x,x'),x)$. The fixed conversion returns one of $q((x,x'),x)$, whose equality component
+    construct an extent realizer of $\Pair{x}{x'}\in K$, using their strictness outputs and $\NatPair{a}{b}$.
+    This gives a realizer of $p(\Pair{x}{x'},x)$. The fixed conversion returns one of $q(\Pair{x}{x'},x)$, whose equality
+    component
     realizes $x'\sim_X x$. Symmetry therefore gives a single uniform transformer $i_M$ with
     $$i_M(a,b)\in(x\sim_X x').$$
     This is a transformer of realizer numbers; no preimage representative is computed.
@@ -155,8 +156,9 @@ theorem kernel_projections_condition {X Y : RealizerPER.{u}} (M : FunctionalRela
     transfers that output to the second coordinate. Swapping $a,b$ gives the converse; the equality components in the
     projection graphs are handled first by extensionality of $M$. Monicity now gives $p=q$. Fix the uniform conversion
     between these two projection relations supplied by that equality. From $a\in M(x,y)$ and $b\in M(x',y)$ we can
-    construct an extent realizer of $(x,x')\in K$, using their strictness outputs and $\NatPair{a}{b}$.
-    This gives a realizer of $p((x,x'),x)$. The fixed conversion returns one of $q((x,x'),x)$, whose equality component
+    construct an extent realizer of $\Pair{x}{x'}\in K$, using their strictness outputs and $\NatPair{a}{b}$.
+    This gives a realizer of $p(\Pair{x}{x'},x)$. The fixed conversion returns one of $q(\Pair{x}{x'},x)$, whose equality
+    component
     realizes $x'\sim_X x$. Symmetry therefore gives a single uniform transformer $i_M$ with
     $$i_M(a,b)\in(x\sim_X x').$$
     This is a transformer of realizer numbers; no preimage representative is computed.

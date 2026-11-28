@@ -64,11 +64,11 @@ with the internal-witness interpretation in both models. -/
   excerpt: |
     For the analytic case, use the closed-projection characterization in §{sec:analytic-sets} and a synchronized
     pair tree $U$ coded in $M$. For a real parameter $a\in M$, put
-    $$T_a:=\{t:(\restrict{a}{|t|},t)\in U\}.$$
+    $$T_a:=\{t:\Pair{\restrict{a}{\Length{t}}}{t}\in U\}.$$
     This section is coded in $M$. Indeed, code each finite word $s$ by its function graph $e(s)$, and code the nodes
     of $U$ by pairs of these graphs. From the internal set of all finite-word graphs, Separation selects $e(t)$
     when there is a finite-word graph $e(s)$ contained in the graph of $a$ such that the coded pair
-    $\langle e(s),e(t)\rangle$ belongs to the code of $U$. Synchronization forces $|s|=|t|$, so this test says
+    $\Pair{e(s)}{e(t)}$ belongs to the code of $U$. Synchronization forces $\Length{s}=\Length{t}$, so this test says
     exactly that $t\in T_a$. Branches through $T_a$ are precisely the witnesses in the closed projection.
     Applying the branch result to $T_a$ proves analytic absoluteness, and negation gives coanalytic absoluteness.
     This proves the $\bSigma^1_1/\bPi^1_1$ case directly. The next argument deduces the

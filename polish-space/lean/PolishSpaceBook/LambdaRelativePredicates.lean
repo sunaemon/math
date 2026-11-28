@@ -1,6 +1,6 @@
 module
 
-public import PolishSpaceBook.LambdaNumericalQueries
+public import PolishSpaceBook.LambdaDecisionOutputs
 public import PolishSpaceBook.LambdaSyntaxCoding
 public import PolishSpaceBook.LambdaNumericalSearch
 
@@ -25,25 +25,43 @@ def Computes {α : Type u} {β : Type v} [Encodable α] [Encodable β]
 def Computable {α : Type u} {β : Type v} [Encodable α] [Encodable β]
     (ε : ℕ → ℕ) (f : α → β) : Prop := ∃ P, Computes ε P f
 
-/-- Both answers are numeral outputs, so the decider is total on encoded inputs. -/
+/-- A decision program returns a Church truth value on each valid code. -/
 /-@ booklink:
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: prose
   excerpt: |
-    Throughout the effective arguments, a program is a finite lambda term. Fix a real parameter
-    $\varepsilon:\NN\to\NN$ and a numerical coding of the inputs. A program may query $\varepsilon(n)$ while
-    performing beta reduction, as defined in §{sec:lambda-input-realizers}. A predicate on the coded inputs is
+    Throughout the effective arguments, a program is a lambda term. Fix a real parameter
+    $\varepsilon:\NN\to\NN$ and a natural-number coding of the inputs. A program may query $\varepsilon(n)$ while
+    performing beta-reduction, as defined in §{sec:lambda-input-realizers}. A predicate on the coded inputs is
     \emph{decidable relative to $\varepsilon$} when one closed term terminates on every valid input code and returns
-    one if the predicate holds and zero otherwise. The parameter is fixed throughout the computation and throughout
-    any argument using the same relative pointclass. No behavior is prescribed on numbers that are not valid input
-    codes. The lambda terms and their numerical indices are described in §{sec:lambda-syntax-codes}.
+    $\LambdaTrue$ if the predicate holds and $\LambdaFalse$ otherwise. The parameter stays fixed throughout the computation
+    and throughout any argument using the same relative pointclass. No behavior is prescribed on numbers that are not
+    valid input codes. The lambda terms and their numerical indices are described in §{sec:lambda-syntax-codes}.
 -/
-def Decides {α : Type u} [Encodable α] (ε : ℕ → ℕ) (P : AlphaTerm) (R : α → Prop) : Prop :=
+abbrev Decides {α : Type u} [Encodable α] (ε : ℕ → ℕ) (P : AlphaTerm) (R : α → Prop) : Prop :=
+  DecidesOn encode ε P R
+
+/-- The characteristic function used in numerical products, searches and oracle tables. -/
+def ComputesDecisionBit {α : Type u} [Encodable α] (ε : ℕ → ℕ) (P : AlphaTerm) (R : α → Prop) : Prop :=
   P.Closed ∧ ∀ a, (R a → OracleRuns ε P (encode a) 1) ∧
     (¬ R a → OracleRuns ε P (encode a) 0)
 
 def DecidablePredicate {α : Type u} [Encodable α] (ε : ℕ → ℕ) (R : α → Prop) : Prop :=
   ∃ P, Decides ε P R
+
+theorem ComputesDecisionBit.decides {α : Type u} [Encodable α] {ε P} {R : α → Prop}
+    (h : ComputesDecisionBit ε P R) : Decides ε (decodeDecision P) R :=
+  ⟨decodeDecision_closed h.1, fun a => ⟨fun ha => decodeDecision_runs h.1 true ((h.2 a).1 ha),
+    fun ha => decodeDecision_runs h.1 false ((h.2 a).2 ha)⟩⟩
+
+theorem Decides.bits {α : Type u} [Encodable α] {ε P} {R : α → Prop}
+    (h : Decides ε P R) : ComputesDecisionBit ε (encodeDecision P) R :=
+  ⟨encodeDecision_closed h.1, fun a => ⟨fun ha => encodeDecision_runs h.1 true ((h.2 a).1 ha),
+    fun ha => encodeDecision_runs h.1 false ((h.2 a).2 ha)⟩⟩
+
+theorem decidablePredicate_iff_bits {α : Type u} [Encodable α] {ε} {R : α → Prop} :
+    DecidablePredicate ε R ↔ ∃ P, ComputesDecisionBit ε P R :=
+  ⟨fun ⟨_, h⟩ => ⟨_, Decides.bits h⟩, fun ⟨_, h⟩ => ⟨_, h.decides⟩⟩
 
 theorem Computes.unique {α : Type u} {β : Type v} [Encodable α] [Encodable β]
     {ε : ℕ → ℕ} {P : AlphaTerm} {f g : α → β}
@@ -51,8 +69,8 @@ theorem Computes.unique {α : Type u} {β : Type v} [Encodable α] [Encodable β
   funext a
   exact Encodable.encode_injective ((hf.2 a).output_unique (hg.2 a))
 
-theorem Decides.unique {α : Type u} [Encodable α] {ε : ℕ → ℕ} {P : AlphaTerm}
-    {R S : α → Prop} (hR : Decides ε P R) (hS : Decides ε P S) : R = S := by
+theorem ComputesDecisionBit.unique {α : Type u} [Encodable α] {ε : ℕ → ℕ} {P : AlphaTerm}
+    {R S : α → Prop} (hR : ComputesDecisionBit ε P R) (hS : ComputesDecisionBit ε P S) : R = S := by
   classical
   funext a
   apply propext
@@ -66,20 +84,24 @@ theorem Decides.unique {α : Type u} [Encodable α] {ε : ℕ → ℕ} {P : Alph
     have h := (hS.2 a).1 hs |>.output_unique ((hR.2 a).2 hr)
     omega
 
-theorem Decides.runs {α : Type u} [Encodable α] {ε : ℕ → ℕ} {P : AlphaTerm}
-    {R : α → Prop} (hR : Decides ε P R) (a : α) [Decidable (R a)] :
+theorem Decides.unique {α : Type u} [Encodable α] {ε : ℕ → ℕ} {P : AlphaTerm}
+    {R S : α → Prop} (hR : Decides ε P R) (hS : Decides ε P S) : R = S :=
+  (Decides.bits hR).unique (Decides.bits hS)
+
+theorem ComputesDecisionBit.runs {α : Type u} [Encodable α] {ε : ℕ → ℕ} {P : AlphaTerm}
+    {R : α → Prop} (hR : ComputesDecisionBit ε P R) (a : α) [Decidable (R a)] :
     OracleRuns ε P (encode a) (if R a then 1 else 0) := by
   split_ifs with h
   · exact (hR.2 a).1 h
   · exact (hR.2 a).2 h
 
 /-- Pull a decision back through an actual numerical code transformation. -/
-theorem Decides.precompNumerical {α : Type u} {β : Type v}
+theorem ComputesDecisionBit.precompNumerical {α : Type u} {β : Type v}
     [Encodable α] [Encodable β] {ε : ℕ → ℕ} {P F : AlphaTerm}
     {R : β → Prop} {g : α → β} {f : ℕ → ℕ}
-    (hP : Decides ε P R) (hF : NumericalComputes F f)
+    (hP : ComputesDecisionBit ε P R) (hF : NumericalComputes F f)
     (hf : ∀ a, f (encode a) = encode (g a)) :
-    Decides ε (reindexProgram P F) (fun a => R (g a)) := by
+    ComputesDecisionBit ε (reindexProgram P F) (fun a => R (g a)) := by
   refine ⟨reindexProgram_closed hP.1 hF.1,fun a => ⟨?_,?_⟩⟩
   · intro h
     exact reindexProgram_runs hP.1 hF.1 ε _ _ _
@@ -94,6 +116,7 @@ theorem DecidablePredicate.precompNumerical {α : Type u} {β : Type v}
     (hR : DecidablePredicate ε R) (hF : NumericalComputes F f)
     (hf : ∀ a, f (encode a) = encode (g a)) :
     DecidablePredicate ε (fun a => R (g a)) := by
+  simp only [decidablePredicate_iff_bits] at *
   obtain ⟨P,hP⟩ := hR
   exact ⟨_,hP.precompNumerical hF hf⟩
 
@@ -101,15 +124,15 @@ theorem DecidablePredicate.precompNumerical {α : Type u} {β : Type v}
   source: polish-space-book/appendix-type-two-computation.md
   target: proof
   excerpt: |
-    Let $P,Q$ decide the two predicates. For complement, compute the output of $P$ and apply the closed numerical term
-    that returns one on zero and zero on a positive input. For intersection, compute both outputs and multiply them.
-    The multiplication term returns one exactly when both answers are one. Beta/query reductions lift through the
-    application contexts, and both component computations terminate on every valid input code. These
-    compositions are closed because their component terms are closed and their input variables are bound.
-    Iterating intersection handles any nonempty finite family; the constant-one program handles the empty family.
+    For a Church boolean $b$, the term $b\,\ChurchNumeral{1}\,\ChurchNumeral{0}$ gives its numerical bit.
+    For a bit $v$, the term $\LambdaZeroTest\,v\,\LambdaFalse\,\LambdaTrue$ recovers its truth value.
+    Encode the outputs of the two deciders this way. Complement reverses the bit and intersection multiplies the bits.
+    Decode the resulting bit to obtain the decision. These closed operations preserve termination on every valid input.
+    Iterate intersection for a finite family and return $\LambdaTrue$ for the empty family.
 -/
 theorem DecidablePredicate.not {α : Type u} [Encodable α] {ε : ℕ → ℕ} {R : α → Prop}
     (hR : DecidablePredicate ε R) : DecidablePredicate ε (fun a => ¬ R a) := by
+  simp only [decidablePredicate_iff_bits] at *
   classical
   obtain ⟨P,hP⟩ := hR
   refine ⟨mapOutputProgram reverseZeroTerm P,
@@ -124,6 +147,7 @@ theorem DecidablePredicate.not {α : Type u} [Encodable α] {ε : ℕ → ℕ} {
 theorem DecidablePredicate.and {α : Type u} [Encodable α] {ε : ℕ → ℕ}
     {R S : α → Prop} (hR : DecidablePredicate ε R) (hS : DecidablePredicate ε S) :
     DecidablePredicate ε (fun a => R a ∧ S a) := by
+  simp only [decidablePredicate_iff_bits] at *
   classical
   obtain ⟨P,hP⟩ := hR
   obtain ⟨Q,hQ⟩ := hS
@@ -147,6 +171,7 @@ theorem DecidablePredicate.and {α : Type u} [Encodable α] {ε : ℕ → ℕ}
 
 theorem decidablePredicate_true (α : Type u) [Encodable α] (ε : ℕ → ℕ) :
     DecidablePredicate ε (fun _ : α => True) := by
+  apply decidablePredicate_iff_bits.mpr
   refine ⟨constantProgram 1,constantProgram_closed 1,fun a => ⟨?_,?_⟩⟩
   · intro _; exact constantProgram_runs 1 ε (encode a)
   · intro h; exact (h trivial).elim
@@ -209,8 +234,7 @@ theorem countable_computable (α : Type u) (β : Type v) [Encodable α] [Encodab
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    Every closed lambda term has a natural-number syntax index. With the parameter fixed, uniqueness of numerical
-    outputs implies that one index computes at most one function on the specified input set, and decides at most
+    Every closed lambda term has a natural-number syntax index. With the parameter fixed, uniqueness of normal forms implies that one index computes at most one function on the specified input set, and decides at most
     one predicate there. Choose one index for each function or predicate. Equal chosen indices imply equal values
     on every input, so this assignment is injective into $\NN$. This proves countability; it does not give an algorithm
     for recognizing the indices that terminate on all valid inputs.
@@ -222,9 +246,8 @@ theorem countable_computable (α : Type u) (β : Type v) [Encodable α] [Encodab
     For completeness, the countability assertion in §{sec:edst-relative-programs} uses the syntax coding already
     constructed here. Every closed alpha-class has a named representative and hence a natural-number program index.
     Choose such an index for each relatively computable function or predicate. If two chosen indices coincide,
-    output uniqueness applied with the same parameter and input code equates their numerical outputs. Injectivity
-    of the output coding equates function values; for predicates, opposite truth values would give the distinct
-    outputs zero and one. Thus each assignment of indices is injective.
+    confluence equates their normal forms on every valid input. The numerical output coding is injective, and
+    $\LambdaTrue$ and $\LambdaFalse$ are distinct normal forms. Thus each assignment of indices is injective.
 -/
 theorem countable_decidablePredicates (α : Type u) [Encodable α] (ε : ℕ → ℕ) :
     Countable {R : α → Prop // DecidablePredicate ε R} := by
@@ -239,7 +262,7 @@ theorem countable_decidablePredicates (α : Type u) [Encodable α] (ε : ℕ →
   change Decides ε (Term.closedProgram (code R)) R.val at hR
   change Decides ε (Term.closedProgram (code S)) S.val at hS
   rw [h] at hR
-  exact hR.unique hS
+  exact Decides.unique hR hS
 
 /-- A fixed row is read by a closed lambda term using one paired query. -/
 def rowProgram (i : ℕ) : AlphaTerm :=
@@ -263,9 +286,8 @@ theorem rowProgram_computes (i : ℕ) :
     Use the numerical pairing of §{sec:lambda-numerical-pairing}. For each $z\in S$, give the parameter value one
     at the pair of $i$ and $c(z)$ exactly when $R_i(z)$ holds, and zero at every other coordinate.
     Injectivity of the coding makes this definition unambiguous. For fixed $i$, a closed program pairs the numeral
-    for $i$ with the supplied input code,
-    queries that coordinate, and returns the answer. Numerical pairing is computed by a closed lambda term, so this
-    is an actual program using the chosen parameter. The construction puts all the predicates' truth values into
+    for $i$ with the input code and queries that coordinate. It converts the answer one to $\LambdaTrue$
+    and zero to $\LambdaFalse$ using the Church zero test. The construction puts all the predicates' truth values into
     that parameter; it does not assert that the parameter itself is computable. The explicit row-reading term is
     given in §{sec:lambda-relative-predicates}.
 -/
@@ -277,23 +299,22 @@ theorem rowProgram_computes (i : ℕ) :
     $$
     \varepsilon(\NatPair{i}{n})=
     \begin{cases}
-    1,&\exists s\in S\ (c(s)=n\ \land\ R_i(s)),\\
-    0,&\text{otherwise}.
+    1,&\CaseIf{\exists s\in S\ (c(s)=n\ \land\ R_i(s))},\\
+    0,&\CaseOtherwise.
     \end{cases}
     $$
-    The fixed row $i$ is read by the closed term
-    $$P_i:=\lambdaab{o}{\lambdaab{z}{o\bigl(\LambdaNumericPair\,\ChurchNumeral{i}\,z\bigr)}}.$$
-    Two beta steps, the numerical pairing reduction, and one input query return
-    $\ChurchNumeral{\varepsilon(\NatPair{i}{c(s)})}$ on input code $c(s)$. Injectivity of $c$ makes this numeral one
-    exactly when $R_i(s)$ holds, and zero otherwise. This proves the common-parameter proposition of
-    §{sec:edst-relative-programs} with an explicit program for each row. The parameter may be noncomputable.
+    To decide the fixed row $i$, let $v:=o(\LambdaNumericPair\,\ChurchNumeral{i}\,z)$ in the closed term
+    $$P_i:=\lambdaab{o}{\lambdaab{z}{\LambdaZeroTest\,v\,\LambdaFalse\,\LambdaTrue}}.$$
+    Expand $v$ inside the abstraction. On input $c(s)$ the query yields $\ChurchNumeral{\varepsilon(\NatPair{i}{c(s)})}$.
+    Injectivity of $c$ makes this bit one exactly when $R_i(s)$ holds, so the zero test gives the required truth value.
+    This proves the common-parameter proposition of §{sec:edst-relative-programs}. The parameter may be noncomputable.
 -/
 theorem predicates_in_one_parameter {α : Type u} [Encodable α] (R : ℕ → α → Prop) :
-    ∃ ε : ℕ → ℕ, ∀ i, Decides ε (rowProgram i) (R i) := by
+    ∃ ε : ℕ → ℕ, ∀ i, Decides ε (decodeDecision (rowProgram i)) (R i) := by
   classical
   let ε : ℕ → ℕ := fun z =>
     if ∃ a, decode (α := α) z.unpair.2 = some a ∧ R z.unpair.1 a then 1 else 0
-  refine ⟨ε,fun i => ⟨(rowProgram_computes i).1,fun a => ⟨?_,?_⟩⟩⟩
+  refine ⟨ε,fun i => ComputesDecisionBit.decides ⟨(rowProgram_computes i).1,fun a => ⟨?_,?_⟩⟩⟩
   · intro ha
     simpa [ε, Nat.unpair_pair, ha] using (rowProgram_computes i).2 ε (encode a)
   · intro ha

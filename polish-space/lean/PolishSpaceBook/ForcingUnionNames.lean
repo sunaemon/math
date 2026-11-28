@@ -29,9 +29,9 @@ def grandchildBound (τ : ZFSet.{u}) : ZFSet.{u} :=
   source: polish-space-book/appendix-forcing.md
   target: proof
   excerpt: |
-    Whenever $\langle\pi,p\rangle\in\tau$, we have $\pi\in A$.
-    If also $\langle\sigma,r\rangle\in\pi$, then
-    $$\sigma\in\{\sigma\}\in\langle\sigma,r\rangle\in\pi\in A,$$
+    Whenever $\Pair{\pi}{p}\in\tau$, we have $\pi\in A$.
+    If also $\Pair{\sigma}{r}\in\pi$, then
+    $$\sigma\in\{\sigma\}\in\Pair{\sigma}{r}\in\pi\in A,$$
     so $\sigma\in D$. These bounds depend only on $\tau$, not on the filter.
 -/
 lemma mem_grandchildBound {τ π σ p r : ZFSet.{u}}
@@ -47,13 +47,13 @@ lemma mem_grandchildBound {τ π σ p r : ZFSet.{u}}
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    Let $\rho$ be the subset of $D\times P$ consisting of the pairs $\langle\sigma,q\rangle$ for which
+    Let $\rho$ be the subset of $D\times P$ consisting of the pairs $\Pair{\sigma}{q}$ for which
     $$\begin{aligned}
     \exists\pi\in A\,\exists p\in P\,\exists r\in P\,\bigl(
-    &\langle\pi,p\rangle\in\tau\land\langle\sigma,r\rangle\in\pi\\
-    &{}\land\langle q,p\rangle\in R\land\langle q,r\rangle\in R\bigr).
+    &\Pair{\pi}{p}\in\tau\land\Pair{\sigma}{r}\in\pi\\
+    &{}\land\Pair{q}{p}\in R\land\Pair{q}{r}\in R\bigr).
     \end{aligned}$$
-    Thus $q$ simultaneously strengthens the two labels $p,r$.
+    Thus $q\le p$ and $q\le r$.
 -/
 def unionPredicate (τ P R A D z : ZFSet.{u}) : Prop :=
   ∃ σ ∈ D, ∃ q ∈ P, ∃ π ∈ A, ∃ p ∈ P, ∃ r ∈ P,
@@ -101,16 +101,16 @@ lemma unionOfName_isName {P R τ : ZFSet.{u}} (hτ : IsName P τ) : IsName P (un
   target: proof
   excerpt: |
     We verify that $\rho^G=\bigcup\tau^G$ in both directions.
-    If $x\in\rho^G$, take $\langle\sigma,q\rangle\in\rho$ with $q\in G$ and $x=\sigma^G$,
-    and choose $\pi,p,r$ from the defining predicate. Since $q\le p,r$, upward closure puts $p,r$ in $G$.
+    If $x\in\rho^G$, take $\Pair{\sigma}{q}\in\rho$ with $q\in G$ and $x=\sigma^G$,
+    and choose $\pi,p,r$ from the defining predicate. Since $q\le p$ and $q\le r$, upward closure puts $p,r$ in $G$.
     Consequently
     $$x=\sigma^G\in\pi^G\in\tau^G,$$
     so $x\in\bigcup\tau^G$.
 
     Conversely, if $x\in\bigcup\tau^G$, the valuation equation applied twice gives
-    $\langle\pi,p\rangle\in\tau$ and $\langle\sigma,r\rangle\in\pi$ with $p,r\in G$ and $x=\sigma^G$.
-    Choose a common strengthening $q\in G$ with $q\le p,r$, using downward directedness.
-    The previously verified bounds give $\pi\in A$ and $\sigma\in D$, so $\langle\sigma,q\rangle\in\rho$.
+    $\Pair{\pi}{p}\in\tau$ and $\Pair{\sigma}{r}\in\pi$ with $p,r\in G$ and $x=\sigma^G$.
+    Choose $q\in G$ with $q\le p$ and $q\le r$, using downward directedness.
+    The previously verified bounds give $\pi\in A$ and $\sigma\in D$, so $\Pair{\sigma}{q}\in\rho$.
     It follows that $x\in\rho^G$.
 -/
 theorem value_unionOfName (P R τ : ZFSet.{u}) [Preorder (Condition P)]

@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>日本語版の用語候補</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #142f39;
+        --teal: #006b60;
+        --line: #d8e2e0;
+        --sub: #53696e;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 1440px;
+        background: #f6f8f7;
+        color: var(--ink);
+        font:
+          15px/1.7 system-ui,
+          sans-serif;
+        padding: 30px 4vw;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font:
+          600 30px/1.35 "Hiragino Mincho ProN",
+          serif;
+        letter-spacing: 0.05em;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      small,
+      p,
+      label,
+      footer {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      form,
+      nav {
+        display: flex;
+        align-items: end;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 16px 0;
+      }
+      label {
+        display: grid;
+        gap: 4px;
+      }
+      label:first-child {
+        flex: 1;
+        min-width: 210px;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        color: var(--ink);
+        background: white;
+        border: 1px solid #b5c7c6;
+        border-radius: 5px;
+        padding: 7px 10px;
+        min-width: 0;
+        height: 40px;
+        font-size: 14px;
+      }
+      button {
+        cursor: pointer;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--teal);
+        font-size: 13px;
+      }
+      details {
+        margin-top: 6px;
+      }
+      details div {
+        font-size: 14px;
+        background: #f2f6f6;
+        padding: 10px;
+        margin-top: 6px;
+      }
+      aside button {
+        margin: 3px;
+        font-size: 13px;
+        height: auto;
+        white-space: normal;
+      }
+      button:hover:not(:disabled) {
+        background: #e4f2ed;
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 20px;
+      }
+      section,
+      aside {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: auto;
+        height: clamp(420px, 62vh, 900px);
+      }
+      aside {
+        padding: 20px 24px;
+        overflow-wrap: anywhere;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        line-height: 1.5;
+        font-size: 14px;
+      }
+      th,
+      td {
+        padding: 11px;
+        text-align: left;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        font-weight: 500;
+        color: var(--sub);
+        font-size: 12px;
+        background: #f0f5f4;
+        position: sticky;
+        top: 0;
+      }
+      th:nth-last-child(-n + 2),
+      td:nth-last-child(-n + 2) {
+        text-align: right;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      tr.selected {
+        background: #e1f3ee;
+        box-shadow: inset 3px 0 var(--teal);
+      }
+      td button {
+        border: 0;
+        padding: 0;
+        background: none;
+        text-align: left;
+        height: auto;
+        overflow-wrap: anywhere;
+        line-height: 1.6;
+        color: var(--teal);
+        font-weight: 600;
+      }
+      td small {
+        display: block;
+        font-size: 11px;
+      }
+      h2 {
+        font-size: 21px;
+        margin-bottom: 6px;
+      }
+      h3 {
+        margin: 18px 0 0;
+        font-size: 14px;
+      }
+      article {
+        padding: 12px 0;
+        border-top: 1px solid var(--line);
+        margin-top: 8px;
+      }
+      article small {
+        display: block;
+        margin-bottom: 4px;
+        font:
+          12px/1.5 ui-monospace,
+          monospace;
+      }
+      mark {
+        background: #ffecac;
+        color: inherit;
+        padding: 1px 0;
+      }
+      nav {
+        align-items: center;
+        font-size: 13px;
+      }
+      nav button {
+        height: auto;
+      }
+      #total {
+        font-weight: 600;
+        margin-right: auto;
+      }
+      footer {
+        margin-top: 16px;
+      }
+      #summary {
+        color: var(--teal);
+        font-weight: 600;
+      }
+      @media (max-width: 850px) {
+        main {
+          grid-template-columns: 1fr;
+        }
+        section {
+          height: 38vh;
+        }
+        aside {
+          height: 45vh;
+        }
+        body {
+          padding: 18px 12px;
+        }
+        th,
+        td {
+          padding: 8px;
+        }
+        aside {
+          padding: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>日本語版の用語候補</h1>
+      <p id="summary"></p>
+    </header>
+    <p>
+      各用例で英語原文を開けます。同じ索引キーの表示や助詞などが異なる候補を比較できます。類似表記には意味の異なる語も含まれます。
+    </p>
+    <p>
+      日英の修飾語と被修飾語を比較するには、<a href="collocations.tsv" download>集計表</a>と<a
+        href="collocation-examples.tsv"
+        download
+        >全用例</a
+      >をダウンロードし、「異形数」が2以上の行を絞り込んでください。
+    </p>
+    <form id="filters">
+      <label>日本語・英語・索引キー<input id="q" type="search" placeholder="例　捕獲を避ける代入" /></label>
+      <label
+        >対訳表<select id="status">
+          <option value="all">すべて</option>
+          <option value="no">未登録</option>
+          <option value="yes">登録済み</option>
+        </select></label
+      >
+      <label
+        >抽出根拠<select id="kind">
+          <option value="">すべて</option>
+          <option>修飾語あり</option>
+          <option>関係節</option>
+          <option>連体修飾</option>
+          <option>複合名詞</option>
+          <option>名詞</option>
+          <option>定義</option>
+          <option>索引参照</option>
+        </select></label
+      >
+      <label
+        >出現数<select id="min">
+          <option value="1">1回以上</option>
+          <option value="2">2回以上</option>
+          <option value="3">3回以上</option>
+          <option value="10">10回以上</option>
+        </select></label
+      >
+      <label
+        >照合区分<select id="group">
+          <option value="">すべて</option>
+          <option>同じ索引キー</option>
+          <option>類似表記</option>
+          <option>対訳表と一致</option>
+          <option>索引語</option>
+          <option>複数回の用例</option>
+          <option>単発の用例</option>
+        </select></label
+      >
+      <label
+        >並べ方<select id="order">
+          <option>出現数順</option>
+          <option>章数順</option>
+          <option>表記順</option>
+        </select></label
+      >
+      <button type="button" id="clear">全件表示</button>
+    </form>
+    <nav>
+      <span id="total" aria-live="polite"></span><button id="prev">前へ</button><span id="page"></span
+      ><button id="next">次へ</button>
+    </nav>
+    <main>
+      <section id="list">
+        <table>
+          <thead>
+            <tr>
+              <th>用語候補・抽出根拠</th>
+              <th>出現数</th>
+              <th>章数</th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+      </section>
+      <aside id="detail"></aside>
+    </main>
+    <footer>
+      出現数は抽出できた箇所の数です。入れ子の句は別々に数えています。対訳表との照合は空白を除いた日本語表記の一致に基づきます。用例では数式や参照などを「…」で省略しています。編集は対応する翻訳カタログで行ってください。
+    </footer>
+    <script id="passages" type="application/json">
+      __PASSAGES__
+    </script>
+    <script id="data" type="application/json">
+      __PHRASE_DATA__
+    </script>
+    <script>
+      const passages = JSON.parse(document.getElementById("passages").textContent);
+      const data = JSON.parse(document.getElementById("data").textContent),
+        $ = (id) => document.getElementById(id);
+      const fmt = (n) => n.toLocaleString("ja-JP"),
+        size = 60;
+      let found = [],
+        start = 0;
+      function add(parent, tag, text) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        parent.append(el);
+        return el;
+      }
+      function select(row, tr) {
+        document.querySelector("tr.selected")?.classList.remove("selected");
+        tr.classList.add("selected");
+        const box = $("detail");
+        box.replaceChildren();
+        box.scrollTop = 0;
+        add(box, "h2", row.term);
+        add(box, "p", row.kinds.join("・") + "　" + fmt(row.count) + "回 ／ " + row.chapters + "章");
+        add(box, "div", "対訳表　" + (row.glossary.join(" ／ ") || "未登録"));
+        if (row.keys.length) add(box, "div", "索引キー　" + row.keys.join(" ／ "));
+        for (const [label, alternatives] of [
+          ["同じ索引キー", row.indexed],
+          ["類似表記", row.similar],
+        ]) {
+          if (!alternatives.length) continue;
+          add(box, "h3", label);
+          for (const term of alternatives) {
+            const button = add(box, "button", term);
+            button.onclick = () => {
+              all();
+              $("q").value = term;
+              search();
+            };
+          }
+        }
+        add(box, "h3", "用例");
+        let n = 0;
+        function more() {
+          for (const [chapter, line, sample, id] of row.hits.slice(n, n + 30)) {
+            const a = add(box, "article", "");
+            add(a, "small", chapter + ".md　" + line + " 行");
+            const parts = sample.split(row.term);
+            parts.forEach((p, i) => {
+              if (i) add(a, "mark", row.term);
+              a.append(p);
+            });
+            if (id == null) {
+              add(a, "small", "英語の対応範囲を特定できません。");
+            } else {
+              const [sourceLine, mode, passage] = passages[id];
+              const label = { "po-sentence": "文", "po-message": "段落", "po-structure": "構造・文" }[mode];
+              const source = add(a, "details", "");
+              add(source, "summary", "英語原文　" + sourceLine + " 行　" + label);
+              add(source, "div", passage);
+            }
+          }
+          n += 30;
+          if (n < row.hits.length) {
+            const button = add(box, "button", "さらに表示");
+            button.onclick = () => {
+              button.remove();
+              more();
+            };
+          }
+        }
+        more();
+      }
+      function show() {
+        const body = $("results");
+        body.replaceChildren();
+        $("list").scrollTop = 0;
+        $("total").textContent = fmt(found.length) + " 件";
+        $("page").textContent = found.length ? 1 + start / size + " / " + Math.ceil(found.length / size) : "0 / 0";
+        $("prev").disabled = start === 0;
+        $("next").disabled = start + size >= found.length;
+        $("detail").textContent = "該当する候補がありません。条件を変更してください。";
+        for (const r of found.slice(start, start + size)) {
+          const tr = add(body, "tr", ""),
+            td = add(tr, "td", "");
+          const b = add(td, "button", r.term);
+          b.onclick = () => select(r, tr);
+          add(td, "small", r.kinds.join("・") + "　" + r.group + (r.glossary.length ? "　登録済み" : ""));
+          add(tr, "td", fmt(r.count));
+          add(tr, "td", r.chapters);
+          if (tr === body.firstChild) select(r, tr);
+        }
+      }
+      function search() {
+        const q = $("q").value.trim().toLowerCase(),
+          s = $("status").value,
+          k = $("kind").value,
+          min = Number($("min").value);
+        found = data.filter(
+          (r) =>
+            r.count >= min &&
+            (!$("group").value || r.group === $("group").value) &&
+            (s === "all" || (s === "yes") === r.glossary.length > 0) &&
+            (!k || r.kinds.some((t) => (k === "修飾語あり" ? t === "関係節" || t === "連体修飾" : t === k))) &&
+            (!q || [r.term, ...r.glossary, ...r.keys].some((t) => t.toLowerCase().includes(q))),
+        );
+        if ($("order").value === "章数順") found.sort((a, b) => b.chapters - a.chapters);
+        if ($("order").value === "表記順") found.sort((a, b) => a.term.localeCompare(b.term, "ja"));
+        if (q) found.sort((a, b) => Number(b.term.toLowerCase() === q) - Number(a.term.toLowerCase() === q));
+        start = 0;
+        show();
+      }
+      function all() {
+        $("group").value = "";
+        $("min").value = "1";
+        $("kind").value = "";
+        $("status").value = "all";
+      }
+      $("summary").textContent =
+        fmt(data.length) + " 候補　／　対訳表と一致 " + fmt(data.filter((r) => r.glossary.length).length) + " 件";
+      $("filters").onsubmit = (e) => e.preventDefault();
+      $("filters").oninput = (e) => {
+        if (e.target === $("q") && $("q").value) all();
+        search();
+      };
+      $("clear").onclick = () => {
+        all();
+        $("q").value = "";
+        $("order").selectedIndex = 0;
+        search();
+      };
+      $("next").onclick = () => {
+        start += size;
+        show();
+      };
+      $("prev").onclick = () => {
+        start -= size;
+        show();
+      };
+      search();
+    </script>
+  </body>
+</html>

@@ -21,7 +21,7 @@ open Set TopologicalSpace Topology MeasureTheory
     Given $f:X\to Y$ Borel and injective on the Borel set $B\IncludedIn X$, choose a countable open base
     $\Sequence{V_n}{n\in\omega}$ of $Y$. Apply \termuse{Kuratowski's refinement theorem} to the Borel family
     $$C_0:=B,\qquad C_{n+1}:=f^{-1}(V_n)\quad(n\in\omega).$$
-    In the refined Polish topology, $B$ is clopen and $f$ is continuous, because the inverse images of the basic open
+    In the refined Polish topology, $B$ is clopen and $f$ is continuous, because the preimages of the basic open
     sets are open. Restricting to $B$ therefore gives a continuous injection on a Polish space.
 
     By \termuse{closed presentation in Baire space} in §{sec:closed-presentation-baire}, there are a closed set
@@ -64,7 +64,7 @@ theorem measurableSet_image_via_prefix_refinement
   target: prose
   excerpt: |
     Returning to the original Borel domain $B$, every Borel subset of $B$ is Borel in $X$. Apply the image conclusion
-    to each such subset. Since its image is the inverse image of that subset under $(f|_B)^{-1}$, the inverse on $f(B)$
+    to each such subset. Since its image is the preimage of that subset under $(f|_B)^{-1}$, the inverse on $f(B)$
     is Borel. Thus $f|_B$ is a Borel isomorphism.
     \end{proof}
 -/

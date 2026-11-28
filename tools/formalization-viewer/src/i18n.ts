@@ -419,6 +419,11 @@ const messages: readonly (readonly [string, string])[] = [
   ["Term navigation", "用語への移動"],
   ["Definition excerpt", "定義の抜粋"],
   ["Section excerpt", "章の抜粋"],
+  [
+    "Live section preview · {0} ({1} ms) — syncing full PDF…",
+    "セクション高速プレビュー · {0}（{1} ms）— 全体PDFを同期中…",
+  ],
+  ["Live section preview ({0} ms) — syncing full PDF…", "セクション高速プレビュー（{0} ms）— 全体PDFを同期中…"],
 ];
 
 export type UILanguage = "en" | "ja";

@@ -197,6 +197,12 @@ class AnnotationTest(unittest.TestCase):
         # structural — that proof body is genuine content to cover.
         self.assertFalse(cov.is_structural("\\begin{proof}[Proof]\nThe real argument goes here and is long."))
 
+    def test_term_references_are_metadata_but_do_not_hide_prose(self):
+        refs = "\\termref{well-order}\n\\termref{von Neumann ordinal}"
+        self.assertTrue(cov.is_structural("### Ordinals\n" + refs))
+        self.assertTrue(cov.is_structural("\\begin{mathmeta}\n  \\vars{x}{Set}\n\\end{mathmeta}\n" + refs))
+        self.assertFalse(cov.is_structural(refs + " Every ordinal is transitive."))
+
     def test_mathmeta_payload_is_structural_but_adjacent_prose_is_not(self):
         metadata = "\\begin{mathmeta}\n\\vars{x,y}\n\\type{x}{X}\n\\end{mathmeta}"
         self.assertTrue(cov.is_structural(metadata))

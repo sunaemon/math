@@ -15,7 +15,8 @@ same fast Cauchy representation used by its real-number programs. -/
   target: prose
   excerpt: |
     For real numbers, computability means that one algorithm produces, from $n\in\NN$, a rational $q_n$ with
-    $|x-q_n|\le2^{-n}$. This is equivalent to having a computable fast Cauchy name: shifting the approximation index by two
+    $\Abs{x-q_n}\le2^{-n}$. This is equivalent to having a computable fast Cauchy name: shifting the approximation index by
+    two
     gives the required pairwise Cauchy bounds. An exact finite expression for a number and an algorithm for its
     approximations are different kinds of information.
 -/

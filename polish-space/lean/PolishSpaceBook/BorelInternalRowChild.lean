@@ -20,9 +20,9 @@ universe u
   excerpt: |
     Use the decoder graph $D$ and the extension graph $\mathcal J$. The output equation $k=h(i,j)$ is equivalent to
     $$\begin{aligned}
-    \exists s,t\in F\;[&\langle i,s\rangle\in D
-    \land\langle\langle s,j\rangle,t\rangle\in\mathcal J\\
-    &{}\land\langle k,t\rangle\in D].
+    \exists s,t\in F\;[&\Pair{i}{s}\in D
+    \land\Pair{\Pair{s}{j}}{t}\in\mathcal J\\
+    &{}\land\Pair{k}{t}\in D].
     \end{aligned}$$
 -/
 def SetCodedWordSnoc (F D H i j k : ZFSet.{u}) : Prop :=

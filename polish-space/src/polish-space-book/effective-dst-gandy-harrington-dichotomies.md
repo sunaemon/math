@@ -29,7 +29,7 @@ equivalence for eventually equal branches.
 \begin{mathmeta}
   \vars{y,z}{Name}
 \end{mathmeta}
-\index{Gandy--Harrington topology}
+\termref{Gandy--Harrington topology}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -49,25 +49,25 @@ this presentation of $X$ and its countable base. The
 $\lSigma^1_1(\varepsilon)$ subsets of $X$.
 
 \begin{proposition*}[\termdefineas{fixed-parameter basis lemma}{Fixed-parameter bases and dense rectangles}]
-On Baire space, the sets with pair-tree presentations at the fixed parameter form a countable basis
+On Baire space, the sets with pair-tree presentations at the fixed parameter form a countable base
 $\mathcal B$ for $\GHTopology$. This topology is second countable and refines the ordinary topology. Products of
-two basis sets form a basis for the product topology. If $U$ is open and dense in that product, then
+two basic open sets form a base for the product topology. If $U$ is open and dense in that product, then
 $$\mathcal D(U):=\{\Pair{A}{B}\in(\SetDifference{\mathcal B}{\{\emptyset\}})^2:A\times B\IncludedIn U\}$$
 is a downward-closed dense set of nonempty rectangle conditions, ordered by coordinatewise inclusion.
 \end{proposition*}
 
 \begin{proof}[Proof]
-There are countably many finite lambda programs, so there are countably many decidable pair trees
+Each lambda program has a natural-number code, so there are only countably many decidable pair trees
 and their projections at a fixed parameter. The projections include the whole space and are closed
-under finite intersections. They therefore form a basis for the topology they generate. Every ordinary
-cylinder has such a presentation, which proves the refinement assertion. The product-basis theorem
-gives the stated rectangle basis.
+under finite intersections. They therefore form a base for the topology they generate. Every ordinary
+cylinder has such a presentation, which proves the refinement assertion. The products of two basic open sets
+form the stated base of open rectangles.
 
 Downward closure of $\mathcal D(U)$ follows from containment. Given a condition $\Pair{A}{B}$, the rectangle
 $A\times B$ is nonempty and open in the product topology. Density of $U$ gives a point in
 $U\cap(A\times B)$. Choose a basic rectangle $P\times Q$ containing that point and contained in this
 intersection. Its two factors are nonempty, and $\Pair{P}{Q}\leq\Pair{A}{B}$ belongs to $\mathcal D(U)$.
-All four factors belong to the original fixed-parameter family; the open dense set itself need not
+All four factors belong to the original fixed-parameter family; the dense open set itself need not
 have an effective code.
 \end{proof}
 
@@ -116,8 +116,8 @@ for choosing witnesses from arbitrary points.
 
 In a play following this strategy, the compatible prefixes $u_n$ determine a point $x$, and for
 each fixed $i$ the prefixes $v_{i,n}$ for $n\ge i$ determine a witness $y_i$. To justify membership
-in the tree body, consider the actual pairs $\Pair{x_n}{y_{i,n}}\in\TreeBody{T_i}$ for $n\ge i$. Their fixed initial
-segments grow without bound, so these pairs converge to $\Pair{x}{y_i}$ in the ordinary product topology.
+in the tree body, consider the actual pairs $\Pair{x_n}{y_{i,n}}\in\TreeBody{T_i}$ for $n\ge i$. The lengths of the
+fixed prefixes tend to infinity, so these pairs converge to $\Pair{x}{y_i}$ in the ordinary product topology.
 The body $\TreeBody{T_i}$ is closed in that topology, hence $\Pair{x}{y_i}\in\TreeBody{T_i}$. Moreover, $x$ extends
 every
 $u_n$, and $y_i$ extends $v_{i,n}$ whenever $i\le n$. Thus $x\in V_n\IncludedIn U_n$ for every $n$,
@@ -210,8 +210,8 @@ $\WellFoundedTrees$: choose a recursive map $x\mapsto T_x$ such that
 $$x\in A \quad\Longleftrightarrow\quad T_x\in\WellFoundedTrees.$$
 Then set $\varphi(x):=\rho(T_x)$, the well-founded rank of $T_x$. The assertion $\rho(T_x)\le\alpha$ is Borel once
 $\alpha$ is fixed, because it is checked by induction through a fixed countable well-order coding $\alpha$. The
-starred comparison relations are obtained from strict-extension maps between trees and their well-founded duals, as in
-the tree-rank comparison lemma.
+starred comparison relations are obtained from maps between trees that preserve proper extensions
+and from the corresponding well-founded duals, as in the tree-rank comparison lemma.
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -230,9 +230,10 @@ $$\sup\{\varphi(x):x\in B\}<\omegaOneOrd.$$
 the boundedness theorem for well-founded tree ranks.
 \end{proof}
 
-Apply the rank construction to the coanalytic set $\SetDifference{X}{A_1}$ and rank boundedness to its analytic subset
-$A_0$. This gives the general-Polish-space version of effective Lusin separation proved in
-§{sec:edst-basis-norms-separation}; no second separation theorem is needed here.
+Let $A_0$ and $A_1$ be disjoint analytic subsets of $X$. Rank the coanalytic set $\SetDifference{X}{A_1}$.
+Boundedness gives a countable upper bound for the ranks on $A_0$. The corresponding Borel initial segment
+contains $A_0$ and misses $A_1$. This proves ordinary Borel separation. For effective separation,
+§{sec:edst-basis-norms-separation} obtains a recursive bound relative to the fixed parameter.
 
 For equivalence relations, the rank is applied to the graph. If $E\IncludedIn X\times X$ is $\lPi^1_1$, fix
 the tree-rank $\lPi^1_1$
@@ -336,7 +337,7 @@ $\mathcal J$-generic pairs belong to $S$.
 The \termuseas{fixed-parameter basis lemma}{basis proposition} shows that the product
 Gandy--Harrington topology is second countable and refines the ordinary product topology. By the
 closed-projection Baire lemma, $S$ agrees with an open set $U$ outside a meager set. Choose countably
-many open dense sets $V_n$ whose intersection avoids that error set. Put
+many dense open sets $V_n$ whose intersection avoids that error set. Put
 $$\mathcal J:=\{\mathcal D(V_n):n\in\NN\}.$$
 The same proposition proves that each of these rectangle tests is downward closed and dense in the
 fixed-parameter condition order. Neither choosing the open sets nor listing these dense requirements
@@ -354,10 +355,11 @@ $\GHConditions{1}\times\GHConditions{1}$ such that every $\mathcal J$-generic pa
 
 \begin{proof}[Proof]
 Apply coanalytic local truth to $S=E$, and use its countable family $\mathcal J$. If an equivalent generic pair
-belonged to $H\times H$, local truth would give nonempty analytic $A,B\IncludedIn H$ such that every
+belonged to $H\times H$, local truth would give nonempty lightface analytic $A\IncludedIn H$ and $B\IncludedIn H$ such
+that every
 $\mathcal J$-generic pair in $A\times B$ is $E$-equivalent.
 Here individual genericity means meeting the following specified family of dense tests below $A$.
-For $D\in\mathcal J$ and each nonempty analytic $B'\IncludedIn B$, put
+For $D\in\mathcal J$ and each nonempty lightface analytic condition $B'\IncludedIn B$ at the fixed parameter, put
 $$\mathcal L(D,B'):=\{C\in\GHConditions{1}:C\IncludedIn A,\quad
  \exists V\in\GHConditions{1}\ (V\IncludedIn B'\ \land\ C\times V\in D)\}.$$
 This family is dense below $A$: refine any rectangle $C_0\times B'$ into $D$ and take its left coordinate.
@@ -366,7 +368,7 @@ since both the analytic condition order and $\mathcal J$ are countable.
 Any two individually generic points $x,x'\in A$ have a common point $y\in B$ such that both $\Pair{x}{y}$ and
 $\Pair{x'}{y}$
 are product generic. To see this explicitly, take a downward-closed dense family $D\in\mathcal J$ of rectangles.
-For every analytic $B'\IncludedIn B$, the point $x$ meets $\mathcal L(D,B')$.
+For every such condition $B'\IncludedIn B$, the point $x$ meets $\mathcal L(D,B')$.
 This supplies a rectangle from $D$ whose left coordinate contains $x$ and whose right coordinate lies in $B'$.
 Thus the admissible right conditions for $x$ are dense below $B$; the same holds for $x'$.
 Alternately meet these two countable lists of requirements, including the witness requirements of
@@ -376,7 +378,7 @@ The Silver-kernel lemma says that
 $$R=\SetDifference{(A\times A)}{E}$$
 is nonempty. It is lightface analytic because $E$ is coanalytic.
 Apply the \termuse{generic coordinates of an analytic pair condition} proposition in
-§{sec:edst-generic-conditions} to $R$ and the family $\mathcal F$ of local projection tests just defined.
+§{sec:edst-condition-fusion} to $R$ and the family $\mathcal F$ of local projection tests just defined.
 Both projections of $R$ lie in $A$, and every member of $\mathcal F$ is dense below $A$, so the proposition
 gives an actual pair $\Pair{u}{v}\in R$ whose coordinates meet every test in $\mathcal F$.
 The common-right-point argument therefore gives $u\mathrel E v$.
@@ -402,7 +404,7 @@ of $\CantorSpace$ whose distinct images are inequivalent.
 
 \begin{proof}[Proof]
 First work on Baire space. Code pairs by coordinatewise numerical pairing, choose a closed witness
-presentation of the nonrelation of $E$, and put its finite node tests in one parameter as in
+presentation of the nonrelation of $E$, and put its node membership tests in one parameter as in
 §{sec:edst-generic-conditions}. The kernel construction then gives $H$ a pair-tree presentation at
 that same parameter, and uncountably many classes imply $H\ne\emptyset$. Thus the kernel itself is
 a condition in the fixed-parameter order. Enumerate the node witness tests and the product tests
@@ -519,7 +521,7 @@ a_{n+1}&:=h(c_n),\qquad A_n:=P_{a_n},\qquad C_n:=P_{c_n}.
 \end{aligned}$$
 Composition and the closed lambda recursor make $n\mapsto a_n,c_n,d_n$ total lambda-computable functions.
 The explicit terms are given in §{sec:lambda-lusin-image-programs}. Hence the trees for $C_n$ and $P_{d_n}$
-are jointly decidable in $n$ and their finite nodes.
+are jointly decidable in $n$ and their nodes.
 
 Inductively, $A_n$ is disjoint from $B$, separation gives
 $$A_n\IncludedIn C_n\IncludedIn B^{\complement},\qquad P_{d_n}=C_n^{\complement},$$
@@ -553,7 +555,7 @@ into such a pair. Also, membership of $\Pair{x}{y}$ in $L_e$ says exactly that b
 in $D_e$. Consequently the graph is
 $$\EffectiveClosureER{E}=\bigcap_e(J_e\cup K_e\cup L_e),$$
 where pairs are coded as points of Baire space. Each family on the right has a joint tree decider:
-use coordinate inverse images, intersections, and the nonemptiness operation for $B_e,K_e$, and
+use coordinate preimages, intersections, and the nonemptiness operation for $B_e,K_e$, and
 binary unions and intersections for $L_e$. Invalidity is handled by $J_e$. Uniform countable
 intersection therefore gives an analytic presentation of the actual invariant-test relation, without
 a procedure selecting the valid invariant codes.
@@ -591,8 +593,9 @@ single $E$-class, contradicting $A\IncludedIn H$.
 \end{proof}
 
 \begin{lemma*}[Disjoint compatible refinements]
-If nonempty analytic $A,B\IncludedIn H$ satisfy $\ERSaturation{A}{E}=\ERSaturation{B}{E}$, there are disjoint
-nonempty analytic $A'\IncludedIn A$, $B'\IncludedIn B$ with equal $E$-saturations.
+Let $A\IncludedIn H$ and $B\IncludedIn H$ be nonempty lightface analytic sets relative to the fixed parameter.
+If $\ERSaturation{A}{E}=\ERSaturation{B}{E}$, there are disjoint nonempty sets $A'\IncludedIn A$ and $B'\IncludedIn B$
+that are lightface analytic relative to that same parameter and have equal $E$-saturations.
 \end{lemma*}
 
 \begin{proof}[Proof]
@@ -604,16 +607,18 @@ a common point would give two $E$-equivalent points of $A$ in disjoint cylinders
 $A$. Invariant separation supplies an invariant $\lDelta^1_1$ set containing the first saturation and
 avoiding the second. It separates $x,y$, contrary to the definition of $\EffectiveClosureER{E}$.
 
-Choose disjoint clopen neighborhoods $U,V$ of such $a,b$ and put
+Choose disjoint basic cylinders $U,V$ around such $a,b$ and put
 $$A_0=A\cap U,\qquad B_0=B\cap V,\qquad
 A'=A_0\cap\ERSaturation{B_0}{E},\qquad
 B'=B_0\cap\ERSaturation{A_0}{E}.$$
-Both sets are nonempty and analytic. Their saturations both equal
+Both sets are nonempty. Cylinders, intersection and saturation preserve lightface analyticity at the
+fixed parameter. Their saturations both equal
 $\ERSaturation{A_0}{E}\cap\ERSaturation{B_0}{E}$, and they are disjoint.
 \end{proof}
 
 Let $\RestrictedGHProduct{E}$ consist of rectangles $A\times B$ with $A,B\in\GHConditions{1}$ and
-$\ERSaturation{A}{E}=\ERSaturation{B}{E}$, again ordered by inclusion. If $A'$ is a nonempty analytic subset of
+$\ERSaturation{A}{E}=\ERSaturation{B}{E}$, again ordered by inclusion. If $A'$ is a nonempty lightface analytic
+subset at the fixed parameter of
 $A$, replace $B$ by $B\cap\ERSaturation{A'}{E}$. This is nonempty and restores equality of saturations.
 Consequently coordinate projections of generic filters for this partial order are
 $\GHConditions{1}$-generic, and its generic pair belongs to every rectangle in the filter.
@@ -664,7 +669,7 @@ equality of the two new saturations. The right-coordinate argument is symmetric.
 preserves either decision, and there are only countably many analytic conditions $S$.
 
 Meeting these rectangle tests makes each coordinate meet the analytic decision tests of
-§{sec:edst-generic-conditions}. Let $D$ be an invariant $\lDelta^1_1$ set. A rectangle meeting the left decision
+§{sec:edst-condition-fusion}. Let $D$ be an invariant $\lDelta^1_1$ set. A rectangle meeting the left decision
 test for $D$ has its left coordinate contained in $D$ or disjoint from $D$. Equal $E$-saturations and
 invariance of $D$ force the same alternative for its right coordinate. Thus $x\in D$ if and only if $y\in D$;
 the empty-set case is automatic. This proves $x\mathrel{\EffectiveClosureER{E}}y$.
@@ -751,7 +756,7 @@ $y\mathrel E z$, proving the claim.
 Hereditary failure now gives a nonempty analytic pair condition
 $$R=\{\Pair{x}{y}\in U^2:x\mathrel{\EffectiveClosureER{E}}y\ \land\ x\mathrel{\not E}y\}.$$
 Restrict the family $\mathcal F$ to conditions below $U$. Its members remain dense there.
-The \termuse{generic coordinates of an analytic pair condition} proposition in §{sec:edst-generic-conditions}
+The \termuse{generic coordinates of an analytic pair condition} proposition in §{sec:edst-condition-fusion}
 applied to $R$ gives an actual pair in $R$ whose coordinates meet every one of these individual tests.
 This pair contradicts the common-right-point claim.
 Thus no kernel rectangle has only equivalent pairs meeting any prescribed countable
@@ -812,19 +817,19 @@ transformation of analytic indices.
 \end{corollary*}
 
 \begin{proof}[Proof]
-For one step, restrict an edge by taking the inverse image of the new node set under the first point
+For one step, restrict an edge by taking the preimage of the new node set under the first point
 projection and intersecting with the edge relation. Project to the second coordinate. These are the
 lambda tree operations of §{sec:edst-coordinate-projections}. Iterating them along a finite path gives
 its propagated set; equivalently, compose the relational-image index transformations from
 §{sec:edst-hkl-kernel}. The empty path uses the identity transformation. Every input index is allowed
 because the delayed tree presentation is defined on all indices.
 
-To restrict both endpoints, take both coordinate inverse images and intersect them with the edge.
+To restrict both endpoints, take both coordinate preimages and intersect them with the edge.
 To reverse an edge, apply numerical coordinate swap to every entry of its coded point. List mapping
-and numerical pairing compute this inverse image. Thus the two propagation passes and the final edge
+and numerical pairing compute this preimage. Thus the two propagation passes and the final edge
 replacement preserve the original parameter. The explicit swap and path-composition terms are given
 in §{sec:lambda-lusin-image-programs}. Nonemptiness and containment are hypotheses on the chosen
-shrinking sets; the finite programs do not test these properties.
+shrinking sets; the programs do not test these properties.
 \end{proof}
 
 \begin{theorem*}[\termdefineas{Harrington--Kechris--Louveau embedding}{HKL embedding; Glimm--Effros form}]
@@ -901,8 +906,8 @@ special form, with either orientation. Symmetry and transitivity of $E$ give $\p
 This proves both directions of the reduction on Baire space. For a general Polish $X$, take a closed
 $F\IncludedIn\BaireSpace$ and a continuous Borel isomorphism from $F$ onto $X$, as constructed in
 §{sec:closed-presentation-baire}. Pull $E$ back to $F$ and extend it to Baire space by putting all points outside
-$F$ into one new class. This extension is Borel and nonsmooth: a complete Borel invariant for it would restrict
-to one for $E$. Apply the Baire-space result. The inverse image of $F$ under the resulting embedding is closed
+$F$ into one new class. This extension is Borel and nonsmooth: a Borel complete invariant for it would restrict
+to one for $E$. Apply the Baire-space result. The preimage of $F$ under the resulting embedding is closed
 and $\EventualEqualityER$-invariant. It is nonempty, since otherwise all images would be equivalent. Every nonempty
 closed $\EventualEqualityER$-invariant subset of Cantor space is the whole space: changing increasingly long
 prefixes of one member approximates any prescribed binary sequence. Hence the embedding takes values in $F$.
@@ -919,7 +924,7 @@ shrinking alone supplies none of the two relation conclusions.
 \part{Computation and Realizability}\label{part-computation-realizability}
 
 This part returns to the names and representations developed in §{sec:cauchy-representation-admissibility}
-and asks which constructions can be carried out from those names. Type-Two Effectivity supplies lambda
+and asks which constructions can be carried out from those names. Type-2 Theory of Effectivity supplies lambda
 realizers for maps between represented spaces. The following chapters apply this language to computable
 analysis and algorithmic randomness, and use Weihrauch reducibility to compare the information needed to
 solve multivalued problems.

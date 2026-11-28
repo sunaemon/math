@@ -43,8 +43,11 @@ variable {ε : ℕ → ℕ}
      (\LambdaListTake(\LambdaNumericPair\,\LambdaTermName{pointWord}(z)\,\LambdaTermName{bound}(z))).
     \end{aligned}$$
     With the bit negation $Z$ of §{sec:lambda-projection-programs}, use
-    $$\LambdaTermName{atomTest}:= \lambdaab{o}{ \lambdaab{z}{Z( \LambdaMul\, \LambdaTermName{enoughPrefix}(z)\,(Z(
-    \LambdaTermName{atomPredicate}o( \LambdaTermName{atomInput}(z)))))}}.$$
+    $$\begin{aligned}
+    &\LambdaTermName{atomTest}:=\\
+    &\quad \lambdaab{o}{ \lambdaab{z}{Z( \LambdaMul\, \LambdaTermName{enoughPrefix}(z)\,(Z(
+    \LambdaTermName{atomPredicate}o( \LambdaTermName{atomInput}(z)))))}}.
+    \end{aligned}$$
     Expand the abbreviations and choose fresh binders. This program decides
     $\nu(i)\le\Length{\sigma}\Rightarrow \Phi(i,\restrict{\sigma}{\nu(i)})$. Apply the finite-check-tree construction.
     On a branch, the test at length $\nu(i)$ forces the desired condition, and every later prefix tests

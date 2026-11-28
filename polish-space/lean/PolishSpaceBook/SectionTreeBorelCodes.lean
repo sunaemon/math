@@ -36,8 +36,8 @@ noncomputable def sectionEdgeCode {ε : ℕ → ℕ} (S : PairTree ε) (b a : �
     u_a\prefixOf u_b,\quad \Length{u_a}<\Length{u_b},\quad \Length{u_k}=\Length{u_b},\quad\Pair{u_k}{u_b}\in S.$$
     Then
     $$\begin{aligned}
-    f_{b,a,k}&:=\begin{cases}\BorelLeafCode{k}&H(b,a,k),\\
-                             \BorelEmptyCode&\neg H(b,a,k),\end{cases}\\
+    f_{b,a,k}&:=\begin{cases}\BorelLeafCode{k}&\CaseIf{H(b,a,k)},\\
+                             \BorelEmptyCode&\CaseIf{\neg H(b,a,k)},\end{cases}\\
     e_{b,a}&:=\BorelUnionCode{\Sequence{f_{b,a,k}}{k\in\omega}},\\
     \BorelValue{e_{b,a}}&=\{x:E_x(b,a)\}.
     \end{aligned}$$

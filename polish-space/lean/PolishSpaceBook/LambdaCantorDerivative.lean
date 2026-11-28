@@ -76,7 +76,7 @@ private theorem reindex_uniform {ι : Type*} {ε : ι → ℕ → ℕ} {R : ι �
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Let $P$ decide membership in the input tree at $\varepsilon$, using the natural-list code for a
+    Let $P$ decide membership in the input tree at $\varepsilon$, using the list code for a
     binary word. Extend the test to natural words by rejecting nonbinary words. Write
     $$\begin{aligned}
      \ell(a)&:=\LambdaListLength\,a,\qquad a[i]:=\LambdaListGet(\LambdaNumericPair\,a\,i),\\
@@ -263,18 +263,19 @@ theorem matrix_uniform_family {ι : Type*} (ε : ι → ℕ → ℕ) (T : ι →
 -/
 theorem matrix_program (P : AlphaTerm) (hP : P.Closed) :
     ∃ M : AlphaTerm, M.Closed ∧ ∀ (ε : ℕ → ℕ) (T : Set (List ℕ)),
-      Decides ε P (fun e : ℕ => NatListCode.decode e ∈ T) → Decides ε M (matrix T) := by
+      ComputesDecisionBit ε P (fun e : ℕ => NatListCode.decode e ∈ T) → ComputesDecisionBit ε M (matrix T) := by
   let I := {q : (ℕ → ℕ) × Set (List ℕ) //
-    Decides q.1 P (fun e : ℕ => NatListCode.decode e ∈ q.2)}
+    ComputesDecisionBit q.1 P (fun e : ℕ => NatListCode.decode e ∈ q.2)}
   have h := matrix_uniform_family (fun i : I => i.val.1) (fun i : I => i.val.2)
-    ⟨P,hP,fun i => i.property⟩
-  obtain ⟨M,hM,h⟩ := h
+    (uniformlyDecidable_iff_bits.mpr ⟨P,hP,fun i => i.property⟩)
+  obtain ⟨M,hM,h⟩ := uniformlyDecidable_iff_bits.mp h
   exact ⟨M,hM,fun ε T hd => h ⟨(ε,T),hd⟩⟩
 
 theorem matrix_decidable {ε : ℕ → ℕ} {T : Set (List ℕ)}
     (hT : DecidablePredicate ε (fun e : ℕ => NatListCode.decode e ∈ T)) :
     DecidablePredicate ε (matrix T) := by
-  obtain ⟨P,hP⟩ := hT
+  apply decidablePredicate_iff_bits.mpr
+  obtain ⟨P,hP⟩ := decidablePredicate_iff_bits.mp hT
   obtain ⟨M,_,hM⟩ := matrix_program P hP.1
   exact ⟨M,hM ε T hP⟩
 
@@ -293,8 +294,8 @@ noncomputable abbrev fourthJump (ε : ℕ → ℕ) := jumpName (jumpName (jumpNa
 /-- The same four-jump term works for every parameter and every tree decided by `P`. -/
 theorem derivative_test_program (P : AlphaTerm) (hP : P.Closed) :
     ∃ D : AlphaTerm, D.Closed ∧ ∀ (ε : ℕ → ℕ) (T : Set (List ℕ)),
-      Decides ε P (fun e : ℕ => NatListCode.decode e ∈ T) →
-      Decides (fourthJump ε) D (fun s : ℕ => ∀ m, ∃ c, ∀ n, ∃ V, NumericTest T s m c n V) := by
+      ComputesDecisionBit ε P (fun e : ℕ => NatListCode.decode e ∈ T) →
+      ComputesDecisionBit (fourthJump ε) D (fun s : ℕ => ∀ m, ∃ c, ∀ n, ∃ V, NumericTest T s m c n V) := by
   obtain ⟨M,hM,hm⟩ := matrix_program P hP
   obtain ⟨Q,hQ,hinner⟩ := exists_forall_exists_jump_program M hM
   obtain ⟨D,hD,houter⟩ := exists_forall_exists_jump_program Q hQ
@@ -325,7 +326,7 @@ theorem derivative_test_program (P : AlphaTerm) (hP : P.Closed) :
 -/
 theorem derivative_program_uniform (P : AlphaTerm) (hP : P.Closed) :
     ∃ D : AlphaTerm, D.Closed ∧ ∀ (ε : ℕ → ℕ) (T : Set (List ℕ)), IsSubtree T →
-      Decides ε P (fun e : ℕ => NatListCode.decode e ∈ T) → ∀ s : List Bool,
+      ComputesDecisionBit ε P (fun e : ℕ => NatListCode.decode e ∈ T) → ∀ s : List Bool,
       (s ∈ derivativeTree (binaryTree T) → OracleRuns (fourthJump ε) D (encodeWord s) 1) ∧
       (s ∉ derivativeTree (binaryTree T) → OracleRuns (fourthJump ε) D (encodeWord s) 0) := by
   obtain ⟨D,hD,hd⟩ := derivative_test_program P hP
@@ -346,7 +347,8 @@ theorem derivative_program_uniform (P : AlphaTerm) (hP : P.Closed) :
 theorem derivative_test_decidable {ε : ℕ → ℕ} {T : Set (List ℕ)}
     (hT : DecidablePredicate ε (fun e : ℕ => NatListCode.decode e ∈ T)) :
     DecidablePredicate (fourthJump ε) (fun s : ℕ => ∀ m, ∃ c, ∀ n, ∃ V, NumericTest T s m c n V) := by
-  obtain ⟨P, hP⟩ := matrix_decidable hT
+  apply decidablePredicate_iff_bits.mpr
+  obtain ⟨P, hP⟩ := decidablePredicate_iff_bits.mp (matrix_decidable hT)
   obtain ⟨Q, hQ, hquant⟩ := exists_forall_exists_jump_program P hP.1
   have hinner := hquant ε
     (fun a n V => NumericTest T a.unpair.1.unpair.1 a.unpair.1.unpair.2 a.unpair.2 n V) hP
@@ -365,7 +367,7 @@ theorem derivative_program {ε : ℕ → ℕ} {T : Set (List ℕ)} (hsub : IsSub
     ∃ P : AlphaTerm, P.Closed ∧ ∀ s : List Bool,
       (s ∈ derivativeTree (binaryTree T) → OracleRuns (fourthJump ε) P (encodeWord s) 1) ∧
       (s ∉ derivativeTree (binaryTree T) → OracleRuns (fourthJump ε) P (encodeWord s) 0) := by
-  obtain ⟨P, hP⟩ := derivative_test_decidable hT
+  obtain ⟨P, hP⟩ := decidablePredicate_iff_bits.mp (derivative_test_decidable hT)
   exact ⟨P, hP.1, fun s => ⟨fun hs => (hP.2 _).1 ((derivative_numeric_iff hsub s).mp hs),
     fun hs => (hP.2 _).2 (fun h => hs ((derivative_numeric_iff hsub s).mpr h))⟩⟩
 

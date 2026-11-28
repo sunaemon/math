@@ -44,12 +44,12 @@ theorem SemidecidablePredicate.changeParameter {α : Type u} [Encodable α]
       (fun z : ℕ => if acceptanceTest ε e z then 1 else 0) :=
     ⟨(acceptanceTestProgram_computes e).1, (acceptanceTestProgram_computes e).2 ε⟩
   have ht := open_computes_changeParameter ha hQ
-  refine ⟨relativeSearchProgram _, relativeSearchProgram_closed ht.1, fun a => ?_⟩
-  rw [relativeSearchProgram_runs_iff ht]
+  refine ⟨acceptSearch _, acceptSearch_closed ht.1, fun a => ?_⟩
+  rw [acceptSearch_iff ht]
   have hh : R a ↔ ∃ k, acceptanceTest ε e (Nat.pair (Encodable.encode a) k) = true := by
     rw [hR a, ← he]
     simpa only [acceptanceTest, Term.oracleOutputCandidate, Nat.unpair_pair] using
-      (oracle_outputTest_exists_iff ε e (Encodable.encode a) 1).symm
+      (true_certificate_iff ε e (Encodable.encode a)).symm
   simpa using hh
 end LambdaRelative
 
@@ -153,10 +153,9 @@ the projections are total closed lambda computations of its two components. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    This slogan should be read literally. A boldface open set may require a noncomputable list of cylinders. Treat that list
-    as a real parameter $a$, give the program input-function access to $a$, and the same set becomes lightface relative to
-    $a$. The topological hierarchy is therefore the union of all its computable versions relative to all possible real
-    parameters.
+    For the projective hierarchy, code a closed witness set by its tree as a real. Projection gives the analytic
+    case. Complementation and projection preserve the correspondence in both directions at every further level.
+    For $\lDelta^k_n$, pair the parameters for the set and its complement and project each from this one input.
 -/
 theorem boldProjectiveDelta_iff_exists_parameter (n : ℕ) (A : Set (ℕ → ℕ)) :
     BoldProjectiveDelta n A ↔ ∃ ε, ProjectiveDelta ε n A := by

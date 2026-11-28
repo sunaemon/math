@@ -1,5 +1,5 @@
 # Polish Groups {#sec:polish-groups}
-\index{Polish group}
+\termref{Polish group}
 
 \begin{mathmeta}
   \define{InfiniteSymmetricGroup}
@@ -7,8 +7,10 @@
 
 <!-- formalization: skip-begin (chapter motivation) -->
 
-Polish groups are the bridge from definable sets to definable classification problems. A group action packages the
-symmetries of a mathematical object, and its orbit equivalence relation is the quotient one would like to classify. The
+Polish groups are the bridge from definable sets to definable classification problems. An action of a group on
+a set assigns a permutation to each group element, sending the identity to the identity and products to
+compositions. The orbit of a point consists of all its images under these permutations. Two points are orbit
+equivalent if they lie in the same orbit. The
 topology on the group records whether those symmetries can be approximated by countable information, which is exactly
 the scale descriptive set theory can control.
 
@@ -19,17 +21,20 @@ theory and to the Borel-reducibility hierarchy of §{sec:borel-reducibility}.
 <!-- formalization: skip-end -->
 
 <!-- formalization: skip-begin (chapter overview, references, and proof scope) -->
-Many of the equivalence relations classified in §{sec:borel-reducibility} arise as orbit relations of group actions:
-isomorphism of countable structures is the orbit relation of the infinite symmetric group
+Many of the equivalence relations classified in §{sec:borel-reducibility} arise as orbit equivalence relations
+of group actions:
+isomorphism of countable structures is the orbit equivalence relation of the infinite symmetric group
 $\InfiniteSymmetricGroup:=\mathrm{Sym}(\NN)$ acting on the Polish space of countable structures, unitary equivalence of
-self-adjoint operators is an orbit relation for the unitary group, and so on. Working with such actions descriptively
+self-adjoint operators is an orbit equivalence relation for the unitary group, and so on. Working with such
+actions descriptively
 requires that the acting groups be Polish and that the actions be Borel-isomorphic to continuous ones — this is what
-makes orbit relations analytic and what makes the regularity machinery of Polish-space theory available for them. The
+makes orbit equivalence relations analytic and what makes the regularity machinery of Polish-space theory
+available for them. The
 systematic reference is [@Gao2009] and [@BeckerKechris1996]; the obstruction theory for classifiability by countable
 structures is developed in [@Hjorth2000].
 
 Proof scope: this chapter proves the local Vaught-transform identities, the elementary facts about
-\termforwardas{logic action}{logic actions}, analyticity of orbit relations, and Effros's orbit theorem.
+\termforwardas{logic action}{logic actions}, analyticity of orbit equivalence relations, and Effros's orbit theorem.
 For Becker--Kechris it imports the Polish basis construction and proves continuity of the resulting action.
 It proves the Lopez--Escobar theorem by constructing formulas for relativized Vaught transforms.
 Hjorth's turbulence theorem is recorded as an external theorem,
@@ -39,11 +44,12 @@ with its precise role stated where it appears.
 <!-- formalization: skip-begin (chapter prerequisites and learning goals) -->
 
 Use Baire category from §{sec:baire-category}, Polish refinements from §{sec:polish-topology-refinement}, and
-analytic projections from §{sec:analytic-sets}. For logic actions, first review structures and satisfaction in
-§{sec:fol-language}; the completeness and incompleteness proofs are not needed for that entry. Begin with the
+analytic projections from §{sec:analytic-sets}. For logic actions, review structures and the satisfaction relation in
+§{sec:fol-satisfaction}; the completeness and incompleteness proofs are not needed for that entry. Begin with the
 group examples, Vaught transforms, and continuous presentations of Borel actions. The countable-graph case
 study shows how these tools code an actual classification problem. Turbulence and the operator examples can be
-revisited after §{sec:borel-reducibility}. The goal is to recognize when isomorphism is an orbit relation and
+revisited after §{sec:borel-reducibility}. The goal is to recognize when isomorphism is an orbit equivalence
+relation and
 which topology makes its symmetry data manageable.
 
 <!-- formalization: skip-end -->
@@ -55,6 +61,8 @@ which topology makes its symmetry data manageable.
   \vars{F}{Nat}
 \end{mathmeta}
 
+A group $G$ with a topology is a \termdefine{topological group} if multiplication $G\times G\to G$
+and inversion $G\to G$ are continuous, with the product topology on the domain of multiplication.
 A \termdefine{Polish group} is a topological group $G$ whose underlying topological space is Polish. <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 Polish群の定義と完全な整合距離の存在はPolishGroupProse.polish_group_specへ接続した。
@@ -88,11 +96,11 @@ Standard examples:
     metric/dense Q/open compact subgroup/baseはSutherland Lectures
     8–9から引用する標準局所体の外部入力。)
     --> $\seqPower{\R}{n}$ under addition, $S^1$ under multiplication, every connected Lie group, every separable Banach
-    space under addition, every finite or countable discrete group.
+    space under addition with its norm topology, every finite or countable discrete group.
     A concrete compact nonabelian example is $SO(3)$, the group of rotations of $\seqPower{\R}{3}$.<!--
     formalization: skip-end
     -->
-*   The \termdefine{Cantor group}: $\CantorSpace$ with coordinate-wise addition modulo $2$ and the product topology.
+*   The \termdefine{Cantor group}: $\CantorSpace$ with coordinatewise addition modulo $2$ and the product topology.
     It is a compact Polish abelian group. Requiring finitely many coordinates to be $0$ gives its basic open
     subgroups at the identity.
 *   <!--
@@ -114,7 +122,7 @@ Standard examples:
 *   The \termdefine{infinite symmetric group} $\InfiniteSymmetricGroup$ with the topology of pointwise convergence:
     $g_n \to g$
     iff for every $k$, $g_n(k) = g(k)$ eventually, and the same for $g_n^{-1}$. The finitary permutations are dense,
-    witnessing separability; a complete metric is built coordinate-wise.
+    witnessing separability; a complete metric is built coordinatewise.
 *   $\mathrm{Aut}(M)$ for a countable first-order structure $M$ in the sense of Appendix
     §{sec:appendix-logic}, with the subspace topology from $\InfiniteSymmetricGroup$. This gives the natural
     Polish-group structure on automorphism groups of countable structures.
@@ -134,7 +142,7 @@ Standard examples:
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 次の局所コンパクト性とnon-Archimedean性を予告する見出し相当の導入。定義や局所証明はこの文の後で別に対応している。)
---> Two structural dividing lines determine the descriptive behavior of orbit relations.<!--
+--> Two structural dividing lines determine the descriptive behavior of orbit equivalence relations.<!--
 formalization: skip-end
 -->
 
@@ -148,7 +156,7 @@ neighborhoodによる局所コンパクト性の定義・同値はPolishGroupPro
 --> Lie groups and $\seqPower{\R}{n}$ are locally compact. The groups $\InfiniteSymmetricGroup$ and
 $U(\mathcal H)$ for an infinite-dimensional separable Hilbert space are not. Automorphism groups of countable
 structures can fall on either side of this distinction. Proper actions of locally compact groups have closed
-orbits and Borel orbit relations.<!--
+orbits and Borel orbit equivalence relations.<!--
 formalization: skip-end
 -->
 
@@ -238,7 +246,7 @@ Conversely, let $H\leq\InfiniteSymmetricGroup$ be closed. Build a countable rela
 relation symbol $R_O$ for each $H$-orbit $O\IncludedIn \NN^n$, over all $n\geq 1$.
 For each arity, the set of orbits is a quotient of the countable set $\NN^n$, so there are only countably many
 symbols in total. Let $M_H$ be the structure on universe $\NN$ in which $R_O(\bar a)$ holds exactly when $\bar a\in O$.
-Every element of $H$ preserves all these orbit relations, so $H\leq\mathrm{Aut}(M_H)$.
+Every element of $H$ preserves the relations corresponding to all these orbits, so $H\leq\mathrm{Aut}(M_H)$.
 If $\sigma\in\mathrm{Aut}(M_H)$ and $F=\{a_1,\ldots,a_n\}$ is finite and nonempty, then
 $\sigma(a_1,\ldots,a_n)$ lies in the same $H$-orbit as $\Tuple{a_1,\ldots,a_n}$.
 Hence some $h\in H$ agrees with $\sigma$ on $F$. For the empty set, the identity already gives such agreement.
@@ -246,7 +254,7 @@ Every basic neighborhood of $\sigma$ therefore meets $H$, so $\sigma$ belongs to
 $\InfiniteSymmetricGroup$. Since $H$ is closed, $\sigma\in H$. Thus $H=\mathrm{Aut}(M_H)$.
 
 For the remaining implication, we use the following description of permutation groups on countable sets.
-For a countable discrete set $X$, the pointwise-convergence topology on $\mathrm{Sym}(X)$ has basic neighborhoods
+For a countable discrete set $X$, the topology of pointwise convergence on $\mathrm{Sym}(X)$ has basic neighborhoods
 $$N(\sigma,F):=\{\tau\in\mathrm{Sym}(X):\forall x\in F,\ \tau(x)=\sigma(x)\},\quad F\IncludedIn X\text{ finite}.$$
 Inversion is continuous because $\tau^{-1}(x)=y$ is equivalent to $\tau(y)=x$. Multiplication is continuous because
 fixing the values of $\tau$ on $F$ and of $\sigma$ on $\tau(F)$ fixes the values of $\sigma\tau$ on $F$.
@@ -264,7 +272,7 @@ since its cosets are pairwise disjoint open subsets of the separable space $G$. 
 $$X=\ExternalDisjointUnion_{n\in\NN} G/V_n,$$
 a countably infinite set: it is countable as a countable union of countable sets, and the distinguished cosets
 $\Pair{n}{V_n}$ give an injection of $\NN$ into it. Let $G$ act on $X$ by left translation,
-$$\pi(g)\Pair{n}{aV_n}:=\Pair{n}{gaV_n}.$$
+$$\pi(g)(\Pair{n}{aV_n}):=\Pair{n}{gaV_n}.$$
 For each fixed $\Pair{n}{aV_n}$, this coordinate map is continuous as the composite of right translation by $a$,
 the quotient map, and inclusion into the tagged summand. By the description of the topology above, we obtain a
 continuous homomorphism
@@ -318,7 +326,7 @@ If $A\in\bPi^0_\alpha$, then $A^{*U}\in\bSigma^0_{\alpha+1}$ and $A^{\triangle U
 In particular, either transform raises the Borel rank by at most one.
 \item $A^*$ and $A^{\triangle}$ are $G$-invariant.
 \item If $A$ is open, then $A \IncludedIn A^*$.
-\item If $\mathcal U$ is a countable basis for $G$ and the $A_n$ are Borel, then the two direct operation rules and the
+\item If $\mathcal U$ is a countable base for $G$ and the $A_n$ are Borel, then the two direct operation rules and the
 two localization rules are
 \end{enumerate}
 $$
@@ -450,7 +458,7 @@ For $R=\bigcup_n R_n$, the non-meager quantifier is the countable union of the c
 For the comeager quantifier, use the localized union rule: take the intersection over nonempty basic
 $W\IncludedIn U$ of the union of the non-meager quantifiers for $R_n$ on $W$.
 Each section is Borel and hence has the Baire property, as required for that rule. The induction hypothesis applies
-to every such $W$, and the basis is countable, so this is again a Borel set.
+to every such $W$, and the base is countable, so this is again a Borel set.
 This completes the Montgomery--Novikov category-quantifier argument.
 \end{proof}
 
@@ -470,7 +478,7 @@ from arbitrary Borel sets.
 
 Every Borel action admits a compatible Polish topology that makes the action continuous. We use the Polish
 basis construction from the proof of [@BeckerKechris1996, Theorem 5.2.1] as an external input, and verify the
-continuity step below. The old topology on the space is not retained as an open subbasis; the new subbasis consists
+continuity step below. The old topology on the space is not retained as a subbase; the new subbase consists
 of Vaught transforms.
 
 <!-- formalization: skip (Becker--Kechris Polish basis theorem, cited external input) -->
@@ -492,7 +500,7 @@ R_A:=\{\Pair{u}{x}:u^{-1}\cdot x\in A\}
 $$
 is Borel, and the non-meager category quantifier applied to $R_A\cap(U\times X)$ is Borel by the preceding lemma.
 
-Choose a countable basis $\mathcal U$ for $G$, closed under finite intersections. We will use the following immediate
+Choose a countable base $\mathcal U$ for $G$, closed under finite intersections. We will use the following immediate
 product-refinement fact: if $O$ is nonempty open and $gO\IncludedIn U$ with $U$ open, then there are
 $V,W_0\in\mathcal U$ such that
 $g\in V$, $\emptyset\ne W_0\IncludedIn O$, and $VW_0\IncludedIn U$.
@@ -502,7 +510,7 @@ $W_0\IncludedIn W'\cap O$ of $w$. These have the required properties.
 
 <!-- formalization: skip-begin (Polish basis construction explicitly imported from Becker--Kechris) -->
 We need the following basis construction. There is a countable family $\mathcal A$ of Borel subsets of $X$ such that,
-if $\tau$ is the topology generated by the subbasis
+if $\tau$ is the topology generated by the subbase
 $$
 \mathcal S:=\{U\star A:U\in\mathcal U,\ A\in\mathcal A\},
 $$
@@ -589,24 +597,24 @@ formalization: skip-end
 
 A basic example of a Polish-group action in classification theory is the action of $\InfiniteSymmetricGroup$ on
 the space of countable structures. Fix a countable first-order language $L$ consisting of relation symbols $R_i$
-of arities $n_i$ and function symbols $f_j$ of arities $m_j$; constants are zero-ary functions.
+of arities $n_i$ and function symbols $f_j$ of arities $m_j$. Constant symbols are nullary function symbols.
 The space of $L$-structures with universe
 $\NN$ is
 $$\mathrm{Mod}_L \;:=\; \prod_i 2^{\funcspace{n_i}{\NN}} \;\times\; \prod_j \funcspace{\funcspace{m_j}{\NN}}{\NN}.$$
 Equip this space with the product topology on the individual table entries, indexed by a symbol and a tuple of
 natural numbers of its arity. There are countably many such entries, each taking values in the discrete space $2$
 or $\NN$, so $\mathrm{Mod}_L$ is Polish.
-For positive arities, the displayed factors are Cantor or Baire spaces; zero-ary symbols instead give finite
+For positive arities, the displayed factors are Cantor or Baire spaces; nullary symbols instead give finite
 or countable discrete factors. A point $M \in \mathrm{Mod}_L$ specifies the truth table of each relation symbol
 and the value table of each function symbol. Conversely, any choice of these tables defines a unique $L$-structure
 on $\NN$; there are no additional compatibility conditions.
 
 The \termdefine{logic action} of $\InfiniteSymmetricGroup$ on $\mathrm{Mod}_L$ is the action by permutation of the
 universe: for $\sigma \in \InfiniteSymmetricGroup$ and $M \in \mathrm{Mod}_L$,
-$$(\sigma \cdot M)(R_i)\Tuple{a_1, \ldots, a_{n_i}} := M(R_i)\Tuple{\sigma^{-1}(a_1), \ldots, \sigma^{-1}(a_{n_i})}.$$
+$$(\sigma \cdot M)(R_i)(a_1, \ldots, a_{n_i}) := M(R_i)(\sigma^{-1}(a_1), \ldots, \sigma^{-1}(a_{n_i})).$$
 For function symbols one must also relabel the output:
-$$(\sigma\cdot M)(f_j)\Tuple{a_1,\ldots,a_{m_j}}
-:=\sigma\bigl(M(f_j)\Tuple{\sigma^{-1}(a_1),\ldots,\sigma^{-1}(a_{m_j})}\bigr).$$
+$$(\sigma\cdot M)(f_j)(a_1,\ldots,a_{m_j})
+:=\sigma\bigl(M(f_j)(\sigma^{-1}(a_1),\ldots,\sigma^{-1}(a_{m_j}))\bigr).$$
 
 \begin{proposition*}
 The logic action is continuous, and its orbit equivalence relation is
@@ -624,8 +632,8 @@ For a relation symbol, also fix its truth value in $M$ at $\bar b$. These open c
 For a function symbol $f_j$, put $c:=M(f_j)(\bar b)$, fix this value in the structure coordinate,
 and require the permutation to agree with $\sigma$ at $c$. These open conditions fix the output value $\sigma(c)$.
 Thus every output coordinate is continuous, and the action is continuous in the product topology.
-For a zero-ary symbol the tuple is empty: a nullary relation needs only its truth value fixed, while a constant
-also requires the permutation value at its interpretation to be fixed.
+For a nullary symbol the tuple is empty. For a nullary relation symbol, it suffices to fix its truth value.
+For a constant symbol, also fix the value of the permutation at its interpretation.
 
 The permutation $\sigma$ is an isomorphism from $M$ to $\sigma\cdot M$, since it preserves the relations and
 functions by the defining equations. Conversely, if $\sigma:M\to N$ is an isomorphism, apply its preservation
@@ -719,12 +727,12 @@ including nested function applications. Equality and relation formulas therefore
 Now use structural induction on formulas. Falsity gives the empty set, negation gives complement,
 and countable conjunction gives countable intersection. Existential quantification gives a countable union:
 for each $b\in\NN$, extend the fixed assignment by assigning $b$ to the last variable and apply the induction
-hypothesis to the body. Thus each satisfaction set is Borel.
+hypothesis to the body. Thus the set of structures satisfying the formula under the given assignment is Borel.
 
 An isomorphism preserves term values and atomic truth. Structural induction extends this to negation and countable
 conjunction. At an existential quantifier, transport a witness by the isomorphism; the reverse implication uses
 its surjectivity. Hence truth is preserved when the assignment is transported by an isomorphism.
-Sentences have no assigned free variables, so their satisfaction sets are isomorphism-invariant.
+A sentence has no free variables, so the set of structures satisfying it is isomorphism-invariant.
 \end{proof}
 
 <!--
@@ -752,7 +760,7 @@ $$
 $$
 If both tuples are injective, this coset is nonempty: the finite bijection $a_i\mapsto s_i$ extends to a permutation
 of $\NN$. The coset is clopen because it imposes finitely many coordinate equalities. The cosets with injective
-source and target tuples form a basis: every neighborhood of a permutation contains a finite-agreement cylinder,
+source and target tuples form a base: every neighborhood of a permutation contains a finite-agreement cylinder,
 obtained by enumerating its finite set of specified inputs as $\bar a$ and their images as $\bar s$.
 For every Borel $B\IncludedIn\mathrm{Mod}_L$ and every finite $\bar s$, the induction simultaneously constructs formulas
 $\varphi^{\bar s}_{B,*}(\bar x)$ and $\varphi^{\bar s}_{B,\triangle}(\bar x)$ such that
@@ -824,7 +832,7 @@ $$
 $$
 In particular, the base case gives actual formulas with only the original finite tuple of free variables.
 
-Finite coordinate diagrams form a basis for the logic space. To see this, take a neighborhood of a structure.
+Finite coordinate diagrams form a base for the logic space. To see this, take a neighborhood of a structure.
 It contains a neighborhood fixing finitely many relation-table and function-table entries. Choose a natural number
 $m$ larger than every value in their argument tuples and every specified function output. All these conditions
 then use names below $m$ and form a finite diagram. Enlarging the range of names merely renames its variables;
@@ -917,7 +925,7 @@ defining its single isomorphism class inside $\mathrm{Mod}_L$.
 <!-- formalization: skip-begin (Vaught-conjecture survey and cited counterexample) -->
 
 ### Vaught's Conjecture {#sec:vaught-conjecture}
-\index{Vaught's conjecture}
+\termref{Vaught's conjecture}
 \index{logic action!Vaught's conjecture}
 
 \termdefine{Vaught's conjecture} is the cardinality problem attached to the logic action. Let $T$ be a complete
@@ -946,8 +954,8 @@ logic space is analytic and can be $\bSigma^1_1$-complete, so the coanalytic-ran
 §{sec:silver-dichotomy} is unavailable.
 <!-- formalization: skip-end -->
 
-The set $\mathrm{Mod}(T)$ is Borel because first-order satisfaction over the
-fixed universe $\NN$ is Borel,
+The set $\mathrm{Mod}(T)$ is Borel because the satisfaction relation for first-order formulas on the
+fixed domain $\NN$ is Borel,
 but the orbit equivalence relation restricted to $\mathrm{Mod}(T)$ is still the analytic relation generated by the
 $\InfiniteSymmetricGroup$ action.
 
@@ -957,8 +965,8 @@ subset of $\mathrm{Mod}_L$ is definable by an $\LCountableInfinitaryLogic$ sente
 isomorphism
 classes is not an arbitrary descriptive object; it is infinitary first-order information. Conversely, each single
 isomorphism class of a countable structure is defined by its Scott sentence, an $\LCountableInfinitaryLogic$ sentence
-whose
-models are exactly the copies of that structure. Thus the obstruction in Vaught's conjecture is not the absence of
+whose countable models are precisely the isomorphic copies of that structure.
+Thus the obstruction in Vaught's conjecture is not the absence of
 syntax. The difficulty is to pass from many definable orbits to a perfect family of mutually inequivalent orbits.
 
 The cardinality formulation and its perfect-set strengthening can be expressed as follows.
@@ -1013,8 +1021,8 @@ closed subgroup is Borel reducible to isomorphism of countable structures [@Beck
 the precise sense in which logic actions organize non-Archimedean Polish-group actions.
 
 ## Case Study: Countable Graphs {#sec:countable-graphs-case-study}
-\index{countable graph}
-\index{graph isomorphism}
+\termref{countable graph}
+\termref{graph isomorphism}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -1022,8 +1030,9 @@ formalization: skip-begin (引用・背景説明・読書案内:
 具体的な符号化・作用・局所証明は後続で個別に接続している。)
 --> Countable graphs are the cleanest running example of the preceding machinery. They require no algebraic or analytic
 background, but they already exhibit the full pattern: a Polish parameter space of objects, a continuous
-$\InfiniteSymmetricGroup$-action by relabeling, an analytic orbit relation, and a universality theorem saying that graph
-isomorphism is as complicated as isomorphism of arbitrary countable structures.<!--
+$\InfiniteSymmetricGroup$-action by relabeling, an analytic orbit equivalence relation, and a universality
+theorem saying that isomorphism of countable structures in any countable language Borel-reduces to
+graph isomorphism.<!--
 formalization: skip-end
 -->
 
@@ -1072,7 +1081,7 @@ H(\{i,j\})=G(\{\sigma^{-1}(i),\sigma^{-1}(j)\})
 \qquad(i\ne j),
 $$
 which is precisely that $\sigma^{-1}$ is an isomorphism from $H$ to $G$, equivalently that $\sigma$ is an isomorphism
-from $G$ to $H$. Thus the orbit relation is graph isomorphism.
+from $G$ to $H$. Thus the orbit equivalence relation is graph isomorphism.
 \end{proof}
 
 The graph-isomorphism relation is therefore
@@ -1117,7 +1126,7 @@ uniform countable graph gadget attached to tuples of elements. The gadgets are c
 isomorphism must preserve the original element sort, the tuple sort, the symbol labels, and the incidence relations;
 conversely, every isomorphism of the original structures extends to an isomorphism of the coded graphs. Because only
 countably many finite tuples and symbols are involved, the assignment from the atomic diagram of a structure to the edge
-relation of its graph is Borel, indeed coordinate-wise finite. The full proof is a careful gadget construction, not a
+relation of its graph is Borel, indeed coordinatewise finite. The full proof is a careful gadget construction, not a
 new descriptive-set-theoretic principle.
 
 See the original Friedman--Stanley paper and a standard treatment in Gao [@FriedmanStanley1989; @Gao2009].
@@ -1239,7 +1248,8 @@ $$G\cdot x=\bigcup_n g_nW\cdot x.$$
 If every $g_nW\cdot x$ were meager in $Y$, the orbit would be meager, contrary to the hypothesis. Thus some $g_nW\cdot
 x$ is non-meager. Applying the homeomorphism $g_n^{-1}:Y\to Y$ shows that $W\cdot x$ is non-meager.
 
-The set $W\cdot x$ is analytic, hence has the Baire property by §{sec:regularity-independence}. Baire-property
+The set $W\cdot x$ is analytic, hence has the \termuse{Baire property} by the
+\termforward{closed-projection Baire lemma} in §{sec:edst-gh-topology}. Baire-property
 localization therefore gives a nonempty relatively open $\Omega\IncludedIn Y$ such that $W\cdot x$ is comeager in
 $\Omega$. Pick $k\in W$ with $k\cdot x\in\Omega$, and set
 $$O:=k^{-1}\Omega.$$
@@ -1265,7 +1275,7 @@ This proves the claim and hence the lemma.
 To prove openness, let $O\IncludedIn G$ be open and $h\in O$. Choose an open identity neighborhood $V$ with
 $hV\IncludedIn O$. The lemma shows that $hV\cdot x$ contains a relative neighborhood of $h\cdot x$ in the orbit.
 Thus every point of $O\cdot x$ is an interior point of that set, so $O\cdot x$ is open in the orbit.
-Applying this to the inverse image of an open subset of the quotient proves that
+Applying this to the preimage of an open subset of the quotient proves that
 $\pi_x:G/G_x\to G\cdot x$ is open. It is already a continuous bijection, hence a homeomorphism.
 \end{proof}
 
@@ -1280,7 +1290,7 @@ eへ接続した。残るdensityとmeagernessだけではturbulenceを保証し�
 formalization: skip-end
 -->
 Every individual orbit is nevertheless Borel: the continuous bijection from the Polish quotient by its
-stabilizer has Borel image by the Lusin--Souslin theorem. This does not force the orbit equivalence relation
+stabilizer has Borel image by the Lusin--Suslin theorem. This does not force the orbit equivalence relation
 $\OrbitER{G}{X}$ to be Borel; it may be properly analytic.
 
 \begin{corollary*} If every orbit of a continuous Polish-group action is non-meager in its closure, then
@@ -1294,7 +1304,7 @@ Let
 $$
 R:=\{\Pair{x}{y}:y\in\Closure{G\cdot x}\}.
 $$
-If $\{B_n\}$ is a countable basis of $X$, then $y\in\Closure{G\cdot x}$ iff, for every $n$ with $y\in B_n$, some
+If $\{B_n\}$ is a countable base of $X$, then $y\in\Closure{G\cdot x}$ iff, for every $n$ with $y\in B_n$, some
 $g\in G$ satisfies $g\cdot x\in B_n$. For each $n$, the set of such $x$ is open, so $R$ is Borel.
 Indeed, if
 $$
@@ -1327,7 +1337,7 @@ actionをclosed-orbit状況の標準例として挙げるだけで、properness�
 formalization: skip-end
 -->  It also holds for
 actions of compact groups, because every compact-group orbit is compact and therefore closed. In these settings every
-orbit is at most $\bPi^0_2$ in its closure, and the orbit relation is Borel rather than properly analytic.
+orbit is at most $\bPi^0_2$ in its closure, and the orbit equivalence relation is Borel rather than properly analytic.
 
 <!-- formalization: skip-begin (motivation for turbulence and its role in classification) -->
 
@@ -1336,18 +1346,25 @@ orbit is at most $\bPi^0_2$ in its closure, and the orbit relation is Borel rath
 Hjorth's \termdefine{turbulence} [@Hjorth2000] is the analytic obstruction to classification by countable
 structures. It belongs exactly at the point where the tame logic-action world stops being adequate. If an equivalence
 relation is classifiable by countable structures, then each object can be assigned, in a Borel way, a countable
-structure whose isomorphism type is a complete invariant. The target equivalence relation is then an orbit relation of
+structure whose isomorphism type is a complete invariant. The target equivalence relation is then an orbit
+equivalence relation of
 $\InfiniteSymmetricGroup$, a non-Archimedean Polish group with many open subgroups and a strongly countable local
 geometry.
 
-General Polish-group actions need not have that local geometry. Groups such as Banach spaces under addition, unitary
-groups, and homeomorphism groups have small neighborhoods of the identity that are not open subgroups; applying small
+<!-- formalization: skip-end -->
+For general Polish groups, the open subgroups need not form a neighborhood basis at the identity.
+This is stronger than saying that some neighborhood is not a subgroup. For example, the additive group of
+a nonzero separable Banach space is connected. Each open subgroup is also closed, so it is the whole group.
+The complement of any nonzero point is a neighborhood of zero containing no open subgroup.
+<!-- formalization: skip-begin (motivation for turbulence and its role in classification) -->
+In a group action, applying small
 elements repeatedly can move a point through a complicated local region without ever producing a discrete countable
 approximation. Turbulence isolates the dynamical pattern behind this behavior. Where Effros locates well-behaved orbits
 by asking whether an orbit is non-meager in its closure, turbulence studies the opposite situation: orbits are globally
 dense but meager, and yet every sufficiently small local motion spreads through a nontrivial open region.
 
-The point is not merely that the orbit relation is nonsmooth. Nonsmoothness only rules out real-valued complete
+The point is not merely that the orbit equivalence relation is nonsmooth. Nonsmoothness only rules out
+real-valued complete
 invariants; classification by countable structures is a much larger target. Hjorth's theorem says that turbulent actions
 are still too complicated for that larger target. Thus turbulence is a practical non-classification criterion: after
 verifying a local dynamical condition, one obtains a strong lower bound in the Borel-reducibility hierarchy.
@@ -1371,7 +1388,7 @@ and they refine to the orbit as $U \uparrow X$ and $V \uparrow G$.
 \item Every orbit is dense in $X$.
 \item Every orbit is meager in $X$.
 \item For every $x \in X$, every open $U \ni x$, and every open $V \ni e$, the local orbit $\mathcal O(x, U, V)$
-is \textbf{somewhere dense}: its closure has nonempty interior.
+is \termdefine{somewhere dense}: its closure has nonempty interior.
 \end{enumerate}
 
 \end{definition*}
@@ -1396,7 +1413,8 @@ The structural consequence is Hjorth's central non-classification theorem. The t
 between two kinds of orbit equivalence relations. On one side are logic actions of $\InfiniteSymmetricGroup$, whose
 invariants are countable structures. On the other side are turbulent actions, whose local orbits spread too much to be
 coded by the open-subgroup approximations available in $\InfiniteSymmetricGroup$. A Borel reduction from a turbulent
-orbit relation to a logic action would have to turn those locally spreading approximate orbits into stable countable
+orbit equivalence relation to a logic action would have to turn those locally spreading approximate orbits into
+stable countable
 structural data. Hjorth's analysis proves that any such Borel assignment collapses on a large set, so it cannot separate
 all orbits.
 
@@ -1446,25 +1464,29 @@ unproved turbulent examples asserted here.
 
 The interaction with §{sec:borel-reducibility} is now visible.
 
-*   **Glimm--Effros**, §{sec:e0-glimm-effros}, was originally proved [@Glimm1961; @Effros1965] for orbit relations of
+*   **Glimm--Effros**, §{sec:e0-glimm-effros}, was originally proved [@Glimm1961; @Effros1965] for orbit
+    equivalence relations of
     Polish-group actions. In the modern formulation, the smoothness alternative says that a Borel complete invariant
     separates the orbits;
-    in the other alternative, $\EventualEqualityER$ Borel reduces to the orbit relation. Harrington--Kechris--Louveau
+    in the other alternative, $\EventualEqualityER$ Borel-reduces to the orbit equivalence relation.
+    Harrington--Kechris--Louveau
     extended it to all
     Borel equivalence relations via the Gandy--Harrington topology, but the Polish-group context remains the historical
     motivation.
 *   **$\EventualRowEqualityER$**, §{sec:above-e0}, is *not induced by any Polish-group action* [@KechrisLouveau1997]: no
     Polish group $G$
     produces $\EventualRowEqualityER$ as $\OrbitER{G}{X}$ for any Borel action. This structural rigidity result
-    separates orbit-equivalence
+    separates orbit equivalence
     relations from general Borel equivalence relations and explains why the orbit-equivalence story has its own internal
     hierarchy distinct from the general Borel-reducibility hierarchy.
 *   **Logic actions**, §{sec:logic-actions}, organize the non-Archimedean side: every closed subgroup of
     $\InfiniteSymmetricGroup$ acts on a logic space, and isomorphism of countable structures is the universal
-    $\InfiniteSymmetricGroup$-orbit relation. Turbulence is the obstruction to "$\OrbitER{G}{X} \BorelReducesTo
+    $\InfiniteSymmetricGroup$-orbit equivalence relation. Turbulence is the obstruction to "$\OrbitER{G}{X}
+    \BorelReducesTo
     {\cong_L}$" for general
-    Polish-group orbit relations.
-*   **Universal analytic equivalence relations** sit above all Polish-group orbit relations: every $\OrbitER{G}{X}$ for
+    Polish-group orbit equivalence relations.
+*   **Universal analytic equivalence relations** sit above all Polish-group orbit equivalence relations: every
+    $\OrbitER{G}{X}$ for
     $G$ a
     Polish group is $\BorelReducesTo$-below the universal analytic equivalence relation [@LouveauRosendal2005].
 *   **Vaught's conjecture**, §{sec:vaught-conjecture}, asks for a countable-versus-continuum dichotomy for the

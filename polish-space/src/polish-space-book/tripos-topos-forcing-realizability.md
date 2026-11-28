@@ -1,7 +1,7 @@
 # Tripos-to-Topos: Forcing and Realizability {#sec:effective-topos}
 \index{forcing!categorical semantics}
 \index{realizability!categorical semantics}
-\index{effective topos}
+\termref{effective topos}
 
 <!-- formalization: skip-begin (chapter motivation, comparison with earlier effective frameworks, and proof scope) -->
 
@@ -62,7 +62,7 @@ from arbitrary TTE names.
 <!-- formalization: skip-end -->
 
 ## Predicate Semantics and Forcing {#sec:forcing-realizability-predicate-semantics}
-\index{tripos-to-topos construction}
+\termref{tripos-to-topos construction}
 \index{forcing!tripos}
 \index{realizability!tripos}
 
@@ -109,7 +109,8 @@ family, even though their intended readings and technical details differ.
 \end{mathmeta}
 \index{forcing!localic tripos}
 
-The forcing side of the story begins with a complete Heyting algebra $\Omega$, equivalently a locale of truth values.
+Start with a complete \termforward{Heyting algebra} $\Omega$, or \termforward{frame}, as defined in
+§{sec:cat-toposes}. Its elements are the opens of the locale of truth values.
 Define a predicate on a set $I$ to be a function
 $$\varphi:I\to\Omega,$$
 ordered pointwise. For $f:I\to J$, reindexing is pullback:
@@ -184,21 +185,21 @@ Boolean値の構成を振り返り、Cohenとrandomの既出の完備化を比�
 直後の内部Cohen完備化とname翻訳・forcing保存の証明へ案内する段落。
 円筒の稠密性はCohenRegularOpenCompletionに接続済みで、内部グラフ・generic
 filter・再帰的および意味論的forcingの保存は後続の個別証明で対象に残す。ここでは新たなrandom完備化の構成を提示していない。)
---> This recovers the recursive forcing relation of §{sec:forcing-relation} before choosing a generic filter.
+--> This recovers the forcing relation of §{sec:forcing-relation} before choosing a generic filter.
 Cohen forcing uses the
-regular-open completion of the tree of finite binary strings; random forcing uses the measure algebra of Borel sets
+regular-open completion of the tree of finite binary words; random forcing uses the measure algebra of Borel sets
 modulo null sets. After passing to these Boolean completions, conditions are nonzero elements of a complete
 Boolean algebra.<!--
 formalization: skip-end
 -->
-The original finite-string order for Cohen forcing embeds densely in its completion.
+The original order on finite binary words for Cohen forcing embeds densely in its completion.
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 Boolean値の構成を振り返り、Cohenとrandomの既出の完備化を比較して、
 直後の内部Cohen完備化とname翻訳・forcing保存の証明へ案内する段落。
 円筒の稠密性はCohenRegularOpenCompletionに接続済みで、内部グラフ・generic
 filter・再帰的および意味論的forcingの保存は後続の個別証明で対象に残す。ここでは新たなrandom完備化の構成を提示していない。)
---> Under this embedding, recursive forcing agrees with the Boolean-value inequality, with names translated
+--> Under this embedding, the forcing relation agrees with the Boolean-value inequality, with names translated
 as follows.<!--
 formalization: skip-end
 -->
@@ -226,7 +227,7 @@ completeness for all families in $M$.
 \end{proof}
 
 \begin{proposition*}[Cohen completion and generic filters]
-The finite binary-string order $P$ has a dense order embedding $e:P\to\mathbb B^+$ into its
+The order $P$ on finite binary words has a dense order embedding $e:P\to\mathbb B^+$ into its
 internally computed regular-set completion, with the graph of $e$ belonging to $M$.
 It induces a bijection between the $M$-generic filters on the two orders.
 \end{proposition*}
@@ -280,7 +281,7 @@ R(\eta)&=\{\Pair{R(\delta)}{p}:\exists q\in Q
 \end{aligned}$$
 These send names in $M$ to names in $M$. For corresponding filters $G,H$ as above,
 $$F(\tau)^H=\tau^G,\qquad R(\eta)^G=\eta^H.$$
-Consequently, the two generic extensions are equal. Recursive forcing is preserved before choosing
+Consequently, the two generic extensions are equal. The forcing relation is preserved before choosing
 any filter:
 $$p\forces_P^*\varphi(\vec\tau)
 \quad\Longleftrightarrow\quad
@@ -297,12 +298,12 @@ retain at each set a table of the translated values of its hereditary members. T
 contain the values for every child name. The displayed pair collections are obtained by Separation
 from products of sets bounding their ranges and the condition sets. Pairing and Union then adjoin the new table entry.
 This gives an internally definable membership-recursion step closed in $M$. The comparison theorem in
-§{sec:internal-transitive-bounds} puts the specified recursive translations in $M$.
+§{sec:internal-transitive-bounds} puts the values of both translations in $M$.
 Induction on names proves both valuation identities: in the forward direction a label belongs to $G$
 exactly when its image belongs to $H$; in the reverse direction a label belongs to $H$ exactly when
 some image of a condition in $G$ lies below it. Applying both translations gives equality of extensions.
 
-For recursive forcing, define a matching relation between a $P$-name $\sigma$ and a $Q$-name $\tau$
+To prove preservation of forcing, define a matching relation between a $P$-name $\sigma$ and a $Q$-name $\tau$
 by recursion on the rank of the source name. Require both of the following clauses:
 
 * For $\Pair{\pi}{a}\in\sigma$ and $r\le a$, there are $s\le r$ and
@@ -314,7 +315,7 @@ The forward translation matches each name with its image. The reverse translatio
 translated name with the original name, since it includes every refining source condition.
 For matched pairs of name parameters, prove atomic forcing correspondence by induction on the pair
 of source ranks, sorted in decreasing order. In the membership clause, refine a witnessing condition
-into the image and use a matching child; the recursive equality assertion has smaller rank.
+into the image and use a matching child; the rank pair for the resulting equality is smaller.
 For equality, apply the induction hypothesis to the membership assertions for each child, in both
 directions. Density supplies the image refinements, and downward closure preserves the forced assertions.
 
@@ -324,7 +325,7 @@ conditions. For a universal quantifier, translate any target name back by $R$ in
 any source name forward by $F$ in the other. The translated names belong to $M$ and match, so the
 induction hypothesis applies with the enlarged parameter tuple. This proves the forcing equivalence
 without generic existence. The Boolean inequality follows from the construction of Boolean values above.
-For the semantic relation $\forces$ of §{sec:forcing-relation}, quantify over corresponding generic filters
+For the semantic forcing relation $\forces$ of §{sec:forcing-relation}, quantify over corresponding generic filters
 and use the valuation identities to obtain preservation as well.
 \end{proof}
 
@@ -345,7 +346,9 @@ membership of the Boolean value in $G$. Conversely, a Boolean value belonging to
 $G$ is itself a nonzero condition and forces the formula. No countability assumption on $M$ is needed
 once the generic filter is given.
 
-This is not an assertion that the ground-model locale has a point: an atomless complete Boolean algebra
+A proper filter on a frame is a \termdefine{completely prime filter} if, whenever an arbitrary join belongs
+to the filter, some member of the joined family belongs to it. Such filters are the points of the locale.
+Genericity does not give a point in the ground model. An atomless complete Boolean algebra
 has no completely prime filter in the ground model.
 
 <!-- formalization: skip-begin (generic forcing interpretation and localic logical comparison) -->
@@ -374,7 +377,7 @@ logic is constructive for computational rather than localic reasons.
   \vars{a,b,v}{Nat}
   \vars{\ell,r}{Fun(Nat,Nat)}
 \end{mathmeta}
-\index{realizability}
+\termref{realizability}
 
 The underlying realizers are natural numbers. Use Kleene's first partial combinatory algebra $K_1$ with
 $$e\cdot n\simeq\varphi_e(n),\qquad
@@ -393,7 +396,7 @@ $$
 \exists e\in\NN\;\forall i\in I\;\forall a\in\varphi(i)\;
 e\cdot a\downarrow\in\psi(i).
 $$
-The witness $e$ is a single recursive operation converting every realizer of $\varphi(i)$ into a realizer of $\psi(i)$,
+The witness $e$ indexes a single program converting every realizer of $\varphi(i)$ into a realizer of $\psi(i)$,
 uniformly in $i$.
 
 Let $\mathcal P_{K_1}(I)$ be this preorder, quotiented by mutual reducibility if one wants literal posets. For a
@@ -441,8 +444,11 @@ Every reindexing map preserves uniform reducibility.
 \end{proposition*}
 
 \begin{proof}[Proof]
-Write $U=\LambdaOutputSearch$ for the universal evaluation term and $\pi_i=\LambdaNumericProjection{i}$ for the
-numerical projections. An index of $\lambdaab{a}{a}$ tracks reflexivity. If $e$ tracks $\varphi\le\psi$ and $f$ tracks
+Write $U=\LambdaOutputSearch$ for the universal evaluation term. Denote the numerical projections by
+$\pi_i=\LambdaNumericProjection{i}$ for $i=1,2$.
+An index tracks a reduction if, at every point of the base, it sends every realizer of
+the source predicate to a realizer of the target predicate. We call such an index a tracker. An index of
+$\lambdaab{a}{a}$ tracks reflexivity. If $e$ tracks $\varphi\le\psi$ and $f$ tracks
 $\psi\le\theta$, an index of
 $$\lambdaab{a}{U\ChurchNumeral{f}(U\ChurchNumeral{e}a)}$$
 tracks $\varphi\le\theta$: first run the $e$ computation, then the $f$ computation. The same index works for every
@@ -511,7 +517,7 @@ $\NN$. The guard $\top\to-$ is essential: it records that the output realizer mu
 number whenever the fiber is nonempty.
 
 \begin{lemma*}[\termdefine{uniform indices for realizability quantifiers}]
-There are total lambda-computable maps $\ell,r:\NN\to\NN$ and $d:\NN^2\to\NN$ such that
+There are lambda-computable maps $\ell,r:\NN\to\NN$ and $d:\NN^2\to\NN$ such that
 $$
 \begin{aligned}
 u\cdot a=e,\ e\cdot 0=b&\quad\Longrightarrow\quad\ell(u)\cdot a=b,\\
@@ -680,7 +686,8 @@ An \termdefineas{effective topos object}{object} is a pair
 $$X=\Pair{\UnderlyingSet{X}}{\sim_X}$$
 where $\UnderlyingSet{X}$ is a set and
 $$\sim_X:\UnderlyingSet{X}\times \UnderlyingSet{X}\to\PowerSet{\NN}$$
-is a realizability predicate satisfying symmetry and transitivity:
+is a realizability predicate satisfying symmetry and transitivity. Each rule has a single index
+independent of the representatives:
 
 *   there is an index sending every realizer of $x\sim_X y$ to a realizer of $y\sim_X x$;
 *   there is an index sending a pair of realizers of $x\sim_X y$ and $y\sim_X z$ to a realizer of $x\sim_X z$.
@@ -710,7 +717,7 @@ F(x,y)\le G(x,y)\ \text{and}\ G(x,y)\le F(x,y)
 $$
 Composition is relational:
 $$
-(G\circ F)\Pair{x}{z}
+(G\circ F)(x,z)
 =
 \bigcup_{y\in \UnderlyingSet{Y}}
 \{\NatPair{a}{b}:a\in F(x,y),\ b\in G(y,z)\}.
@@ -746,7 +753,7 @@ Now take $F:X\to Y$ and $G:Y\to Z$. A composite realizer is a pair $\NatPair{a}{
 $a\in F(x,y)$ and $b\in G(y,z)$ for some $y$. The pair $\NatPair{\ell_F(a)}{r_G(b)}$ realizes strictness.
 For extensionality, also suppose $r\in(x\sim_X x')$ and $s\in(z\sim_Z z')$. Then
 $$\NatPair{q_F(r,a,r_F(a))}{q_G(\ell_G(b),b,s)}$$
-belongs to $(G\circ F)\Pair{x'}{z'}$, using the same intermediate point $y$. The terms $r_F(a)$ and $\ell_G(b)$ both
+belongs to $(G\circ F)(x',z')$, using the same intermediate point $y$. The terms $r_F(a)$ and $\ell_G(b)$ both
 supply evidence of $y\sim_Y y$, so each use of extensionality has all its required inputs.
 
 For single-valuedness, let $\NatPair{a}{b}$ and $\NatPair{a'}{b'}$ realize the composite at $\Pair{x}{z}$ and
@@ -853,11 +860,11 @@ $$H(z,\Pair{x}{y}):=F(z,x)\land G(z,y).$$
 Strictness, extensionality, and single-valuedness follow componentwise; for totality, apply the two totality trackers
 to the same extent realizer and pair their outputs. Projection of a composite realizer, followed by extensionality of
 $F$, proves $P_X\circ H\le F$. Conversely, from $a\in F(z,x)$ compute $u_G(\ell_F(a))$; it belongs to $G(z,y)$
-for some $y$. These two outputs and their strictness outputs supply a realizer of $(P_X\circ H)\Pair{z}{x}$.
+for some $y$. These two outputs and their strictness outputs supply a realizer of $(P_X\circ H)(z,x)$.
 Thus $P_X\circ H\equiv F$, and the same argument gives $P_Y\circ H\equiv G$.
 
 For uniqueness, let $K:Z\to X\times Y$ be any functional relation. Its strictness outputs give
-$$K(z,\Pair{x}{y})\le(P_X\circ K)\Pair{z}{x}\land(P_Y\circ K)\Pair{z}{y}.$$
+$$K(z,\Pair{x}{y})\le(P_X\circ K)(z,x)\land(P_Y\circ K)(z,y).$$
 For the reverse inequality, the two composite realizers supply intermediate points $p,p'$ with realizers of
 $K(z,p)$ and $K(z,p')$, together with $p_1\sim_X x$ and $p'_2\sim_Y y$. Single-valuedness of $K$ gives
 $p\sim_{X\times Y}p'$, hence $p_2\sim_Y p'_2$. Transitivity yields $p_2\sim_Y y$, and pairing it with
@@ -889,7 +896,7 @@ u&=u_F(r_H(a)),\\
 b^\ast&=q_G\bigl(s_X(v_H(a,a')),b,r_G(b)\bigr).
 \end{aligned}$$
 For some $y$, the first output lies in $F(x,y)$. The second line is defined because $\NatPair{a}{u}$ realizes
-$(F\circ H)\Pair{z}{y}$; for some $x'$, its projections satisfy $a'\in H(z,x')$ and $b\in G(x',y)$.
+$(F\circ H)(z,y)$; for some $x'$, its projections satisfy $a'\in H(z,x')$ and $b\in G(x',y)$.
 Single-valuedness of $H$ gives $x\sim_X x'$, and symmetry and extensionality of $G$ give $b^\ast\in G(x,y)$.
 Hence $\NatPair{u}{b^\ast}\in D(x)$. We have proved $H(z,x)\le D(x)$ uniformly, so the restriction lemma gives
 a factorization through $J_D$. It is unique because $J_D$ is monic. These calculations establish the equalizer
@@ -1034,7 +1041,7 @@ $\varphi\equiv\psi$. This proves the asserted uniqueness.
 
 \begin{theorem*}[\termdefineas{realizability subobject classifier}{Subobject classifier in realizability}]
 The functional relation
-$$\RealizabilityTruthArrow\Pair{\ast}{S}:=S$$
+$$\RealizabilityTruthArrow(\ast,S):=S$$
 represents a monomorphism $\RealizabilityTruthArrow:1\to\RealizabilityTruthValues$.
 For each strict extensional predicate $\varphi$ on $X$, the square
 $$\begin{array}{ccc}
@@ -1065,7 +1072,7 @@ To check commutativity, take realizers of $J_\varphi(x,x')$ and $\chi_\varphi(x'
 The first supplies $x\sim_X x'$ and $\varphi(x)$. Extensionality of the predicate gives $\varphi(x')$, and the
 forward implication from the second realizer gives an element of $S$.
 The first realizer also supplies $E_{\PERRestriction{X}{\varphi}}(x)$.
-Pairing these outputs realizes $(\RealizabilityTruthArrow\circ T_{\PERRestriction{X}{\varphi}})\Pair{x}{S}$, using the
+Pairing these outputs realizes $(\RealizabilityTruthArrow\circ T_{\PERRestriction{X}{\varphi}})(x,S)$, using the
 intermediate point $\ast$. This is a uniform reduction from $\chi_\varphi\circ J_\varphi$ to
 $\RealizabilityTruthArrow\circ T_{\PERRestriction{X}{\varphi}}$. Again, an inclusion between functional relations
 is an equivalence, so the square commutes.
@@ -1118,7 +1125,7 @@ $\UniformTrackers{\varphi(i,-)}{\psi(i,-)}$. Uniform trackers can also be applie
 \end{lemma*}
 
 \begin{proof}[Proof]
-Use the code factory from §{sec:effective-topos-construction}. On input $a$, it returns the code $c(e,a)$ of the
+Use the code generator from §{sec:effective-topos-construction}. On input $a$, it returns the code $c(e,a)$ of the
 program that sends $b$ to $e\cdot\NatPair{a}{b}$, without running that program.
 For every $j$, the hypothesis proves that this same code sends $\varphi(i,j)$ into $\psi(i,j)$.
 Neither the code nor its construction depends on $j$. Application uses the universal evaluator.
@@ -1151,7 +1158,7 @@ R\sim_{\RealizabilityFunctionSpace{X}{Y}}S
 \end{aligned}$$
 This defines a realizability PER $\RealizabilityFunctionSpace{X}{Y}$.
 A representative has inhabited extent exactly when it is a functional relation. The relation
-$$\evalMap\Pair{\Pair{R}{x}}{y}:=E_{\RealizabilityFunctionSpace{X}{Y}}(R)\land R(x,y)$$
+$$\evalMap(\Pair{R}{x},y):=E_{\RealizabilityFunctionSpace{X}{Y}}(R)\land R(x,y)$$
 is functional and hence defines an arrow
 $$\evalMap:\RealizabilityFunctionSpace{X}{Y}\times X\longrightarrow Y.$$
 \end{proposition*}
@@ -1176,7 +1183,7 @@ Pairing these outputs proves extensionality of evaluation.
 
 Finally, an extent realizer for $\Pair{R}{x}$ supplies the extent of $R$ and an $E_X(x)$ realizer $r$.
 Extract $t$ from the relation data and compute $b=t\cdot r$. There is some $y$ with $b\in R(x,y)$.
-Pairing $b$ with the retained extent of $R$ realizes $\evalMap\Pair{\Pair{R}{x}}{y}$.
+Pairing $b$ with the retained extent of $R$ realizes $\evalMap(\Pair{R}{x},y)$.
 The program computes that pair; the existence of $y$ proves membership in the union required for totality.
 This verifies all four conditions for evaluation.
 \end{proof}
@@ -1199,10 +1206,10 @@ is a functional relation from $Z$ to $\RealizabilityFunctionSpace{X}{Y}$.
 
 \begin{proof}[Proof]
 Fix trackers for the four conditions on $H$, and use the notation $\ell_H,r_H,q_H,v_H,u_H$ from
-§{sec:effective-topos-objects-morphisms}. Write $\pi_0,\pi_1$ for the numerical pair projections.
+§{sec:effective-topos-objects-morphisms}. Write $\pi_1,\pi_2$ for the numerical pair projections.
 Given $a\in E_Z(z)$, the four required programs act as follows:
 $$\begin{aligned}
- b&\longmapsto\NatPair{\pi_1(\ell_H(b))}{r_H(b)},\\
+ b&\longmapsto\NatPair{\pi_2(\ell_H(b))}{r_H(b)},\\
  \NatPair{\NatPair{r}{b}}{c}&\longmapsto q_H(\NatPair{a}{r},b,c),\\
  \NatPair{b}{c}&\longmapsto v_H(b,c),\\
  r&\longmapsto u_H(\NatPair{a}{r}).
@@ -1215,7 +1222,7 @@ The raw slice $R_z$ exists even when $E_Z(z)$ is empty; no functionality is asse
 
 Given $d\in(z\sim_Z z')$, the PER laws supply extents for $z,z'$, hence data for both slices.
 For $b\in R_z(x,y)$, the program
-$$b\longmapsto q_H(\NatPair{d}{\pi_1(\ell_H(b))},b,r_H(b))$$
+$$b\longmapsto q_H(\NatPair{d}{\pi_2(\ell_H(b))},b,r_H(b))$$
 produces an element of $R_{z'}(x,y)$. Abstracting $d$ yields one conversion index for every $x,y$.
 Symmetry in $Z$ gives the reverse conversion. These two indices and the two data tuples realize $R_z\sim R_{z'}$.
 The graph construction in §{sec:effective-topos-finite-limits} now proves that $\CurriedRelation{H}$ is functional.
@@ -1313,7 +1320,7 @@ This concrete construction is an instance of the general tripos-to-topos theorem
 <!-- formalization: skip-end -->
 
 ## Internal Logic: Classical Sheaves and Constructive Realizability {#sec:tripos-internal-logic-comparison}
-\index{double-negation sheaf}
+\termref{double-negation sheaf}
 \index{effective topos!internal logic}
 
 <!-- formalization: skip-begin (comparison and application guidance after the formalized quantifier calculation) -->

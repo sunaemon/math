@@ -36,7 +36,7 @@ abbrev Cantor := ℕ → Bool
     The empty clopen set is always a legal response.
 
     For a fixed strategy $\sigma$ of II, let $G_\sigma(s)$ be its response after I has played the nonempty
-    binary string $s$. Earlier responses of II are determined by $s$, so this notation retains the whole relevant
+    binary word $s$. Earlier responses of II are determined by $s$, so this notation retains the whole relevant
     history. The strategy is winning exactly when
     $$\forall x\in B\ \exists n\in\omega\quad x\in G_\sigma(\restrict{x}{n+1}).$$
 -/

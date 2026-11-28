@@ -2,7 +2,6 @@
 
 \begin{mathmeta}
   \forward{UniversalCountableER}
-  \vars{t}{Real}
 \end{mathmeta}
 <!-- formalization: skip-begin (chapter synthesis and transition to the next part) -->
 Borel reducibility is the comparison language for classification theorems. Instead of asking only whether a
@@ -11,10 +10,9 @@ transformed into another by a Borel procedure. Smoothness, $\EventualEqualityER$
 classification,
 and analytic completeness become landmarks on one scale rather than isolated phenomena.
 
-This perspective turns negative results into precise mathematical statements. Saying that a problem is not smooth, not
-classifiable by countable structures, or $\bSigma^1_1$-complete identifies the exact failure mode of classification. The
-earlier material on Borel sets, analytic sets, effective ranks, and Polish-group actions becomes usable here as a
-toolkit for proving where a problem sits in the hierarchy.
+Each negative result specifies a different obstruction. A problem may fail to be smooth, fail to be
+classifiable by countable structures, or be $\bSigma^1_1$-complete. Here we use the earlier results on Borel
+and analytic sets and Polish group actions. The effective ranks needed for the dichotomy proofs come later.
 <!-- formalization: skip-end -->
 
 <!-- formalization: skip-begin (chapter motivation, operator-algebra orientation, and declaration of proof scope) -->
@@ -24,21 +22,9 @@ actions. \termdefine{Borel reducibility} organizes these problems into a hierarc
 formalizing what it means for one classification problem to "reduce to" another via a definable assignment of complete
 invariants.
 
-Start with a tame representation problem. A nondegenerate representation of the commutative $C^*$-algebra $C_0(\R)$ on a
-separable Hilbert space is, by the spectral theorem, the same data as a projection-valued measure on $\R$, or
-equivalently a self-adjoint operator. For irreducible representations the classification is even simpler: each point
-$t\in\R$ gives the one-dimensional representation $f\mapsto f(t)$, and every irreducible representation is unitarily
-equivalent to exactly one of these. Thus classifying irreducible representations of $C_0(\R)$ is just equality on $\R$.
-
-This real parameter also appears as the frequency in the Fourier transform of §{sec:tte-fourier-examples}.
-The standard Fourier identification $C^*(\R)\cong C_0(\R)$ identifies the group $C^*$-algebra of the additive real
-line with continuous functions vanishing at infinity on the frequency line. Under this identification, evaluation
-at $\xi$ corresponds to the character $x\mapsto e^{-2\pi\mathrm i x\xi}$; its integrated action on a function in
-$L^1(\R,\C)$ is precisely that function's Fourier transform at $\xi$. Thus the classification parameter becomes
-the frequency.
-
-That example is smooth because the invariant is a real number. General classification problems rarely come with such a
-clean parameter space. One may have a standard Borel space $X$ of objects, such as representations, algebras, graphs, or
+As a first example, give every real number two copies marked $0$ and $1$. Identify copies precisely when the
+underlying numbers agree. Forgetting the mark sends $\Pair{r}{i}$ to $r$ and completely determines its class.
+More generally, take a standard Borel space $X$ of objects, such as representations, algebras, graphs, or
 transformations, and an equivalence relation $E$ expressing "same up to the chosen isomorphism." A proposed
 classification by invariants in another problem $\Pair{Y}{F}$ is exactly a definable assignment $x\mapsto f(x)$ such
 that two
@@ -67,10 +53,10 @@ They are marked as such rather than being compressed into misleading one-paragra
 The entry prerequisites are standard Borel spaces from §{sec:standard-borel-spaces} and analytic sets from
 §{sec:analytic-sets}. The orbit examples use §{sec:polish-group-orbit-er}; the proof that eventual equality is
 nonsmooth uses the Hewitt--Savage law in §{sec:zero-one-laws}. Treat the Silver and HKL statements as
-available results on a first pass. To verify their proofs, return through §{sec:effective-dst} and
-§{sec:effective-dst-ranks} to §{sec:effective-dst-dichotomies}. The Banach-space case study is an optional
-application. By the end, readers should be able to specify the invariants a reduction transports and
-distinguish smoothness, countable classification, and the stronger obstructions displayed here.
+available results on a first pass. For the proofs, proceed through §{sec:effective-dst} and
+§{sec:effective-dst-ranks} to §{sec:effective-dst-dichotomies}. The Banach-space application can wait.
+The goal is to explain which invariants a reduction transports and to distinguish smoothness,
+classifiability by countable structures, and stronger obstructions.
 
 <!-- formalization: skip-end -->
 
@@ -81,8 +67,9 @@ distinguish smoothness, countable classification, and the stronger obstructions 
   \vars{h}{Fun(Real,Prod(Real,Nat))}
 \end{mathmeta}
 Let $E$ and $F$ be equivalence relations on standard Borel spaces $X$ and $Y$. Say $E$ is
-\termdefine{Borel reducible} to $F$, written $E \BorelReducesTo F$, if there exists a Borel function $f : X \to Y$ with
-$$x \mathrel{E} x' \;\Longleftrightarrow\; f(x) \mathrel{F} f(x') \qquad \Pair{x}{x'}\in X.$$
+\termdefine{Borel reducible} to $F$, written $E \BorelReducesTo F$, if there exists a Borel function $f : X \to Y$ such
+that, for all $x, x' \in X$,
+$$x \mathrel{E} x' \;\Longleftrightarrow\; f(x) \mathrel{F} f(x').$$
 Such $f$ sends each $E$-class into a single $F$-class, sends distinct $E$-classes to distinct $F$-classes, and does so
 by a Borel map on representatives. Equivalently, it gives a \termdefine{Borel-definable} injection from the quotient
 $X/E$ into $Y/F$. Bidirectional reducibility $E \BorelEquivalentTo F$ means that the two quotients have the same size on
@@ -130,14 +117,30 @@ stratifying the hierarchy.
 ## Smooth Equivalence Relations {#sec:smooth-equivalence}
 
 \begin{mathmeta}
-  \vars{f,n}{Nat}
+  \vars{n}{Nat}
+  \vars{t}{Real}
 \end{mathmeta}
 
-$E$ is \termdefine{smooth} (or *concretely classifiable*) if $E \BorelReducesTo \RealEqualityER$, where
+$E$ is \termdefine{smooth}, or *concretely classifiable*, if $E \BorelReducesTo \RealEqualityER$, where
 $\RealEqualityER$ is equality on
 $\R$. By Kuratowski's isomorphism theorem in §{sec:kuratowski-isomorphism}, the choice of uncountable standard Borel
 codomain is immaterial. Concretely, $E$ is smooth iff there is a Borel map $f : X \to \R$ separating $E$-classes — a
 Borel \termdefine{complete invariant}.
+
+<!-- formalization: skip-begin (spectral theorem and Fourier interpretation) -->
+A nondegenerate representation of the commutative $C^*$-algebra $C_0(\R)$ on a
+separable Hilbert space is, by the spectral theorem, the same data as a projection-valued measure on $\R$, or
+equivalently a self-adjoint operator. For irreducible representations the classification is even simpler: each point
+$t\in\R$ gives the one-dimensional representation $g\mapsto g(t)$, and every irreducible representation is unitarily
+equivalent to exactly one of these. Thus classifying irreducible representations of $C_0(\R)$ is just equality on $\R$.
+
+This real parameter also appears as the frequency in the Fourier transform of §{sec:tte-fourier-examples}.
+The standard Fourier identification $C^*(\R)\cong C_0(\R)$ identifies the group $C^*$-algebra of the additive real
+line with continuous functions vanishing at infinity on the frequency line. Under this identification, evaluation
+at $\xi$ corresponds to the character $x\mapsto e^{-2\pi\mathrm i x\xi}$; its integrated action on a function in
+$L^1(\R,\C)$ is precisely that function's Fourier transform at $\xi$. Thus the classification parameter becomes
+the frequency.
+<!-- formalization: skip-end -->
 
 *   Equality on any standard Borel space is trivially smooth.
 *   Any Borel equivalence relation with countably many classes is \termuse{smooth}: enumerate the classes and assign
@@ -170,13 +173,13 @@ the adjoint operation is norm-continuous. Thus the compact self-adjoint paramete
 separable, and its Borel structure is standard.
 
 \begin{mathmeta}
-  \define{OrthogonalComplement,MinMaxValue}
+  \define{InnerProduct,OrthogonalComplement,MinMaxValue}
 \end{mathmeta}
 Work with this norm topology. Write $\OrthogonalComplement{F}$ for the orthogonal complement of a subspace $F$.
 The nonnegative min--max values are
 $$\MinMaxValue{A}{n}:=
 \inf_{\dim F\le n}\ \sup_{\substack{x\in\OrthogonalComplement{F}\\\Norm{x}\le1}}
-\operatorname{Re}\Pair{x}{Ax},$$
+\operatorname{Re}\InnerProduct{x}{Ax},$$
 where $F$ ranges over finite-dimensional subspaces of $H$. Including $x=0$ makes these values nonnegative,
 even if $H$ is zero-dimensional. For unit-ball vectors, the quadratic forms of $A$ and $B$ differ by at most
 $\Norm{A-B}$. Taking suprema and infima preserves this bound, so
@@ -303,7 +306,7 @@ meets every class, so $c$ is Borel and separates exactly the $E$-classes.
   \vars{t}{Real}
   \vars{f}{Fun(Name,Real)}
 \end{mathmeta}
-\index{E0@$\EventualEqualityER$}
+\termref{E0@$\EventualEqualityER$}
 
 \begin{mathmeta}
   \define{EventualEqualityER}
@@ -321,7 +324,7 @@ cloud around one binary sequence, obtained by changing finitely many bits.
 $\EventualEqualityER$ is Borel because it is the countable union, over $N$, of the closed relations requiring agreement
 at every
 coordinate $n\ge N$. Every class is countable: it is the orbit of $x$ under the action of
-$G = \bigoplus_n\ZZ/2\ZZ$ on $\CantorSpace$ by coordinate-wise XOR.
+$G = \bigoplus_n\ZZ/2\ZZ$ on $\CantorSpace$ by coordinatewise XOR.
 
 $\EventualEqualityER$ is *not smooth*. Suppose toward a contradiction that a Borel reduction $f : \CantorSpace \to \R$
 reduced $\EventualEqualityER$ to
@@ -348,7 +351,7 @@ again
 contradicts the zero-one property. Therefore $\nu=\delta_c$ for some $c\in\R$, and
 $$\mu(f^{-1}(\{c\}))=1.$$
 The level set $f^{-1}(\{c\})$ is nonempty. Since a reduction identifies exactly equivalent points, it is one
-$\EventualEqualityER$-class. Every such class is countable, and the fair-coin product measure is nonatomic, so
+$\EventualEqualityER$-class. Every such class is countable, and the fair-coin product measure is non-atomic, so
 this level set has measure zero. This contradicts its measure being one. Hence $\EventualEqualityER$ is not smooth.
 
 <!--
@@ -376,7 +379,7 @@ For every Borel equivalence relation $E$, exactly one of the following holds:
 
 \begin{proof}[Proof] The alternatives are mutually exclusive. If $E$ is smooth and $\EventualEqualityER \BorelReducesTo
 E$, then composing a
-reduction $\EventualEqualityER \BorelReducesTo E$ with a complete Borel invariant for $E$ gives a complete Borel
+reduction $\EventualEqualityER \BorelReducesTo E$ with a Borel complete invariant for $E$ gives a Borel complete
 invariant for $\EventualEqualityER$,
 contradicting the nonsmoothness of $\EventualEqualityER$ proved above.
 
@@ -456,13 +459,12 @@ coanalytic objects.<!--
 formalization: skip-end
 -->
 
-## The Proofs of Silver and HKL {#sec:borel-reducibility-imported-engines}
+## A Road Map to the Proofs of Silver and HKL {#sec:borel-reducibility-imported-engines}
 
 <!-- formalization: skip-begin (reading order for the proofs of Silver and HKL) -->
-This chapter introduces the Glimm--Effros and Silver dichotomies through their classification consequences. Their
-specialist proofs belong to §{sec:effective-dst-dichotomies}, after the lightface foundations have been established.
-Both
-proofs are developed there, including the splitting arguments and the verification of branch limits.
+For the proofs of the two dichotomies, first learn the lightface pointclasses in §{sec:effective-dst} and
+the rank bounds and separation theorems in §{sec:effective-dst-ranks}. Then follow the splitting arguments
+and the verification of branch limits in §{sec:effective-dst-dichotomies}.
 
 The bridge from effective statements to classical statements is **relativization**: a boldface analytic or coanalytic
 object can be treated as lightface relative to a real parameter coding the relevant Polish presentation, Borel relation,
@@ -510,7 +512,8 @@ formalization: skip-end
 The basic representation theorem is Feldman--Moore [@FeldmanMoore1977].
 
 \begin{theorem*}[\termdefineas{Feldman--Moore theorem}{Feldman--Moore}] Every
-\termuse{countable Borel equivalence relation} is the orbit relation of a Borel action of a countable discrete group.
+\termuse{countable Borel equivalence relation} is the orbit equivalence relation of a Borel action of a
+countable discrete group.
 Equivalently, countable Borel
 equivalence relations are exactly the quotients produced by countably many Borel automorphisms.
 
@@ -523,7 +526,7 @@ whose graphs cover $E\IncludedIn X\times X$. A partial bijection need not extend
 bijection. Instead, remove its fixed points and split its domain into countably many Borel pieces such that each
 piece is disjoint from its image. A countable separating family of Borel sets provides these pieces. On each
 piece, swap points with their images and fix all other points of $X$. These are Borel involutions whose graphs
-lie in $E$. Their generated countable group has orbit relation exactly $E$.
+lie in $E$. Their generated countable group has orbit equivalence relation exactly $E$.
 
 Full proofs appear in [@Kechris1995, §18; @Gao2009, Ch. 7].
 <!-- formalization: skip-end -->
@@ -548,23 +551,24 @@ formalization: skip-end
 $$
 (g\cdot x)(h)=x(g^{-1}h),
 $$
-on the entire shift space. Its orbit relation $\UniversalCountableER$ <!--
+on the entire shift space. Its orbit equivalence relation $\UniversalCountableER$ <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 実際のF2=FreeGroup(Fin 2)のbinary shiftと、そのcountable/Polishなcode space・座標wise
 action・closed graphsの可算和によるBorel軌道関係・可算な各類をBinaryShiftBenchmarkへ狭く接続した。
 未リンクのuniversality、任意のcountable Borel graphingのcoding、
 countable領域の最大要素という帰結はDougherty–Jackson–Kechris 1994に明示的に引用する外部入力で、
 普遍還元をここで構成済みとは扱わない。)
---> is universal among countable
-Borel
-equivalence relations: for every countable Borel $E$, one has $E\BorelReducesTo \UniversalCountableER$
+--> is universal among countable Borel equivalence relations on standard Borel spaces:
+for every such $E$, one has $E\BorelReducesTo \UniversalCountableER$
 [@DoughertyJacksonKechris1994]. This
 universality theorem is another deep result of countable Borel equivalence relation theory; the proof codes an arbitrary
-countable Borel graphing into this shift action of the free group. Thus the countable region has a top element, unlike
-the whole Borel reducibility hierarchy.<!--
+countable Borel graphing into this shift action of the free group. Thus the countable Borel equivalence relations
+on standard Borel spaces have a greatest degree. The comparison with arbitrary analytic equivalence relations
+in §{sec:above-e0} concerns a larger class, with its own universal relation.<!--
 formalization: skip-end
 -->
 
+A \termdefine{finite Borel equivalence relation} is a Borel equivalence relation whose classes are all finite.
 The most important tame subclass is the class of \termdefineas{hyperfiniteness}{hyperfinite} equivalence relations. A
 countable Borel equivalence relation $E$ is hyperfinite if
 $$
@@ -622,8 +626,8 @@ graphs, rather than the Borel reducibility degree of any individual graph's conn
 <!-- formalization: skip (section synthesis) -->
 Countable Borel equivalence relations therefore give the first sustained test of Borel reducibility as a classification
 scale. Smoothness asks for a single Borel invariant. Hyperfiniteness asks for finite Borel approximations. Universality
-at $\UniversalCountableER$ says that every countable-class classification problem can be coded by one fixed
-free-group action.
+at $\UniversalCountableER$ says that every countable Borel equivalence relation on a standard Borel space
+Borel-reduces to the orbit equivalence relation of one fixed free-group action.
 
 ## Above $\EventualEqualityER$ {#sec:above-e0}
 
@@ -652,12 +656,12 @@ The hierarchy above $\EventualEqualityER$ is rich and largely uncharted. Some la
     separable $C^*$-algebras instead is complete among orbit equivalence relations of Polish group actions
     [@Sabok2016].
 
-The systematic reference is [@Gao2009]; [@Hjorth2000] develops the orbit-equivalence-relation side and turbulence in
+For a systematic treatment, see [@Gao2009]. [@Hjorth2000] treats orbit equivalence relations and turbulence in
 depth.
 <!-- formalization: skip-end -->
 
 ## Case Study: Separable Banach Spaces {#sec:banach-spaces-case-study}
-\index{separable Banach space}
+\termref{separable Banach space}
 \index{Banach space!classification}
 
 <!-- formalization: skip-begin (external Banach-space coding and completeness results) -->
@@ -667,7 +671,8 @@ develop Banach-space theory, but to show how the same Borel-reducibility languag
 countable structures.
 
 There is a standard Borel space coding all separable Banach spaces: view each separable Banach space isometrically as a
-closed linear subspace of $C(\ClosedInterval{0}{1})$ and use the Effros--Borel structure on the closed subsets. Both
+closed linear subspace of $C(\ClosedInterval{0}{1})$ with the supremum-norm topology and use the Effros--Borel structure
+on the closed subsets. Both
 linear isometry and
 linear isomorphism are analytic in this coding, so both are legitimate classification problems on standard Borel
 parameter spaces.

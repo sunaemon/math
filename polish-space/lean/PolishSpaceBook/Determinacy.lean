@@ -23,9 +23,10 @@ BanachMazurCoding constructs the legal code tree and its continuous outcome map.
 HarringtonCoveringCoding reduces measurability to the cited covering-game lemma.
 DavisStarGame and DavisStarCoding prove the perfect-set game reduction.
 UndeterminedGame constructs the Choice-based counterexample by transfinite diagonalization.
-Choquet's converse metrization theorem is cited external material. BorelDeterminacy
+StrongChoquetCovers, StrongChoquetGdelta, and StrongChoquetPolish prove Choquet's
+converse metrization theorem. BorelDeterminacy
 imports Manthe's checked Borel-determinacy proof and transports its strategies
-to this chapter's basic game; its covering architecture is sketched in the text.
+to this chapter's tree and Baire games; its covering architecture is sketched in the text.
 -/
 
 namespace PolishSpaceBook

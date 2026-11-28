@@ -31,13 +31,13 @@ def continuedFractionColumn (a₀ : ℕ) (a : ℕ → ℕ) : ℕ → ℕ × ℕ
     Before appending $D_{n+1}$, the endpoints of $J_{v_n}$, in increasing order, are
     $$
     \begin{cases}
-    (P_{n+1}/q_{n+1},\;P_n/q_n),&n\text{ even},\\
-    (P_n/q_n,\;P_{n+1}/q_{n+1}),&n\text{ odd}.
+    \Pair{P_{n+1}/q_{n+1}}{P_n/q_n},&\CaseIf{n\text{ is even}},\\
+    \Pair{P_n/q_n}{P_{n+1}/q_{n+1}},&\CaseIf{n\text{ is odd}}.
     \end{cases}
     $$
     For $n=0$ these are $a_0/1$ and $1/0$. To pass from $n$ to $n+1$, repeat the next direction $a_{n+1}$ times.
     The endpoint that changes becomes
-    $$(P_{n+2},q_{n+2})=a_{n+1}(P_{n+1},q_{n+1})+(P_n,q_n),$$
+    $$\Pair{P_{n+2}}{q_{n+2}}=a_{n+1}\Pair{P_{n+1}}{q_{n+1}}+\Pair{P_n}{q_n},$$
     while the other endpoint stays fixed. This proves the endpoint formula by induction.
 -/
 /-- Run endpoints are the two successive convergent columns, in parity order. -/
@@ -108,7 +108,7 @@ def continuedFractionCompletedFrame (a₀ : ℕ) (a : ℕ → ℕ) (n : ℕ) : M
   excerpt: |
     Appending the single opposite letter $D_{n+1}$ to $v_n$ keeps $P_{n+1}/q_{n+1}$ and replaces the other endpoint
     by $(P_{n+1}+P_n)/(q_{n+1}+q_n)$. These are exactly the two endpoints of the continued-fraction cylinder computed
-    in §{sec:stern-brocot-cylinder-geometry}. The same formula for the empty prefix gives $[a_0,a_0+1]$.
+    in §{sec:stern-brocot-cylinder-geometry}. The same formula for the empty prefix gives $\ClosedInterval{a_0}{a_0+1}$.
 -/
 /-- The completed-run interval has one convergent endpoint and one mediant endpoint. -/
 theorem continuedFractionCompletedFrame_columns (a₀ : ℕ) (a : ℕ → ℕ) (n : ℕ) :

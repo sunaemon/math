@@ -84,6 +84,7 @@ public import PolishSpaceBook.DomainUnitInterval
 public import PolishSpaceBook.DomainCoverage
 
 public import PolishSpaceBook.LambdaWeihrauchReductions
+public import PolishSpaceBook.LambdaWeihrauchDegrees
 
 public import PolishSpaceBook.LambdaProbabilityRandomness
 

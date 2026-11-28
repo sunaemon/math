@@ -38,8 +38,8 @@ lemma rankComparisonFormula_deltaZero : IsDeltaZero rankComparisonFormula :=
     $$\begin{aligned}
     \kappa(W,R,\alpha,f)\;:\equiv\;&\mathrm{Ord}(\alpha)\land(f:W\to\alpha)\\
     &{}\land\forall x,y\in W\,\forall\beta,\gamma\in\alpha\\
-    &\quad\bigl[(\langle x,y\rangle\in R\land\langle x,\beta\rangle\in f\\
-    &\qquad{}\land\langle y,\gamma\rangle\in f)\longrightarrow\beta\in\gamma\bigr].
+    &\quad\bigl[(\Pair{x}{y}\in R\land\Pair{x}{\beta}\in f\\
+    &\qquad{}\land\Pair{y}{\gamma}\in f)\longrightarrow\beta\in\gamma\bigr].
     \end{aligned}$$
     We orient $R$ from a smaller rank to a larger rank. The graph $f$ need not be injective or onto, and its values need
     not be the least possible ranks. The ordinal, function, and pair predicates have the bounded expansions given in
@@ -57,8 +57,8 @@ def rankCertificateFormula : ForcingFormulas.Formula 4 :=
     $$\begin{aligned}
     \kappa(W,R,\alpha,f)\;:\equiv\;&\mathrm{Ord}(\alpha)\land(f:W\to\alpha)\\
     &{}\land\forall x,y\in W\,\forall\beta,\gamma\in\alpha\\
-    &\quad\bigl[(\langle x,y\rangle\in R\land\langle x,\beta\rangle\in f\\
-    &\qquad{}\land\langle y,\gamma\rangle\in f)\longrightarrow\beta\in\gamma\bigr].
+    &\quad\bigl[(\Pair{x}{y}\in R\land\Pair{x}{\beta}\in f\\
+    &\qquad{}\land\Pair{y}{\gamma}\in f)\longrightarrow\beta\in\gamma\bigr].
     \end{aligned}$$
     We orient $R$ from a smaller rank to a larger rank. The graph $f$ need not be injective or onto, and its values need
     not be the least possible ranks. The ordinal, function, and pair predicates have the bounded expansions given in
@@ -147,7 +147,7 @@ theorem rankCertificate_absolute {M N : ZFSet.{u}} (hM : M.IsTransitive) (hN : N
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    If an external descending sequence existed, applying $f$ to its entries would give a sequence of ordinal values
+    If an external infinite descending chain existed, applying $f$ to its entries would give a sequence of ordinal values
     with each value a member of its predecessor. Foundation rules this out. Equivalently, pull back the well-founded
     membership relation along $f$ and use that every $R$-step is a step in that pullback.
 -/

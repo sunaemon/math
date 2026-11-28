@@ -80,12 +80,12 @@ lemma predecessorSelectorGraph_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: proof
   excerpt: |
     Take an internal choice function $c_0$ on the nonempty internal subsets of $B$. For $x\in B$, Separation gives
-    $$D_x:=\{y\in B:\langle y,x\rangle\in R\}\in M.$$
+    $$D_x:=\{y\in B:\Pair{y}{x}\in R\}\in M.$$
     The hypothesis makes $D_x$ nonempty. Define $d(x)=c_0(D_x)$. Its graph belongs to $M$: separate from $B\times B$
-    the pairs $\langle x,y\rangle$ for which there is a set $V$ satisfying
-    $$V=D_x\quad\text{and}\quad\langle V,y\rangle\in c_0.$$
+    the pairs $\Pair{x}{y}$ for which there is a set $V$ satisfying
+    $$V=D_x\quad\text{and}\quad\Pair{V}{y}\in c_0.$$
     Expand $V=D_x$ by its membership clause. The set $D_x\in M$ supplies the witness internally, and the unique value
-    of $c_0$ makes this a function graph $d:B\to B$. Each value satisfies $\langle d(x),x\rangle\in R$.
+    of $c_0$ makes this a function graph $d:B\to B$. Each value satisfies $\Pair{d(x)}{x}\in R$.
 -/
 theorem internal_predecessor_selector {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hpair : M ⊨ pairingSentence) (hunion : M ⊨ unionSentence) (hpower : M ⊨ powerSentence)

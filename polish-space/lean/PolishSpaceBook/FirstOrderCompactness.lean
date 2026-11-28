@@ -55,10 +55,13 @@ theorem compactness {T : Set (AlphaFormula L)} (hT : T ⊆ Sentences L)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Equivalently, a theory is consistent iff every finite fragment is consistent. This is the form used behind the forcing
-    convention of working with "a sufficiently large finite fragment of ZFC": compactness lets finite-fragment consistency
-    be checked one fragment at a time, while downward Löwenheim--Skolem and Mostowski collapse then turn suitable transitive
-    models into countable transitive ones.
+    A theory is consistent if and only if each of its finite fragments is consistent.
+    Indeed, a derivation of a contradiction uses only finitely many axioms, and a derivation from those axioms
+    is also a derivation from the whole theory.
+    In forcing arguments we also need the model of a given finite fragment of ZFC to be transitive.
+    Compactness alone gives no such guarantee. For each fixed fragment, reflection in §{sec:zfc-cumulative-hierarchy}
+    provides a transitive model. The construction in §{sec:internal-countable-reduction} then applies downward
+    Löwenheim--Skolem and the Mostowski collapse to obtain a countable transitive model of that fragment.
 -/
 theorem consistent_iff_finite {T : Set (AlphaFormula L)} :
     Consistent T ↔ ∀ Γ : Context L, (∀ ψ ∈ Γ, ψ ∈ T) → Consistent (Γ : Set (AlphaFormula L)) := by

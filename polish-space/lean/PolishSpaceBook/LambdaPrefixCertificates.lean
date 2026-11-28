@@ -22,7 +22,7 @@ set_option maxRecDepth 4096
   target: prose
   excerpt: |
     The finite-table checker of §{sec:lambda-input-certificates} can be used without an input name when all proposed answers
-    are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ a finite answer table. For each entry
+    are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ an answer table. For each entry
     $\Pair{i}{v}$ of
     $\theta$, test both
     $$i<\Length{s}\qquad\text{and}\qquad s(i)=v.$$
@@ -67,7 +67,7 @@ theorem prefixAnswerStage_computes : NumericalComputes prefixAnswerStage prefixA
   target: prose
   excerpt: |
     The finite-table checker of §{sec:lambda-input-certificates} can be used without an input name when all proposed answers
-    are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ a finite answer table. For each entry
+    are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ an answer table. For each entry
     $\Pair{i}{v}$ of
     $\theta$, test both
     $$i<\Length{s}\qquad\text{and}\qquad s(i)=v.$$
@@ -89,7 +89,7 @@ def prefixAnswerValue (w : ℕ) :=
   target: prose
   excerpt: |
     The finite-table checker of §{sec:lambda-input-certificates} can be used without an input name when all proposed answers
-    are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ a finite answer table. For each entry
+    are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ an answer table. For each entry
     $\Pair{i}{v}$ of
     $\theta$, test both
     $$i<\Length{s}\qquad\text{and}\qquad s(i)=v.$$
@@ -114,7 +114,7 @@ def PrefixAnswersAgree (s : List ℕ) (t : Term.AnswerTable) : Prop :=
   target: prose
   excerpt: |
     The finite-table checker of §{sec:lambda-input-certificates} can be used without an input name when all proposed answers
-    are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ a finite answer table. For each entry
+    are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ an answer table. For each entry
     $\Pair{i}{v}$ of
     $\theta$, test both
     $$i<\Length{s}\qquad\text{and}\qquad s(i)=v.$$
@@ -236,7 +236,7 @@ def prefixCertificateValue (z : ℕ) :=
     List length, indexing, comparisons and the finite-table certificate checker are total on all codes. Their zero-or-one
     product therefore has exactly the stated acceptance condition. If $p$ extends $s$, each supported answer is also the
     corresponding digit of $p$. Soundness of the certificate checker gives the displayed reduction on every such $p$. For
-    the converse, take a finite answer table and certificate for the given reduction. Choose a prefix length greater than
+    the converse, take an answer table and certificate for the given reduction. Choose a prefix length greater than
     every address in the table; length zero suffices for an empty table. Each table entry then lies within the prefix and
     has the correct value, so the product and the certificate check both return one.
 -/

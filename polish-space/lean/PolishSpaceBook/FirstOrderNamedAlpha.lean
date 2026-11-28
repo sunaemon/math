@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.Data.List.Chain
+public import Mathlib.Logic.Relation
 public import PolishSpaceBook.FirstOrderNamedFreeVariables
 
 @[expose] public section
@@ -10,6 +12,171 @@ public import PolishSpaceBook.FirstOrderNamedFreeVariables
 The relation is the smallest equivalence closed under formula contexts and fresh
 binder renaming. It is not defined by equality of interpretations.
 -/
+
+namespace PolishSpaceBook
+
+namespace RelationClosure
+
+variable {X : Type*} (R : X → X → Prop)
+
+/-- A rule instance specifies its finite list of premises and its conclusion. -/
+abbrev Rules (X : Type*) := (n : ℕ) → (Fin n → X × X) → X → X → Prop
+
+variable (rules : Rules X)
+
+def Closed (S : X → X → Prop) : Prop :=
+  ∀ n ps a b, rules n ps a b → (∀ i, S (ps i).1 (ps i).2) → S a b
+
+inductive Derives : X → X → Prop where
+  | base {a b} : R a b → Derives a b
+  | step {n ps a b} : rules n ps a b →
+      (∀ i, Derives (ps i).1 (ps i).2) → Derives a b
+
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: statement
+  kind: lemma
+  title: Finite derivations for closures
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: proof
+  excerpt: |
+    \begin{proof}
+    A derivation is a finite tree of pairs. At each node the pair either belongs to $R$ and labels a leaf,
+    or follows by a rule from the pairs at its children. Reflexivity gives a leaf $\Pair{a}{a}$ for each $a\in X$.
+    Let $S$ be the relation on $X$ whose graph consists of the pairs at the roots of such trees.
+    One-node trees show that the graph of $S$ contains $R$.
+    Given trees for the premises of a rule, join them under a new root labeled by its conclusion.
+    There are only finitely many premises, so the resulting tree is finite. Thus $S$ is closed under the rules.
+    Conversely, take any relation on $X$ that is closed under the rules and whose graph contains $R$.
+    Induction on the tree shows that the pair at its root belongs to this graph.
+    Thus the graph of $S$ is contained in every such graph, so $S$ is the least such relation.
+    \end{proof}
+-/
+theorem derives_iff {a b : X} :
+    Derives R rules a b ↔ ∀ S, R ≤ S → Closed rules S → S a b := by
+  constructor
+  · intro h S hR hS
+    induction h with
+    | base h => exact hR _ _ h
+    | step h _ ih => exact hS _ _ _ _ h ih
+  · intro h
+    exact h (Derives R rules) (fun _ _ hR => .base hR)
+      (fun _ _ _ _ hr hs => .step hr hs)
+
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: prose
+  excerpt: |
+    **Transitive and equivalence closures.** Let $X$ be a set. The \termdefineas{graph of a binary relation}{graph}
+    of a binary relation $S$ on $X$ is the set of all ordered pairs $\Pair{a}{b}$ such that $a\,S\,b$.
+    We order binary relations on $X$ by inclusion of their graphs.
+    Let $R\IncludedIn X\times X$ and write $a\,R\,b$ for $\Pair{a}{b}\in R$.
+    The \termdefine{transitive closure} $\TransitiveClosure{R}$ of $R$ is the least transitive relation on $X$
+    whose graph contains $R$. The \termdefine{equivalence closure} $\EquivalenceClosure{R}$ of $R$ is the least
+    equivalence relation on $X$ whose graph contains $R$.
+-/
+theorem transGen_iff {a b : X} :
+    Relation.TransGen R a b ↔ ∀ S : X → X → Prop, R ≤ S → IsTrans X S → S a b := by
+  constructor
+  · intro h S hR ht
+    induction h with
+    | single h => exact hR _ _ h
+    | tail _ h ih => exact ht.trans _ _ _ ih (hR _ _ h)
+  · intro h
+    exact h (Relation.TransGen R) (fun _ _ hr => .single hr) inferInstance
+
+theorem eqvGen_iff {a b : X} :
+    Relation.EqvGen R a b ↔ ∀ S : X → X → Prop, R ≤ S → Equivalence S → S a b := by
+  constructor
+  · intro h S hR he
+    induction h with
+    | rel a b h => exact hR a b h
+    | refl a => exact he.refl a
+    | symm _ _ _ ih => exact he.symm ih
+    | trans _ _ _ _ _ ih₁ ih₂ => exact he.trans ih₁ ih₂
+  · intro h
+    exact h _ (fun a b => Relation.EqvGen.rel a b) (Relation.EqvGen.is_equivalence R)
+
+/-- The list stores the intermediate vertices. Even an empty list gives one step. -/
+private theorem join_chains {T : X → X → Prop} {a b c : X}
+    (h : ∃ l : List X, (a :: (l ++ [b])).IsChain T)
+    (k : ∃ l : List X, (b :: (l ++ [c])).IsChain T) :
+    ∃ l : List X, (a :: (l ++ [c])).IsChain T := by
+  obtain ⟨l, hl⟩ := h
+  obtain ⟨m, hm⟩ := k
+  refine ⟨l ++ b :: m, ?_⟩
+  rw [List.append_assoc, List.cons_append]
+  exact List.isChain_cons_split.mpr ⟨hl, hm⟩
+
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: statement
+  kind: corollary
+  title: Finite sequences and closures
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: proof
+  excerpt: |
+    \begin{proof}
+    By the lemma on \termuse{finite derivations for closures}, we may induct on a derivation.
+    A pair in $R$ gives a sequence with one step. At a transitivity step, concatenate the two sequences,
+    counting their common endpoint only once. For the equivalence closure, reflexivity gives a sequence with
+    no steps, and symmetry reverses a sequence.
+    Conversely, each step gives a pair in $R$ or, for the equivalence closure, the reverse of such a pair.
+    In the latter case apply symmetry. Repeated transitivity relates the endpoints of any sequence with at least
+    one step. In the case $a=b$ for the equivalence closure, use reflexivity.
+    \end{proof}
+-/
+theorem transGen_iff_chain {a b : X} :
+    Relation.TransGen R a b ↔ ∃ l : List X, (a :: (l ++ [b])).IsChain R := by
+  constructor
+  · intro h
+    induction h using Relation.TransGen.trans_induction_on with
+    | single h => exact ⟨[], List.isChain_pair.mpr h⟩
+    | trans _ _ ih₁ ih₂ => exact join_chains ih₁ ih₂
+  · rintro ⟨l, hl⟩
+    have h := hl.imp (S := Relation.TransGen R) fun _ _ h => .single h
+    exact h.rel_cons (by simp)
+
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: statement
+  kind: corollary
+  title: Finite sequences and closures
+-/
+theorem eqvGen_iff_chain {a b : X} :
+    Relation.EqvGen R a b ↔
+      a = b ∨ ∃ l : List X, (a :: (l ++ [b])).IsChain (fun x y => R x y ∨ R y x) := by
+  constructor
+  · intro h
+    induction h with
+    | rel x y h => exact .inr ⟨[], List.isChain_pair.mpr (.inl h)⟩
+    | refl => exact .inl rfl
+    | symm x y _ ih =>
+      rcases ih with he | ⟨l, hl⟩
+      · exact .inl he.symm
+      · refine .inr ⟨l.reverse, ?_⟩
+        have hr : (x :: (l ++ [y])).reverse.IsChain (fun a b => R a b ∨ R b a) :=
+          List.isChain_reverse.mpr (hl.imp fun _ _ h => h.symm)
+        simpa using hr
+    | trans x y z _ _ ih₁ ih₂ =>
+      rcases ih₁ with rfl | h
+      · exact ih₂
+      rcases ih₂ with rfl | k
+      · exact .inr h
+      exact .inr (join_chains h k)
+  · rintro (rfl | ⟨l, hl⟩)
+    · exact .refl _
+    · have h := hl.imp (S := Relation.EqvGen R) fun x y h =>
+        h.elim (Relation.EqvGen.rel x y) (fun hy => .symm _ _ (.rel _ _ hy))
+      exact h.rel_cons (by simp)
+
+end RelationClosure
+
+end PolishSpaceBook
 
 namespace PolishSpaceBook.NamedFirstOrder
 open FirstOrder Language
@@ -24,15 +191,19 @@ namespace Formula
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    **$\alpha$-equivalence.** The choice of bound-variable name is a syntactic accident: $\forall x\, (x = x)$ and $\forall
-    y\, (y = y)$ express the same proposition. We define \termdefineas{alpha-equivalence}{$\alpha$-equivalence}
-    $\equiv_\alpha$ on formulas as the smallest equivalence relation such that
-    $$\forall y\, \varphi \;\equiv_\alpha\; \forall z\, (\varphi\subst{y}{z}), \qquad \exists y\, \varphi \;\equiv_\alpha\;
-    \exists z\, (\varphi\subst{y}{z})$$
-    whenever $z \notin \FreeVars{\varphi}$, and which is a congruence with respect to all formula constructors. Atomic
-    formulas are $\alpha$-equivalent only to themselves, and $\varphi \star \psi \equiv_\alpha \varphi' \star \psi'$
-    whenever $\varphi \equiv_\alpha \varphi'$ and $\psi \equiv_\alpha \psi'$.
-    Quantifiers obey the corresponding congruence rule.
+    **$\alpha$-equivalence.** Changing a bound variable's name can change the written formula without changing its meaning.
+    For example, $\forall x\, (x = x)$ and $\forall y\, (y = y)$ have the same truth value in every structure.
+    We define \termdefineas{first-order alpha-equivalence}{$\alpha$-equivalence} $\equiv_\alpha$ as the smallest
+    equivalence relation on formulas satisfying the following rules.
+    First, we may rename a bound variable $y$ to $z$ provided $z\notin\FreeVars{\varphi}$.
+    $$\Qbind{y}{\varphi}\equiv_\alpha\Qbind{z}{(\varphi\subst{y}{z})}.$$
+    Next, if $\varphi\equiv_\alpha\varphi'$ and $\psi\equiv_\alpha\psi'$, then
+    $$\varphi\star\psi\equiv_\alpha\varphi'\star\psi'.$$
+    If $\varphi\equiv_\alpha\varphi'$, we may also bind the same variable $x$ on both sides.
+    $$\Qbind{x}{\varphi}\equiv_\alpha\Qbind{x}{\varphi'}.$$
+    These last two rules are called \termdefine{congruence rules}.
+    Replacing a subformula by an $\alpha$-equivalent one gives an $\alpha$-equivalent formula.
+    An atomic formula is $\alpha$-equivalent only to itself.
 -/
 inductive Alpha : Formula L → Formula L → Prop where
   | refl (φ : Formula L) : Alpha φ φ
@@ -44,6 +215,28 @@ inductive Alpha : Formula L → Formula L → Prop where
       Alpha φ ψ → Alpha (quant q x φ) (quant q x ψ)
   | rename (q : Quantifier) (φ : Formula L) (x z : ℕ) :
       z ∉ φ.fv → Alpha (quant q x φ) (quant q z (φ.subst x (.var z)))
+
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: prose
+  excerpt: |
+    By the lemma on \termuse{finite derivations for closures}, we can induct on a finite derivation of
+    $\varphi\equiv_\alpha\psi$. Take the renaming pairs as $R$ and the two congruence rules as additional rules.
+    The last step is therefore a renaming, reflexivity, symmetry, transitivity, or one of the two congruence rules.
+-/
+theorem Alpha.least {S : Formula L → Formula L → Prop} (he : Equivalence S)
+    (rename : ∀ q (φ : Formula L) x z, z ∉ φ.fv → S (Formula.quant q x φ) (Formula.quant q z (φ.subst x (.var z))))
+    (binary : ∀ c φ φ' ψ ψ', S φ φ' → S ψ ψ' → S (Formula.binary c φ ψ) (Formula.binary c φ' ψ'))
+    (quant : ∀ q x φ ψ, S φ ψ → S (Formula.quant q x φ) (Formula.quant q x ψ)) :
+    Alpha ≤ S := by
+  intro φ ψ h
+  induction h with
+  | refl φ => exact he.refl φ
+  | symm _ ih => exact he.symm ih
+  | trans _ _ ih₁ ih₂ => exact he.trans ih₁ ih₂
+  | binary c _ _ ih₁ ih₂ => exact binary c _ _ _ _ ih₁ ih₂
+  | quant q x _ ih => exact quant q x _ _ ih
+  | rename q φ x z hz => exact rename q φ x z hz
 
 theorem Alpha.nodes_eq {φ ψ : Formula L} (h : Alpha φ ψ) : φ.nodes = ψ.nodes := by
   induction h with
@@ -64,12 +257,19 @@ theorem Alpha.nodes_eq {φ ψ : Formula L} (h : Alpha φ ψ) : φ.nodes = ψ.nod
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    For the first assertion, induct on a derivation of $\alpha$-equivalence. The equivalence and congruence rules preserve
-    the equality of free-variable sets. For a generating renaming, the preceding lemma and $z\notin\FreeVars{\varphi}$ give
-    $$\FreeVars{\forallbind{z}{(\varphi\subst{y}{z})}}
+    Induct on a derivation of $\alpha$-equivalence.
+    Reflexivity, symmetry and transitivity follow from the same properties of set equality.
+    For a binary connective, take the union of the two free-variable sets on each side.
+    For quantification over the same variable, remove that variable from both sets.
+    In each case the induction hypotheses give equal sets.
+    It remains to check renaming $y$ to $z$. The renaming rule requires $z\notin\FreeVars{\varphi}$.
+    By the \termuseas{free variables of first-order substitution}{free-variable lemma}, if $y\in\FreeVars{\varphi}$, then
+    $\FreeVars{\varphi\subst{y}{z}}=(\SetDifference{\FreeVars{\varphi}}{\{y\}})\cup\{z\}$.
+    If $y\notin\FreeVars{\varphi}$, the set remains $\FreeVars{\varphi}$.
+    In either case, removing $z$ leaves $\SetDifference{\FreeVars{\varphi}}{\{y\}}$.
+    $$\FreeVars{\Qbind{z}{(\varphi\subst{y}{z})}}
     =\SetDifference{\FreeVars{\varphi}}{\{y\}}
-    =\FreeVars{\forallbind{y}{\varphi}},$$
-    and the existential case is identical.
+    =\FreeVars{\Qbind{y}{\varphi}}.$$
 -/
 theorem Alpha.fv_eq {φ ψ : Formula L} (h : Alpha φ ψ) : φ.fv = ψ.fv := by
   induction h with
@@ -98,6 +298,7 @@ theorem Alpha.fv_eq {φ ψ : Formula L} (h : Alpha φ ψ) : φ.fv = ψ.fv := by
     \mathcal M,s[z\mapsto a][y\mapsto a]\models\varphi.$$
     The assignment locality lemma removes the update at $z$, leaving $\mathcal M,s[y\mapsto a]\models\varphi$.
     Quantifying over $a$ proves the universal and existential renaming cases.
+    Satisfaction therefore descends to equivalence classes.
     \end{proof}
 -/
 /-@ booklink:
@@ -121,19 +322,20 @@ theorem Alpha.realize {φ ψ : Formula L} (h : Alpha φ ψ) (s : ℕ → M) :
   source: polish-space-book/appendix-logic.md
   target: statement
   kind: lemma
-  title: Free variables and binder renaming
+  title: Substitution without free occurrences
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    For the second assertion, use strong induction on the number of formula constructors. Terms with no occurrence of $x$
-    are unchanged, which settles the atomic cases; the Boolean cases follow by congruence. Under a quantifier binding $x$,
-    substitution stops. Under a different binder $y$, the body still has no free occurrence of $x$.
-    If no renaming is needed, apply the induction hypothesis to the body.
-    Otherwise the rule renames $y$ to a fresh $z\ne x$. The preceding lemma
-    shows that $x$ remains absent from the renamed body, so the induction hypothesis removes the subsequent substitution
-    up to $\alpha$-equivalence. The remaining formula is a generating renaming of the original quantified formula.
+    We argue by induction on formula length.
+    The \termuseas{substitution for a variable absent from a term}{lemma on substitution into a term}
+    settles the atomic cases. Binary connectives follow by congruence.
+    At a quantifier binding $x$, substitution stops. At a quantifier binding $y\ne x$, the body has no free
+    occurrence of $x$. If the binder stays the same, apply the induction hypothesis to the body.
+    If the rule renames $y$ to $z\ne x$, the \termuseas{free variables of first-order substitution}{free-variable lemma}
+    shows that $x$ is still not free in the renamed body. Its length is unchanged, so the induction hypothesis
+    applies to it. Congruence and the renaming rule give the desired $\alpha$-equivalence.
 -/
 theorem alpha_subst_not_free (φ : Formula L) (x : ℕ) (t : L.Term ℕ) (hx : x ∉ φ.fv) :
     Alpha (φ.subst x t) φ := by

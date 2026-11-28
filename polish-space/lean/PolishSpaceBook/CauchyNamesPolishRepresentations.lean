@@ -64,7 +64,7 @@ def IsCauchyName (q : ℕ → X) (p : baire_space) : Prop :=
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    Let $\DomainOf{\rho_X} \IncludedIn \BaireSpace$ be the set of Cauchy names.
+    Let $\DomainOf{\rho_X} \IncludedIn \BaireSpace$ consist of the Cauchy names.
 -/
 /-- The domain of fast Cauchy names. -/
 def cauchyNameDomain (q : ℕ → X) : Set baire_space :=
@@ -120,10 +120,10 @@ variable [CompleteSpace X]
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    The
-    \termdefine{Cauchy representation} is the map
-    $$\rho_X : \DomainOf{\rho_X} \twoheadrightarrow X, \qquad \rho_X(p) \;=\; \lim_{n \to \infty} q_{p(n)},$$
-    where the limit exists because the Cauchy-name condition makes $(q_{p(n)})$ a $d$-Cauchy sequence and $X$ is complete.
+    Sending each name to the limit of its
+    approximating sequence defines the \termdefine{Cauchy representation}
+    $$\rho_X : \DomainOf{\rho_X} \twoheadrightarrow X, \qquad \rho_X(p) \;=\; \lim_{n \to \infty} q_{p(n)}.$$
+    The limit exists because the Cauchy-name condition makes $(q_{p(n)})$ a $d$-Cauchy sequence and $X$ is complete.
     Letting $m \to \infty$ in the defining inequality yields the workhorse bound
     $$d(q_{p(n)},\, \rho_X(p)) \;\le\; 2^{-n},$$
     used repeatedly below.
@@ -319,8 +319,9 @@ its prefix-preserving case analysis are constructed here. -/
     It is continuous. If $x \notin F$, the same first failure of membership in $T_F$ occurs throughout the cylinder
     $\cyl{\restrict{x}{n+1}}$, so $r$ is locally constant there. If $x \in F$ and a basic neighborhood
     $\cyl{\restrict{x}{k}}$ of $r(x)=x$ is given, then every $y \in \cyl{\restrict{x}{k}}$ either belongs to $F$, in which
-    case $r(y)=y \in \cyl{\restrict{x}{k}}$, or first leaves $T_F$ at some stage $m \ge k$ (since $\restrict{y}{k} =
-    \restrict{x}{k} \in T_F$), in which case $r(y)=b_{\restrict{y}{m}} \in \cyl{\restrict{y}{m}} \IncludedIn
+    case $r(y)=y \in \cyl{\restrict{x}{k}}$, or has a last prefix in $T_F$ of length $m \ge k$ because
+    $\restrict{y}{k} = \restrict{x}{k} \in T_F$. In the latter case the first missing prefix has length $m+1$, so
+    $r(y)=b_{\restrict{y}{m}} \in \cyl{\restrict{y}{m}} \IncludedIn
     \cyl{\restrict{y}{k}} = \cyl{\restrict{x}{k}}$. Thus $r$ is continuous at every point. Therefore $\rho_X \circ r :
     \BaireSpace \to X$ is a continuous surjection.
     \end{proof}
@@ -451,8 +452,9 @@ theorem baire_firstFailure_retraction {s : Set baire_space}
     It is continuous. If $x \notin F$, the same first failure of membership in $T_F$ occurs throughout the cylinder
     $\cyl{\restrict{x}{n+1}}$, so $r$ is locally constant there. If $x \in F$ and a basic neighborhood
     $\cyl{\restrict{x}{k}}$ of $r(x)=x$ is given, then every $y \in \cyl{\restrict{x}{k}}$ either belongs to $F$, in which
-    case $r(y)=y \in \cyl{\restrict{x}{k}}$, or first leaves $T_F$ at some stage $m \ge k$ (since $\restrict{y}{k} =
-    \restrict{x}{k} \in T_F$), in which case $r(y)=b_{\restrict{y}{m}} \in \cyl{\restrict{y}{m}} \IncludedIn
+    case $r(y)=y \in \cyl{\restrict{x}{k}}$, or has a last prefix in $T_F$ of length $m \ge k$ because
+    $\restrict{y}{k} = \restrict{x}{k} \in T_F$. In the latter case the first missing prefix has length $m+1$, so
+    $r(y)=b_{\restrict{y}{m}} \in \cyl{\restrict{y}{m}} \IncludedIn
     \cyl{\restrict{y}{k}} = \cyl{\restrict{x}{k}}$. Thus $r$ is continuous at every point. Therefore $\rho_X \circ r :
     \BaireSpace \to X$ is a continuous surjection.
     \end{proof}
@@ -513,7 +515,8 @@ variable (X : Type u)
   excerpt: |
     A \termdefine{representation} of a set $X$ is a partial function $\PartialFunctionMap{\delta}{\BaireSpace}{X}$
     whose range is all of $X$. Its domain carries the subspace topology inherited from $\BaireSpace$.
-    The Cauchy representation is one example. Compare two representations $\PartialFunctionMap{\delta_1}{\BaireSpace}{X}$
+    For example, the Cauchy representation sends each name to the limit of its approximating sequence.
+    Compare two representations $\PartialFunctionMap{\delta_1}{\BaireSpace}{X}$
     and $\PartialFunctionMap{\delta_2}{\BaireSpace}{X}$ of the same set $X$ via continuous translation.
 -/
 /-- A partial representation of `X` whose names lie in Baire space. -/
@@ -522,7 +525,7 @@ variable (X : Type u)
   target: prose
   excerpt: |
     A \termdefine{represented space} is a pair
-    $$\mathbf X=(X,\delta_X)$$
+    $$\mathbf X=\Pair{X}{\delta_X}$$
     where $X$ is a set and $\PartialFunctionMap{\delta_X}{\BaireSpace}{X}$ is a partial function whose range is all of $X$.
     A point $p\in \DomainOf{\delta_X}$ is a \termdefineas{represented-space name}{name} of $x$ when $\delta_X(p)=x$. The
     topology induced by $\delta_X$ is the final topology: $U\IncludedIn X$ is open when $\delta_X^{-1}(U)$ is open in
@@ -600,10 +603,11 @@ variable [MetricSpace X] [CompleteSpace X]
     d(q_{p(n)},q_{p(m)})\le 2^{-n}\quad(m\ge n),$$
     and
     $$\rho_X(p)=\lim_n q_{p(n)}.$$
-    The representation is \termdefineas{effective Cauchy representation}{effective} because the Cauchy-name condition is a
-    uniformly effectively closed condition on finite coordinates: failure is witnessed by rational bounds proving
-    $d(q_{p(n)},q_{p(m)})>2^{-n}$ for some $m\ge n$. Metric balls around dense points can likewise be semidecided at
-    rational precisions from the computable distance data.
+    The representation is \termdefineas{effective Cauchy representation}{effective}. The Cauchy-name condition is a
+    countable intersection of uniformly effectively closed conditions, one for each pair of coordinates.
+    A violation has a finite witness, namely rational bounds proving $d(q_{p(n)},q_{p(m)})>2^{-n}$ for some $m\ge n$.
+    From the computable distance data we can also semidecide membership in balls of rational radius centered at
+    points of the dense sequence.
 -/
 /-@ booklink:
   source: polish-space-book/computable-polish-spaces-tte.md
@@ -672,8 +676,8 @@ theorem ContinuouslyReduces.continuous_left {δ₁ δ₂ : Representation X}
   source: polish-space-book/cauchy-names-polish-representations.md
   target: proof
   excerpt: |
-    If $\alpha$ and $\beta$ are admissible representations of the same space, applying admissibility first to $\beta$ and
-    then to $\alpha$ gives $\beta \ContinuouslyReducesTo \alpha$ and $\alpha \ContinuouslyReducesTo \beta$, so
+    If $\alpha$ and $\beta$ are admissible representations of the same space, admissibility of $\alpha$ gives
+    $\beta \ContinuouslyReducesTo \alpha$ and admissibility of $\beta$ gives $\alpha \ContinuouslyReducesTo \beta$. Hence
     $\alpha \ContinuouslyEquivalentTo \beta$. In particular, every admissible representation is equivalent to $\rho_X$.
     Conversely, if $\delta \ContinuouslyEquivalentTo \rho_X$, then $\delta$ is continuous because
     $\delta = \rho_X \circ f$ for a continuous translator $f$, and every continuous representation $\gamma$ satisfies
@@ -683,7 +687,7 @@ theorem ContinuouslyReduces.continuous_left {δ₁ δ₂ : Representation X}
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    Changing the complete compatible metric or the countable dense sequence gives a continuously equivalent Cauchy
+    Changing the complete compatible metric or the dense sequence gives a continuously equivalent Cauchy
     representation, since each such representation is admissible. No effectiveness of these choices is required here.
 -/
 theorem continuouslyEquivalent_of_admissible {δ₁ δ₂ : Representation X}
@@ -833,14 +837,15 @@ constant approximation to an arbitrary continuous partial map. -/
     Fix $n$. The sets
     $$U_i^n := \delta^{-1}\big(\Ball{q_i}{2^{-(n+2)}}\big) \qquad (i \in \omega)$$
     cover $E$, by density of $\{q_i\}$. Since $E$ is a subspace of the zero-dimensional space $\BaireSpace$, it has the
-    relative clopen cylinder base $\{E \cap \cyl{s} : s \in \finseq{\omega}\}$. Enumerate all pairs $(s,i)$ such that
+    relative clopen cylinder base $\{E \cap \cyl{s} : s \in \finseq{\omega}\}$. Enumerate all pairs $\Pair{s}{i}$ such that
     $$E \cap \cyl{s} \IncludedIn U_i^n.$$
     These relative clopen sets cover $E$: for $p \in E$, continuity of $\delta$ gives a cylinder neighborhood of $p$ whose
     $\delta$-image lies in some ball $\Ball{q_i}{2^{-(n+2)}}$. Disjointify the enumeration by replacing each listed $E \cap
     \cyl{s_j}$ with
     $$C_j^n := \SetDifference{(E \cap \cyl{s_j})}{\bigcup_{k<j} (E \cap \cyl{s_k})}.$$
     The nonempty $C_j^n$ form a disjoint clopen partition of $E$. Define $h_n : E \to \omega$ by setting $h_n(p)=i_j$ on
-    $C_j^n$, where $(s_j,i_j)$ is the $j$-th listed pair. Because the pieces are clopen, $h_n$ is continuous as a map into
+    $C_j^n$, where $\Pair{s_j}{i_j}$ is the $j$-th listed pair. Because the pieces are clopen, $h_n$ is continuous as a map
+    into
     the discrete space $\omega$, and
     $$d(q_{h_n(p)}, \delta(p)) < 2^{-(n+2)}.$$
 -/
@@ -1000,7 +1005,7 @@ open scoped OnePoint
     In $\BaireSpace$, define
     $$
     e_\infty(k)=0,\qquad
-     e_n(k)=\begin{cases}1&k=n,\\0&k\ne n.\end{cases}
+     e_n(k)=\begin{cases}1&\CaseIf{k=n},\\0&\CaseIf{k\ne n}.\end{cases}
     $$
     The subspace $E:=\{e_\infty\}\cup\{e_n:n\in\omega\}$ has isolated points $e_n$ and $e_n\to e_\infty$.
     Hence the map $g:E\to X$ defined by $g(e_\infty)=x$ and $g(e_n)=x_n$ is continuous.
@@ -1065,7 +1070,7 @@ noncomputable def convergentSequenceNameHomeomorph :
     In $\BaireSpace$, define
     $$
     e_\infty(k)=0,\qquad
-     e_n(k)=\begin{cases}1&k=n,\\0&k\ne n.\end{cases}
+     e_n(k)=\begin{cases}1&\CaseIf{k=n},\\0&\CaseIf{k\ne n}.\end{cases}
     $$
     The subspace $E:=\{e_\infty\}\cup\{e_n:n\in\omega\}$ has isolated points $e_n$ and $e_n\to e_\infty$.
     Hence the map $g:E\to X$ defined by $g(e_\infty)=x$ and $g(e_n)=x_n$ is continuous.

@@ -21,7 +21,7 @@ relational image. Separation supplies both codes for its homogeneous hull. -/
     Use $D_e,D'_e$ from the complemented-code construction, so that for valid $e$ they are complements.
     Let
     $$\begin{aligned}
-    B_e&:=\{(u,v):u,v\in D_e,\ u\mathrel{\not E}v\},\\
+    B_e&:=\{\Pair{u}{v}:u,v\in D_e,\ u\mathrel{\not E}v\},\\
     J_e&:=\{x:e\notin C\},\qquad K_e:=\{x:B_e\ne\emptyset\}.
     \end{aligned}$$
     The relation $\neg E$ has an analytic presentation. Pulling back $D_e$ along both coordinates and
@@ -109,7 +109,7 @@ complexity assertion. -/
     Use $D_e,D'_e$ from the complemented-code construction, so that for valid $e$ they are complements.
     Let
     $$\begin{aligned}
-    B_e&:=\{(u,v):u,v\in D_e,\ u\mathrel{\not E}v\},\\
+    B_e&:=\{\Pair{u}{v}:u,v\in D_e,\ u\mathrel{\not E}v\},\\
     J_e&:=\{x:e\notin C\},\qquad K_e:=\{x:B_e\ne\emptyset\}.
     \end{aligned}$$
     The relation $\neg E$ has an analytic presentation. Pulling back $D_e$ along both coordinates and

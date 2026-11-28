@@ -37,7 +37,7 @@ section CohenForcing
     $$P=\finseq{2}$$
     ordered by extension:
     $$t \le s \quad\Longleftrightarrow\quad s \prefixOf t.$$
-    Thus stronger conditions are longer binary strings.
+    Thus stronger conditions are longer binary words.
 -/
 /-- Cohen conditions are finite binary strings. -/
 abbrev CohenCondition := List Bool
@@ -56,7 +56,7 @@ def CohenDense (D : Set CohenCondition) : Prop :=
   target: prose
   excerpt: |
     For each $n$, put
-    $$D_n:=\{s\in\finseq{2}:|s|>n\}.$$
+    $$D_n:=\{s\in\finseq{2}:\Length{s}>n\}.$$
 -/
 def cohenLengthRequirement (n : ℕ) : Set CohenCondition :=
   {s | n < s.length}
@@ -221,7 +221,8 @@ theorem cohenAgrees_iff_prefixOfSeq (s : CohenCondition) (x : ℕ → Bool) :
   source: polish-space-book/forcing-polish-spaces.md
   target: prose
   excerpt: |
-    For each $n$, choose $s_n\in G$ with $|s_n|>n$ and set $c_G(n)=s_n(n)$. Given $t\in G$ and $n<|t|$, take a common
+    For each $n$, choose $s_n\in G$ with $\Length{s_n}>n$ and set $c_G(n)=s_n(n)$. Given $t\in G$ and $n<\Length{t}$, take a
+    common
     extension of $t$ and $s_n$ in $G$. Its $n$th coordinate shows that $t(n)=s_n(n)=c_G(n)$. Thus every $t\in G$ is a
     prefix of $c_G$. The same coordinate argument proves uniqueness, so this sequence is precisely the union $\bigcup G$.
     Conversely, let $t\prefixOf c_G$. Choose $s\in G$ longer than $t$. Both are prefixes of $c_G$, so $t\prefixOf s$.
@@ -290,7 +291,7 @@ theorem cohen_filter_eq_prefixes {G : Set CohenCondition} (hG : IsCohenFilter G)
   source: polish-space-book/forcing-polish-spaces.md
   target: prose
   excerpt: |
-    Put $p_0=p$. Given $p_n$, first extend it to a string of length greater than $n$, then use density to choose a
+    Put $p_0=p$. Given $p_n$, first extend it to a word of length greater than $n$, then use density to choose a
     further extension $p_{n+1}\in E_n$. Put
     $$G=\{s\in P:\exists n\ (s\prefixOf p_n)\}.$$
     This set contains $p$ and is closed toward weaker conditions. If $s\prefixOf p_n$ and $t\prefixOf p_m$, then
@@ -395,9 +396,9 @@ theorem cohen_real_disjunctive {G : Set CohenCondition} {x : ℕ → Bool}
   source: polish-space-book/forcing-polish-spaces.md
   target: prose
   excerpt: |
-    For Cohen forcing, any real $c$ determines the filter of its finite prefixes
+    For Cohen forcing, any real $c$ determines the filter of its prefixes
     $$G_c := \{s \in \finseq{2} : s \prefixOf c\}.$$
-    It contains the empty string and every shorter prefix of each member. Any two members have a common extension
+    It contains the empty word and every shorter prefix of each member. Any two members have a common extension
     in $G_c$, namely the prefix of $c$ whose length is the maximum of their lengths. Thus it is indeed a filter.
 -/
 /-- A real determines a forcing filter, including all of its finite prefixes. -/

@@ -201,8 +201,8 @@ def stepPolynomialProgram : AlphaTerm := listTabulateTerm stepCoefficientProgram
     Multiply the result by the row's rational complex weight and add it to the accumulator, initially zero.
     The required complex arithmetic uses rational arithmetic on the two components:
     $$\begin{aligned}
-     (u,v)+(r,t)&=(u+r,v+t),\\
-     (u,v)(r,t)&=(ur-vt,ut+vr).
+     \Pair{\alpha}{\beta}+\Pair{\gamma}{\delta}&=\Pair{\alpha+\gamma}{\beta+\delta},\\
+     \Pair{\alpha}{\beta}\Pair{\gamma}{\delta}&=\Pair{\alpha\gamma-\beta\delta}{\alpha\delta+\beta\gamma}.
     \end{aligned}$$
     Induction on the number of processed rows shows that the accumulator denotes the sum of their weighted approximate
     coefficients. An empty row list returns zero. This gives a closed term $F$ computing the coefficient code
@@ -265,7 +265,7 @@ theorem stepExactPolynomial_coefficients (s N : ℕ) (ξ : ℝ) :
     $$V2^{-(m+3)}\le2^{-(n+Q+3)}\le\delta,$$
     because $V\le2^V$ and $Q\le2^Q$. Include zero coefficients to form a list of length $N$, and let $P$ be the resulting
     rational complex polynomial. Since $R\ge1$ and $N\ge1$,
-    $$\sup_{|\xi|\le R}|B(\xi)-P(\xi)|\le\sum_{j<N}\delta R^j\le2^{-(n+2)}.$$
+    $$\sup_{\Abs{\xi}\le R}\Abs{B(\xi)-P(\xi)}\le\sum_{j<N}\delta R^j\le2^{-(n+2)}.$$
 -/
 theorem stepPolynomialCode_error (s N R n V : ℕ) (hN : 0 < N)
     (hV : (∑ i ∈ Finset.range (NatListCode.decode s).length,
@@ -454,7 +454,7 @@ theorem rowLength_le (row : ℕ) :
   target: prose
   excerpt: |
     Here are explicit integer bounds computable from the finite input. For a rational code
-    $c=\RationalCode{p}{q}{d}$, put $h(c):=p+q$, so that $|\RationalValue{c}|\le h(c)$. Write
+    $c=\RationalCode{p}{q}{d}$, put $h(c):=p+q$, so that $\Abs{\RationalValue{c}}\le h(c)$. Write
     $$a_\ell=\RationalValue{c^a_\ell},\quad b_\ell=\RationalValue{c^b_\ell},\quad
      v_\ell=\RationalValue{u_\ell}+\mathrm i\RationalValue{w_\ell}.$$
     Set
@@ -465,8 +465,8 @@ theorem rowLength_le (row : ℕ) :
     \end{aligned}$$
     The endpoint estimate and $\pi\le4$ show that $M$ satisfies the
     \termuseas{Uniform truncation for interval Fourier transforms}{uniform truncation lemma} for every interval.
-    Moreover, $b_\ell-a_\ell\le E_\ell$ and $|v_\ell|\le W_\ell$, so
-    $$\sum_{\ell<L}|v_\ell|(b_\ell-a_\ell)\le A,\qquad \sum_{\ell<L}|v_\ell|\le V.$$
+    Moreover, $b_\ell-a_\ell\le E_\ell$ and $\Abs{v_\ell}\le W_\ell$, so
+    $$\sum_{\ell<L}\Abs{v_\ell}(b_\ell-a_\ell)\le A,\qquad \sum_{\ell<L}\Abs{v_\ell}\le V.$$
     These are bounded sums of natural numbers; the empty list gives $M=A=V=0$.
 -/
 theorem stepMassBound_valid (s : ℕ) :
@@ -573,8 +573,8 @@ def fourierNameProgram : AlphaTerm := mapOutputProgram stepFourierApproximationP
     To obtain a single term acting on names, let $p(t)$ be the code of $s_t$ and encode the output request by
     $z=\NatPair{R}{n}$. Let $U$ compute $z\mapsto n+2$. First lift $U$ to a program that ignores its name argument,
     then query the input at the returned index. Pair this answer with the unchanged output request and apply $K$.
-    The query, pairing, and output-composition constructions give a closed term $\Phi$. After the elementary beta
-    reductions that expose these compositions, its computation is
+    The query, pairing, and output-composition constructions give a closed term $\Phi$. After the elementary
+    beta-reductions that expose these compositions, its computation is
     $$\Phi\,o\,\ChurchNumeral{z}\to_\beta^*
      K\bigl(\LambdaNumericPair\,(o\,(U\ChurchNumeral{z}))\,\ChurchNumeral{z}\bigr).$$
     The numerical computation of $U$ returns $n+2$, one query returns $p(n+2)$, and pairing followed by $K$ gives
@@ -585,7 +585,7 @@ def fourierNameProgram : AlphaTerm := mapOutputProgram stepFourierApproximationP
   target: prose
   excerpt: |
     Combining the input error, the series tail, and the coefficient error gives
-    $$\sup_{|\xi|\le R}|\FourierTransform{f}(\xi)-P(\xi)|\le3\cdot2^{-(n+2)}<2^{-n}.
+    $$\sup_{\Abs{\xi}\le R}\Abs{\FourierTransform{f}(\xi)-P(\xi)}\le3\cdot2^{-(n+2)}<2^{-n}.
 -/
 theorem fourierNameProgram_computes : UniformNumericalComputes fourierNameProgram fourierNameTransform := by
   have h := (fourierQueryProgram_computes.uniform.query.pair numericalIdentity_computes.uniform).map

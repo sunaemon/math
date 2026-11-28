@@ -102,7 +102,7 @@ def cohenCompletionAlgebra :
   target: prose
   excerpt: |
     \begin{proposition*}[Cohen completion and generic filters]
-    The finite binary-string order $P$ has a dense order embedding $e:P\to\mathbb B^+$ into its
+    The order $P$ on finite binary words has a dense order embedding $e:P\to\mathbb B^+$ into its
     internally computed regular-set completion, with the graph of $e$ belonging to $M$.
     It induces a bijection between the $M$-generic filters on the two orders.
     \end{proposition*}

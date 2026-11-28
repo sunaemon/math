@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Extract locked Debian support packages for an unprivileged Codex container.
 
-This supplements the image's system TeX and Perl; it is not a TeX Live installer
+This supplements the image's system TeX; it is not a TeX Live installer
 and never changes apt sources or the system package database.
 """
 

@@ -36,7 +36,7 @@ lemma forcingWitness_reindex {α : Type*} {n : ℕ} (xs : Fin n → α) (P R a b
     For the internal Collection argument, define a relation on a coded input $d$ and an output name $\nu$:
     $$\begin{aligned}
     \Psi(d,\nu)\;:\equiv\;&\eta(P,\nu)\land\exists\sigma\,\exists q\in P\\
-     &\bigl[d=\langle\sigma,q\rangle\land\eta(P,\sigma)\\
+     &\bigl[d=\Pair{\sigma}{q}\land\eta(P,\sigma)\\
      &{}\land\rho_\varphi(P,R,q,\vec\xi,\sigma,\nu)\bigr].
     \end{aligned}$$
     Here $\eta$ and $\rho_\varphi$ are the actual first-order defining formulas from
@@ -93,7 +93,7 @@ include hM hinf hpair hunion hpower hsep hrep hR
   target: proof
   excerpt: |
     For $\sigma,\nu\in M^P$ and $q\in P$, their interpretation is exactly
-    $$M\models\Psi(\langle\sigma,q\rangle,\nu)
+    $$M\models\Psi(\Pair{\sigma}{q},\nu)
      \quad\Longleftrightarrow\quad q\forces^*\varphi(\vec\xi,\sigma,\nu).$$
     The name clauses ensure that all possible output witnesses are actual names.
 -/
@@ -180,13 +180,13 @@ theorem collect_forcing_witnesses {n : ℕ} (φ : ForcingFormulas.Formula (n + 2
     We show that this evaluated name contains every output of the given functional relation.
 
     Suppose $a\in x$ and $M[G]\models\varphi(\vec p,a,b)$.
-    The valuation equation gives $\langle\sigma,r\rangle\in\tau$ with $r\in G$ and $\sigma^G=a$;
+    The valuation equation gives $\Pair{\sigma}{r}\in\tau$ with $r\in G$ and $\sigma^G=a$;
     the child-name lemma puts $\sigma$ in $A\cap M^P$.
     Choose a name $\nu\in M^P$ for $b$.
-    The truth theorem gives $q\in G$ with $q\forces^*\varphi(\vec\xi,\sigma,\nu)$.
-    Since $\langle\sigma,q\rangle\in D$, the property of $W$ supplies $\nu'\in W\cap M^P$ such that the same $q$ forces
+    The theorem on truth for every generic filter gives $q\in G$ with $q\forces^*\varphi(\vec\xi,\sigma,\nu)$.
+    Since $\Pair{\sigma}{q}\in D$, the property of $W$ supplies $\nu'\in W\cap M^P$ such that the same $q$ forces
     this name to satisfy the same relation.
-    The truth theorem now gives $M[G]\models\varphi(\vec p,a,\nu'^G)$.
+    Applying the same theorem again gives $M[G]\models\varphi(\vec p,a,\nu'^G)$.
     Uniqueness of the output in $M[G]$ implies $\nu'^G=b$, so $b\in\Pi^G$.
     This is where functionality is used; the collected relation in $M$ was allowed to have many output names.
 -/

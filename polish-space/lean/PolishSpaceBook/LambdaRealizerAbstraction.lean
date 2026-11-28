@@ -94,8 +94,8 @@ theorem dummySyntax_mk (U : Term) (hU : mk U = outputSearchTerm) (v a : ℕ) :
     Fix a named representative of $U$ and use it in the syntax codes
     $$
     \begin{aligned}
-    \ell(u)&=\LambdaSyntaxCode{\lambda x.\,U(U\ChurchNumeral{u}x)\ChurchNumeral{0}},\\
-    d(v,a)&=\LambdaSyntaxCode{\lambda n.\,U\ChurchNumeral{v}\ChurchNumeral{a}}.
+    \ell(u)&=\LambdaSyntaxCode{\lambdaab{x}{U(U\ChurchNumeral{u}x)\ChurchNumeral{0}}},\\
+    d(v,a)&=\LambdaSyntaxCode{\lambdaab{n}{U\ChurchNumeral{v}\ChurchNumeral{a}}}.
     \end{aligned}
     $$
     The numeral-code, application-code, and abstraction-code programs compute these two maps without evaluating the
@@ -117,7 +117,7 @@ theorem lowerCode_computes (U : Term) :
   target: proof
   excerpt: |
     Choose a closed term $B$ computing $d$ on paired inputs and set
-    $$H=\lambda v.\lambda a.\,B(\LambdaNumericPair\,v\,a),\qquad
+    $$H=\lambdaab{v}{\lambdaab{a}{B(\LambdaNumericPair\,v\,a)}},\qquad
     r(v)=\LambdaSyntaxCode{H\ChurchNumeral{v}}.$$
     Here too, fix a named representative of $H$ before taking syntax codes. The map $r$ is computed by the
     numeral-code and application-code programs. Since $B$ is total,

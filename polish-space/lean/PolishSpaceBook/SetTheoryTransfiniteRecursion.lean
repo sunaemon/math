@@ -59,9 +59,19 @@ theorem ordinal_induction_of_step (P : ZFSet.{u} → Prop)
 /-- Zero, successor, and limit cases follow from the least-counterexample induction. -/
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
+  target: statement
+  kind: theorem
+  title: Transfinite induction
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
   target: proof
   excerpt: |
-    Splitting the inductive step into zero, successor, and nonzero limit cases gives the equivalent formulation above.
+    \begin{proof}[Proof] Suppose the hypothesis holds but $P$ fails at some ordinal $\alpha_0$. By
+    §{sec:ordinals-successor-limit}, $\alpha_0+1$ is an ordinal, hence a set well-ordered by $\in$. Therefore
+    $$\{\alpha\in\alpha_0+1:\neg P(\alpha)\}$$
+    is a nonempty set of ordinals and has an $\in$-least element $\alpha^*$. By minimality, $P(\beta)$ holds for every
+    $\beta < \alpha^*$, so the hypothesis forces $P(\alpha^*)$ — contradicting $\neg P(\alpha^*)$.
 -/
 theorem ordinal_induction_cases (P : Ordinal.{u} → Prop) (hzero : P 0)
     (hsucc : ∀ o, P o → P (Order.succ o))
@@ -121,7 +131,7 @@ theorem glue_ordinal_successor_solutions {H : ZFSet.{u} → ZFSet.{u} → ZFSet.
   excerpt: |
     The graph $g$ satisfies the recursion equation at every earlier input: a partial solution containing that input
     agrees with $g$ on its entire predecessor segment. Now set
-    $$f_\gamma:=g\cup\{(\gamma,H(\gamma,g))\}.$$
+    $$f_\gamma:=g\cup\{\Pair{\gamma}{H(\gamma,g)}\}.$$
     The new input is outside the domain of $g$, so this remains a function. Adding its value changes none of the earlier
     restrictions, and its restriction to $\gamma$ is exactly $g$. Thus every required equation holds.
 -/

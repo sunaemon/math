@@ -122,7 +122,7 @@ lemma shrunkHistory_prefix (p : ℕ → Move X) (n : ℕ) :
     \Diameter{R_n}\le\Diameter{V_n}\le 2^{-n},
     $$
     so $R_n$ is a legal response in the auxiliary game. Fixing the small-ball choices for each round and each
-    possible $B_n$ defines this strategy on every finite history.
+    possible $B_n$ defines this strategy on every history.
 -/
 /-- Feed small simulated II-moves to I's strategy, keeping the round and history unchanged. -/
 def swappedStrategy (σ : FirstStrategy X) : Strategy X := fun h U => by

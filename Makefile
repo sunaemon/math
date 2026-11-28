@@ -1,5 +1,48 @@
+# Optional per-checkout configuration (gitignored; never committed).
+# Set `REMOTE_SANDBOX_HOST := <ssh-host>` in `.local.mk` to run all builds,
+# Lean checks, TeX/PDF generation, tests, lints, and `formalization-viewer`
+# inside `<ssh-host>`'s hardened Docker sandbox without creating local caches.
+# Pass `REMOTE_SANDBOX_HOST=` on the command line to run locally instead.
+-include .local.mk
+
 # Optional, generated Codex container configuration (never committed).
 -include build/codex.mk
+
+HOST ?= $(REMOTE_SANDBOX_HOST)
+
+LOCAL_ONLY_GOALS := clean clean-tool-caches clean-caches worktree worktree-caches publish
+REMOTE_REQUESTED_GOALS := $(if $(MAKECMDGOALS),$(MAKECMDGOALS),pdfs)
+REMOTE_PASSTHROUGH_ACTIVE := $(if $(and $(strip $(REMOTE_SANDBOX_HOST)),$(if $(strip $(IN_REMOTE_SANDBOX)),,1),$(strip $(filter-out $(LOCAL_ONLY_GOALS) remote-%,$(REMOTE_REQUESTED_GOALS)))),1,)
+
+ifeq ($(REMOTE_PASSTHROUGH_ACTIVE),1)
+
+REMOTE_FIRST_GOAL := $(firstword $(REMOTE_REQUESTED_GOALS))
+REMOTE_REST_GOALS := $(wordlist 2,$(words $(REMOTE_REQUESTED_GOALS)),$(REMOTE_REQUESTED_GOALS))
+REMOTE_MAKE_FLAGS := $(if $(filter setup-run lean treesitter-assets,$(REMOTE_REQUESTED_GOALS)),--allow-network,) $(if $(filter lint-fix format notices fix-% format-%,$(REMOTE_REQUESTED_GOALS)),--pull-sources,)
+REMOTE_PULL_DEBUG_PDFS := $(filter validate-debug debug-pdfs,$(REMOTE_REQUESTED_GOALS))
+REMOTE_EXPLICIT_ARTIFACTS := $(filter %.pdf %.json,$(REMOTE_REQUESTED_GOALS))
+
+ifeq ($(and $(filter formalization-viewer,$(REMOTE_REQUESTED_GOALS)),$(if $(filter-out formalization-viewer,$(REMOTE_REQUESTED_GOALS)),,1),$(if $(filter 1,$(STATIC)),,1)),1)
+formalization-viewer:
+	@$(CURDIR)/tools/remote_sandbox.sh "$(REMOTE_SANDBOX_HOST)" viewer $(if $(strip $(BOOKLINK_VIEWER_PORT)),--port "$(BOOKLINK_VIEWER_PORT)") $(if $(strip $(BOOKLINK_PROJECT)),--project "$(BOOKLINK_PROJECT)")
+.PHONY: formalization-viewer
+else ifeq ($(REMOTE_REQUESTED_GOALS),setup-run)
+setup-run:
+	@$(CURDIR)/tools/remote_sandbox.sh "$(REMOTE_SANDBOX_HOST)" setup
+.PHONY: setup-run
+else
+$(REMOTE_FIRST_GOAL):
+	@$(CURDIR)/tools/remote_sandbox.sh "$(REMOTE_SANDBOX_HOST)" make $(REMOTE_MAKE_FLAGS) $(REMOTE_REQUESTED_GOALS) $(MAKEOVERRIDES)
+	@if [ -n "$(strip $(REMOTE_PULL_DEBUG_PDFS))" ]; then $(CURDIR)/tools/remote_sandbox.sh "$(REMOTE_SANDBOX_HOST)" pull-pdfs; fi
+	@if [ -n "$(strip $(REMOTE_EXPLICIT_ARTIFACTS))" ]; then $(CURDIR)/tools/remote_sandbox.sh "$(REMOTE_SANDBOX_HOST)" pull-files $(REMOTE_EXPLICIT_ARTIFACTS); fi
+ifneq ($(strip $(REMOTE_REST_GOALS)),)
+$(REMOTE_REST_GOALS): $(REMOTE_FIRST_GOAL)
+	@:
+endif
+.PHONY: $(REMOTE_REQUESTED_GOALS)
+endif
+
+else
 
 # === mise — the version manager; every tool below runs through it. ===
 # A mise shim can point to a separately managed, older mise that does not know
@@ -30,48 +73,47 @@ require-mise:
 endif
 
 # === Tools provided by mise (versions pinned in mise.toml). ===
-PYTHON = $(MISE) exec -- python
-CABAL = $(MISE) exec -- cabal
+# When invoked inside an outer `mise exec` wrapper (e.g. parallel lefthook sub-makes
+# spawned by `make lint` / `make lint-fix` / `make format`), tool directories are
+# already on PATH, so IN_MISE_EXEC=1 skips ~25 nested `mise exec` process spawns.
+ifeq ($(IN_MISE_EXEC),1)
+MISE_RUN =
+MISE_PYTHON_BIN := $(shell command -v python 2>/dev/null)
+else
+MISE_RUN = $(MISE) exec --
+MISE_PYTHON_BIN := $(if $(strip $(MISE)),$(shell $(MISE) which python 2>/dev/null))
+endif
+PYTHON = $(MISE_RUN) python
+FAST_PYTHON = $(if $(MISE_PYTHON_BIN),$(MISE_PYTHON_BIN),$(PYTHON))
+CABAL = $(MISE_RUN) cabal
 PANDOC_DATA_DIR = $(abspath $(BUILD_DIR)/pandoc)
 PANDOC_TEMPLATE_STAMP = $(BUILD_DIR)/pandoc/.templates-stamp
-PANDOC = $(MISE) exec -- pandoc --data-dir=$(PANDOC_DATA_DIR)
-TSC = $(MISE) exec -- tsc
-ESBUILD = $(MISE) exec -- esbuild
-NODE = $(MISE) exec -- node
-NPM = $(MISE) exec -- npm
-PRETTIER = $(MISE) exec -- prettier
-RUFF = $(MISE) exec -- ruff
-FOURMOLU = $(MISE) exec -- fourmolu
-HLINT = $(MISE) exec -- hlint
-OXLINT = $(MISE) exec -- oxlint
-SHFMT = $(MISE) exec -- shfmt
-SHELLCHECK = $(MISE) exec -- shellcheck
-TAPLO = $(MISE) exec -- taplo
-ACTIONLINT = $(MISE) exec -- actionlint
-# po4a is provisioned by mise's http backend (see mise.toml): the release is a
-# Perl source tarball, so the install tree holds the `po4a` script plus its
-# Locale::Po4a lib/. PERL5LIB must point at that lib/ and at the repo-local
-# .perllib/ where setup.sh installs po4a's two non-core CPAN dependencies
-# against the system Perl. Override PO4A_BIN only to test a different po4a.
-PO4A_HOME := $(shell $(MISE) where http:po4a 2>/dev/null)
-PO4A_BIN ?= $(if $(PO4A_HOME),$(PO4A_HOME)/po4a)
-PERL_LOCAL_LIB := $(abspath .perllib)
-PO4A_PERL5LIB = $(PERL_LOCAL_LIB)/lib/perl5$(if $(PO4A_HOME),:$(PO4A_HOME)/lib)
-# GNU gettext is pinned in mise.toml (conda:gettext-tools). Override GETTEXT_BIN only
-# to test a different gettext.
-GETTEXT_HOME := $(shell $(MISE) where conda:gettext-tools 2>/dev/null)
-GETTEXT_BIN ?= $(if $(GETTEXT_HOME),$(GETTEXT_HOME)/bin)
-PO4A_ENV = env PATH="$(if $(GETTEXT_BIN),$(GETTEXT_BIN):)$(PATH)" PERL5LIB="$(PO4A_PERL5LIB)$(if $(PERL5LIB),:$(PERL5LIB))"
+PANDOC = $(MISE_RUN) pandoc --data-dir=$(PANDOC_DATA_DIR)
+TSC = $(MISE_RUN) tsc
+ESBUILD = $(MISE_RUN) esbuild
+NODE = $(MISE_RUN) node
+NPM = $(MISE_RUN) npm
+PRETTIER = $(MISE_RUN) prettier
+RUFF = $(MISE_RUN) ruff
+FOURMOLU = $(MISE_RUN) fourmolu
+HLINT = $(MISE_RUN) hlint
+OXLINT = $(MISE_RUN) oxlint
+SHFMT = $(MISE_RUN) shfmt
+SHELLCHECK = $(MISE_RUN) shellcheck
+TAPLO = $(MISE_RUN) taplo
+ACTIONLINT = $(MISE_RUN) actionlint
+BOOTSTRAP_GOALS = setup setup-run doctor
+# Standalone linter/formatter and unit-test goals that need no generated build/books.mk.
+FAST_LINT_GOALS = lint-tsc lint-definitions lint-prettier lint-ruff lint-fourmolu lint-hlint \
+	lint-oxlint lint-shell lint-taplo lint-actionlint lint-translation lint-translation-terms \
+	translation-ja-check op-ja-check \
+	fix-prettier fix-ruff fix-fourmolu fix-oxlint fix-shell fix-taplo \
+	format-ruff format-shfmt format
+FAST_TEST_GOALS = test test-haskell test-python test-node test-highlights test-notation-index test-debug-anchors
 # lefthook is the parallel runner for the lint / lint-fix / format groups (the
 # groups themselves live in lefthook.yml and just call the make subtargets
 # below). It also manages the git hooks installed by setup.sh.
-LEFTHOOK = $(MISE) exec -- lefthook
-# On Linux the GHC links Haskell binaries against gmp; mise provides its headers
-# and libgmp.so (conda:gmp, Linux only in mise.toml) so no -dev package is needed.
-ifeq ($(shell uname -s),Linux)
-GMP_HOME := $(shell $(MISE) where conda:gmp 2>/dev/null)
-endif
-CABAL_GMP_FLAGS = $(if $(GMP_HOME),--extra-lib-dirs=$(GMP_HOME)/lib --extra-include-dirs=$(GMP_HOME)/include)
+LEFTHOOK = $(MISE_RUN) lefthook
 
 
 # Prettier formats the whole repo; the scope (which extensions, what to skip) is
@@ -100,7 +142,10 @@ TEX_BIN := $(if $(TEX_PLATFORM),$(wildcard .texlive/texlive/bin/$(TEX_PLATFORM))
 else
 $(error TEX_PROVIDER must be repo or system)
 endif
-TEX_ENV = env PATH=$(abspath $(TEX_BIN)):$(PATH)
+ifneq ($(strip $(TEX_BIN)),)
+export PATH := $(abspath $(TEX_BIN)):$(PATH)
+endif
+TEX_ENV =
 MAKEINDEX = $(TEX_ENV) $(abspath $(TEX_BIN))/makeindex
 UPMENDEX = $(TEX_ENV) $(abspath $(TEX_BIN))/upmendex
 LUALATEX_BASE_FLAGS = -interaction=nonstopmode -halt-on-error
@@ -135,21 +180,6 @@ require-tex:
 	@:
 endif
 
-require-po4a:
-	@PATH="$(if $(GETTEXT_BIN),$(GETTEXT_BIN):)$(PATH)"; export PATH; \
-	PERL5LIB="$(PO4A_PERL5LIB)$(if $(PERL5LIB),:$(PERL5LIB))"; export PERL5LIB; \
-	test -n "$(PO4A_BIN)" && test -x "$(PO4A_BIN)" || { \
-		echo "po4a not found; run ./setup.sh --run" >&2; exit 1; \
-	}; \
-	"$(PO4A_BIN)" --version >/dev/null 2>&1 || { \
-		echo "po4a is not executable (missing Perl modules?); run ./setup.sh --run" >&2; exit 1; \
-	}; \
-	for tool in msgattrib msgcat msgcmp msgfmt msggrep msginit msgmerge; do \
-		command -v "$$tool" >/dev/null 2>&1 || { \
-			echo "$$tool not found; run ./setup.sh --run" >&2; exit 1; \
-		}; \
-	done
-
 # === Copy-on-write copies (git worktrees). ===
 # CP_COW is a recursive, mtime-preserving copy that clones file blocks where
 # the filesystem supports it: clonefile(2) on macOS/APFS (cp -c falls back to
@@ -179,27 +209,26 @@ BUILD_DIR = build
 # manifest and master source. Books are peers; none is privileged.
 # ---------------------------------------------------------------------------
 BOOK_MANIFESTS = $(sort $(wildcard */src/*.json))
-# Lean files are scanned for booklink markers (which name the chapter each
-# file formalizes), so BOOKLINK_LEANS / BOOKLINK_SOURCES and the per-book lean
-# sets in $(BOOKS_MK) need no hand-kept registry. Symlinked lean trees are not
-# followed; each Lean file is scanned once, in its owning book.
-BOOKLINK_LEAN_FILES = $(sort $(shell find */lean -name '*.lean' 2>/dev/null))
 BOOKS_MK = build/books.mk
 # Bootstrap goals run before mise exists; including (and therefore remaking) the
 # generated books.mk would trip require-mise and print a spurious "mise not
 # found" error before setup even starts. Skip the generated include when the
-# only goals requested are bootstrap targets.
-BOOTSTRAP_GOALS = setup setup-run doctor
+# only goals requested are bootstrap targets or standalone lint/format targets.
 # Translation maintenance must run before generated book inputs are current.
 # In particular, remaking books.mk would prepare the Japanese excerpt and
 # validate stale catalogs before the requested update has a chance to run.
-TRANSLATION_MAINTENANCE_GOALS = translation-ja-update-catalogs translation-ja-generate translation-ja-sync translation-ja-finish
+TRANSLATION_MAINTENANCE_GOALS = translation-ja-update-catalogs translation-ja-generate translation-ja-sync translation-ja-finish op-ja-update-catalogs op-ja-generate op-ja-sync
 ifneq ($(strip $(MAKECMDGOALS)),)
-ifeq ($(strip $(filter-out $(BOOTSTRAP_GOALS) $(TRANSLATION_MAINTENANCE_GOALS),$(MAKECMDGOALS))),)
+ifeq ($(strip $(filter-out $(BOOTSTRAP_GOALS) $(TRANSLATION_MAINTENANCE_GOALS) $(LOCAL_ONLY_GOALS) $(FAST_LINT_GOALS) $(FAST_TEST_GOALS) remote-%,$(MAKECMDGOALS))),)
 SKIP_GENERATED_INCLUDES := 1
 endif
 endif
 ifndef SKIP_GENERATED_INCLUDES
+# Lean files are scanned for booklink markers (which name the chapter each
+# file formalizes), so BOOKLINK_LEANS / BOOKLINK_SOURCES and the per-book lean
+# sets in $(BOOKS_MK) need no hand-kept registry. Symlinked lean trees are not
+# followed; each Lean file is scanned once, in its owning book.
+BOOKLINK_LEAN_FILES := $(sort $(shell find */lean -name '*.lean' 2>/dev/null))
 -include $(BOOKS_MK)
 ifneq ($(BOOKS_MK_MANIFESTS),$(BOOK_MANIFESTS))
 $(BOOKS_MK): FORCE
@@ -209,67 +238,167 @@ $(BOOKS_MK): FORCE
 endif
 endif
 BOOK_DIRS = $(sort $(foreach stem,$(BOOK_STEMS),$($(stem)_DIR)))
-PILOT_BOOK_STEMS := polish-space-book-ja
+PILOT_BOOK_STEMS := polish-space-book-ja operational-probability-book-ja
 BOOK_EDITABLE_STEMS := $(filter-out $(PILOT_BOOK_STEMS),$(BOOK_STEMS))
 BOOK_PDFS = $(foreach stem,$(filter-out $(PILOT_BOOK_STEMS),$(BOOK_STEMS)),$($(stem)_DIR)/build/$(stem).pdf)
 BOOK_TEXS = $(foreach stem,$(BOOK_STEMS),$($(stem)_DIR)/build/$(stem).tex)
 BOOK_DEBUG_PDFS = $(foreach stem,$(BOOK_STEMS),$($(stem)_DIR)/build/$(stem)-debug.pdf)
 
-JA_PO4A_CONFIG := polish-space-ja/l10n/po4a.cfg
-# The configured chapters determine all translation dependencies.  New draft
-# chapters enter the build only after their catalogs and source records exist.
-JA_CHAPTER_NAMES := $(if $(wildcard $(JA_PO4A_CONFIG)),$(shell sed -n 's|^\[type: book-markdown\] $$(source)/\([^ ]*\).*|\1|p' $(JA_PO4A_CONFIG)))
-JA_ENGLISH := $(addprefix polish-space/src/polish-space-book/,$(JA_CHAPTER_NAMES))
-JA_TRANSLATED := $(addprefix polish-space-ja/src/polish-space-book/,$(JA_CHAPTER_NAMES))
-JA_CATALOGS := $(addprefix polish-space-ja/l10n/ja/,$(JA_CHAPTER_NAMES:.md=.po))
-JA_POTS := $(addprefix polish-space-ja/l10n/pot/,$(JA_CHAPTER_NAMES:.md=.pot))
-JA_STATUS := polish-space-ja/l10n/translation-status.json
-JA_GLOSSARY := polish-space-ja/l10n/glossary-ja.yaml
+# Unified acceleration-cache root, kept strictly separate from Cabal's own
+# `$(BUILD_DIR)/cache/` solver state (`--builddir=build`). Pass `VALIDATE_CACHE=0`
+# to bypass all tool/validation caches, or run `make clean-tool-caches` to drop
+# them without deleting compiled PDFs, `.lake/`, or Haskell objects.
+VALIDATE_CACHE ?= 1
+TOOL_CACHE_DIR := $(BUILD_DIR)/tool-cache
+PANDOC_AST_DIR := $(BUILD_DIR)/pandoc-ast
+TRANSLATION_CACHE ?= $(VALIDATE_CACHE)
+TRANSLATION_RENDER_CACHE := $(TOOL_CACHE_DIR)/translation
+BOOKLINK_SOURCEMAP_CACHE := $(TOOL_CACHE_DIR)/booklink-sourcemap
+BOOKLINK_INJECT_CACHE := $(TOOL_CACHE_DIR)/booklink-inject
+TRANSLATION_PROJECTION_CACHE := $(TOOL_CACHE_DIR)/translation-projection
+
 JA_CHECK_TOOLS := tools/check_translation_workflow.py tools/translation_validation_cache.py tools/check_translation_structure.py \
-	tools/check_translation_terms.py tools/project_translation_sourcemap.py tools/book_manifest.py
-JA_SOURCE_DIR := polish-space/src/polish-space-book
-JA_TRANSLATED_DIR := polish-space-ja/src/polish-space-book
-JA_PO4A_VARS := \
-	--variable l10n=polish-space-ja/l10n \
-	--variable source=$(JA_SOURCE_DIR) \
-	--variable output=$(JA_TRANSLATED_DIR)
-TRANSLATION_CACHE ?= 1
-JA_WORKFLOW_CHECK = $(PYTHON) tools/check_translation_workflow.py \
-	--po4a $(PO4A_BIN) \
-	--config $(JA_PO4A_CONFIG) \
-	--l10n-dir polish-space-ja/l10n \
-	--translated-dir $(JA_TRANSLATED_DIR) \
-	--status $(JA_STATUS) $(if $(filter 1,$(TRANSLATION_CACHE)),--cache-dir $(BUILD_DIR)/translation-cache)
-JA_CATALOG_STAMP := $(BUILD_DIR)/translation-ja-catalogs.ok
-JA_TRANSLATION_STAMP := $(BUILD_DIR)/translation-ja-generated.ok
-JA_STRUCTURE_STAMP := $(BUILD_DIR)/translation-ja-structure.ok
+	tools/check_translation_terms.py tools/project_translation_sourcemap.py tools/update_po4a_catalogs.py tools/book_manifest.py \
+	tools/po_markdown.py
+TRANSLATION_CHECK_TARGETS :=
+TRANSLATION_TERM_TARGETS :=
 
-# The Japanese viewer projects canonical English booklinks through the PO
-# catalogs. Fully translated chapters get stable message-level spans; the
-# English fallback symlinks retain exact offsets. The release PDF remains out
-# of the viewer prerequisites while the edition is only a partial translation.
-ifneq ($(filter polish-space-book-ja,$(BOOK_STEMS)),)
-JA_CANONICAL_BOOKLINK_MAP := $(BUILD_DIR)/booklink-filter-sourcemap-polish-space-ja-canonical.json
-JA_BOOKLINK_FILTER_SOURCEMAP := $(BUILD_DIR)/booklink-filter-sourcemap-polish-space-ja.json
-JA_RAW_VIEWER_SOURCEMAP := $(BUILD_DIR)/polish-space-book-ja-sourcemap-raw.json
-JA_VIEWER_SOURCEMAP := polish-space-ja/build/polish-space-book-ja-sourcemap.json
-JA_BOOKLINK_SOURCES := $(patsubst $(BUILD_DIR)/booklink-src/polish-space/%,polish-space-ja/%,$(polish-space-book_BOOKLINK_DEPS))
-JA_BOOKLINK_DEPS := $(addprefix $(BUILD_DIR)/booklink-src/,$(JA_BOOKLINK_SOURCES))
-JA_PROJECTION_DEPS := \
-	polish-space/src/polish-space-book.json \
-	polish-space-ja/src/polish-space-book-ja.json \
-	$(polish-space-book_INPUTS) \
-	$(polish-space-book-ja_INPUTS) \
-	$(JA_CATALOGS)
-JA_PROJECTION_ARGS = \
-	--source-manifest polish-space/src/polish-space-book.json \
-	--translation-manifest polish-space-ja/src/polish-space-book-ja.json \
-	--po-dir polish-space-ja/l10n/ja
+# $(call book-translation-rules,<prefix>,<ja-dir>,<ja-stem>,<en-dir>,<en-stem>):
+# shared gettext catalog/Markdown workflow (tools/po_markdown.py), terminology gate, glossary dependency
+# wiring, and projected booklink/viewer sourcemap rules for a translated book.
+define book-translation-rules
+$(3)_PO4A_CONFIG := $(2)/l10n/po4a.cfg
+$(3)_CHAPTER_NAMES := $$(if $$(wildcard $$($(3)_PO4A_CONFIG)),$$(shell sed -n 's|^\[type: book-markdown\] .[(]source[)]/\([^ ]*\).*|\1|p' $$($(3)_PO4A_CONFIG)))
+$(3)_SOURCE_DIR := $(4)/src/$(5)
+$(3)_TRANSLATED_DIR := $(2)/src/$(5)
+$(3)_ENGLISH := $$(addprefix $$($(3)_SOURCE_DIR)/,$$($(3)_CHAPTER_NAMES))
+$(3)_TRANSLATED := $$(addprefix $$($(3)_TRANSLATED_DIR)/,$$($(3)_CHAPTER_NAMES))
+$(3)_CATALOGS := $$(addprefix $(2)/l10n/ja/,$$($(3)_CHAPTER_NAMES:.md=.po))
+$(3)_POTS := $$(addprefix $(2)/l10n/pot/,$$($(3)_CHAPTER_NAMES:.md=.pot))
+$(3)_STATUS := $(2)/l10n/translation-status.json
+$(3)_GLOSSARY := $(2)/l10n/glossary-ja.yaml
+$(3)_WORKFLOW_CHECK = $$(PYTHON) tools/check_translation_workflow.py \
+	--config $$($(3)_PO4A_CONFIG) \
+	--l10n-dir $(2)/l10n \
+	--translated-dir $$($(3)_TRANSLATED_DIR) \
+	--status $$($(3)_STATUS) $$(if $$(filter 1,$$(TRANSLATION_CACHE)),--cache-dir $$(TRANSLATION_RENDER_CACHE))
+$(3)_TRANSLATION_STAMP := $$(BUILD_DIR)/$(1)-generated.ok
+$(3)_STRUCTURE_STAMP := $$(BUILD_DIR)/$(1)-structure.ok
 
-polish-space-book-ja_BOOKLINK_DEPS := $(JA_BOOKLINK_DEPS)
-polish-space-book-ja_PANDOC_INPUTS := $(foreach input,$(polish-space-book-ja_INPUTS),$(if $(filter $(input),$(JA_BOOKLINK_SOURCES)),$(BUILD_DIR)/booklink-src/$(input),$(input)))
-polish-space-ja_VIEWER_DEPS := $(JA_VIEWER_SOURCEMAP) polish-space-ja/build/polish-space-book-ja-debug.pdf
+.PHONY: $(1)-update-catalogs $(1)-generate $(1)-sync $(1)-check $(1)-check-terms
+
+$(1)-update-catalogs: | require-mise
+	$$(Q)$$(PYTHON) tools/update_po4a_catalogs.py \
+		--config $$($(3)_PO4A_CONFIG) \
+		--l10n-dir $(2)/l10n \
+		--source-dir $$($(3)_SOURCE_DIR) \
+		--output-dir $$($(3)_TRANSLATED_DIR)
+
+# Reuse the fully checked temporary render instead of rendering once to check
+# catalogs, again to generate Markdown, and again to check the generated files.
+$(1)-generate: | $$(BUILD_DIR) require-mise
+	$$(Q)$$($(3)_WORKFLOW_CHECK) --write-generated
+	@touch $$($(3)_TRANSLATION_STAMP) $$($(3)_STRUCTURE_STAMP)
+
+$(1)-sync:
+	$$(Q)$$(MAKE) --no-print-directory $(1)-update-catalogs
+	$$(Q)$$(MAKE) --no-print-directory $(1)-generate
+
+ifneq ($$(wildcard $$($(3)_PO4A_CONFIG)),)
+TRANSLATION_CHECK_TARGETS += $(1)-check
+TRANSLATION_TERM_TARGETS += $(1)-check-terms
+
+$$($(3)_TRANSLATION_STAMP): $$(JA_CHECK_TOOLS) $$($(3)_GLOSSARY) \
+		$$($(3)_PO4A_CONFIG) $$($(3)_ENGLISH) $$($(3)_CATALOGS) $$($(3)_POTS) $$($(3)_STATUS) | $$(BUILD_DIR) require-mise
+	$$(Q)$$($(3)_WORKFLOW_CHECK) --write-generated
+	@touch $$@ $$($(3)_STRUCTURE_STAMP)
+
+$$($(3)_TRANSLATED): $$($(3)_TRANSLATION_STAMP)
+	@test -f $$@
+
+$$($(3)_STRUCTURE_STAMP): $$(JA_CHECK_TOOLS) $$($(3)_GLOSSARY) \
+		$$($(3)_PO4A_CONFIG) $$($(3)_ENGLISH) $$($(3)_CATALOGS) $$($(3)_POTS) $$($(3)_STATUS) $$($(3)_TRANSLATED) | $$(BUILD_DIR) require-mise
+	$$(Q)$$($(3)_WORKFLOW_CHECK)
+	@touch $$@
+
+$(1)-check: $$(JA_CHECK_TOOLS) $$($(3)_GLOSSARY) \
+		$$($(3)_PO4A_CONFIG) $$($(3)_ENGLISH) $$($(3)_CATALOGS) $$($(3)_POTS) $$($(3)_STATUS) | require-mise
+	$$(Q)$$($(3)_WORKFLOW_CHECK)
+
+$(1)-check-terms: $$(JA_CHECK_TOOLS) $$($(3)_GLOSSARY) $$($(3)_CATALOGS) | require-mise
+	$$(Q)$$(PYTHON) tools/check_translation_terms.py --glossary $$($(3)_GLOSSARY) $$($(3)_CATALOGS)
+else
+$(1)-check:
+	@echo "No Japanese translation catalogs in this checkout."
+
+$(1)-check-terms:
+	@echo "No Japanese terminology catalogs in this checkout."
 endif
+
+ifneq ($$(filter $(3),$$(BOOK_STEMS)),)
+$(3)_CANONICAL_BOOKLINK_MAP := $$(BUILD_DIR)/booklink-filter-sourcemap-$(5).json
+$(3)_FILTER_SOURCEMAP := $$(BUILD_DIR)/booklink-filter-sourcemap-$(2).json
+$(3)_RAW_VIEWER_SOURCEMAP := $$(BUILD_DIR)/$(3)-sourcemap-raw.json
+$(3)_VIEWER_SOURCEMAP := $(2)/build/$(3)-sourcemap.json
+$(3)_BOOKLINK_SOURCES := $$(if $$($(5)_BOOKLINK_DEPS),$$(patsubst $$(BUILD_DIR)/booklink-src/$(4)/%,$(2)/%,$$($(5)_BOOKLINK_DEPS)),$$($(3)_CHAPTERS))
+$(3)_BOOKLINK_DEPS := $$(addprefix $$(BUILD_DIR)/booklink-src/,$$($(3)_BOOKLINK_SOURCES))
+$(3)_PROJECTION_DEPS := \
+	$(4)/src/$(5).json \
+	$(2)/src/$(3).json \
+	$$($(5)_INPUTS) \
+	$$($(3)_INPUTS) \
+	$$($(3)_CATALOGS)
+$(3)_PROJECTION_ARGS = \
+	--source-manifest $(4)/src/$(5).json \
+	--translation-manifest $(2)/src/$(3).json \
+	--po-dir $(2)/l10n/ja
+
+$(3)_PANDOC_INPUTS := $$(foreach input,$$($(3)_INPUTS),$$(if $$(filter $$(input),$$($(3)_BOOKLINK_SOURCES)),$$(BUILD_DIR)/booklink-src/$$(input),$$(input)))
+$(2)_VIEWER_DEPS := $$($(3)_VIEWER_SOURCEMAP) $(2)/build/$(3)-debug.pdf
+
+# When the canonical English book is discovered, book-sourcemap-rules already
+# defines $$($(3)_CANONICAL_BOOKLINK_MAP); keep a fallback for standalone subsets.
+ifeq ($$(filter $(5),$$(BOOK_STEMS)),)
+$$($(3)_CANONICAL_BOOKLINK_MAP): tools/booklink_sourcemap.py tools/formalization_annotations.py $$($(5)_BOOKLINK_LEANS) $$($(5)_INPUTS) $$($(5)_SKIP_SOURCES) | $$(BUILD_DIR) require-mise
+	@echo "  booklink-sourcemap $$@"
+	$$(Q)$$(FAST_PYTHON) tools/booklink_sourcemap.py --cache-dir $$(BOOKLINK_SOURCEMAP_CACHE) --compact $$($(5)_BOOKLINK_LEANS) $$(if $$(strip $$($(5)_SKIP_SOURCES)),--skip-source $$($(5)_SKIP_SOURCES)) --out $$@
+endif
+
+$$($(3)_FILTER_SOURCEMAP): tools/project_translation_sourcemap.py tools/check_translation_structure.py $$($(3)_CANONICAL_BOOKLINK_MAP) $$($(3)_PROJECTION_DEPS) $$($(3)_STRUCTURE_STAMP) | $$(BUILD_DIR) require-mise
+	@echo "  translation-sourcemap $$@"
+	$$(Q)$$(FAST_PYTHON) tools/project_translation_sourcemap.py \
+		--cache-dir $$(TRANSLATION_PROJECTION_CACHE) \
+		--compact \
+		--source-map $$($(3)_CANONICAL_BOOKLINK_MAP) \
+		$$($(3)_PROJECTION_ARGS) \
+		--out $$@
+
+$$($(3)_BOOKLINK_DEPS): $$(BUILD_DIR)/booklink-src/$(2)/%.md: $(2)/%.md tools/inject_booklinks_cached.py $$(FILTER_BIN) $$($(3)_FILTER_SOURCEMAP) | $$(BUILD_DIR) require-mise
+	$$(Q)$$(FAST_PYTHON) tools/inject_booklinks_cached.py --cache-dir $$(BOOKLINK_INJECT_CACHE) --filter-bin $$(FILTER_BIN) --sourcemap $$(abspath $$($(3)_FILTER_SOURCEMAP)) --source $$(abspath $$<) --out $$@
+
+$$($(3)_RAW_VIEWER_SOURCEMAP): tools/booklink_sourcemap.py tools/formalization_annotations.py $$($(5)_BOOKLINK_LEANS) $$($(5)_SKIP_SOURCES) $$($(3)_FILTER_SOURCEMAP) $(2)/build/$(3)-debug.tex | $$(BUILD_DIR) require-mise
+	@echo "  viewer-sourcemap $$@"
+	$$(Q)$$(FAST_PYTHON) tools/booklink_sourcemap.py --cache-dir $$(BOOKLINK_SOURCEMAP_CACHE) --compact $$($(5)_BOOKLINK_LEANS) \
+		$$(if $$(strip $$($(5)_SKIP_SOURCES)),--skip-source $$($(5)_SKIP_SOURCES)) \
+		--tex-file $(2)/build/$(3)-debug.tex \
+		--injection-map $$($(3)_FILTER_SOURCEMAP) \
+		--out $$@
+
+$$($(3)_VIEWER_SOURCEMAP): tools/project_translation_sourcemap.py tools/check_translation_structure.py $$($(3)_RAW_VIEWER_SOURCEMAP) $$($(3)_PROJECTION_DEPS) | $(2)/build require-mise
+	@echo "  translation-sourcemap $$@"
+	$$(Q)$$(FAST_PYTHON) tools/project_translation_sourcemap.py \
+		--cache-dir $$(TRANSLATION_PROJECTION_CACHE) \
+		--source-map $$($(3)_RAW_VIEWER_SOURCEMAP) \
+		$$($(3)_PROJECTION_ARGS) \
+		--out $$@
+
+# Same marker-band pairing as book-sourcemap-rules, plus stale-translation and
+# index-glossary gates on generated TeX targets.
+$(2)/build/$(3)-debug.pdf: $$($(3)_VIEWER_SOURCEMAP)
+$(2)/build/$(3).tex $(2)/build/$(3)-debug.tex: $$($(3)_STRUCTURE_STAMP)
+$(2)/build/$(3).tex $(2)/build/$(3)-debug.tex $(2)/build/$(3)-preview-master.tex: $$($(3)_GLOSSARY)
+endif
+endef
 
 # Chapters with Lean formalizations build through injected copies under
 # $(BUILD_DIR)/booklink-src/<real-path>/, keyed by each chapter's real
@@ -307,6 +436,39 @@ SHFMT_FLAGS = -i 2
 TAPLO_TARGETS = $(wildcard *.toml .codex/*.toml */lakefile.toml)
 
 FILTER_BIN = $(BUILD_DIR)/book-filter
+DETECTED_CPUS := $(shell getconf _NPROCESSORS_ONLN 2>/dev/null || echo 4)
+TEST_JOBS ?= $(shell awk 'BEGIN { c = $(DETECTED_CPUS) + 0; if (c < 1) c = 4; if (c > 8) c = 8; print c }')
+PYTHON_TEST_JOBS ?= $(TEST_JOBS)
+# Independent make processes (viewer, lint, tests) share Cabal's object files.
+# Keep the lock through list-bin and publication of the executable as well.
+CABAL_LOCK = $(FAST_PYTHON) tools/with_file_lock.py "$(BUILD_DIR)/.cabal.lock"
+
+$(eval $(call book-translation-rules,translation-ja,polish-space-ja,polish-space-book-ja,polish-space,polish-space-book))
+JA_PO4A_CONFIG := $(polish-space-book-ja_PO4A_CONFIG)
+JA_CHAPTER_NAMES := $(polish-space-book-ja_CHAPTER_NAMES)
+JA_ENGLISH := $(polish-space-book-ja_ENGLISH)
+JA_TRANSLATED := $(polish-space-book-ja_TRANSLATED)
+JA_CATALOGS := $(polish-space-book-ja_CATALOGS)
+JA_POTS := $(polish-space-book-ja_POTS)
+JA_STATUS := $(polish-space-book-ja_STATUS)
+JA_GLOSSARY := $(polish-space-book-ja_GLOSSARY)
+JA_TRANSLATION_STAMP := $(polish-space-book-ja_TRANSLATION_STAMP)
+JA_STRUCTURE_STAMP := $(polish-space-book-ja_STRUCTURE_STAMP)
+JA_BOOKLINK_FILTER_SOURCEMAP = $(polish-space-book-ja_FILTER_SOURCEMAP)
+JA_VIEWER_SOURCEMAP = $(polish-space-book-ja_VIEWER_SOURCEMAP)
+
+-include operational-probability-ja/translation.mk
+
+.PHONY: lint-translation lint-translation-terms
+ifneq ($(strip $(TRANSLATION_CHECK_TARGETS)),)
+lint-translation: $(TRANSLATION_CHECK_TARGETS)
+lint-translation-terms: $(TRANSLATION_TERM_TARGETS)
+else
+lint-translation:
+	@echo "No Japanese translation catalogs in this checkout."
+lint-translation-terms:
+	@echo "No Japanese terminology catalogs in this checkout."
+endif
 
 # Bundle the viewer's browser modules with shared chunks. Keep entry points for
 # browser integration and inspection separate so direct imports share the same
@@ -333,22 +495,14 @@ VIEWER_JS = $(VIEWER_BUNDLE_JS) $(VIEWER_BUILD_DIR)/view-bootstrap.js $(VIEWER_C
 VIEWER_SRC_TESTS = $(wildcard $(VIEWER_SRC_DIR)/*.test.ts)
 VIEWER_E2E_DIR = $(VIEWER_DIR)/e2e
 ESBUILD_FLAGS = --bundle --splitting --format=esm --target=esnext --minify --sourcemap=linked
-LATEX_LOCK = $(PYTHON) tools/latex_lock.py --
+LATEX_LOCK_FOR = $(PYTHON) tools/latex_lock.py --lock $(1)/.latex-build.flock --
+LATEX_LOCK = $(call LATEX_LOCK_FOR,$(BUILD_DIR))
 export TEXMFVAR ?= $(abspath $(BUILD_DIR)/texmf-var)
 BOOK_LINE_LENGTH ?= 120
 LINT_MAX_REPORTS ?= 40
 # Per-book preview master .aux files, pre-warmed by `make preview-warm` so the
 # first chapter preview after a fresh build is fast.
 PREVIEW_MASTER_AUXES = $(foreach stem,$(BOOK_STEMS),$($(stem)_DIR)/build/$(stem)-preview-master.aux)
-HYPERLINK_BORDER_FLAGS = \
-	-V boxlinks=true \
-	-V 'hyperrefoptions=pdfborder={0 0 1}' \
-	-V 'hyperrefoptions=linkbordercolor={1 0 0}' \
-	-V 'hyperrefoptions=citebordercolor={1 0 0}' \
-	-V 'hyperrefoptions=urlbordercolor={1 0 0}' \
-	-V 'hyperrefoptions=filebordercolor={1 0 0}' \
-	-V 'hyperrefoptions=runbordercolor={1 0 0}' \
-	-V 'hyperrefoptions=menubordercolor={1 0 0}'
 
 pdfs: $(sort $(BOOK_PDFS))
 
@@ -356,64 +510,18 @@ pdfs: $(sort $(BOOK_PDFS))
 list-books: $(BOOKS_MK)
 	@$(foreach stem,$(BOOK_STEMS),printf '%-20s %-18s %s\n' '$(stem)' '$($(stem)_DIR)' '$($(stem)_SOURCE)';)
 
-$(JA_CATALOG_STAMP): $(JA_CHECK_TOOLS) $(JA_GLOSSARY) \
-		$(JA_PO4A_CONFIG) $(JA_ENGLISH) $(JA_CATALOGS) $(JA_POTS) $(JA_STATUS) | $(BUILD_DIR) require-po4a require-mise
-	$(Q)$(PO4A_ENV) $(JA_WORKFLOW_CHECK) --catalogs-only
-	@touch $@
-
-$(JA_TRANSLATION_STAMP): $(JA_PO4A_CONFIG) $(JA_ENGLISH) $(JA_CATALOGS) $(JA_CATALOG_STAMP) | $(BUILD_DIR) require-po4a
-	$(Q)$(PO4A_ENV) $(JA_WORKFLOW_CHECK) --write-generated
-	@touch $@ $(JA_STRUCTURE_STAMP)
-
-$(JA_TRANSLATED): $(JA_TRANSLATION_STAMP)
-	@test -f $@
-
-$(JA_STRUCTURE_STAMP): $(JA_CHECK_TOOLS) $(JA_GLOSSARY) \
-		$(JA_PO4A_CONFIG) $(JA_ENGLISH) $(JA_CATALOGS) $(JA_POTS) $(JA_STATUS) $(JA_TRANSLATED) | $(BUILD_DIR) require-po4a require-mise
-	$(Q)$(PO4A_ENV) $(JA_WORKFLOW_CHECK)
-	@touch $@
-
-translation-ja-update-catalogs: | require-po4a
-	$(Q)$(PO4A_ENV) $(PO4A_BIN) --no-translations $(JA_PO4A_VARS) $(JA_PO4A_CONFIG)
-
-# Reuse the fully checked temporary render instead of rendering once to check
-# catalogs, again to generate Markdown, and again to check the generated files.
-translation-ja-generate: | $(BUILD_DIR) require-po4a require-mise
-	$(Q)$(PO4A_ENV) $(JA_WORKFLOW_CHECK) --write-generated
-	@touch $(JA_CATALOG_STAMP) $(JA_TRANSLATION_STAMP) $(JA_STRUCTURE_STAMP)
-
-ifneq ($(wildcard $(JA_PO4A_CONFIG)),)
-translation-ja-check lint-translation: $(JA_CHECK_TOOLS) $(JA_GLOSSARY) \
-		$(JA_PO4A_CONFIG) $(JA_ENGLISH) $(JA_CATALOGS) $(JA_POTS) $(JA_STATUS) $(JA_TRANSLATED) | require-po4a require-mise
-	$(Q)$(PO4A_ENV) $(JA_WORKFLOW_CHECK)
-
-else
-translation-ja-check lint-translation:
-	@echo "No Japanese translation catalogs in this checkout."
-endif
-
-translation-ja-sync:
-	$(Q)$(MAKE) --no-print-directory translation-ja-update-catalogs
-	$(Q)$(MAKE) --no-print-directory translation-ja-generate
-
 # REVIEWED names only chapters already reviewed against the current English.
 # The helper runs mutations and checks sequentially, stopping on first failure.
 .PHONY: translation-ja-finish
 translation-ja-finish: require-mise
 	$(Q)$(PYTHON) tools/edit_translation.py finish $(foreach chapter,$(REVIEWED),--reviewed '$(chapter)') $(foreach book,$(BOOKS),--book '$(book)')
 
-# Fast, read-only terminology gate without po4a rendering.
-lint-translation-terms: $(JA_CHECK_TOOLS) $(JA_GLOSSARY) $(JA_CATALOGS) | require-mise
-	$(Q)$(PYTHON) tools/check_translation_terms.py --glossary $(JA_GLOSSARY) $(JA_CATALOGS)
-
-.PHONY: lint-translation-terms
-
 debug-pdfs: $(sort $(BOOK_DEBUG_PDFS))
 
 # Deterministic build/diagnostic reporting; BOOKS selects stems, defaulting to
 # every book discovered in this checkout. No release or preview PDF is built.
 validate-tex validate-debug: require-mise
-	$(Q)$(PYTHON) tools/validate_book_build.py $(patsubst validate-%,%,$@) $(foreach stem,$(if $(strip $(BOOKS)),$(BOOKS),$(BOOK_STEMS)),--book $(stem))
+	+$(Q)$(PYTHON) tools/validate_book_build.py $(patsubst validate-%,%,$@) $(foreach stem,$(if $(strip $(BOOKS)),$(BOOKS),$(BOOK_STEMS)),--book $(stem))
 
 .PHONY: validate-tex validate-debug
 
@@ -522,15 +630,15 @@ treesitter-assets: require-mise
 	$(CURDIR)/tools/fetch_treesitter_assets.sh
 
 # Publish a public subset of the repo to DEST, containing only the named BOOKS
-# (space-separated, e.g. BOOKS="polish-space-ch1") plus shared build/tooling
+# (space-separated, e.g. BOOKS="polish-space") plus shared build/tooling
 # files; see tools/publish_math.sh. Run `make list-books` for book names.
-#   make publish DEST=../math BOOKS="polish-space-ch1"
+#   make publish DEST=../math BOOKS="polish-space"
 publish:
 	@test -n "$(DEST)"  || { echo 'usage: make publish DEST=<dir> BOOKS="<book> [book...]"' >&2; exit 2; }
 	@test -n "$(BOOKS)" || { echo 'usage: make publish DEST=<dir> BOOKS="<book> [book...]"' >&2; exit 2; }
 	$(CURDIR)/tools/publish_math.sh $(DEST) $(BOOKS)
 
-$(BOOKS_MK): tools/books_mk.py tools/book_manifest.py tools/booklink_sourcemap.py tools/formalization_annotations.py $(BOOK_MANIFESTS) $(BOOKLINK_LEAN_FILES) | require-mise
+$(BOOKS_MK): tools/books_mk.py tools/book_manifest.py tools/book-build-config.json tools/booklink_sourcemap.py tools/formalization_annotations.py $(BOOK_MANIFESTS) $(BOOKLINK_LEAN_FILES) | require-mise
 	@mkdir -p $(dir $@)
 	@echo "  books-mk $@"
 	$(Q)books_tmp=$$(mktemp "$@.XXXXXX") || exit 1; \
@@ -542,62 +650,23 @@ $(BUILD_DIR):
 	mkdir -p $@
 
 $(FILTER_BIN): $(FILTER_SRC) math-project.cabal | $(BUILD_DIR) require-mise
-	@$(CABAL) build book-filter --builddir=$(BUILD_DIR) $(CABAL_GMP_FLAGS) -v0
-	@filter_bin=$$($(CABAL) list-bin --builddir=$(BUILD_DIR) $(CABAL_GMP_FLAGS) book-filter) || exit 1; \
-	if ! cmp -s "$$filter_bin" $(FILTER_BIN); then \
-		cp "$$filter_bin" $(FILTER_BIN).tmp && mv -f $(FILTER_BIN).tmp $(FILTER_BIN); \
-	fi
+	@$(CABAL_LOCK) sh -ec '\
+		"$$@" build book-filter --builddir=$(BUILD_DIR) -v0; \
+		filter_bin=$$("$$@" list-bin --builddir=$(BUILD_DIR) book-filter); \
+		if ! cmp -s "$$filter_bin" "$@"; then \
+			cp "$$filter_bin" "$@.tmp"; \
+			mv -f "$@.tmp" "$@"; \
+		fi' sh $(CABAL)
 
 $(BOOKLINK_FILTER_SOURCEMAP): tools/booklink_sourcemap.py tools/formalization_annotations.py $(BOOKLINK_LEANS) $(BOOKLINK_SOURCES) $(BOOKLINK_SKIP_SOURCES) | $(BUILD_DIR) require-mise
 	@echo "  booklink-sourcemap $@"
-	$(Q)$(PYTHON) tools/booklink_sourcemap.py $(BOOKLINK_LEANS) --skip-source $(BOOKLINK_SKIP_SOURCES) --out $@
-
-ifneq ($(filter polish-space-book-ja,$(BOOK_STEMS)),)
-# English prose edits move booklink offsets even when no Lean marker changes.
-# Rebuild the canonical map before projecting those offsets through the PO files.
-$(JA_CANONICAL_BOOKLINK_MAP): tools/booklink_sourcemap.py tools/formalization_annotations.py $(polish-space-book_BOOKLINK_LEANS) $(polish-space-book_INPUTS) $(polish-space-book_SKIP_SOURCES) | $(BUILD_DIR) require-mise
-	@echo "  booklink-sourcemap $@"
-	$(Q)$(PYTHON) tools/booklink_sourcemap.py $(polish-space-book_BOOKLINK_LEANS) --skip-source $(polish-space-book_SKIP_SOURCES) --out $@
-
-$(JA_BOOKLINK_FILTER_SOURCEMAP): tools/project_translation_sourcemap.py tools/check_translation_structure.py $(JA_CANONICAL_BOOKLINK_MAP) $(JA_PROJECTION_DEPS) | $(BUILD_DIR) require-mise
-	@echo "  translation-sourcemap $@"
-	$(Q)$(PYTHON) tools/project_translation_sourcemap.py \
-		--source-map $(JA_CANONICAL_BOOKLINK_MAP) \
-		$(JA_PROJECTION_ARGS) \
-		--out $@
-
-$(JA_BOOKLINK_DEPS): $(BUILD_DIR)/booklink-src/polish-space-ja/%.md: polish-space-ja/%.md $(FILTER_BIN) $(JA_BOOKLINK_FILTER_SOURCEMAP) | $(BUILD_DIR) require-mise
-	@mkdir -p $(dir $@)
-	@echo "  booklink-inject $@"
-	$(Q)$(FILTER_BIN) inject-booklinks --sourcemap $(abspath $(JA_BOOKLINK_FILTER_SOURCEMAP)) --source $(abspath $<) --out $@
-
-$(JA_RAW_VIEWER_SOURCEMAP): tools/booklink_sourcemap.py tools/formalization_annotations.py $(polish-space-book_BOOKLINK_LEANS) $(polish-space-book_SKIP_SOURCES) $(JA_BOOKLINK_FILTER_SOURCEMAP) polish-space-ja/build/polish-space-book-ja-debug.tex | $(BUILD_DIR) require-mise
-	@echo "  viewer-sourcemap $@"
-	$(Q)$(PYTHON) tools/booklink_sourcemap.py $(polish-space-book_BOOKLINK_LEANS) \
-		--skip-source $(polish-space-book_SKIP_SOURCES) \
-		--tex-file polish-space-ja/build/polish-space-book-ja-debug.tex \
-		--injection-map $(JA_BOOKLINK_FILTER_SOURCEMAP) \
-		--out $@
-
-$(JA_VIEWER_SOURCEMAP): tools/project_translation_sourcemap.py tools/check_translation_structure.py $(JA_RAW_VIEWER_SOURCEMAP) $(JA_PROJECTION_DEPS) | polish-space-ja/build require-mise
-	@echo "  translation-sourcemap $@"
-	$(Q)$(PYTHON) tools/project_translation_sourcemap.py \
-		--source-map $(JA_RAW_VIEWER_SOURCEMAP) \
-		$(JA_PROJECTION_ARGS) \
-		--out $@
-
-# Same marker-band pairing as book-sourcemap-rules: the pilot's debug PDF and
-# projected viewer sourcemap must not drift apart.
-polish-space-ja/build/polish-space-book-ja-debug.pdf: $(JA_VIEWER_SOURCEMAP)
-endif
+	$(Q)$(FAST_PYTHON) tools/booklink_sourcemap.py --cache-dir $(BOOKLINK_SOURCEMAP_CACHE) --compact $(BOOKLINK_LEANS) --skip-source $(BOOKLINK_SKIP_SOURCES) --out $@
 
 # Inject booklinks into a chapter, keyed by its real repo-relative path: the
 # target is $(BUILD_DIR)/booklink-src/<real>.md, the prerequisite is the real
 # source <real>.md, and --source matches the sourcemap entry by that path.
-$(BUILD_DIR)/booklink-src/%.md: %.md $(FILTER_BIN) $(BOOKLINK_FILTER_SOURCEMAP) $(wildcard tools/chapter-correspondence/chapters/*.json) | $(BUILD_DIR) require-mise
-	@mkdir -p $(dir $@)
-	@echo "  booklink-inject $@"
-	$(Q)$(FILTER_BIN) inject-booklinks --sourcemap $(abspath $(BOOKLINK_FILTER_SOURCEMAP)) --source $(abspath $<) --out $@
+$(BUILD_DIR)/booklink-src/%.md: %.md tools/inject_booklinks_cached.py $(FILTER_BIN) $(BOOKLINK_FILTER_SOURCEMAP) $(wildcard tools/chapter-correspondence/chapters/*.json) | $(BUILD_DIR) require-mise
+	$(Q)$(FAST_PYTHON) tools/inject_booklinks_cached.py --cache-dir $(BOOKLINK_INJECT_CACHE) --filter-bin $(FILTER_BIN) $(foreach cfg,$(wildcard tools/chapter-correspondence/chapters/*.json),--extra-dep $(cfg)) --sourcemap $(abspath $(BOOKLINK_FILTER_SOURCEMAP)) --source $(abspath $<) --out $@
 
 tex: $(sort $(BOOK_TEXS))
 
@@ -606,49 +675,30 @@ tex: $(sort $(BOOK_TEXS))
 # hardcode -output-directory per directory.
 define book-dir-rules
 $(1)_INDEXER ?= $$(MAKEINDEX)
+$(1)_LATEX_LOCK = $$(if $$(LATEX_LOCK_FOR),$$(call LATEX_LOCK_FOR,$(1)/build),$$(LATEX_LOCK))
 
 $(1)/build:
 	mkdir -p $$@
 
-# Debug PDFs refresh the index after a term or page number changes, including
-# on a cold build. Repeat until the index and auxiliary files are stable and
-# record the indexed digest for validation. DEBUG_FULL=1 discards previous
-# auxiliaries before this convergence check. Non-debug books use three passes.
-# Both cases share this `%.pdf` rule because GNU Make 3.81 (the macOS system
-# make) breaks pattern-rule ties by definition order, not
-# shortest stem, so a separate rule would be shadowed by this one.
+# Both debug and release PDFs refresh the index and cross-references until the
+# auxiliary files and .idx digest settle, recording .index-sha256 for validation.
+# DEBUG_FULL=1 (or PDF_FULL=1) discards previous auxiliaries before converging.
 $(1)/build/%.pdf: $(1)/build/%.tex tools/refresh_debug_pdf.py polish-space/tex/formula-overlays.lua Makefile | $(1)/build require-mise require-tex
-	$$(Q)if case "$$*" in *-debug|*-debug-dark) true ;; *) false ;; esac; then \
-		if [ -n "$$(DEBUG_FULL)" ]; then \
-			rm -f $(1)/build/$$*.synctex.gz $(1)/build/$$*.aux $(1)/build/$$*.out $(1)/build/$$*.toc \
-				$(1)/build/$$*.ind $(1)/build/$$*.ilg $(1)/build/$$*.index-sha256; \
-		fi; \
-		$$(LATEX_LOCK) $$(PYTHON) tools/refresh_debug_pdf.py --stem $(1)/build/$$* \
-			--indexer "$$($(1)_INDEXER)" -- $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$(abspath $(1)/build) $$<; \
-	else \
-		rm -f $(1)/build/$$*.synctex.gz $(1)/build/$$*.aux $(1)/build/$$*.out $(1)/build/$$*.toc $(1)/build/$$*.ind $(1)/build/$$*.ilg; \
-		echo "  lualatex $$* (pass 1/3)"; \
-		$$(LATEX_LOCK) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$(abspath $(1)/build) $$< && \
-		{ test ! -f $(1)/build/$$*.idx || { echo "  index $$*"; $$(LATEX_LOCK) $$($(1)_INDEXER) $(1)/build/$$*.idx; }; } && \
-		{ echo "  lualatex $$* (pass 2/3)"; $$(LATEX_LOCK) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$(abspath $(1)/build) $$<; } && \
-		{ echo "  lualatex $$* (pass 3/3)"; $$(LATEX_LOCK) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$(abspath $(1)/build) $$<; }; \
+	$$(Q)if [ -n "$$(DEBUG_FULL)$$(PDF_FULL)" ]; then \
+		rm -f $(1)/build/$$*.synctex.gz $(1)/build/$$*.aux $(1)/build/$$*.out $(1)/build/$$*.toc \
+			$(1)/build/$$*.ind $(1)/build/$$*.ilg $(1)/build/$$*.index-sha256; \
 	fi
+	$$(Q)$$($(1)_LATEX_LOCK) $$(PYTHON) tools/refresh_debug_pdf.py --stem $(1)/build/$$* \
+		--indexer "$$($(1)_INDEXER)" -- $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$(abspath $(1)/build) $$<
 endef
 
 polish-space-ja_INDEXER := $(UPMENDEX)
-# Pandoc only infers chapter-level headings for a small built-in set of class
-# names. ltjsbook is book-compatible but needs the division stated explicitly.
-polish-space-book-ja_PANDOC_FLAGS := --top-level-division=chapter
+operational-probability-ja_INDEXER := $(UPMENDEX)
 
 # The publication excerpt reads synchronized Japanese chapters without editing
 # their committed mirrors. Prepare it before books_mk inspects the new manifest.
 ifneq ($(wildcard polish-space-part1-ja/src/polish-space-part1-ja.json),)
 PART1_RELEASE_PDF := polish-space-part1-ja/build/polish-space-part1-ja.pdf
-# The submission PDF must use the index from its final page layout. Reuse the
-# convergence runner so a cold build cannot retain first-pass index references.
-$(PART1_RELEASE_PDF): polish-space-part1-ja/build/polish-space-part1-ja.tex tools/refresh_debug_pdf.py Makefile | require-mise require-tex
-	$(Q)$(LATEX_LOCK) $(PYTHON) tools/refresh_debug_pdf.py --stem polish-space-part1-ja/build/polish-space-part1-ja \
-		--indexer "$(polish-space-part1-ja_INDEXER)" -- $(LUALATEX) $(LUALATEX_BASE_FLAGS) -output-directory=$(abspath polish-space-part1-ja/build) $<
 
 PART1_PRINT_TEMPLATE := output/print/templates/10mm_a5_musen_srgb.psd
 PART1_PRINT_OUTPUTS := output/pdf/polish-space-part1-ja-body-a5.pdf \
@@ -687,14 +737,13 @@ PART1_EDITION_CHAPTERS := polish-spaces cantor-baire-space concrete-cantor-baire
 	baire-class-functions perfect-sets-standard-borel-coding cauchy-names-polish-representations polish-embeddings-borel-refinements
 PART1_EDITION_OUTPUTS := $(addprefix polish-space-part1-ja/build/source/,$(addsuffix .md,$(PART1_EDITION_CHAPTERS)) body.md metadata.json cover-art.tex provenance.json)
 $(BOOKS_MK): polish-space-part1-ja/build/source/polish-spaces.md
-polish-space-part1-ja/build/source/source.ok: tools/prepare_part1_edition.py Makefile $(JA_TRANSLATED) $(JA_STRUCTURE_STAMP) \
+polish-space-part1-ja/build/source/source.ok: tools/prepare_part1_edition.py $(JA_TRANSLATED) $(JA_STRUCTURE_STAMP) \
 		polish-space-ja/src/polish-space-book-ja.md polish-space-ja/src/polish-space-book-ja.json
 	$(Q)$(PYTHON) tools/prepare_part1_edition.py
 	@touch $@
-	@touch $(PART1_EDITION_OUTPUTS)
 $(PART1_EDITION_OUTPUTS): polish-space-part1-ja/build/source/source.ok
-	@test -f $@ || { $(PYTHON) tools/prepare_part1_edition.py && touch $@; }
-polish-space-part1-ja_PANDOC_FLAGS := --top-level-division=chapter --metadata-file=polish-space-part1-ja/build/source/metadata.json
+	@test -f $@ || $(PYTHON) tools/prepare_part1_edition.py
+polish-space-part1-ja_PANDOC_FLAGS += --metadata-file=polish-space-part1-ja/build/source/metadata.json
 polish-space-part1-ja_INDEXER := $(UPMENDEX)
 PART1_EDITION_SOURCES := $(addprefix polish-space-part1-ja/build/source/,$(addsuffix .md,$(PART1_EDITION_CHAPTERS)))
 PART1_FILTER_MAP := $(BUILD_DIR)/booklink-filter-sourcemap-polish-space-part1-ja.json
@@ -707,9 +756,8 @@ polish-space-part1-ja_VIEWER_DEPS := $(PART1_VIEWER_MAP) polish-space-part1-ja/b
 $(PART1_FILTER_MAP): tools/project_part1_sourcemap.py $(JA_BOOKLINK_FILTER_SOURCEMAP) $(PART1_EDITION_OUTPUTS) | $(BUILD_DIR) require-mise
 	$(Q)$(PYTHON) tools/project_part1_sourcemap.py --source-map $(JA_BOOKLINK_FILTER_SOURCEMAP) --out $@
 
-$(PART1_BOOKLINK_DEPS): $(BUILD_DIR)/booklink-src/polish-space-part1-ja/build/source/%.md: polish-space-part1-ja/build/source/%.md $(FILTER_BIN) $(PART1_FILTER_MAP) | require-mise
-	@mkdir -p $(dir $@)
-	$(Q)$(FILTER_BIN) inject-booklinks --sourcemap $(abspath $(PART1_FILTER_MAP)) --source $(abspath $<) --out $@
+$(PART1_BOOKLINK_DEPS): $(BUILD_DIR)/booklink-src/polish-space-part1-ja/build/source/%.md: polish-space-part1-ja/build/source/%.md tools/inject_booklinks_cached.py $(FILTER_BIN) $(PART1_FILTER_MAP) | require-mise
+	$(Q)$(PYTHON) tools/inject_booklinks_cached.py --cache-dir $(BOOKLINK_INJECT_CACHE) --filter-bin $(FILTER_BIN) --sourcemap $(abspath $(PART1_FILTER_MAP)) --source $(abspath $<) --out $@
 
 $(PART1_VIEWER_MAP): tools/project_part1_sourcemap.py $(PART1_FILTER_MAP) polish-space-part1-ja/build/polish-space-part1-ja-debug.tex | require-mise
 	$(Q)$(PYTHON) tools/project_part1_sourcemap.py --source-map $(JA_BOOKLINK_FILTER_SOURCEMAP) --tex-file polish-space-part1-ja/build/polish-space-part1-ja-debug.tex --out $@
@@ -717,9 +765,17 @@ $(PART1_VIEWER_MAP): tools/project_part1_sourcemap.py $(PART1_FILTER_MAP) polish
 polish-space-part1-ja/build/polish-space-part1-ja-debug.pdf: $(PART1_VIEWER_MAP)
 polish-space-part1-ja/build/polish-space-part1-ja.tex polish-space-part1-ja/build/polish-space-part1-ja-debug.tex: \
 	$(PART1_EDITION_OUTPUTS) $(wildcard polish-space-part1-ja/edition/*.tex) \
-	polish-space-part1-ja/edition/public-viewer-qr.png
+	polish-space-part1-ja/edition/public-viewer-qr.png polish-space-ja/l10n/glossary-ja.yaml
+polish-space-part1-ja/build/polish-space-part1-ja-preview-master.tex: polish-space-ja/l10n/glossary-ja.yaml
 
 endif
+
+# Per-chapter Pandoc Markdown -> JSON AST rule, governed directly by GNU Make's
+# dependency graph (`make -j` builds unparsed chapters in parallel and rebuilds
+# only changed chapters, with zero orphan hash files or sidecar cache drift).
+$(PANDOC_AST_DIR)/%.md.json: %.md $(PANDOC_TEMPLATE_STAMP) | $(BUILD_DIR) require-mise
+	@mkdir -p $(dir $@)
+	$(Q)$(PANDOC) $< -f markdown -t json -o $@
 
 # $(call book-rules,<stem>): build rules for one chaptered book. `make
 # <stem>` builds its PDF.
@@ -727,35 +783,30 @@ define book-rules
 .PHONY: $(1)
 $(1): $($(1)_DIR)/build/$(1).pdf
 
+$(1)_PANDOC_ASTS := $$(patsubst %.md,$(PANDOC_AST_DIR)/%.md.json,$($(1)_PANDOC_INPUTS))
+
 # Include local TeX and citation styles, including symlinked shared inputs.
 # Presentation changes must invalidate both Pandoc renders and previews.
-$($(1)_DIR)/build/$(1).tex: $(PANDOC_TEMPLATE_STAMP) tools/book_manifest.py $(wildcard tools/pandoc/templates/*) $($(1)_MANIFEST) $($(1)_INPUTS) $(FILTER_BIN) $($(1)_BOOKLINK_DEPS) $(wildcard $($(1)_DIR)/tex/*.tex $($(1)_DIR)/tex/*.csl) $($(1)_DIR)/tex/references.bib | $($(1)_DIR)/build require-mise
+$($(1)_DIR)/build/$(1).tex: $(PANDOC_TEMPLATE_STAMP) tools/book_manifest.py tools/merge_pandoc_ast.py $(wildcard tools/pandoc/templates/*) $($(1)_MANIFEST) $($(1)_INPUTS) $(FILTER_BIN) $($(1)_BOOKLINK_DEPS) $$($(1)_PANDOC_ASTS) $(wildcard $($(1)_DIR)/tex/*.tex $($(1)_DIR)/tex/*.csl) $($(1)_DIR)/tex/references.bib | $($(1)_DIR)/build require-mise
 	@echo "  pandoc $$@"
-	$$(Q)DEPENDENCY_GRAPH_CACHE=$($(1)_DIR)/build/$(1)-dependency-graph-layout.cache $$(PANDOC) $($(1)_PANDOC_INPUTS) \
-		-f markdown \
+	$$(Q)DEPENDENCY_GRAPH_CACHE=$($(1)_DIR)/build/$(1)-dependency-graph-layout.cache $$(if $$(FAST_PYTHON),$$(FAST_PYTHON),$$(PYTHON)) tools/merge_pandoc_ast.py \
+		--pandoc "$$(PANDOC)" \
+		--data-dir $(PANDOC_DATA_DIR) \
 		--filter $$(FILTER_BIN) \
-		--citeproc \
-		$($(1)_PANDOC_FLAGS) \
-		-o $$@ \
-		--standalone
+		--out $$@ \
+		$$(foreach ast,$$($(1)_PANDOC_ASTS),--ast $$(ast)) \
+		-- --citeproc $($(1)_PANDOC_FLAGS) --standalone
 
-$($(1)_DIR)/build/$(1)-debug.tex: $(PANDOC_TEMPLATE_STAMP) tools/book_manifest.py tools/enable_booklink_highlight.py $(wildcard tools/pandoc/templates/*) $($(1)_MANIFEST) $($(1)_INPUTS) $(FILTER_BIN) $($(1)_BOOKLINK_DEPS) $(wildcard $($(1)_DIR)/tex/*.tex $($(1)_DIR)/tex/*.csl) $($(1)_DIR)/tex/references.bib | $($(1)_DIR)/build require-mise
-	@echo "  pandoc $$@"
-	$$(Q)DEPENDENCY_GRAPH_CACHE=$($(1)_DIR)/build/$(1)-dependency-graph-layout.cache $$(PANDOC) $($(1)_PANDOC_INPUTS) \
-		-f markdown \
-		--filter $$(FILTER_BIN) \
-		--citeproc \
-		$$(HYPERLINK_BORDER_FLAGS) \
-		$($(1)_PANDOC_FLAGS) \
-		-o $$@ \
-		--standalone
+$($(1)_DIR)/build/$(1)-debug.tex: $($(1)_DIR)/build/$(1).tex tools/enable_booklink_highlight.py tools/book-build-config.json | $($(1)_DIR)/build require-mise
 	@echo "  booklink-highlight $$@"
-	$$(Q)$$(PYTHON) tools/enable_booklink_highlight.py $$@
+	$$(Q)$$(if $$(FAST_PYTHON),$$(FAST_PYTHON),$$(PYTHON)) tools/enable_booklink_highlight.py --source $$< --out $$@ --hyperref-borders
 
 endef
 
 # Shared by canonical books and isolated viewer layout variants.
 define book-preview-rules
+$(1)_PREVIEW_LOCK = $$(if $$(LATEX_LOCK_FOR),$$(call LATEX_LOCK_FOR,$($(1)_DIR)/build),$$(LATEX_LOCK))
+
 # --- Chapter preview ------------------------------------------------------
 # Dark PDFs are separate viewer artifacts. Reuse the generated TeX verbatim,
 # changing only the palette; the light PDF and its auxiliaries are untouched.
@@ -769,7 +820,7 @@ $($(1)_DIR)/build/$(1)-debug-dark.tex: $($(1)_DIR)/build/$(1)-debug.tex Makefile
 # the viewer overlays resolve against it unchanged.
 $($(1)_DIR)/build/$(1)-preview-master.tex: tools/split_preview_tex.py $($(1)_DIR)/build/$(1)-debug.tex $($(1)_MANIFEST) $($(1)_CHAPTERS) | $($(1)_DIR)/build require-mise
 	@echo "  split-preview $(1)"
-	$$(Q)$$(LATEX_LOCK) $$(PYTHON) tools/split_preview_tex.py --debug-tex $($(1)_DIR)/build/$(1)-debug.tex --manifest $($(1)_MANIFEST) --book-dir $($(1)_DIR) --stem $(1) --out-dir $($(1)_DIR)/build
+	$$(Q)$$($(1)_PREVIEW_LOCK) $$(PYTHON) tools/split_preview_tex.py --debug-tex $($(1)_DIR)/build/$(1)-debug.tex --manifest $($(1)_MANIFEST) --book-dir $($(1)_DIR) --stem $(1) --out-dir $($(1)_DIR)/build
 
 # Warm every unit's .aux (full master, two passes to settle forward refs) so a
 # single-chapter \includeonly resolves cross-chapter references. It is an
@@ -784,8 +835,8 @@ $($(1)_DIR)/build/$(1)-preview-master.tex: tools/split_preview_tex.py $($(1)_DIR
 $(1)_PREVIEW_INPUTS = env TEXINPUTS="$$(abspath $($(1)_DIR)/build/$(1)-preview):"
 $($(1)_DIR)/build/$(1)-preview-master.aux: | $($(1)_DIR)/build/$(1)-preview-master.tex require-tex
 	@echo "  lualatex $(1)-preview-master (warm cross-ref aux)"
-	$$(Q)$$(LATEX_LOCK) $$($(1)_PREVIEW_INPUTS) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$$(abspath $($(1)_DIR)/build) -jobname=$(1)-preview-master $($(1)_DIR)/build/$(1)-preview-master.tex
-	$$(Q)$$(LATEX_LOCK) $$($(1)_PREVIEW_INPUTS) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$$(abspath $($(1)_DIR)/build) -jobname=$(1)-preview-master $($(1)_DIR)/build/$(1)-preview-master.tex
+	$$(Q)$$($(1)_PREVIEW_LOCK) $$($(1)_PREVIEW_INPUTS) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$$(abspath $($(1)_DIR)/build) -jobname=$(1)-preview-master $($(1)_DIR)/build/$(1)-preview-master.tex
+	$$(Q)$$($(1)_PREVIEW_LOCK) $$($(1)_PREVIEW_INPUTS) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$$(abspath $($(1)_DIR)/build) -jobname=$(1)-preview-master $($(1)_DIR)/build/$(1)-preview-master.tex
 
 # One chapter, typeset alone via \includeonly, reusing the warm aux. The master
 # is current (re-split when the debug tex changes), so the edited chapter renders
@@ -812,29 +863,42 @@ $($(1)_DIR)/build/$(1)-preview-_index-dark.pdf: $($(1)_DIR)/build/$(1)-debug-dar
 $($(1)_DIR)/build/$(1)-preview-_contents.pdf: $($(1)_DIR)/build/$(1)-debug.pdf
 $($(1)_DIR)/build/$(1)-preview-_contents-dark.pdf: $($(1)_DIR)/build/$(1)-debug-dark.pdf
 
+# Seed the job and run TeX under the same lock. Two viewers can otherwise
+# overwrite the same job's .aux while the first pass is still reading it.
+# The optional argument selects the dark version of the complete book.
+$(1)_RUN_PREVIEW = $$($(1)_PREVIEW_LOCK) sh -ec ' \
+    cp $($(1)_DIR)/build/$(1)-preview-master.aux $$(@:.pdf=.aux); \
+    if [ "$$*" = "_index" ]; then cp $($(1)_DIR)/build/$(1)-debug$$(1).ind $$(@:.pdf=.ind); fi; \
+    if [ "$$*" = "_contents" ]; then cp $($(1)_DIR)/build/$(1)-debug$$(1).toc $$(@:.pdf=.toc); fi; \
+    exec "$$$$@"' sh
+
 $($(1)_DIR)/build/$(1)-preview-%-dark.pdf: $($(1)_DIR)/build/$(1)-preview-master.tex | $($(1)_DIR)/build/$(1)-preview-master.aux require-tex
 	@echo "  lualatex $(1)-preview-$$*-dark (chapter)"
-	$$(Q)cp $($(1)_DIR)/build/$(1)-preview-master.aux $($(1)_DIR)/build/$(1)-preview-$$*-dark.aux
-	$$(Q)if [ "$$*" = "_index" ]; then cp $($(1)_DIR)/build/$(1)-debug-dark.ind $($(1)_DIR)/build/$(1)-preview-$$*-dark.ind; fi
-	$$(Q)if [ "$$*" = "_contents" ]; then cp $($(1)_DIR)/build/$(1)-debug-dark.toc $($(1)_DIR)/build/$(1)-preview-$$*-dark.toc; fi
-	$$(Q)$$(LATEX_LOCK) $$($(1)_PREVIEW_INPUTS) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$$(abspath $($(1)_DIR)/build) -jobname=$(1)-preview-$$*-dark "\def\BookDarkMode{1}\def\PreviewOnly{$$*}\input{$($(1)_DIR)/build/$(1)-preview-master.tex}"
+	$$(Q)$$(call $(1)_RUN_PREVIEW,-dark) $$($(1)_PREVIEW_INPUTS) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$$(abspath $($(1)_DIR)/build) -jobname=$(1)-preview-$$*-dark "\def\BookDarkMode{1}\def\PreviewOnly{$$*}\input{$($(1)_DIR)/build/$(1)-preview-master.tex}"
 
 $($(1)_DIR)/build/$(1)-preview-%.pdf: $($(1)_DIR)/build/$(1)-preview-master.tex | $($(1)_DIR)/build/$(1)-preview-master.aux require-tex
 	@echo "  lualatex $(1)-preview-$$* (chapter)"
-	$$(Q)cp $($(1)_DIR)/build/$(1)-preview-master.aux $($(1)_DIR)/build/$(1)-preview-$$*.aux
-	$$(Q)if [ "$$*" = "_index" ]; then cp $($(1)_DIR)/build/$(1)-debug.ind $($(1)_DIR)/build/$(1)-preview-$$*.ind; fi
-	$$(Q)if [ "$$*" = "_contents" ]; then cp $($(1)_DIR)/build/$(1)-debug.toc $($(1)_DIR)/build/$(1)-preview-$$*.toc; fi
-	$$(Q)$$(LATEX_LOCK) $$($(1)_PREVIEW_INPUTS) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$$(abspath $($(1)_DIR)/build) -jobname=$(1)-preview-$$* "\def\PreviewOnly{$$*}\input{$($(1)_DIR)/build/$(1)-preview-master.tex}"
+	$$(Q)$$(call $(1)_RUN_PREVIEW,) $$($(1)_PREVIEW_INPUTS) $$(LUALATEX) $$(LUALATEX_BASE_FLAGS) -output-directory=$$(abspath $($(1)_DIR)/build) -jobname=$(1)-preview-$$* "\def\PreviewOnly{$$*}\input{$($(1)_DIR)/build/$(1)-preview-master.tex}"
 endef
 
-# $(call book-sourcemap-rules,<stem>): the viewer sourcemap of a book whose
-# chapters carry booklink markers, anchored against its debug tex. Booklink
-# sources are book-local (the Lean file's own book src), so the emitted paths
-# are already book-local and need no rewrite.
+# $(call book-sourcemap-rules,<stem>): per-book injection sourcemap, injected
+# chapter static pattern rule, and viewer sourcemap of a canonical book whose
+# chapters carry booklink markers, anchored against its debug tex. Keeping one
+# filter sourcemap per canonical book prevents edits in one book from forcing
+# GNU Make to re-evaluate injection across unrelated books.
 define book-sourcemap-rules
-$($(1)_DIR)/build/$(1)-sourcemap.json: tools/booklink_sourcemap.py tools/formalization_annotations.py $($(1)_BOOKLINK_LEANS) $($(1)_SKIP_SOURCES) $(BOOKLINK_FILTER_SOURCEMAP) $($(1)_DIR)/build/$(1)-debug.tex | $($(1)_DIR)/build require-mise
+$(1)_FILTER_SOURCEMAP := $(BUILD_DIR)/booklink-filter-sourcemap-$(1).json
+
+$$($(1)_FILTER_SOURCEMAP): tools/booklink_sourcemap.py tools/formalization_annotations.py $($(1)_BOOKLINK_LEANS) $($(1)_INPUTS) $($(1)_SKIP_SOURCES) | $(BUILD_DIR) require-mise
+	@echo "  booklink-sourcemap $$@"
+	$$(Q)$$(FAST_PYTHON) tools/booklink_sourcemap.py --cache-dir $(BOOKLINK_SOURCEMAP_CACHE) --compact $($(1)_BOOKLINK_LEANS) $$(if $$(strip $($(1)_SKIP_SOURCES)),--skip-source $($(1)_SKIP_SOURCES)) --out $$@
+
+$($(1)_BOOKLINK_DEPS): $(BUILD_DIR)/booklink-src/$($(1)_DIR)/%.md: $($(1)_DIR)/%.md tools/inject_booklinks_cached.py $(FILTER_BIN) $$($(1)_FILTER_SOURCEMAP) $(wildcard tools/chapter-correspondence/chapters/*.json) | $(BUILD_DIR) require-mise
+	$$(Q)$$(FAST_PYTHON) tools/inject_booklinks_cached.py --cache-dir $(BOOKLINK_INJECT_CACHE) --filter-bin $(FILTER_BIN) $(foreach cfg,$(wildcard tools/chapter-correspondence/chapters/*.json),--extra-dep $(cfg)) --sourcemap $$(abspath $$($(1)_FILTER_SOURCEMAP)) --source $$(abspath $$<) --out $$@
+
+$($(1)_DIR)/build/$(1)-sourcemap.json: tools/booklink_sourcemap.py tools/formalization_annotations.py $($(1)_BOOKLINK_LEANS) $($(1)_SKIP_SOURCES) $$($(1)_FILTER_SOURCEMAP) $($(1)_DIR)/build/$(1)-debug.tex | $($(1)_DIR)/build require-mise
 	@echo "  viewer-sourcemap $$@"
-	$$(Q)$$(PYTHON) tools/booklink_sourcemap.py $($(1)_BOOKLINK_LEANS) --skip-source $($(1)_SKIP_SOURCES) --tex-file $($(1)_DIR)/build/$(1)-debug.tex --injection-map $(BOOKLINK_FILTER_SOURCEMAP) --out $$@
+	$$(Q)$$(FAST_PYTHON) tools/booklink_sourcemap.py --cache-dir $(BOOKLINK_SOURCEMAP_CACHE) $($(1)_BOOKLINK_LEANS) $$(if $$(strip $($(1)_SKIP_SOURCES)),--skip-source $($(1)_SKIP_SOURCES)) --tex-file $($(1)_DIR)/build/$(1)-debug.tex --injection-map $$($(1)_FILTER_SOURCEMAP) --out $$@
 
 # Keep the marker-band pair fresh together: the debug PDF's anchors and the
 # viewer sourcemap's entry numbering both derive from the debug tex, and a
@@ -881,13 +945,21 @@ $(foreach dir,$(BOOK_DIRS),$(eval $(call book-dir-rules,$(dir))))
 polish-space-ja/build/polish-space-book-ja.tex \
 polish-space-ja/build/polish-space-book-ja-debug.tex: $(JA_STRUCTURE_STAMP)
 
+CLEAN_BOOK_DIRS = $(sort $(BOOK_DIRS) $(patsubst %/src,%,$(patsubst %/,%,$(dir $(BOOK_MANIFESTS)))) $(patsubst %/manifest.json,%,$(wildcard */manifest.json)))
+
+clean-tool-caches:
+	rm -rf $(TOOL_CACHE_DIR) $(PANDOC_AST_DIR) $(BUILD_DIR)/fast-preview
+
 clean:
 ifdef CODEX_SETUP
 	find $(BUILD_DIR) -mindepth 1 -maxdepth 1 ! -name codex ! -name codex.mk -exec rm -rf {} +
-	rm -rf $(sort $(foreach dir,$(BOOK_DIRS),$(dir)/build)) $(BOOKLINK_DIST_DIR) $(VIEWER_BUILD_DIR)
+	rm -rf $(sort $(foreach dir,$(CLEAN_BOOK_DIRS),$(dir)/build)) $(BOOKLINK_DIST_DIR) $(VIEWER_BUILD_DIR)
 else
-	rm -rf $(sort $(BUILD_DIR) $(foreach dir,$(BOOK_DIRS),$(dir)/build)) $(BOOKLINK_DIST_DIR) $(VIEWER_BUILD_DIR)
+	rm -rf $(sort $(BUILD_DIR) $(foreach dir,$(CLEAN_BOOK_DIRS),$(dir)/build)) $(BOOKLINK_DIST_DIR) $(VIEWER_BUILD_DIR)
 endif
+
+clean-caches: clean
+	rm -rf dist-newstyle .lake $(sort $(foreach dir,$(CLEAN_BOOK_DIRS),$(dir)/.lake))
 
 # Derive common.latex from this Pandoc version rather than freezing an upstream
 # partial in the repository. Local font settings remain under tools/pandoc/.
@@ -923,24 +995,37 @@ setup-run:
 doctor:
 	$(if $(CODEX_SETUP),bash tools/setup_codex.sh --doctor,./setup.sh --doctor)
 
-test: test-haskell test-python test-node test-highlights test-notation-index test-debug-anchors
+test: $(FILTER_BIN) require-mise
+	@mkdir -p "$(TEXMFVAR)"
+	@$(MISE) exec -- env IN_MISE_EXEC=1 TEST_JOBS="$(TEST_JOBS)" PYTHON_TEST_JOBS="$(PYTHON_TEST_JOBS)" lefthook run test --no-auto-install
 
 test-haskell: $(FILTER_BIN) require-mise
-	$(CABAL) test book-filter-golden --builddir=$(BUILD_DIR) $(CABAL_GMP_FLAGS)
+	TEST_JOBS="$(TEST_JOBS)" $(CABAL_LOCK) $(CABAL) test book-filter-golden --builddir=$(BUILD_DIR) --test-show-details=direct
 
 test-notation-index: require-mise require-tex
-	$(Q)$(PYTHON) tests/check_notation_index.py --lualatex '$(LUALATEX)' --makeindex '$(MAKEINDEX)'
+	$(Q)$(call LATEX_LOCK_FOR,$(BUILD_DIR)/notation-index-test) $(FAST_PYTHON) tests/check_notation_index.py --lualatex '$(LUALATEX)' --makeindex '$(MAKEINDEX)'
 
 test-debug-anchors: require-mise require-tex
-	$(Q)$(PYTHON) tests/check_debug_anchors.py --lualatex '$(LUALATEX)'
+	$(Q)$(call LATEX_LOCK_FOR,$(BUILD_DIR)/debug-anchors-test) $(FAST_PYTHON) tests/check_debug_anchors.py --lualatex '$(LUALATEX)'
 
 test-python: $(FILTER_BIN) require-mise
-	BOOKLINK_ROOT=$(CURDIR) $(PYTHON) -m unittest discover -s tests -p 'test_*.py'
+	@started_daemon=0; \
+	if ! $(FAST_PYTHON) tools/lean_export_server.py status --check-current >/dev/null 2>&1; then \
+		$(FAST_PYTHON) tools/lean_export_server.py stop >/dev/null 2>&1 || true; \
+		$(PYTHON) tools/lean_export_server.py serve >/dev/null 2>&1 & \
+		daemon_pid=$$!; started_daemon=1; \
+		for _ in 1 2 3 4 5 6 7 8 9 10; do \
+			$(FAST_PYTHON) tools/lean_export_server.py status --check-current >/dev/null 2>&1 && break; \
+			sleep 0.1; \
+		done; \
+		trap 'if [ "$$started_daemon" = 1 ]; then $(FAST_PYTHON) tools/lean_export_server.py stop >/dev/null 2>&1 || kill $$daemon_pid 2>/dev/null || true; fi' EXIT INT TERM; \
+	fi; \
+	BOOKLINK_ROOT=$(CURDIR) PYTHON_TEST_JOBS="$(PYTHON_TEST_JOBS)" $(PYTHON) tools/run_python_tests.py -s tests -p 'test_*.py' -j "$(PYTHON_TEST_JOBS)" $(PYTHON_TEST_ARGS)
 
 # Node unit tests for the viewer: server (request-trust, bridge race contract)
 # and browser src modules with no DOM deps (skip-band geometry).
 test-node: require-mise
-	$(NODE) --test $(VIEWER_SERVER_DIR)/*.test.ts $(VIEWER_SRC_TESTS)
+	$(NODE) --test --test-concurrency=$(TEST_JOBS) $(VIEWER_SERVER_DIR)/*.test.ts $(VIEWER_SRC_TESTS)
 
 # Browser-driven end-to-end tests for the viewer. Launches the live serve.ts
 # server and a headless Chrome (driven over CDP with Node's global WebSocket, so
@@ -988,48 +1073,51 @@ $(VIEWER_SERVER_NODE_MODULES)/.viewer-dependencies: $(VIEWER_SERVER_DIR)/package
 # ruff -q, fourmolu -q, taplo via RUST_LOG=warn) so a clean run stays terse and
 # only real findings surface under lefthook's summary.
 lint: $(FILTER_BIN) require-mise
-	@$(LEFTHOOK) run lint --no-auto-install
+	@$(MISE) exec -- env IN_MISE_EXEC=1 lefthook run lint --no-auto-install
 
 lint-fix: $(FILTER_BIN) require-mise
-	@$(LEFTHOOK) run lint-fix --no-auto-install
+	@$(MISE) exec -- env IN_MISE_EXEC=1 lefthook run lint-fix --no-auto-install
 
 # Pure formatters in write mode only: no linters, no book-filter, no
 # auto-fixable lint rules. This is the conventional `format` vs `lint-fix`
 # split -- run `make format` to reflow code, `make lint-fix` to also apply
 # fixable lint rules (ruff check --fix, oxlint --fix, book-filter --fix).
 format: require-mise
-	@$(LEFTHOOK) run format --no-auto-install
+	@$(MISE) exec -- env IN_MISE_EXEC=1 lefthook run format --no-auto-install
 
 # --- Per-tool lint subtargets (check mode); the lefthook `lint` group runs
 # these in parallel. book-filter / tsc carry their own build prerequisites so a
 # direct `make lint-tsc` still works when invoked outside the group.
+PRETTIER_CACHE := $(TOOL_CACHE_DIR)/prettier/.prettiercache
+CHECKS_CACHE_DIR := $(TOOL_CACHE_DIR)/checks
+
 lint-book: $(FILTER_BIN) require-mise
-	@$(foreach stem,$(BOOK_STEMS),$(FILTER_BIN) lint --macros=$($(stem)_DIR)/tex/macros.tex --max-line-length=$(BOOK_LINE_LENGTH) --max-reports=$(LINT_MAX_REPORTS) $($(stem)_INPUTS) &&) :
+	@$(PYTHON) tools/cached_check.py --cache-dir $(CHECKS_CACHE_DIR) --name lint-book --tool $(FILTER_BIN) $(foreach stem,$(BOOK_STEMS),--input $($(stem)_DIR)/tex/macros.tex $(foreach inp,$($(stem)_INPUTS),--input $(inp))) -- sh -c '$(foreach stem,$(BOOK_STEMS),$(FILTER_BIN) lint --macros=$($(stem)_DIR)/tex/macros.tex --max-line-length=$(BOOK_LINE_LENGTH) --max-reports=$(LINT_MAX_REPORTS) $($(stem)_INPUTS) &&) :'
 
 # Check source identities and notation bindings without rendering a book.
 lint-definitions: require-mise
 	@$(NODE) $(VIEWER_SERVER_DIR)/definition-audit.ts
 
 lint-tsc: viewer-node-types require-mise
-	@$(TSC) -p tools/formalization-viewer/tsconfig.json && $(TSC) -p tools/formalization-viewer/tsconfig.test.json && $(TSC) -p $(VIEWER_SERVER_DIR)/tsconfig.json && $(TSC) -p $(VIEWER_E2E_DIR)/tsconfig.json
+	@$(PYTHON) tools/cached_check.py --cache-dir $(CHECKS_CACHE_DIR) --name lint-tsc --tool tsc --input tools/formalization-viewer -- sh -c '$(TSC) -p tools/formalization-viewer/tsconfig.json && $(TSC) -p tools/formalization-viewer/tsconfig.test.json && $(TSC) -p $(VIEWER_SERVER_DIR)/tsconfig.json && $(TSC) -p $(VIEWER_E2E_DIR)/tsconfig.json'
 
 lint-prettier: require-mise
-	@$(PRETTIER) --check --log-level warn $(PRETTIER_TARGETS)
+	@$(PYTHON) tools/run_prettier.py --mode check --prettier-cache $(PRETTIER_CACHE) -- $(PRETTIER)
 
 lint-ruff: require-mise
 	@$(RUFF) format --check -q $(RUFF_TARGETS) && $(RUFF) check -q $(RUFF_TARGETS)
 
 lint-fourmolu: require-mise
-	@$(FOURMOLU) -q --mode check $(FOURMOLU_TARGETS)
+	@$(PYTHON) tools/cached_check.py --cache-dir $(CHECKS_CACHE_DIR) --name lint-fourmolu --tool fourmolu $(foreach f,fourmolu.yaml $(FOURMOLU_TARGETS),--input $(f)) -- $(FOURMOLU) -q --mode check $(FOURMOLU_TARGETS)
 
 lint-hlint: require-mise
-	@$(HLINT) $(HLINT_TARGETS)
+	@$(PYTHON) tools/cached_check.py --cache-dir $(CHECKS_CACHE_DIR) --name lint-hlint --tool hlint --input .hlint.yaml $(foreach t,$(HLINT_TARGETS),--input $(t)) -- $(HLINT) -j $(HLINT_TARGETS)
 
 lint-oxlint: require-mise
 	@$(OXLINT) --deny-warnings $(OXLINT_TARGETS)
 
 lint-shell: require-mise
-	@$(SHFMT) -d $(SHFMT_FLAGS) $(SHELL_SOURCES) && $(SHELLCHECK) $(SHELL_SOURCES)
+	@$(PYTHON) tools/cached_check.py --cache-dir $(CHECKS_CACHE_DIR) --name lint-shell --tool shfmt --tool shellcheck $(foreach s,$(SHELL_SOURCES),--input $(s)) -- sh -c '$(SHFMT) -d $(SHFMT_FLAGS) $(SHELL_SOURCES) && $(SHELLCHECK) $(SHELL_SOURCES)'
 
 lint-taplo: require-mise
 	@RUST_LOG=warn $(TAPLO) fmt --check $(TAPLO_TARGETS)
@@ -1044,7 +1132,7 @@ fix-book: $(FILTER_BIN) require-mise
 	@$(foreach stem,$(BOOK_EDITABLE_STEMS),$(FILTER_BIN) lint --fix --macros=$($(stem)_DIR)/tex/macros.tex --max-line-length=$(BOOK_LINE_LENGTH) --max-reports=$(LINT_MAX_REPORTS) $($(stem)_INPUTS) &&) :
 
 fix-prettier: require-mise
-	@$(PRETTIER) --write --log-level warn $(PRETTIER_TARGETS)
+	@$(PYTHON) tools/run_prettier.py --mode write --prettier-cache $(PRETTIER_CACHE) -- $(PRETTIER)
 
 fix-ruff: require-mise
 	@$(RUFF) format -q $(RUFF_TARGETS) && $(RUFF) check -q --fix $(RUFF_TARGETS)
@@ -1111,14 +1199,55 @@ lean: require-mise
 booklink-coverage: tools/booklink_coverage.py tools/booklink_sourcemap.py tools/formalization_annotations.py $(BOOKLINK_LEANS) $(BOOKLINK_SOURCES) | require-mise
 	$(PYTHON) tools/booklink_coverage.py $(BOOKLINK_LEANS) $(BOOKLINK_COVERAGE_ARGS)
 
+# Offload builds/validations to an explicit SSH host (`HOST=<ssh-host>`),
+# executed inside a hardened Docker sandbox via `tools/remote_sandbox.sh`.
+remote-setup:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" setup
+
+remote-sync:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" sync
+
+remote-pull:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" pull
+
+remote-pull-pdfs:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" pull-pdfs
+
+remote-make:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" make $(ARGS)
+
+remote-validate-lean:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" make validate-lean $(if $(strip $(LEAN_PROJECTS)),LEAN_PROJECTS="$(LEAN_PROJECTS)") $(if $(strip $(LEAN_MODULES)),LEAN_MODULES="$(LEAN_MODULES)")
+
+remote-validate-tex:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" make validate-tex $(if $(strip $(BOOKS)),BOOKS="$(BOOKS)")
+
+remote-validate-debug:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" make validate-debug $(if $(strip $(BOOKS)),BOOKS="$(BOOKS)")
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" pull-pdfs
+
+remote-validate-correspondence:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" make validate-correspondence CHAPTER="$(CHAPTER)" $(if $(strip $(CORRESPONDENCE_FLAGS)),CORRESPONDENCE_FLAGS="$(CORRESPONDENCE_FLAGS)")
+
+remote-translation-ja-finish:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" make translation-ja-finish $(if $(strip $(REVIEWED)),REVIEWED="$(REVIEWED)") $(if $(strip $(BOOKS)),BOOKS="$(BOOKS)")
+
+remote-lint:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" make lint
+
+remote-viewer:
+	$(CURDIR)/tools/remote_sandbox.sh "$(HOST)" viewer
+
+.PHONY: remote-setup remote-sync remote-pull remote-pull-pdfs remote-make remote-validate-lean \
+	remote-validate-tex remote-validate-debug remote-validate-correspondence \
+	remote-translation-ja-finish remote-lint remote-viewer
+
 FORCE:
 
-.PHONY: clean tex test test-notation-index test-debug-anchors test-haskell test-python test-node test-highlights test-e2e notices lint lint-fix format \
+.PHONY: clean clean-tool-caches clean-caches tex test test-notation-index test-debug-anchors test-haskell test-python test-node test-highlights test-e2e notices lint lint-fix format \
 	lint-book lint-definitions lint-tsc lint-prettier lint-ruff lint-fourmolu lint-hlint lint-oxlint lint-shell lint-taplo lint-actionlint \
 	fix-book fix-prettier fix-ruff fix-fourmolu fix-oxlint fix-shell fix-taplo format-ruff format-shfmt \
-	lean booklink-coverage viewer-build dist setup setup-run doctor worktree worktree-caches require-mise require-tex require-po4a \
-	translation-ja-update-catalogs translation-ja-generate translation-ja-check translation-ja-sync lint-translation \
+	lean booklink-coverage viewer-build dist setup setup-run doctor worktree worktree-caches require-mise require-tex \
 	pdfs list-books debug-pdfs preview-warm formalization-viewer treesitter-assets publish FORCE
 
-# Japanese index display names also depend on the terminology catalog.
-polish-space-ja/build/polish-space-book-ja.tex polish-space-ja/build/polish-space-book-ja-debug.tex polish-space-ja/build/polish-space-book-ja-preview-master.tex: polish-space-ja/l10n/glossary-ja.yaml
+endif

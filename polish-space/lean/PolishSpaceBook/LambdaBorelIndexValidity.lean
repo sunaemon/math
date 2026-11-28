@@ -208,11 +208,15 @@ theorem not_validProgramIndex_iff (ε : ℕ → ℕ) (e : ℕ) :
     For arbitrary program indices, use the input $\NamePair{\varepsilon}{\NamePair{\iota}{p}}$, where
     $\iota(0)$ is the index and $p$ stores output candidates with finite verification bounds. Define
     $$\begin{aligned}
-    \LambdaTermName{parameterInput}(o)&:=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
-    \LambdaTermName{inputIndex}(o)&:=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
-    \LambdaTermName{candidateTrial}&:= \lambdaab{o}{ \lambdaab{n}{ \LambdaQueryOutputCandidate\,(
-    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,n\,(
-    \LambdaTermName{witnessEntry}(o,n))}}.
+    &\LambdaTermName{parameterInput}(o):=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
+    &\LambdaTermName{inputIndex}(o):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
+    &\LambdaTermName{candidateTrial}:=\\
+    &\quad \lambdaab{o}{\lambdaab{n}{\begin{aligned}[t]
+    &\LambdaQueryOutputCandidate\,(
+    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,\\
+    &\quad n\,(
+    \LambdaTermName{witnessEntry}(o,n))
+    \end{aligned}}}.
     \end{aligned}$$
     The decoded output sequence is read by
     $$\LambdaTermName{candidateOutput}:= \lambdaab{o}{ \lambdaab{n}{ \LambdaNumericProjection{1}(
@@ -235,8 +239,7 @@ def tableParameterProgram : AlphaTerm := mapOutputProgram (numericalProjectionTe
     arguments. That test is total regardless of whether the indexed program is partial. Soundness gives
     the claimed output from every successful trial; completeness provides a bound for every genuine
     output. The term $\LambdaTermName{candidateOutput}$ extracts the output component by one numerical projection.
-    Hence the inverse
-    image, intersection, projection, and union operations in the main proof all use closed lambda terms
+    Hence the preimage, intersection, projection, and union operations in the main proof all use closed lambda terms
     at the original parameter. The only choices of entire tables occur in the proof of their existence.
 -/
 theorem tableParameterProgram_computes : UniformNumericalComputes tableParameterProgram leftBaire := by
@@ -250,11 +253,15 @@ theorem tableParameterProgram_computes : UniformNumericalComputes tableParameter
     For arbitrary program indices, use the input $\NamePair{\varepsilon}{\NamePair{\iota}{p}}$, where
     $\iota(0)$ is the index and $p$ stores output candidates with finite verification bounds. Define
     $$\begin{aligned}
-    \LambdaTermName{parameterInput}(o)&:=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
-    \LambdaTermName{inputIndex}(o)&:=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
-    \LambdaTermName{candidateTrial}&:= \lambdaab{o}{ \lambdaab{n}{ \LambdaQueryOutputCandidate\,(
-    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,n\,(
-    \LambdaTermName{witnessEntry}(o,n))}}.
+    &\LambdaTermName{parameterInput}(o):=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
+    &\LambdaTermName{inputIndex}(o):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
+    &\LambdaTermName{candidateTrial}:=\\
+    &\quad \lambdaab{o}{\lambdaab{n}{\begin{aligned}[t]
+    &\LambdaQueryOutputCandidate\,(
+    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,\\
+    &\quad n\,(
+    \LambdaTermName{witnessEntry}(o,n))
+    \end{aligned}}}.
     \end{aligned}$$
     The decoded output sequence is read by
     $$\LambdaTermName{candidateOutput}:= \lambdaab{o}{ \lambdaab{n}{ \LambdaNumericProjection{1}(
@@ -278,8 +285,7 @@ def tableIndexProgram : AlphaTerm := mapOutputProgram
     arguments. That test is total regardless of whether the indexed program is partial. Soundness gives
     the claimed output from every successful trial; completeness provides a bound for every genuine
     output. The term $\LambdaTermName{candidateOutput}$ extracts the output component by one numerical projection.
-    Hence the inverse
-    image, intersection, projection, and union operations in the main proof all use closed lambda terms
+    Hence the preimage, intersection, projection, and union operations in the main proof all use closed lambda terms
     at the original parameter. The only choices of entire tables occur in the proof of their existence.
 -/
 theorem tableIndexProgram_computes : UniformNumericalComputes tableIndexProgram
@@ -304,8 +310,7 @@ def tableWitnessProgram : AlphaTerm := mapOutputProgram
     arguments. That test is total regardless of whether the indexed program is partial. Soundness gives
     the claimed output from every successful trial; completeness provides a bound for every genuine
     output. The term $\LambdaTermName{candidateOutput}$ extracts the output component by one numerical projection.
-    Hence the inverse
-    image, intersection, projection, and union operations in the main proof all use closed lambda terms
+    Hence the preimage, intersection, projection, and union operations in the main proof all use closed lambda terms
     at the original parameter. The only choices of entire tables occur in the proof of their existence.
 -/
 theorem tableWitnessProgram_computes : UniformNumericalComputes tableWitnessProgram
@@ -322,11 +327,15 @@ theorem tableWitnessProgram_computes : UniformNumericalComputes tableWitnessProg
     For arbitrary program indices, use the input $\NamePair{\varepsilon}{\NamePair{\iota}{p}}$, where
     $\iota(0)$ is the index and $p$ stores output candidates with finite verification bounds. Define
     $$\begin{aligned}
-    \LambdaTermName{parameterInput}(o)&:=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
-    \LambdaTermName{inputIndex}(o)&:=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
-    \LambdaTermName{candidateTrial}&:= \lambdaab{o}{ \lambdaab{n}{ \LambdaQueryOutputCandidate\,(
-    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,n\,(
-    \LambdaTermName{witnessEntry}(o,n))}}.
+    &\LambdaTermName{parameterInput}(o):=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
+    &\LambdaTermName{inputIndex}(o):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
+    &\LambdaTermName{candidateTrial}:=\\
+    &\quad \lambdaab{o}{\lambdaab{n}{\begin{aligned}[t]
+    &\LambdaQueryOutputCandidate\,(
+    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,\\
+    &\quad n\,(
+    \LambdaTermName{witnessEntry}(o,n))
+    \end{aligned}}}.
     \end{aligned}$$
     The decoded output sequence is read by
     $$\LambdaTermName{candidateOutput}:= \lambdaab{o}{ \lambdaab{n}{ \LambdaNumericProjection{1}(
@@ -344,11 +353,15 @@ def tableOutputProgram : AlphaTerm :=
     For arbitrary program indices, use the input $\NamePair{\varepsilon}{\NamePair{\iota}{p}}$, where
     $\iota(0)$ is the index and $p$ stores output candidates with finite verification bounds. Define
     $$\begin{aligned}
-    \LambdaTermName{parameterInput}(o)&:=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
-    \LambdaTermName{inputIndex}(o)&:=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
-    \LambdaTermName{candidateTrial}&:= \lambdaab{o}{ \lambdaab{n}{ \LambdaQueryOutputCandidate\,(
-    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,n\,(
-    \LambdaTermName{witnessEntry}(o,n))}}.
+    &\LambdaTermName{parameterInput}(o):=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
+    &\LambdaTermName{inputIndex}(o):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
+    &\LambdaTermName{candidateTrial}:=\\
+    &\quad \lambdaab{o}{\lambdaab{n}{\begin{aligned}[t]
+    &\LambdaQueryOutputCandidate\,(
+    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,\\
+    &\quad n\,(
+    \LambdaTermName{witnessEntry}(o,n))
+    \end{aligned}}}.
     \end{aligned}$$
     The decoded output sequence is read by
     $$\LambdaTermName{candidateOutput}:= \lambdaab{o}{ \lambdaab{n}{ \LambdaNumericProjection{1}(
@@ -375,8 +388,7 @@ def tableArgumentProgram : AlphaTerm := pairOutputProgram tableIndexProgram
     arguments. That test is total regardless of whether the indexed program is partial. Soundness gives
     the claimed output from every successful trial; completeness provides a bound for every genuine
     output. The term $\LambdaTermName{candidateOutput}$ extracts the output component by one numerical projection.
-    Hence the inverse
-    image, intersection, projection, and union operations in the main proof all use closed lambda terms
+    Hence the preimage, intersection, projection, and union operations in the main proof all use closed lambda terms
     at the original parameter. The only choices of entire tables occur in the proof of their existence.
 -/
 theorem tableArgumentProgram_computes : UniformNumericalComputes tableArgumentProgram
@@ -391,11 +403,15 @@ theorem tableArgumentProgram_computes : UniformNumericalComputes tableArgumentPr
     For arbitrary program indices, use the input $\NamePair{\varepsilon}{\NamePair{\iota}{p}}$, where
     $\iota(0)$ is the index and $p$ stores output candidates with finite verification bounds. Define
     $$\begin{aligned}
-    \LambdaTermName{parameterInput}(o)&:=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
-    \LambdaTermName{inputIndex}(o)&:=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
-    \LambdaTermName{candidateTrial}&:= \lambdaab{o}{ \lambdaab{n}{ \LambdaQueryOutputCandidate\,(
-    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,n\,(
-    \LambdaTermName{witnessEntry}(o,n))}}.
+    &\LambdaTermName{parameterInput}(o):=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
+    &\LambdaTermName{inputIndex}(o):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
+    &\LambdaTermName{candidateTrial}:=\\
+    &\quad \lambdaab{o}{\lambdaab{n}{\begin{aligned}[t]
+    &\LambdaQueryOutputCandidate\,(
+    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,\\
+    &\quad n\,(
+    \LambdaTermName{witnessEntry}(o,n))
+    \end{aligned}}}.
     \end{aligned}$$
     The decoded output sequence is read by
     $$\LambdaTermName{candidateOutput}:= \lambdaab{o}{ \lambdaab{n}{ \LambdaNumericProjection{1}(
@@ -418,8 +434,7 @@ def tableCandidateProgram : AlphaTerm := relativeComposeProgram
     arguments. That test is total regardless of whether the indexed program is partial. Soundness gives
     the claimed output from every successful trial; completeness provides a bound for every genuine
     output. The term $\LambdaTermName{candidateOutput}$ extracts the output component by one numerical projection.
-    Hence the inverse
-    image, intersection, projection, and union operations in the main proof all use closed lambda terms
+    Hence the preimage, intersection, projection, and union operations in the main proof all use closed lambda terms
     at the original parameter. The only choices of entire tables occur in the proof of their existence.
 -/
 /-@ booklink:
@@ -430,11 +445,15 @@ def tableCandidateProgram : AlphaTerm := relativeComposeProgram
     For arbitrary program indices, use the input $\NamePair{\varepsilon}{\NamePair{\iota}{p}}$, where
     $\iota(0)$ is the index and $p$ stores output candidates with finite verification bounds. Define
     $$\begin{aligned}
-    \LambdaTermName{parameterInput}(o)&:=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
-    \LambdaTermName{inputIndex}(o)&:=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
-    \LambdaTermName{candidateTrial}&:= \lambdaab{o}{ \lambdaab{n}{ \LambdaQueryOutputCandidate\,(
-    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,n\,(
-    \LambdaTermName{witnessEntry}(o,n))}}.
+    &\LambdaTermName{parameterInput}(o):=\lambdaab{j}{\LambdaNumericProjection{1}(oj)},\\
+    &\LambdaTermName{inputIndex}(o):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
+    &\LambdaTermName{candidateTrial}:=\\
+    &\quad \lambdaab{o}{\lambdaab{n}{\begin{aligned}[t]
+    &\LambdaQueryOutputCandidate\,(
+    \LambdaTermName{parameterInput}(o))\, \LambdaTermName{inputIndex}(o)\,\\
+    &\quad n\,(
+    \LambdaTermName{witnessEntry}(o,n))
+    \end{aligned}}}.
     \end{aligned}$$
     The decoded output sequence is read by
     $$\LambdaTermName{candidateOutput}:= \lambdaab{o}{ \lambdaab{n}{ \LambdaNumericProjection{1}(
@@ -461,13 +480,13 @@ theorem tableCandidateProgram_computes : UniformNumericalComputes tableCandidate
     arguments. That test is total regardless of whether the indexed program is partial. Soundness gives
     the claimed output from every successful trial; completeness provides a bound for every genuine
     output. The term $\LambdaTermName{candidateOutput}$ extracts the output component by one numerical projection.
-    Hence the inverse
-    image, intersection, projection, and union operations in the main proof all use closed lambda terms
+    Hence the preimage, intersection, projection, and union operations in the main proof all use closed lambda terms
     at the original parameter. The only choices of entire tables occur in the proof of their existence.
 -/
 theorem uniform_computationTableRow : UniformDecidablePredicate (fun p (n : ℕ) =>
     Term.oracleOutputCandidate (leftBaire p) (leftBaire (rightBaire p) 0)
       n (rightBaire (rightBaire p) n) = true) := by
+  apply uniformPredicate_iff_bits.mpr
   refine ⟨tableCandidateProgram,fun p => ⟨tableCandidateProgram_computes.1,fun n => ⟨?_,?_⟩⟩⟩ <;> intro hn
   · simpa [hn] using tableCandidateProgram_computes.2 p n
   · simpa [hn] using tableCandidateProgram_computes.2 p n
@@ -506,8 +525,8 @@ theorem uniform_computationTableRow : UniformDecidablePredicate (fun p (n : ℕ)
 -/
 theorem projected_computationTables (ε : ℕ → ℕ) :
     LambdaTree.Projected ε {z | ComputationTable ε (leftBaire z 0) (rightBaire z)} := by
-  obtain ⟨P,hP⟩ := uniform_computationTableRow
-  have hh : ∀ z, Decides (pairBaire ε z) P (fun n =>
+  obtain ⟨P,hP⟩ := LambdaRelative.uniformPredicate_iff_bits.mp (uniform_computationTableRow)
+  have hh : ∀ z, ComputesDecisionBit (pairBaire ε z) P (fun n =>
       Term.oracleOutputCandidate ε (leftBaire z 0) n (rightBaire z n) = true) := by
     intro z
     simpa only [leftBaire_pair,rightBaire_pair] using hP (pairBaire ε z)

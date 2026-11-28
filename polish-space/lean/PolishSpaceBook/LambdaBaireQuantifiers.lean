@@ -30,8 +30,8 @@ private theorem prefix_getD (x : ℕ → ℕ) {i n : ℕ} (hi : i < n) :
     bit. This program computes the Baire-space map $F$. The singleton consisting of the constant-one
     sequence has a pair-tree presentation: on equal-length words require every entry of the first word
     to be one, leaving the second word unrestricted. List access, equality, and a bounded product decide
-    this finite condition. The computable-inverse-image construction gives a tree presentation of
-    $\{x:\forall i\ S(x,i)\}$ as the inverse image of that singleton. No advance bound on the input
+    this finite condition. The computable preimage construction gives a tree presentation of
+    $\{x:\forall i\ S(x,i)\}$ as the preimage of that singleton. No advance bound on the input
     positions read by the decision program is needed.
 
     For $A$, work on a coded pair $\NamePair{x}{q}$ and test $R(x,n,q(n))$ in row $n$.
@@ -43,7 +43,7 @@ private theorem prefix_getD (x : ℕ → ℕ) {i n : ℕ} (hi : i < n) :
     without asserting that a suitable sequence can be computed from $x$.
 
     For $\exists n\,\forall k\ R(x,n,k)$, store the chosen number in $q(0)$ and test
-    $R(x,q(0),k)$ in row $k$. Again take the inverse image of the constant-one singleton and project.
+    $R(x,q(0),k)$ in row $k$. Again take the preimage of the constant-one singleton and project.
     Finally apply this construction to $\neg R$ to obtain the complement of $A$.
     All trials terminate by hypothesis, but their running times and input uses may depend on every
     argument. The construction retains the original parameter throughout.
@@ -76,8 +76,8 @@ theorem projected_allOnes (ε : ℕ → ℕ) : Projected ε {x | ∀ n, x n = 1}
     bit. This program computes the Baire-space map $F$. The singleton consisting of the constant-one
     sequence has a pair-tree presentation: on equal-length words require every entry of the first word
     to be one, leaving the second word unrestricted. List access, equality, and a bounded product decide
-    this finite condition. The computable-inverse-image construction gives a tree presentation of
-    $\{x:\forall i\ S(x,i)\}$ as the inverse image of that singleton. No advance bound on the input
+    this finite condition. The computable preimage construction gives a tree presentation of
+    $\{x:\forall i\ S(x,i)\}$ as the preimage of that singleton. No advance bound on the input
     positions read by the decision program is needed.
 
     For $A$, work on a coded pair $\NamePair{x}{q}$ and test $R(x,n,q(n))$ in row $n$.
@@ -89,14 +89,14 @@ theorem projected_allOnes (ε : ℕ → ℕ) : Projected ε {x | ∀ n, x n = 1}
     without asserting that a suitable sequence can be computed from $x$.
 
     For $\exists n\,\forall k\ R(x,n,k)$, store the chosen number in $q(0)$ and test
-    $R(x,q(0),k)$ in row $k$. Again take the inverse image of the constant-one singleton and project.
+    $R(x,q(0),k)$ in row $k$. Again take the preimage of the constant-one singleton and project.
     Finally apply this construction to $\neg R$ to obtain the complement of $A$.
     All trials terminate by hypothesis, but their running times and input uses may depend on every
     argument. The construction retains the original parameter throughout.
     \end{proof}
 -/
 theorem projected_forall_baire {ε : ℕ → ℕ} {P : AlphaTerm} {R : (ℕ → ℕ) → ℕ → Prop}
-    (hP : ∀ x, LambdaRelative.Decides (pairBaire ε x) P (R x)) :
+    (hP : ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) P (R x)) :
     Projected ε {x | ∀ n, R x n} := by
   classical
   let F : (ℕ → ℕ) → (ℕ → ℕ) := fun x n => if R x n then 1 else 0
@@ -139,9 +139,8 @@ def quantifierInputAccessor : AlphaTerm := mapOutputProgram
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Each query to $\LambdaTermName{baseInput}(o)$ returns the pair of the original parameter digit and the first
     point digit.
     Thus substitution of this accessor in the computation of $\LambdaTermName{namePredicate}$ supplies exactly its
@@ -154,7 +153,6 @@ def quantifierInputAccessor : AlphaTerm := mapOutputProgram
     the substituted accessor. The returned bits therefore decide $\mathcal S(x,n,q(n))$ and $\mathcal S(x,q(0),k)$,
     respectively. Both programs are closed and total at every prescribed input name because
     $\LambdaTermName{namePredicate}$ is.
-    \end{proof}
 -/
 theorem quantifierInputAccessor_computes : UniformNumericalComputes quantifierInputAccessor
     (fun p n => Nat.pair (p n).unpair.1 (p n).unpair.2.unpair.1) := by
@@ -193,9 +191,8 @@ def forallExistsBaireArgument : AlphaTerm := pairOutputProgram
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Each query to $\LambdaTermName{baseInput}(o)$ returns the pair of the original parameter digit and the first
     point digit.
     Thus substitution of this accessor in the computation of $\LambdaTermName{namePredicate}$ supplies exactly its
@@ -208,7 +205,6 @@ def forallExistsBaireArgument : AlphaTerm := pairOutputProgram
     the substituted accessor. The returned bits therefore decide $\mathcal S(x,n,q(n))$ and $\mathcal S(x,q(0),k)$,
     respectively. Both programs are closed and total at every prescribed input name because
     $\LambdaTermName{namePredicate}$ is.
-    \end{proof}
 -/
 theorem forallExistsBaireArgument_computes : UniformNumericalComputes forallExistsBaireArgument
     (fun p n => Nat.pair n (p n).unpair.2.unpair.2) :=
@@ -248,9 +244,8 @@ def existsForallBaireArgument : AlphaTerm := pairOutputProgram
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Each query to $\LambdaTermName{baseInput}(o)$ returns the pair of the original parameter digit and the first
     point digit.
     Thus substitution of this accessor in the computation of $\LambdaTermName{namePredicate}$ supplies exactly its
@@ -263,7 +258,6 @@ def existsForallBaireArgument : AlphaTerm := pairOutputProgram
     the substituted accessor. The returned bits therefore decide $\mathcal S(x,n,q(n))$ and $\mathcal S(x,q(0),k)$,
     respectively. Both programs are closed and total at every prescribed input name because
     $\LambdaTermName{namePredicate}$ is.
-    \end{proof}
 -/
 theorem existsForallBaireArgument_computes : UniformNumericalComputes existsForallBaireArgument
     (fun p n => Nat.pair (p 0).unpair.2.unpair.2 n) :=
@@ -304,9 +298,8 @@ theorem quantifierRowProgram_closed {P A : AlphaTerm} (hP : P.Closed) (hA : A.Cl
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Each query to $\LambdaTermName{baseInput}(o)$ returns the pair of the original parameter digit and the first
     point digit.
     Thus substitution of this accessor in the computation of $\LambdaTermName{namePredicate}$ supplies exactly its
@@ -319,7 +312,6 @@ theorem quantifierRowProgram_closed {P A : AlphaTerm} (hP : P.Closed) (hA : A.Cl
     the substituted accessor. The returned bits therefore decide $\mathcal S(x,n,q(n))$ and $\mathcal S(x,q(0),k)$,
     respectively. Both programs are closed and total at every prescribed input name because
     $\LambdaTermName{namePredicate}$ is.
-    \end{proof}
 -/
 theorem quantifierRowProgram_runs {ε x : ℕ → ℕ} {P A : AlphaTerm}
     (hP : P.Closed) (hA : A.Closed) {n a b : ℕ}
@@ -335,9 +327,8 @@ theorem quantifierRowProgram_runs {ε x : ℕ → ℕ} {P A : AlphaTerm}
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Each query to $\LambdaTermName{baseInput}(o)$ returns the pair of the original parameter digit and the first
     point digit.
     Thus substitution of this accessor in the computation of $\LambdaTermName{namePredicate}$ supplies exactly its
@@ -350,7 +341,6 @@ theorem quantifierRowProgram_runs {ε x : ℕ → ℕ} {P A : AlphaTerm}
     the substituted accessor. The returned bits therefore decide $\mathcal S(x,n,q(n))$ and $\mathcal S(x,q(0),k)$,
     respectively. Both programs are closed and total at every prescribed input name because
     $\LambdaTermName{namePredicate}$ is.
-    \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -379,9 +369,9 @@ theorem quantifierRowProgram_runs {ε x : ℕ → ℕ} {P A : AlphaTerm}
 -/
 theorem forallExistsBaire_decides {ε : ℕ → ℕ} {P : AlphaTerm}
     {R : (ℕ → ℕ) → ℕ → ℕ → Prop}
-    (hP : ∀ x, LambdaRelative.Decides (pairBaire ε x) P
+    (hP : ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) P
       (fun z : ℕ => R x z.unpair.1 z.unpair.2)) :
-    ∀ x, LambdaRelative.Decides (pairBaire ε x)
+    ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x)
       (quantifierRowProgram P forallExistsBaireArgument)
       (fun n => R (leftBaire x) n (rightBaire x n)) := by
   intro x
@@ -398,9 +388,8 @@ theorem forallExistsBaire_decides {ε : ℕ → ℕ} {P : AlphaTerm}
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Each query to $\LambdaTermName{baseInput}(o)$ returns the pair of the original parameter digit and the first
     point digit.
     Thus substitution of this accessor in the computation of $\LambdaTermName{namePredicate}$ supplies exactly its
@@ -413,7 +402,6 @@ theorem forallExistsBaire_decides {ε : ℕ → ℕ} {P : AlphaTerm}
     the substituted accessor. The returned bits therefore decide $\mathcal S(x,n,q(n))$ and $\mathcal S(x,q(0),k)$,
     respectively. Both programs are closed and total at every prescribed input name because
     $\LambdaTermName{namePredicate}$ is.
-    \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -442,9 +430,9 @@ theorem forallExistsBaire_decides {ε : ℕ → ℕ} {P : AlphaTerm}
 -/
 theorem existsForallBaire_decides {ε : ℕ → ℕ} {P : AlphaTerm}
     {R : (ℕ → ℕ) → ℕ → ℕ → Prop}
-    (hP : ∀ x, LambdaRelative.Decides (pairBaire ε x) P
+    (hP : ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) P
       (fun z : ℕ => R x z.unpair.1 z.unpair.2)) :
-    ∀ x, LambdaRelative.Decides (pairBaire ε x)
+    ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x)
       (quantifierRowProgram P existsForallBaireArgument)
       (fun n => R (leftBaire x) (rightBaire x 0) n) := by
   intro x
@@ -468,8 +456,8 @@ theorem existsForallBaire_decides {ε : ℕ → ℕ} {P : AlphaTerm}
     bit. This program computes the Baire-space map $F$. The singleton consisting of the constant-one
     sequence has a pair-tree presentation: on equal-length words require every entry of the first word
     to be one, leaving the second word unrestricted. List access, equality, and a bounded product decide
-    this finite condition. The computable-inverse-image construction gives a tree presentation of
-    $\{x:\forall i\ S(x,i)\}$ as the inverse image of that singleton. No advance bound on the input
+    this finite condition. The computable preimage construction gives a tree presentation of
+    $\{x:\forall i\ S(x,i)\}$ as the preimage of that singleton. No advance bound on the input
     positions read by the decision program is needed.
 
     For $A$, work on a coded pair $\NamePair{x}{q}$ and test $R(x,n,q(n))$ in row $n$.
@@ -481,7 +469,7 @@ theorem existsForallBaire_decides {ε : ℕ → ℕ} {P : AlphaTerm}
     without asserting that a suitable sequence can be computed from $x$.
 
     For $\exists n\,\forall k\ R(x,n,k)$, store the chosen number in $q(0)$ and test
-    $R(x,q(0),k)$ in row $k$. Again take the inverse image of the constant-one singleton and project.
+    $R(x,q(0),k)$ in row $k$. Again take the preimage of the constant-one singleton and project.
     Finally apply this construction to $\neg R$ to obtain the complement of $A$.
     All trials terminate by hypothesis, but their running times and input uses may depend on every
     argument. The construction retains the original parameter throughout.
@@ -489,7 +477,7 @@ theorem existsForallBaire_decides {ε : ℕ → ℕ} {P : AlphaTerm}
 -/
 theorem projected_forall_exists_baire {ε : ℕ → ℕ} {P : AlphaTerm}
     {R : (ℕ → ℕ) → ℕ → ℕ → Prop}
-    (hP : ∀ x, LambdaRelative.Decides (pairBaire ε x) P
+    (hP : ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) P
       (fun z : ℕ => R x z.unpair.1 z.unpair.2)) :
     Projected ε {x | ∀ n, ∃ m, R x n m} := by
   have h := (projected_forall_baire (forallExistsBaire_decides hP)).projectLeft
@@ -511,8 +499,8 @@ theorem projected_forall_exists_baire {ε : ℕ → ℕ} {P : AlphaTerm}
     bit. This program computes the Baire-space map $F$. The singleton consisting of the constant-one
     sequence has a pair-tree presentation: on equal-length words require every entry of the first word
     to be one, leaving the second word unrestricted. List access, equality, and a bounded product decide
-    this finite condition. The computable-inverse-image construction gives a tree presentation of
-    $\{x:\forall i\ S(x,i)\}$ as the inverse image of that singleton. No advance bound on the input
+    this finite condition. The computable preimage construction gives a tree presentation of
+    $\{x:\forall i\ S(x,i)\}$ as the preimage of that singleton. No advance bound on the input
     positions read by the decision program is needed.
 
     For $A$, work on a coded pair $\NamePair{x}{q}$ and test $R(x,n,q(n))$ in row $n$.
@@ -524,7 +512,7 @@ theorem projected_forall_exists_baire {ε : ℕ → ℕ} {P : AlphaTerm}
     without asserting that a suitable sequence can be computed from $x$.
 
     For $\exists n\,\forall k\ R(x,n,k)$, store the chosen number in $q(0)$ and test
-    $R(x,q(0),k)$ in row $k$. Again take the inverse image of the constant-one singleton and project.
+    $R(x,q(0),k)$ in row $k$. Again take the preimage of the constant-one singleton and project.
     Finally apply this construction to $\neg R$ to obtain the complement of $A$.
     All trials terminate by hypothesis, but their running times and input uses may depend on every
     argument. The construction retains the original parameter throughout.
@@ -538,7 +526,7 @@ theorem projected_forall_exists_baire {ε : ℕ → ℕ} {P : AlphaTerm}
 -/
 theorem projected_exists_forall_baire {ε : ℕ → ℕ} {P : AlphaTerm}
     {R : (ℕ → ℕ) → ℕ → ℕ → Prop}
-    (hP : ∀ x, LambdaRelative.Decides (pairBaire ε x) P
+    (hP : ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) P
       (fun z : ℕ => R x z.unpair.1 z.unpair.2)) :
     Projected ε {x | ∃ n, ∀ m, R x n m} := by
   have h := (projected_forall_baire (existsForallBaire_decides hP)).projectLeft
@@ -554,20 +542,22 @@ theorem projected_exists_forall_baire {ε : ℕ → ℕ} {P : AlphaTerm}
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    To decide the negated predicate, replace $P$ by the closed term
-    $$P^-:=\lambdaab{o}{\lambdaab{z}{\LambdaZeroTest\,(Poz)\,\ChurchNumeral{1}\,\ChurchNumeral{0}}}.$$
+    To decide the negated predicate, replace $\LambdaTermName{namePredicate}$ by the closed term
+    $$\LambdaTermName{namePredicate}^-:= \lambdaab{o}{ \lambdaab{z}{ \LambdaZeroTest\,(
+    \LambdaTermName{namePredicate}oz)\, \ChurchNumeral{1}\, \ChurchNumeral{0}}}.$$
     The original output is zero or one, so the zero test reverses these two answers in finitely many
-    beta steps. Use $P^-$ in the second row construction for the complement of the universal-existential
-    condition. The constant-one target tree tests $s(i)=1$ for $i<|s|$ by list access, equality, and a
-    bounded product, with equal word lengths imposed. The inverse-image and projection programs then
+    beta steps. Use $\LambdaTermName{namePredicate}^-$ in the second row construction for the complement of the
+    universal-existential
+    condition. The constant-one target tree tests $s(i)=1$ for $i<\Length{s}$ by list access, equality, and a
+    bounded product, with equal word lengths imposed. The preimage and projection programs then
     supply the trees in §{sec:edst-baire-quantifiers}. Their correctness uses totality of each row, without
     requiring a uniform time or input-use bound.
 -/
 theorem negatedBaireMatrix_decides {ε : ℕ → ℕ} {P : AlphaTerm}
     {R : (ℕ → ℕ) → ℕ → ℕ → Prop}
-    (hP : ∀ x, LambdaRelative.Decides (pairBaire ε x) P
+    (hP : ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) P
       (fun z : ℕ => R x z.unpair.1 z.unpair.2)) :
-    ∀ x, LambdaRelative.Decides (pairBaire ε x) (mapOutputProgram reverseZeroTerm P)
+    ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) (mapOutputProgram reverseZeroTerm P)
       (fun z : ℕ => ¬ R x z.unpair.1 z.unpair.2) := by
   intro x
   refine ⟨mapOutputProgram_closed reverseZero_computes.1 (hP x).1,fun n => ⟨?_,?_⟩⟩
@@ -587,7 +577,7 @@ theorem negatedBaireMatrix_decides {ε : ℕ → ℕ} {P : AlphaTerm}
 -/
 theorem complemented_forall_exists_baire {ε : ℕ → ℕ} {P : AlphaTerm}
     {R : (ℕ → ℕ) → ℕ → ℕ → Prop}
-    (hP : ∀ x, LambdaRelative.Decides (pairBaire ε x) P
+    (hP : ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) P
       (fun z : ℕ => R x z.unpair.1 z.unpair.2)) :
     Complemented ε {x | ∀ n, ∃ m, R x n m} := by
   refine ⟨projected_forall_exists_baire hP,?_⟩

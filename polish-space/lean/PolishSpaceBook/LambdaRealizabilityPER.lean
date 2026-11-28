@@ -44,7 +44,7 @@ def relationComp {A B C : Type*} (F : RealizerRelation A B) (G : RealizerRelatio
     $$
     (G\circ F)(x,z)
     =
-    \bigcup_{y\in |Y|}
+    \bigcup_{y\in \UnderlyingSet{Y}}
     \{\NatPair{a}{b}:a\in F(x,y),\ b\in G(y,z)\}.
     $$
 -/
@@ -70,11 +70,12 @@ theorem relationComp_intro {I A B C : Type*} {Γ : I → Set ℕ}
   target: prose
   excerpt: |
     An \termdefineas{effective topos object}{object} is a pair
-    $$X=(|X|,\sim_X)$$
-    where $|X|$ is a set and
-    $$\sim_X:|X|\times |X|\to\PowerSet{\NN}$$
-    is a realizability predicate satisfying symmetry and transitivity:
-    
+    $$X=\Pair{\UnderlyingSet{X}}{\sim_X}$$
+    where $\UnderlyingSet{X}$ is a set and
+    $$\sim_X:\UnderlyingSet{X}\times \UnderlyingSet{X}\to\PowerSet{\NN}$$
+    is a realizability predicate satisfying symmetry and transitivity. Each rule has a single index
+    independent of the representatives:
+
     *   there is an index sending every realizer of $x\sim_X y$ to a realizer of $y\sim_X x$;
     *   there is an index sending a pair of realizers of $x\sim_X y$ and $y\sim_X z$ to a realizer of $x\sim_X z$.
 -/
@@ -143,9 +144,9 @@ end RealizerPER
   target: prose
   excerpt: |
     A \termdefineas{effective topos morphism}{morphism} $F:X\to Y$ is represented by a realizability relation
-    $$F:|X|\times |Y|\to\PowerSet{\NN}$$
+    $$F:\UnderlyingSet{X}\times \UnderlyingSet{Y}\to\PowerSet{\NN}$$
     satisfying the following four conditions, each uniformly realized by some natural-number index:
-    
+
     1.  \termdefineas{strictness of effective topos morphism}{strictness}: $F(x,y)$ implies $E_X(x)$ and $E_Y(y)$.
     2.  \termdefineas{extensionality of effective topos morphism}{extensionality}: $x\sim_X x'$, $F(x,y)$, and $y\sim_Y y'$
         imply $F(x',y')$.
@@ -207,7 +208,8 @@ theorem single_of {X Y : RealizerPER} (F : FunctionalRelation X Y)
     Pairing these proves strictness. Given $r\in(x\sim_X x')$, $a\in(x\sim_X y)$, and $s\in(y\sim_X y')$, the expression
     $$t_X\bigl(t_X(s_X(r),a),s\bigr)\in(x'\sim_X y')$$
     proves extensionality. From $a\in(x\sim_X y)$ and $b\in(x\sim_X y')$, the expression $t_X(s_X(a),b)$ proves
-    single-valuedness. An extent realizer already belongs to the identity relation at $(x,x)$, so the identity lambda term
+    single-valuedness. An extent realizer already belongs to the identity relation at $\Pair{x}{x}$, so the identity lambda
+    term
     proves totality.
 -/
 /-@ booklink:
@@ -238,9 +240,9 @@ def identity (X : RealizerPER) : FunctionalRelation X X where
     $$\NatPair{q_F(r,a,r_F(a))}{q_G(\ell_G(b),b,s)}$$
     belongs to $(G\circ F)(x',z')$, using the same intermediate point $y$. The terms $r_F(a)$ and $\ell_G(b)$ both
     supply evidence of $y\sim_Y y$, so each use of extensionality has all its required inputs.
-    
-    For single-valuedness, let $\NatPair{a}{b}$ and $\NatPair{a'}{b'}$ realize the composite at $(x,z)$ and
-    $(x,z')$, with intermediate points $y,y'$. Put
+
+    For single-valuedness, let $\NatPair{a}{b}$ and $\NatPair{a'}{b'}$ realize the composite at $\Pair{x}{z}$ and
+    $\Pair{x}{z'}$, with intermediate points $y,y'$. Put
     $$d=v_F(a,a'),\qquad c=q_G(d,b,r_G(b)).$$
     Here $d\in(y\sim_Y y')$ and $c\in G(y',z)$. Thus $v_G(c,b')\in(z\sim_Z z')$ proves single-valuedness.
     For totality, from $e\in E_X(x)$ compute

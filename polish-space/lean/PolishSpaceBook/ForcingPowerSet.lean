@@ -31,7 +31,7 @@ universe u
     $$\begin{aligned}
     \rho_{A,B}&:=\ForcingPowerSetName{\check{(A\times B)}},\\
     \ForcingFunctionSpaceName{A}{B}&:=
-    \ForcingSeparationName{\rho_{A,B}}{\chi}{(\check A,\check B)}.
+    \ForcingSeparationName{\rho_{A,B}}{\chi}{\check A,\check B}.
     \end{aligned}$$
 -/
 def boundedNames (P M B : ZFSet.{u}) : ZFSet.{u} :=
@@ -75,7 +75,7 @@ lemma boundedNamesName_isName (P M B : ZFSet.{u}) : IsName P (boundedNamesName P
     For the nonempty filter $G$, its value is exactly
     $$\Pi^G=\{\theta^G:\theta\in C\}.$$
     Indeed, every member of the value has such a first coordinate; conversely, for any $\theta\in C$, choose
-    $p\in G$ and use $\langle\theta,p\rangle\in\Pi$.
+    $p\in G$ and use $\Pair{\theta}{p}\in\Pi$.
 -/
 lemma mem_value_boundedNamesName (P M B : ZFSet.{u}) [Preorder (Condition P)]
     (G : Order.PFilter (Condition P)) (x : ZFSet.{u}) :
@@ -166,8 +166,8 @@ include hR
     Choose $\nu\in M^P$ with $\nu^G=y$, and apply the construction in §{sec:generic-separation} to
     $\varphi(a,z)\equiv z\in a$, with parameter name $\nu$. It gives
     $$\begin{aligned}
-    \theta:=\{\langle\sigma,q\rangle\in B:{}&\exists r\in P\,
-     (\langle\sigma,r\rangle\in\tau\land q\le r\\
+    \theta:=\{\Pair{\sigma}{q}\in B:{}&\exists r\in P\,
+     (\Pair{\sigma}{r}\in\tau\land q\le r\\
      &{}\land q\forces^*\sigma\in\nu)\}\in M^P.
     \end{aligned}$$
     The valuation identity proved there yields
@@ -194,7 +194,7 @@ include hR
     $$\begin{aligned}
     \rho_{A,B}&:=\ForcingPowerSetName{\check{(A\times B)}},\\
     \ForcingFunctionSpaceName{A}{B}&:=
-    \ForcingSeparationName{\rho_{A,B}}{\chi}{(\check A,\check B)}.
+    \ForcingSeparationName{\rho_{A,B}}{\chi}{\check A,\check B}.
     \end{aligned}$$
 -/
 theorem exists_bounded_subset_name (τ : Name P.val M)

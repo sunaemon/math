@@ -16,8 +16,8 @@ universe u
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{transitive model} is a transitive set or class $M$ in which the ZFC axioms (or some fragment) hold when
-    relativized to $M$.
+    A \termdefine{transitive model} of ZFC or of a specified fragment is a transitive set or class $M$ in which
+    the axioms of that theory hold when relativized to $M$.
 -/
 def IsTransitiveSetModel (M : ZFSet.{u}) (T : membershipLanguage.Theory) : Prop :=
   M.IsTransitive ∧ M ⊨ T
@@ -28,8 +28,8 @@ def IsTransitiveSetModel (M : ZFSet.{u}) (T : membershipLanguage.Theory) : Prop 
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{transitive model} is a transitive set or class $M$ in which the ZFC axioms (or some fragment) hold when
-    relativized to $M$.
+    A \termdefine{transitive model} of ZFC or of a specified fragment is a transitive set or class $M$ in which
+    the axioms of that theory hold when relativized to $M$.
 -/
 def IsTransitiveClassModel (C : ZFClass.{u}) (T : membershipLanguage.Theory) : Prop :=
   (∀ x, C x → ∀ y ∈ x, C y) ∧ ClassDomain C ⊨ T
@@ -40,8 +40,8 @@ def IsTransitiveClassModel (C : ZFClass.{u}) (T : membershipLanguage.Theory) : P
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{transitive model} is a transitive set or class $M$ in which the ZFC axioms (or some fragment) hold when
-    relativized to $M$.
+    A \termdefine{transitive model} of ZFC or of a specified fragment is a transitive set or class $M$ in which
+    the axioms of that theory hold when relativized to $M$.
 -/
 theorem transitive_class_model_realizes {C : ZFClass.{u}} {T : membershipLanguage.Theory}
     (h : IsTransitiveClassModel C T) {φ : membershipLanguage.Sentence} (hφ : φ ∈ T) :

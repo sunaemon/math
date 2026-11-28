@@ -56,3 +56,65 @@ test("accepts only the configured DNS name and matching origins", () => {
   }
   assert.ok(!isTrustedRequest(`${host}:8765`, undefined));
 });
+
+test("accepts owner-authenticated Tailscale Serve requests alongside loopback while rejecting Funnel or other users", () => {
+  const ts = { hostname: "sophia.tail1004.ts.net", port: 8765, login: "owner@example.com" };
+  // Direct local loopback requests continue to work without Tailscale headers.
+  assert.ok(isTrustedRequest("127.0.0.1:8765", "http://127.0.0.1:8765", "127.0.0.1", {}, ts));
+
+  // Authenticated Tailscale Serve requests on the configured HTTPS port succeed.
+  assert.ok(
+    isTrustedRequest(
+      "sophia.tail1004.ts.net:8765",
+      "https://sophia.tail1004.ts.net:8765",
+      "127.0.0.1",
+      { "tailscale-user-login": "owner@example.com" },
+      ts,
+    ),
+  );
+  // Also succeeds when Tailscale rewrites Host to loopback and sets X-Forwarded-Host.
+  assert.ok(
+    isTrustedRequest(
+      "127.0.0.1:8765",
+      "https://sophia.tail1004.ts.net:8765",
+      "127.0.0.1",
+      {
+        "x-forwarded-host": "sophia.tail1004.ts.net:8765",
+        "tailscale-user-login": "owner@example.com",
+      },
+      ts,
+    ),
+  );
+
+  // Rejects missing/wrong login, public Funnel, plain HTTP origin, or wrong port.
+  assert.ok(
+    !isTrustedRequest("sophia.tail1004.ts.net:8765", "https://sophia.tail1004.ts.net:8765", "127.0.0.1", {}, ts),
+  );
+  assert.ok(
+    !isTrustedRequest(
+      "sophia.tail1004.ts.net:8765",
+      "https://sophia.tail1004.ts.net:8765",
+      "127.0.0.1",
+      { "tailscale-user-login": "intruder@example.com" },
+      ts,
+    ),
+  );
+  assert.ok(
+    !isTrustedRequest(
+      "sophia.tail1004.ts.net:8765",
+      "https://sophia.tail1004.ts.net:8765",
+      "127.0.0.1",
+      { "tailscale-user-login": "owner@example.com", "tailscale-funnel-request": "?1" },
+      ts,
+    ),
+  );
+  assert.ok(
+    !isTrustedRequest(
+      "sophia.tail1004.ts.net:8765",
+      "http://sophia.tail1004.ts.net:8765",
+      "127.0.0.1",
+      { "tailscale-user-login": "owner@example.com" },
+      ts,
+    ),
+  );
+});

@@ -99,30 +99,8 @@ private theorem isMetricComplete_of_upgraded (Y : Type*) [TopologicalSpace Y]
 
 variable {X : Type*} [TopologicalSpace X] [PolishSpace X]
 
-/-@ booklink:
-  source: polish-space-book/appendix-metric-spaces.md
-  exclude-books: polish-space-ch1
-  target: statement
-  kind: proposition
-  title: Separability and second countability
--/
 -- The countable-basis construction is provided by mathlib's uniform-space
--- version; the text specializes it to rational-radius balls in a compatible metric.
-/-@ booklink:
-  source: polish-space-book/appendix-metric-spaces.md
-  exclude-books: polish-space-ch1
-  target: proof
-  excerpt: |
-    \begin{proof}
-    Choose a compatible metric. If $D$ is a countable dense subset, the balls $\Ball{a}{q}$ with $a\in D$ and
-    $q\in\RestrictedSet{\QQ}{>0}$ form a countable base. Indeed, for $x\in U$ with $U$ open, choose $\varepsilon>0$
-    with $\Ball{x}{\varepsilon}\IncludedIn U$, then $a\in D$ with $d(x,a)<\varepsilon/3$ and a rational $q$ with
-    $d(x,a)<q<\varepsilon-d(x,a)$. The triangle inequality gives
-    $x\in\Ball{a}{q}\IncludedIn\Ball{x}{\varepsilon}\IncludedIn U$.
-    Conversely, choose one point from each nonempty member of a countable base. The chosen points form a countable dense
-    subset, since every nonempty open set contains a nonempty basic open set.
-    \end{proof}
--/
+-- version; AppendixMetricSpaces gives the elementary rational-radius ball proof.
 theorem metrizable_separable_iff_second_countable (Y : Type*) [TopologicalSpace Y]
     [PseudoMetrizableSpace Y] :
     SeparableSpace Y ↔ SecondCountableTopology Y := by
@@ -142,24 +120,6 @@ theorem metrizable_separable_iff_second_countable (Y : Type*) [TopologicalSpace 
   kind: recall
   title: Two facts about metrizable spaces
 -/
-/-@ booklink:
-  source: polish-space-book/appendix-metric-spaces.md
-  exclude-books: polish-space-ch1
-  target: statement
-  kind: corollary
-  title: Separability of subspaces
--/
-/-@ booklink:
-  source: polish-space-book/appendix-metric-spaces.md
-  exclude-books: polish-space-ch1
-  target: proof
-  excerpt: |
-    \begin{proof}
-    A countable base $\mathcal B$ for $X$ restricts to the countable base $\{B\cap A:B\in\mathcal B\}$ for a subspace
-    $A\IncludedIn X$. Thus $A$ is second countable, and choosing one point from each nonempty basic open set proves
-    that $A$ is separable. This also covers the empty subspace, whose empty subset is dense.
-    \end{proof}
--/
 /-- A countable base restricts to the subspace, where choosing a point in each
 nonempty basic open set gives separability. -/
 theorem metrizable_subspace_separable (Y : Type*) [TopologicalSpace Y]
@@ -169,25 +129,6 @@ theorem metrizable_subspace_separable (Y : Type*) [TopologicalSpace Y]
   have : SecondCountableTopology A := Topology.IsEmbedding.subtypeVal.secondCountableTopology
   infer_instance
 
-/-@ booklink:
-  source: polish-space-book/appendix-metric-spaces.md
-  exclude-books: polish-space-ch1
-  target: statement
-  kind: lemma
-  title: Closed sets and sequences
--/
-/-@ booklink:
-  source: polish-space-book/appendix-metric-spaces.md
-  exclude-books: polish-space-ch1
-  target: proof
-  excerpt: |
-    \begin{proof}
-    A closed set contains every limit of a sequence of its points. Conversely, let $A$ contain every such limit and
-    let $x\in\Closure{A}$. Choose a countable neighborhood base at $x$ and replace each member by the intersection of
-    itself and all its predecessors to obtain a decreasing base $\Sequence{U_n}{n\in\omega}$. Each $U_n$ meets $A$, so choose
-    $x_n\in A\cap U_n$. Then $x_n\to x$, and hence $x\in A$. Thus $\Closure{A}\IncludedIn A$, so $A$ is closed.
-    \end{proof}
--/
 theorem first_countable_closed_iff_seq_closed (Y : Type*) [TopologicalSpace Y]
     [FirstCountableTopology Y] (s : Set Y) :
     IsClosed s ↔ IsSeqClosed s := by
@@ -199,27 +140,6 @@ theorem first_countable_closed_iff_seq_closed (Y : Type*) [TopologicalSpace Y]
     obtain ⟨u, hu, hxlim⟩ := mem_closure_iff_seq_limit.mp hx
     exact hs hu hxlim
 
-/-@ booklink:
-  source: polish-space-book/appendix-metric-spaces.md
-  exclude-books: polish-space-ch1
-  target: statement
-  kind: proposition
-  title: Sequential criterion for continuity
--/
-/-@ booklink:
-  source: polish-space-book/appendix-metric-spaces.md
-  exclude-books: polish-space-ch1
-  target: proof
-  excerpt: |
-    \begin{proof}
-    Continuity preserves convergence: the inverse image of a neighborhood of $f(x)$ is a neighborhood of $x$.
-    Conversely, suppose $f$ preserves convergence, and let $C\IncludedIn Y$ be closed. If a sequence in $f^{-1}(C)$
-    converges to $x$, its image converges to $f(x)\in C$, since $C$ is closed. Thus $f^{-1}(C)$ contains the limit of
-    every convergent sequence drawn from it. The preceding lemma shows that $f^{-1}(C)$ is closed, so $f$ is continuous.
-    Every metrizable space is first countable: for a compatible metric, the balls $\Ball{x}{1/(n+1)}$, $n\in\omega$,
-    form a countable neighborhood base at $x$.
-    \end{proof}
--/
 /-- The converse follows by checking closed preimages with the sequential
 closed-set criterion. No separation axiom is needed on the codomain. -/
 theorem first_countable_continuous_iff_seqContinuous {Y Z : Type*}
@@ -321,7 +241,7 @@ private lemma min_lt_min_one_iff {a ε : ℝ} (_ha : 0 ≤ a) (_hε : 0 < ε)
   excerpt: |
     \begin{proof}[Proof]
     Write $\phi(t):=t/(1+t)$ for $t\ge 0$, so that $\hat d=\phi\circ d$. The map $\phi$ is strictly increasing, vanishes
-    only at $0$, and is subadditive: for $a,b\ge 0$,
+    only at $0$, and is subadditive: for $a\ge 0$ and $b\ge 0$,
     $$
     \phi(a+b)=\frac{a+b}{1+a+b}=\frac{a}{1+a+b}+\frac{b}{1+a+b}\le\frac{a}{1+a}+\frac{b}{1+b}=\phi(a)+\phi(b).
     $$
@@ -535,8 +455,10 @@ theorem irrationals_are_gdelta :
   source: polish-space-book/polish-spaces.md
   target: prose
   excerpt: |
-    Every \termdefine{separable Banach space} with its norm topology, for example the real sequence spaces $\ell^p$ for
-        $1\le p<\infty$ and the space $C(\ClosedInterval{0}{1})$ of real-valued continuous functions.
+    Every \termdefine{separable Banach space} with its norm topology. A Banach space is a normed vector space
+        complete for the distance given by the norm of the difference. For $1\le p<\infty$, the space $\ell^p$
+        consists of real sequences whose absolute values raised to the power $p$ have finite sum. Another example
+        is the space $C(\ClosedInterval{0}{1})$ of real-valued continuous functions with the supremum norm.
 -/
 theorem separable_banach_space_polish (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     (h_complete : IsMetricComplete E) [SeparableSpace E] :
@@ -692,7 +614,8 @@ theorem ell_infty_real_sequences_not_separable :
   source: polish-space-book/polish-spaces.md
   target: prose
   excerpt: |
-    The Banach space $\ell^\infty$ with the sup norm is complete but not separable, hence not Polish. Indeed, the binary
+    The Banach space $\ell^\infty$ of bounded real sequences with the supremum norm is complete but not
+        separable, hence not Polish. Indeed, the binary
         sequences in $\seqPower{\{0,1\}}{\omega}$ are pairwise distance $1$ apart, so the balls of radius $1/3$ around them
         are pairwise disjoint. A countable dense set would have to meet each of these uncountably many disjoint balls,
         which is impossible.
@@ -940,38 +863,38 @@ theorem open_subspace_polish {U : Set X} (hU : IsOpen U) :
   excerpt: |
     \begin{proof}[Proof]
     Given Polish spaces $\Sequence{X_n}{n\in\omega}$, choose complete compatible metrics $d_n \le 1$ on the $X_n$.
-    
+
     On the
     topological sum $\ExternalDisjointUnion_{n \in \omega} X_n$, define
     $$d(\Pair{n}{x}, \Pair{m}{y}) \;=\;
     \begin{cases}
-    d_n(x, y), & n = m, \\
-    1, & n \ne m.
+    d_n(x, y), & \CaseIf{n = m}, \\
+    1, & \CaseIf{n \ne m}.
     \end{cases}$$
-    
+
     Nonnegativity, symmetry, and separation of distinct points follow directly from the definition.
     For the triangle inequality, write $p=\Pair{n}{x}$, $q=\Pair{m}{y}$, and $r=\Pair{k}{z}$.
     If $n=m=k$, then
-    
+
     $$d(p,r)=d_n(x,z)\le d_n(x,y)+d_n(y,z)=d(p,q)+d(q,r).$$
-    
+
     If $n=k\ne m$, then
-    
+
     $$d(p,r)=d_n(x,z)\le 1\le 1+1=d(p,q)+d(q,r).$$
-    
+
     If $n\ne k$, then $n\ne m$ or $m\ne k$, so at least one of $d(p,q)$ and $d(q,r)$ equals $1$. Hence
-    
+
     $$d(p,r)=1\le d(p,q)+d(q,r).$$
-    
+
     These cases exhaust all possibilities, so $d$ is a metric. It induces the disjoint-union topology: each
     summand is clopen, and balls of radius $< 1$ stay inside a single summand.
-    
+
     It is complete because a Cauchy sequence is
     eventually trapped in one summand, where it converges by completeness of $d_n$.
-    
+
     It is separable because a countable
     union of countable dense subsets is countable and dense.
-    
+
     \end{proof}
 -/
 theorem countable_disjoint_union_polish {ι : Type*} [Countable ι] {Y : ι -> Type*}
@@ -1193,12 +1116,16 @@ theorem countable_disjoint_union_polish_nat {Y : ℕ → Type*}
     $$d\big(\Sequence{x_n}{n\in\omega},\Sequence{y_n}{n\in\omega}\big) \;=\; \sum_{n \in \omega} 2^{-n}d_n(x_n,y_n).$$
     Each summand $2^{-n}d_n(x_n,y_n)$ is at most $2^{-n}$, so the series converges, and the metric axioms follow
     term by term from the metric axioms for the $d_n$. Thus $d$ is a metric.
-    
+
     This metric induces the product topology. For each coordinate $n$,
     $$2^{-n}d_n(x_n,y_n)\le d(x,y),$$
     so each coordinate projection is continuous for $d$. Hence the identity map from the $d$-topology to the product
     topology is continuous.
-    
+
+
+
+
+
     Conversely, fix $x$ and $\varepsilon>0$. Choose $M$ so that
     $\sum_{n\ge M}2^{-n}<\varepsilon/2$. The set
     $$V=\left\{y:\sum_{n<M}2^{-n}d_n(x_n,y_n)<\varepsilon/2\right\}$$
@@ -1206,20 +1133,29 @@ theorem countable_disjoint_union_polish_nat {Y : ℕ → Type*}
     For $y\in V$,
     $$d(x,y)\le\sum_{n<M}2^{-n}d_n(x_n,y_n)+\sum_{n\ge M}2^{-n}<\varepsilon.$$
     Thus every $d$-ball about $x$ contains a product-open neighborhood of $x$, proving continuity of the identity in
-    the other direction. The two topologies agree. In particular, convergence for $d$ is exactly coordinate-wise
+    the other direction. The two topologies agree. In particular, convergence for $d$ is exactly coordinatewise
     convergence.
-    
+
+
+
+
+
     For completeness, let $\Sequence{x^k}{k\in\omega}$ be $d$-Cauchy. Then each coordinate sequence
     $\Sequence{x^k_n}{k\in\omega}$ is Cauchy for $d_n$,
     so it converges to some $x_n \in X_n$. By the convergence criterion just proved, the point
     $x=\Sequence{x_n}{n\in\omega}$ is the
     $d$-limit of $\Sequence{x^k}{k\in\omega}$.
-    
+
+
+
+
+
     For separability, if the product is empty there is nothing to prove.
     Otherwise fix countable dense sets
     $D_n \IncludedIn X_n$ and a reference point $x^* \in \prod X_n$. The countable set of sequences agreeing with $x^*$ in
     all but finitely many coordinates, with the differing coordinates ranging over the corresponding $D_n$, is dense.
-    
+
+
     \end{proof}
 -/
 theorem countable_product_polish {Y : ℕ -> Type*}
@@ -2390,7 +2326,7 @@ abbrev IsZeroDimensional (Y : Type*) [TopologicalSpace Y] : Prop :=
   exclude-books: polish-space-ch1
   target: statement
   excerpt: |
-    \begin{proposition*}[\termdefineas{zero-dimension equivalence}{The three conditions for zero dimension}]
+    \begin{proposition*}[\termdefineas{zero-dimension equivalence}{Four conditions for zero dimension}]
 -/
 /-@ booklink:
   exclude-books: polish-space-ch1
@@ -2580,7 +2516,7 @@ theorem IsZeroDimensional.hasBigInductiveDimensionLEZero {Y : Type*} [Topologica
   exclude-books: polish-space-ch1
   target: statement
   excerpt: |
-    \begin{proposition*}[\termdefineas{zero-dimension equivalence}{The three conditions for zero dimension}]
+    \begin{proposition*}[\termdefineas{zero-dimension equivalence}{Four conditions for zero dimension}]
 -/
 theorem zero_dimensional_iff_big_inductive (Y : Type) [TopologicalSpace Y] [T1Space Y]
     [SecondCountableTopology Y] :
@@ -2739,7 +2675,7 @@ theorem HasCoveringDimensionLEZero.hasBigInductiveDimensionLEZero {Y : Type*}
   exclude-books: polish-space-ch1
   target: statement
   excerpt: |
-    \begin{proposition*}[\termdefineas{zero-dimension equivalence}{The three conditions for zero dimension}]
+    \begin{proposition*}[\termdefineas{zero-dimension equivalence}{Four conditions for zero dimension}]
 -/
 theorem zero_dimensional_iff_lebesgue_covering_dimension (Y : Type) [TopologicalSpace Y]
     [T1Space Y] [SecondCountableTopology Y] :
@@ -2821,6 +2757,24 @@ theorem isPerfectSpaceByNoIsolatedPoint_iff_perfectSpace (Y : Type*) [Topologica
   source: polish-space-book/polish-spaces.md
   target: prose
   excerpt: |
+    A compact neighborhood of a point is a compact set
+    containing an open neighborhood of that point; a topological space is
+    \termdefineas{locally compact space}{locally compact} if every point has a compact neighborhood, and
+    \termdefine{nowhere locally compact} if no point has a compact neighborhood.
+-/
+/-- Book term `\termdefineas{locally compact space}{locally compact}`: every point has a compact
+neighborhood. -/
+def IsLocallyCompactByCompactNeighborhoods (Y : Type*) [TopologicalSpace Y] : Prop :=
+  ∀ y : Y, ∃ K : Set Y, IsCompact K ∧ K ∈ 𝓝 y
+
+/-- Book term `\termdefine{nowhere locally compact}`: no point has a compact neighborhood. -/
+def NoCompactNeighborhoods (Y : Type*) [TopologicalSpace Y] : Prop :=
+  ∀ y : Y, ¬ ∃ K : Set Y, IsCompact K ∧ K ∈ 𝓝 y
+
+/-@ booklink:
+  source: polish-space-book/polish-spaces.md
+  target: prose
+  excerpt: |
     Here $\TwoPointSpace$ and $\omega$ are countable discrete spaces, hence Polish because their discrete metrics are complete and the
     spaces are countable. Also $\ClosedInterval{0}{1}$ is a closed subspace of $\R$, and $\R$ itself is Polish. Hence the countable-products
     proposition gives the following standard Polish product spaces, each with the product topology:
@@ -2833,9 +2787,11 @@ theorem bool_polish :
   source: polish-space-book/polish-spaces.md
   target: prose
   excerpt: |
-    The \termdefine{Cantor space} $\CantorSpace$.
-    \termforwardas{Brouwer's Cantor-space characterization}{Brouwer's characterization} in \BookSectionLink{sec:clopen-scheme-characterizations}{the next chapter} identifies it as the compact
-    zero-dimensional \termuseas{perfect space}{perfect} model.
+    The \termdefine{Cantor space} $\CantorSpace$. Cantor space is a zero-dimensional compact
+    \termuse{perfect space}, and by
+    \termforwardas{Brouwer's Cantor-space characterization}{Brouwer's characterization} in
+    \BookSectionLink{sec:clopen-scheme-characterizations}{the next chapter}, every nonempty zero-dimensional compact
+    perfect metric space is homeomorphic to Cantor space.
 -/
 theorem cantor_space_polish :
     PolishSpace cantor_space := by
@@ -2908,9 +2864,11 @@ theorem cantor_space_not_connected :
   source: polish-space-book/polish-spaces.md
   target: prose
   excerpt: |
-    The \termdefine{Baire space} $\BaireSpace$. The
-    \termforwardas{Alexandrov--Urysohn theorem}{Alexandrov--Urysohn characterization} in \BookSectionLink{sec:clopen-scheme-characterizations}{the next chapter} identifies it as the nowhere
-    locally compact analogue of Cantor space.
+    The \termdefine{Baire space} $\BaireSpace$. Baire space is a zero-dimensional
+    \termuse{nowhere locally compact} Polish space, and by the
+    \termforwardas{Alexandrov--Urysohn theorem}{Alexandrov--Urysohn characterization} in
+    \BookSectionLink{sec:clopen-scheme-characterizations}{the next chapter}, every nonempty zero-dimensional
+    nowhere locally compact Polish space is homeomorphic to Baire space.
 -/
 /-- Book term `\termdefine{Baire space}`: `ω^ω`. -/
 abbrev baire_space : Type :=
@@ -3042,7 +3000,7 @@ theorem real_sequence_space_polish :
   target: prose
   excerpt: |
     Thus every
-        infinite-dimensional separable Banach space from §{sec:polish-examples} is homeomorphic to
+        infinite-dimensional separable Banach space in its norm topology, as in §{sec:polish-examples}, is homeomorphic to
         $\RealSequenceSpace$.
 -/
 /-- The book's local consequence of the cited Anderson and Anderson--Kadec
@@ -3086,6 +3044,116 @@ theorem real_sequence_space_connected :
 theorem real_sequence_space_not_zero_dimensional :
     ¬ IsZeroDimensional real_sequence_space :=
   not_zeroDimensional_of_preconnected_nontrivial real_sequence_space
+
+theorem isolatedPoint_of_discrete {Y : Type*} [TopologicalSpace Y] [DiscreteTopology Y]
+    (y : Y) : IsIsolatedPointByOpenSingleton y :=
+  isOpen_discrete ({y} : Set Y)
+
+theorem not_perfectSpace_of_discrete (Y : Type*) [TopologicalSpace Y] [DiscreteTopology Y]
+    [Nonempty Y] : ¬ IsPerfectSpaceByNoIsolatedPoint Y := by
+  intro h
+  obtain ⟨y⟩ := ‹Nonempty Y›
+  exact h y (isolatedPoint_of_discrete y)
+
+/-@ booklink:
+  source: polish-space-book/polish-spaces.md
+  target: prose
+  excerpt: |
+    In the discrete factors $\TwoPointSpace$ and $\omega$, every singleton is open, so every point is an
+    \termuse{isolated point} and neither space is \termuseas{perfect space}{perfect}.
+-/
+theorem bool_not_isPerfectSpace : ¬ IsPerfectSpaceByNoIsolatedPoint Bool :=
+  not_perfectSpace_of_discrete Bool
+
+theorem nat_not_isPerfectSpace : ¬ IsPerfectSpaceByNoIsolatedPoint ℕ :=
+  not_perfectSpace_of_discrete ℕ
+
+theorem countable_product_perfect_of_nontrivial (Y : ℕ → Type*)
+    [∀ n, TopologicalSpace (Y n)] [∀ n, Nontrivial (Y n)] :
+    IsPerfectSpaceByNoIsolatedPoint (∀ n, Y n) := by
+  classical
+  intro x hx
+  rw [IsIsolatedPointByOpenSingleton, isOpen_pi_iff] at hx
+  obtain ⟨I, u, hu, hsub⟩ := hx x (mem_singleton x)
+  obtain ⟨k, hk⟩ := Infinite.exists_notMem_finset I
+  obtain ⟨b, hb⟩ := exists_ne (x k)
+  have hy_mem : Function.update x k b ∈ (I : Set ℕ).pi u := by
+    intro i hi
+    have hik : i ≠ k := fun h => hk (h ▸ hi)
+    simpa only [Function.update_of_ne hik] using (hu i hi).2
+  have hy_eq : Function.update x k b = x := mem_singleton_iff.mp (hsub hy_mem)
+  exact hb (by simpa only [Function.update_self] using congr_fun hy_eq k)
+
+instance closed_unit_interval_nontrivial : Nontrivial closed_unit_interval :=
+  ⟨⟨0, left_mem_Icc.mpr zero_le_one⟩, ⟨1, right_mem_Icc.mpr zero_le_one⟩,
+    fun h => zero_ne_one (congrArg Subtype.val h)⟩
+
+/-@ booklink:
+  source: polish-space-book/polish-spaces.md
+  target: prose
+  excerpt: |
+    By contrast, all four sequence
+    spaces $\CantorSpace$, $\BaireSpace$, $\HilbertCube$, and $\RealSequenceSpace$ are
+    \termuseas{perfect space}{perfect}: every basic product neighborhood of a sequence restricts only finitely many
+    coordinates, and each factor has at least two points, so changing one unrestricted coordinate yields a distinct
+    sequence in that neighborhood.
+-/
+theorem cantor_space_isPerfectSpace : IsPerfectSpaceByNoIsolatedPoint cantor_space :=
+  countable_product_perfect_of_nontrivial fun _ => Bool
+
+theorem baire_space_isPerfectSpace : IsPerfectSpaceByNoIsolatedPoint baire_space :=
+  countable_product_perfect_of_nontrivial fun _ => ℕ
+
+theorem hilbert_cube_isPerfectSpace : IsPerfectSpaceByNoIsolatedPoint hilbert_cube :=
+  countable_product_perfect_of_nontrivial fun _ => closed_unit_interval
+
+theorem real_sequence_space_isPerfectSpace : IsPerfectSpaceByNoIsolatedPoint real_sequence_space :=
+  countable_product_perfect_of_nontrivial fun _ => ℝ
+
+theorem isLocallyCompact_of_compactSpace (Y : Type*) [TopologicalSpace Y] [CompactSpace Y] :
+    IsLocallyCompactByCompactNeighborhoods Y :=
+  fun _ => ⟨Set.univ, isCompact_univ, Filter.univ_mem⟩
+
+theorem product_noCompactNeighborhoods_of_noncompact (Y : Type*)
+    [TopologicalSpace Y] [NoncompactSpace Y] :
+    NoCompactNeighborhoods (ℕ → Y) := by
+  classical
+  intro x ⟨K, hK_compact, hK_nhds⟩
+  obtain ⟨U, hUK, hU_open, hxU⟩ := mem_nhds_iff.mp hK_nhds
+  rw [isOpen_pi_iff] at hU_open
+  obtain ⟨I, u, hu, hsub⟩ := hU_open x hxU
+  obtain ⟨k, hk⟩ := Infinite.exists_notMem_finset I
+  have h_range : ((fun z : ℕ → Y => z k) '' K : Set Y) = Set.univ := by
+    refine Set.Subset.antisymm (fun _ _ => mem_univ _) ?_
+    intro y _
+    refine ⟨Function.update x k y, hUK (hsub ?_), Function.update_self k y x⟩
+    intro i hi
+    have hik : i ≠ k := fun h => hk (h ▸ hi)
+    simpa only [Function.update_of_ne hik] using (hu i hi).2
+  have h_compact : IsCompact (Set.univ : Set Y) := by
+    simpa only [← h_range] using hK_compact.image (continuous_apply k)
+  exact noncompact_univ Y h_compact
+
+/-@ booklink:
+  source: polish-space-book/polish-spaces.md
+  target: prose
+  excerpt: |
+    In fact, both noncompact products are
+    \termuse{nowhere locally compact}: every basic product open set leaves infinitely many coordinates unrestricted, so
+    projecting a compact neighborhood onto an unrestricted coordinate would make the factor compact, whereas both compact
+    products are \termuseas{locally compact space}{locally compact}.
+-/
+theorem baire_space_isNowhereLocallyCompact : NoCompactNeighborhoods baire_space :=
+  product_noCompactNeighborhoods_of_noncompact ℕ
+
+theorem real_sequence_space_isNowhereLocallyCompact : NoCompactNeighborhoods real_sequence_space :=
+  product_noCompactNeighborhoods_of_noncompact ℝ
+
+theorem cantor_space_isLocallyCompact : IsLocallyCompactByCompactNeighborhoods cantor_space :=
+  isLocallyCompact_of_compactSpace cantor_space
+
+theorem hilbert_cube_isLocallyCompact : IsLocallyCompactByCompactNeighborhoods hilbert_cube :=
+  isLocallyCompact_of_compactSpace hilbert_cube
 
 /-@ booklink:
   source: polish-space-book/appendix-metric-spaces.md

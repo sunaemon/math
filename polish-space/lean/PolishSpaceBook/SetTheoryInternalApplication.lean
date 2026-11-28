@@ -65,10 +65,10 @@ lemma realize_internalOrderedPair {n : ℕ} (q a b : Fin n) (xs : Fin n → S) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $f(a) = b \;:\equiv\; \langle a, b\rangle \in f$ — application as ordered-pair membership. This is a contextual
+    *   $f(a) = b \;:\equiv\; \Pair{a}{b} \in f$ — application as ordered-pair membership. This is a contextual
         notation for atomic formulas, not a new function symbol of $L_\in$: $f(a)$ has no value when $f$ is not a function
-        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\langle
-        a,b\rangle\in f$ and $\exists v \in \bigcup\bigcup f\,(\langle a,v\rangle\in f \land v\in y)$ respectively, so the
+        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\Pair{
+    a}{b}\in f$ and $\exists v \in \bigcup\bigcup f\,(\Pair{a}{v}\in f \land v\in y)$ respectively, so the
         displayed expansion remains bounded. Other uses of $f(a)$ are made only under hypotheses asserting that $f$ is a
         function graph and $a\in\mathrm{dom}\,f$, where the unique value makes the notation unambiguous. In proof-theoretic
         contexts with negations or repeated occurrences, unfold application before applying logical connectives.
@@ -78,10 +78,10 @@ lemma realize_internalOrderedPair {n : ℕ} (q a b : Fin n) (xs : Fin n → S) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Second, application is not treated as a total function symbol. The expression $f(a)=c$ abbreviates the atomic graph
+    Second, we introduce no function symbol for application. The expression $f(a)=c$ abbreviates the atomic graph
     relation
     $$
-    f(a)=c \;:\equiv\; \langle a,c\rangle \in f,
+    f(a)=c \;:\equiv\; \Pair{a}{c} \in f,
     $$
     and therefore unfolds by the bounded ordered-pair clause above. This is the systematic reason that the map predicates
     below are genuinely $\Delta_0$.
@@ -94,7 +94,7 @@ lemma realize_internalOrderedPair {n : ℕ} (q a b : Fin n) (xs : Fin n → S) :
     $$
     and
     $$
-    \langle a,b\rangle \in f
+    \Pair{a}{b} \in f
     $$
 -/
 lemma realize_internalPairMember {n : ℕ} (f a b : Fin n) (xs : Fin n → S) :
@@ -109,10 +109,10 @@ lemma realize_internalPairMember {n : ℕ} (f a b : Fin n) (xs : Fin n → S) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $f(a) = b \;:\equiv\; \langle a, b\rangle \in f$ — application as ordered-pair membership. This is a contextual
+    *   $f(a) = b \;:\equiv\; \Pair{a}{b} \in f$ — application as ordered-pair membership. This is a contextual
         notation for atomic formulas, not a new function symbol of $L_\in$: $f(a)$ has no value when $f$ is not a function
-        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\langle
-        a,b\rangle\in f$ and $\exists v \in \bigcup\bigcup f\,(\langle a,v\rangle\in f \land v\in y)$ respectively, so the
+        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\Pair{
+    a}{b}\in f$ and $\exists v \in \bigcup\bigcup f\,(\Pair{a}{v}\in f \land v\in y)$ respectively, so the
         displayed expansion remains bounded. Other uses of $f(a)$ are made only under hypotheses asserting that $f$ is a
         function graph and $a\in\mathrm{dom}\,f$, where the unique value makes the notation unambiguous. In proof-theoretic
         contexts with negations or repeated occurrences, unfold application before applying logical connectives.
@@ -126,10 +126,10 @@ def internalValueMemberFormula {n : ℕ} (f a y v : Fin n) : ForcingFormulas.For
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $f(a) = b \;:\equiv\; \langle a, b\rangle \in f$ — application as ordered-pair membership. This is a contextual
+    *   $f(a) = b \;:\equiv\; \Pair{a}{b} \in f$ — application as ordered-pair membership. This is a contextual
         notation for atomic formulas, not a new function symbol of $L_\in$: $f(a)$ has no value when $f$ is not a function
-        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\langle
-        a,b\rangle\in f$ and $\exists v \in \bigcup\bigcup f\,(\langle a,v\rangle\in f \land v\in y)$ respectively, so the
+        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\Pair{
+    a}{b}\in f$ and $\exists v \in \bigcup\bigcup f\,(\Pair{a}{v}\in f \land v\in y)$ respectively, so the
         displayed expansion remains bounded. Other uses of $f(a)$ are made only under hypotheses asserting that $f$ is a
         function graph and $a\in\mathrm{dom}\,f$, where the unique value makes the notation unambiguous. In proof-theoretic
         contexts with negations or repeated occurrences, unfold application before applying logical connectives.
@@ -143,10 +143,10 @@ lemma internalValueMemberFormula_deltaZero {n : ℕ} (f a y v : Fin n) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $f(a) = b \;:\equiv\; \langle a, b\rangle \in f$ — application as ordered-pair membership. This is a contextual
+    *   $f(a) = b \;:\equiv\; \Pair{a}{b} \in f$ — application as ordered-pair membership. This is a contextual
         notation for atomic formulas, not a new function symbol of $L_\in$: $f(a)$ has no value when $f$ is not a function
-        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\langle
-        a,b\rangle\in f$ and $\exists v \in \bigcup\bigcup f\,(\langle a,v\rangle\in f \land v\in y)$ respectively, so the
+        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\Pair{
+    a}{b}\in f$ and $\exists v \in \bigcup\bigcup f\,(\Pair{a}{v}\in f \land v\in y)$ respectively, so the
         displayed expansion remains bounded. Other uses of $f(a)$ are made only under hypotheses asserting that $f$ is a
         function graph and $a\in\mathrm{dom}\,f$, where the unique value makes the notation unambiguous. In proof-theoretic
         contexts with negations or repeated occurrences, unfold application before applying logical connectives.

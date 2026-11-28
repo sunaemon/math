@@ -43,7 +43,7 @@ variable {D R F : ZFSet.{u}} (h : FiniteAdditiveCutGraph D R F)
   target: prose
   excerpt: |
     For $A\in D$, write $\MeasureValueCode{F}{A}$ for the unique code with
-    $\langle A,\MeasureValueCode{F}{A}\rangle\in F$, and put
+    $\Pair{A}{\MeasureValueCode{F}{A}}\in F$, and put
     $$\nu(A):=\RealCutValue{\MeasureValueCode{F}{A}}.$$
 -/
 def code (A : ZFSet.{u}) : ZFSet.{u} := by
@@ -69,7 +69,7 @@ lemma code_eq {A C : ZFSet.{u}} (hA : A ∈ D) (hp : pair A C ∈ F) : h.code A 
   target: prose
   excerpt: |
     For $A\in D$, write $\MeasureValueCode{F}{A}$ for the unique code with
-    $\langle A,\MeasureValueCode{F}{A}\rangle\in F$, and put
+    $\Pair{A}{\MeasureValueCode{F}{A}}\in F$, and put
     $$\nu(A):=\RealCutValue{\MeasureValueCode{F}{A}}.$$
 -/
 def value (A : ZFSet.{u}) : ℝ := decodeNonnegativeRealCut (h.code A)

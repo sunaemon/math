@@ -113,7 +113,7 @@ theorem unitDyadics_half_extensions (q : ℕ → ℝ) (hq : EnumeratesUnitDyadic
     Extend $s$ to $p^\pm$ by using a fixed index of $x^\pm$ at every position from $N$ onwards.
     For $m\ge n$, the distance between the two approximations is zero if both positions precede $N$ or both are at
     least $N$. If $n<N\le m$, it is
-    $$|x^\pm-1/2|=2^{-(N+3)}\le2^{-n}.$$
+    $$\Abs{x^\pm-1/2}=2^{-(N+3)}\le2^{-n}.$$
 -/
 theorem no_continuous_dyadic_cauchy_half_decision (q : ℕ → ℝ)
     (hq : EnumeratesUnitDyadics q) :
@@ -164,8 +164,9 @@ theorem no_continuous_binary_translator (q : ℕ → ℝ)
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    The \termdefine{binary expansion} is the representation of $[0, 1]$
-    $$\rho_{\mathrm{bin}} : \CantorSpace \to [0, 1], \qquad \rho_{\mathrm{bin}}(p) \;=\; \sum_{n \in \omega} p(n) \cdot
+    The \termdefine{binary expansion} is the representation of $\ClosedInterval{0}{1}$
+    $$\rho_{\mathrm{bin}} : \CantorSpace \to \ClosedInterval{0}{1}, \qquad \rho_{\mathrm{bin}}(p) \;=\; \sum_{n \in \omega}
+    p(n) \cdot
     2^{-(n+1)}.$$
 -/
 /-- The real-valued binary expansion from the book. -/
@@ -277,7 +278,7 @@ theorem binaryGreedySum_eq_sum (x : ℝ) (n : ℕ) :
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    Every $x\in[0,1]$ has a binary name. Starting with $s_0=0$, choose $p(n)=1$ exactly when
+    Every $x\in\ClosedInterval{0}{1}$ has a binary name. Starting with $s_0=0$, choose $p(n)=1$ exactly when
     $s_n+2^{-(n+1)}\le x$, and put $s_{n+1}=s_n+p(n)2^{-(n+1)}$. Inductively $0\le x-s_n\le2^{-n}$, so $s_n\to x$.
 -/
 theorem binaryExpansionValue_greedy {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
@@ -414,19 +415,21 @@ theorem continuous_binaryCauchyIndices (q : ℕ → ℝ) : Continuous (binaryCau
   target: prose
   excerpt: |
     Thus the partial sums form a Cauchy name. The map $f$ is continuous, and
-    $\rho_{[0,1]} \circ f = \rho_{\mathrm{bin}}$. Hence
-    $$\rho_{\mathrm{bin}} \ContinuouslyReducesTo \rho_{[0,1]}.$$
+    $\rho_{\ClosedInterval{0}{1}} \circ f = \rho_{\mathrm{bin}}$. Hence
+    $$\rho_{\mathrm{bin}} \ContinuouslyReducesTo \rho_{\ClosedInterval{0}{1}}.$$
 -/
 /-@ booklink:
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    **Factoring through Cauchy.** Fix an enumeration $D = \IndexedFamily{q_n}{n\in\omega}$ of the dyadic rationals in $[0,
-    1]$, and
-    define $f : \CantorSpace \to \DomainOf{\rho_{[0,1]}}$ by sending $p$ to the sequence of indices for the partial sums
+    **Factoring through Cauchy.** Fix an enumeration $D = \IndexedFamily{q_n}{n\in\omega}$ of the dyadic rationals in
+    $\ClosedInterval{0}{
+    1}$, and
+    define $f : \CantorSpace \to \DomainOf{\rho_{\ClosedInterval{0}{1}}}$ by sending $p$ to the sequence of indices for the
+    partial sums
     $\sum_{k < n} p(k) \cdot 2^{-(k+1)}$. For $m\ge n$, the digits added between the two truncation stages satisfy
     $$
-    \left|\sum_{k<m}p(k)2^{-(k+1)}-\sum_{k<n}p(k)2^{-(k+1)}\right|
+    \Abs{\sum_{k<m}p(k)2^{-(k+1)}-\sum_{k<n}p(k)2^{-(k+1)}}
     \le \sum_{n\le k<m}2^{-(k+1)}
     =2^{-n}-2^{-m}
     \le 2^{-n}.

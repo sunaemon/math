@@ -120,9 +120,9 @@ def closedMeasureBoundFormula : ForcingFormulas.Formula 6 :=
   source: polish-space-book/appendix-measure-absoluteness.md
   target: proof
   excerpt: |
-    If $M\models H(W_T,a,b)$, the internal level set is $W_{T,n}$ and its recognized count is $|T_n|$.
+    If $M\models H(W_T,a,b)$, the internal level set is $W_{T,n}$ and its recognized count is $\Card{T_n}$.
     The preceding proposition therefore gives $a/b\le d_n(T)$ for every actual $n$.
-    Conversely, if these inequalities hold, use the internal set $W_{T,n}$, the finite ordinal $|T_n|$,
+    Conversely, if these inequalities hold, use the internal set $W_{T,n}$, the finite ordinal $\Card{T_n}$,
     and a finite bijection witnessing its cardinality. The earlier lemmas place these witnesses in $M$ and
     verify the corresponding dyadic comparison there. Thus $M\models H(W_T,a,b)$.
     The closed lower-bound criterion of §{sec:coded-measure-bounds} identifies the inequalities with
@@ -289,7 +289,7 @@ def approximationErrorFormula : ForcingFormulas.Formula 10 :=
     §{sec:internal-finite-measure-bounds}, and $\TreeBody{T\cup S}=\mathcal F\cup \mathcal K$.
     The criterion for $H$ gives
     $$M\models H(Z,a,b)\quad\Longleftrightarrow\quad
-    \mu(\SetDifference{\CantorSpace}{\mathcal F\cup \mathcal K})\le 1-\frac ab.$$
+    \mu(\SetDifference{\CantorSpace}{(\mathcal F\cup \mathcal K)})\le 1-\frac ab.$$
     For positive $b,d$, the finite arithmetic clause is equivalent to
     $$bd<ad+hb\quad\Longleftrightarrow\quad 1-\frac hd<\frac ab.$$
     Together these two inequalities imply the required strict error bound.
@@ -373,7 +373,7 @@ lemma lt_iff_rational_margin (r ε : ℝ) (hε : ε ≤ 1) :
   source: polish-space-book/appendix-measure-absoluteness.md
   target: prose
   excerpt: |
-    Conversely, write $r=\mu(\SetDifference{\CantorSpace}{\mathcal F\cup \mathcal K})$ and suppose $r<h/d$.
+    Conversely, write $r=\mu(\SetDifference{\CantorSpace}{(\mathcal F\cup \mathcal K)})$ and suppose $r<h/d$.
     Since $h/d\le1$, rational density supplies a nonnegative rational $a/b$ with $b>0$ such that
     $$1-\frac hd<\frac ab<1-r.$$
     Its numerator and denominator are actual natural numbers and hence belong to $M$. The internal union
@@ -439,7 +439,7 @@ theorem realize_smallErrorFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
   excerpt: |
     For an inner tree $T$ and an outer open code $O$, take $S=D(O)$ from
     §{sec:internal-finite-measure-bounds}. The exact identity
-    $$\SetDifference{\CantorSpace}{\TreeBody{T}\cup\TreeBody{D(O)}}
+    $$\SetDifference{\CantorSpace}{(\TreeBody{T}\cup\TreeBody{D(O)})}
     =\SetDifference{U(O)}{\TreeBody{T}}$$
     shows that the proposition tests the original approximation error.
 -/

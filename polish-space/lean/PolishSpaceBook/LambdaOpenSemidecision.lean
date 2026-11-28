@@ -77,7 +77,7 @@ theorem effectivelyOpen_semidecision_with_accessors {ε : ℕ → ℕ} {U : Set 
         (Nat.pair (NatListCode.encode (seqPrefix p k.unpair.1)) k.unpair.2) = true := by
       by_contra hn
       simp only [Nat.unpair_pair, hn, ite_false, ne_eq, not_true_eq_false] at hk
-    have hr := (oracle_outputTest_exists_iff ε e (NatListCode.encode (seqPrefix p k.unpair.1)) 1).mp
+    have hr := (true_certificate_iff ε e (NatListCode.encode (seqPrefix p k.unpair.1))).mp
       ⟨k.unpair.2, by simpa only [acceptanceTest, Term.oracleOutputCandidate, Nat.unpair_pair] using hac⟩
     rw [he] at hr
     exact mem_cylinderCode.mpr ⟨seqPrefix p k.unpair.1, (hW _).mpr hr,
@@ -86,7 +86,7 @@ theorem effectivelyOpen_semidecision_with_accessors {ε : ℕ → ℕ} {U : Set 
     obtain ⟨s, hs, hsp⟩ := mem_cylinderCode.mp hp
     have hr := (hW s).mp hs
     rw [← he] at hr
-    obtain ⟨b, hb⟩ := (oracle_outputTest_exists_iff ε e (NatListCode.encode s) 1).mpr hr
+    obtain ⟨b, hb⟩ := (true_certificate_iff ε e (NatListCode.encode s)).mpr hr
     refine ⟨Nat.pair s.length b, ?_⟩
     have hs' := seqPrefix_eq_of_mem_cyl hsp
     simp only [Nat.unpair_pair, hs', acceptanceTest, Nat.unpair_pair, hb, ite_true, ne_eq, one_ne_zero, not_false_eq_true]
@@ -173,9 +173,9 @@ def acceptedOpenWords (joined : Bool) (ε : ℕ → ℕ) (e : ℕ) : Set (List �
 theorem acceptedOpenWords_semidecidable (joined : Bool) (ε : ℕ → ℕ) (e : ℕ) :
     LambdaRelative.SemidecidablePredicate ε (· ∈ acceptedOpenWords joined ε e) := by
   have ht := wordTrialProgram_computes joined e ε
-  refine ⟨relativeSearchProgram (wordTrialProgram joined e), relativeSearchProgram_closed ht.1, fun s => ?_⟩
-  rw [relativeSearchProgram_runs_iff ht]
-  simp only [true_and, show Encodable.encode s = NatListCode.encode s from rfl,
+  refine ⟨acceptSearch (wordTrialProgram joined e), acceptSearch_closed ht.1, fun s => ?_⟩
+  rw [acceptSearch_iff ht]
+  simp only [show Encodable.encode s = NatListCode.encode s from rfl,
     Nat.unpair_pair, NatListCode.decode_encode]
   apply exists_congr
   intro k
@@ -231,7 +231,7 @@ one closed term semidecides all members, retaining that same parameter. -/
   target: prose
   excerpt: |
     Thus membership in a $\lSigma^0_1$ set is semidecidable: given $p \in \BaireSpace$, search the enumeration of cylinders
-    until one appears whose finite word is an initial segment of $p$. If $p \in U$, the search eventually halts; if $p
+    until one appears whose finite word is a prefix of $p$. If $p \in U$, the search eventually halts; if $p
     \notin U$, it may run forever. Dually, membership in a $\lPi^0_1$ set is co-semidecidable.
 -/
 theorem relativelyEffectivelyOpen_iff_name_semidecidable (ε : ℕ → ℕ) (U : Set (ℕ → ℕ)) :
@@ -255,7 +255,7 @@ give the same effectively open subsets of Baire space. -/
   target: prose
   excerpt: |
     Thus membership in a $\lSigma^0_1$ set is semidecidable: given $p \in \BaireSpace$, search the enumeration of cylinders
-    until one appears whose finite word is an initial segment of $p$. If $p \in U$, the search eventually halts; if $p
+    until one appears whose finite word is a prefix of $p$. If $p \in U$, the search eventually halts; if $p
     \notin U$, it may run forever. Dually, membership in a $\lPi^0_1$ set is co-semidecidable.
 -/
 theorem effectivelyOpen_iff_lambdaSigma01 (U : Set (ℕ → ℕ)) :
@@ -283,7 +283,7 @@ theorem effectivelyOpen_iff_lambdaSigma01 (U : Set (ℕ → ℕ)) :
   target: prose
   excerpt: |
     Thus membership in a $\lSigma^0_1$ set is semidecidable: given $p \in \BaireSpace$, search the enumeration of cylinders
-    until one appears whose finite word is an initial segment of $p$. If $p \in U$, the search eventually halts; if $p
+    until one appears whose finite word is a prefix of $p$. If $p \in U$, the search eventually halts; if $p
     \notin U$, it may run forever. Dually, membership in a $\lPi^0_1$ set is co-semidecidable.
 -/
 theorem effectivelyClosed_iff_complement_lambdaSigma01 (F : Set (ℕ → ℕ)) :

@@ -3,14 +3,19 @@ import path from "node:path";
 import type { Manifest } from "./projects.ts";
 import { bookInputFiles, inputStamp } from "./input-stamp.ts";
 
-// Read only chapter headers; the selector must not fetch entire books or wait
+interface BookTitles {
+  chapterTitles: Record<string, string>;
+  partTitles: Record<string, string>;
+}
+
+// Read only source headers; the selector must not fetch entire books or wait
 // for a PDF/source-map build just to display their titles.
 // Memoized on the same input stamp as the definition registry: a manifest
 // request otherwise re-reads the head of every chapter on every tab load
 // and reconnect.
-const titlesCache = new Map<string, { stamp: string; titles: Record<string, string> }>();
+const titlesCache = new Map<string, { stamp: string; titles: BookTitles }>();
 
-export function chapterTitles(root: string, project: Manifest): Record<string, string> {
+export function bookTitles(root: string, project: Manifest): BookTitles {
   const inputs = bookInputFiles(root, project);
   let stamp: string | null = null;
   const key = `${root}\0${project.dir}\0${String(project.bookManifest ?? "")}`;
@@ -19,13 +24,13 @@ export function chapterTitles(root: string, project: Manifest): Record<string, s
     const cached = titlesCache.get(key);
     if (cached && cached.stamp === stamp) return cached.titles;
   }
-  const titles = readChapterTitles(root, project);
+  const titles = readBookTitles(root, project);
   if (stamp !== null) titlesCache.set(key, { stamp, titles });
   return titles;
 }
 
-function readChapterTitles(root: string, project: Manifest): Record<string, string> {
-  const titles: Record<string, string> = {};
+function readBookTitles(root: string, project: Manifest): BookTitles {
+  const titles: BookTitles = { chapterTitles: {}, partTitles: {} };
   const withinRoot = (file: string): string => {
     const real = fs.realpathSync(file);
     const relative = path.relative(root, real);
@@ -58,7 +63,15 @@ function readChapterTitles(root: string, project: Manifest): Record<string, stri
         .replace(/\s+#+\s*$/, "")
         .replace(/--/g, "–")
         .trim();
-      if (title) titles[path.basename(chapter, ".md")] = title;
+      const stem = path.basename(chapter, ".md");
+      if (title) {
+        titles.chapterTitles[stem] = title;
+      } else {
+        // A standalone part introduction has its own preview but no chapter
+        // bookmark. Chapter navigation pairs chapterTitles with those bookmarks.
+        const partTitle = /^\\part\{([^{}\r\n]+)\}/m.exec(header)?.[1].trim();
+        if (partTitle) titles.partTitles[stem] = partTitle;
+      }
     } catch {
       // Missing chapters retain the filename fallback in the viewer.
     }

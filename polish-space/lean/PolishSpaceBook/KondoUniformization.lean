@@ -71,7 +71,7 @@ existence theorem. The full local proof is the successive-minimum construction. 
   source: polish-space-book/separation-uniformization-lusin-souslin.md
   target: statement
   kind: theorem
-  title: Kondo
+  title: Kondo's uniformization theorem
 -/
 /-@ booklink:
   source: polish-space-book/separation-uniformization-lusin-souslin.md

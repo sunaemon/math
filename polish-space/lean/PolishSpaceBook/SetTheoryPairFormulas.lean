@@ -28,7 +28,7 @@ lemma equalAt_deltaZero {n : ℕ} (a b : Fin n) : IsDeltaZero (equalAt a b) := .
     &\Longleftrightarrow a\in u\land\forall z\in u\,(z=a),\\
     v=\{a,b\}
     &\Longleftrightarrow a\in v\land b\in v\land\forall z\in v\,(z=a\lor z=b),\\
-    q=\langle a,b\rangle
+    q=\Pair{a}{b}
     &\Longleftrightarrow\exists u\in q\,\exists v\in q\,\bigl(
      u=\{a\}\land v=\{a,b\}\\
     &\qquad{}\land q=\{u,v\}\bigr).

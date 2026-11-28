@@ -23,7 +23,8 @@ universe u
     $$\UniformTrackers{\varphi}{\psi}:=
     \{e\in\NN:\forall j\in J\ \forall a\in\varphi(j),\ e\cdot a\downarrow\in\psi(j)\}.$$
     The index must work uniformly in the semantic parameter $j$; that parameter is not an input to the program.
-    For relations $R,S:|X|\times|Y|\to\PowerSet{\NN}$, use $J=|X|\times|Y|$ in $\UniformTrackers{R}{S}$.
+    For relations $R,S:\UnderlyingSet{X}\times\UnderlyingSet{Y}\to\PowerSet{\NN}$, use
+    $J=\UnderlyingSet{X}\times\UnderlyingSet{Y}$ in $\UniformTrackers{R}{S}$.
 -/
 def uniformImp {J : Type*} (φ ψ : J → Set ℕ) : Set ℕ :=
   {e | ∀ j a, a ∈ φ j → ∃ b, App e a b ∧ b ∈ ψ j}
@@ -34,7 +35,7 @@ def uniformImp {J : Type*} (φ ψ : J → Set ℕ) : Set ℕ :=
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Use the code factory from §{sec:effective-topos-construction}. On input $a$, it returns the code $c(e,a)$ of the
+    Use the code generator from §{sec:effective-topos-construction}. On input $a$, it returns the code $c(e,a)$ of the
     program that sends $b$ to $e\cdot\NatPair{a}{b}$, without running that program.
     For every $j$, the hypothesis proves that this same code sends $\varphi(i,j)$ into $\psi(i,j)$.
     Neither the code nor its construction depends on $j$. Application uses the universal evaluator.
@@ -81,7 +82,7 @@ theorem uniformImp_identity {I J : Type*} (Γ : I → Set ℕ) (φ : I → J →
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Use the code factory from §{sec:effective-topos-construction}. On input $a$, it returns the code $c(e,a)$ of the
+    Use the code generator from §{sec:effective-topos-construction}. On input $a$, it returns the code $c(e,a)$ of the
     program that sends $b$ to $e\cdot\NatPair{a}{b}$, without running that program.
     For every $j$, the hypothesis proves that this same code sends $\varphi(i,j)$ into $\psi(i,j)$.
     Neither the code nor its construction depends on $j$. Application uses the universal evaluator.
@@ -131,7 +132,8 @@ def totalData {X Y : RealizerPER.{u}} (R : RawFunction X Y) : Set ℕ :=
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    For an arbitrary relation $R:|X|\times|Y|\to\PowerSet{\NN}$, let $\FunctionalRealizers{R}$ be the set of numbers
+    For an arbitrary relation $R:\UnderlyingSet{X}\times\UnderlyingSet{Y}\to\PowerSet{\NN}$, let $\FunctionalRealizers{R}$
+    be the set of numbers
     $$\NatPair{s}{\NatPair{e}{\NatPair{v}{t}}}$$
     whose four entries track strictness, extensionality, single-valuedness, and totality, respectively. Explicitly, they
     must satisfy all of the following conditions, uniformly in the displayed representatives:
@@ -142,7 +144,7 @@ def totalData {X Y : RealizerPER.{u}} (R : RawFunction X Y) : Set ℕ :=
     \item If $a\in R(x,y)$ and $b\in R(x,y')$, then
     $$v\cdot\NatPair{a}{b}\downarrow\in(y\sim_Y y').$$
     \item If $r\in E_X(x)$, then
-    $$t\cdot r\downarrow\in\bigcup_{y\in|Y|}R(x,y).$$
+    $$t\cdot r\downarrow\in\bigcup_{y\in\UnderlyingSet{Y}}R(x,y).$$
     \end{enumerate}
     The last output is a realizer in the union; it need not encode a representative $y$.
 -/

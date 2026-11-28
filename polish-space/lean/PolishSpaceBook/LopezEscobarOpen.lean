@@ -121,7 +121,7 @@ theorem exists_finite_agreement {ι A : Type*} [TopologicalSpace A] [DiscreteTop
   source: polish-space-book/polish-groups.md
   target: proof
   excerpt: |
-    Finite coordinate diagrams form a basis for the logic space. To see this, take a neighborhood of a structure.
+    Finite coordinate diagrams form a base for the logic space. To see this, take a neighborhood of a structure.
     It contains a neighborhood fixing finitely many relation-table and function-table entries. Choose a natural number
     $m$ larger than every value in their argument tuples and every specified function output. All these conditions
     then use names below $m$ and form a finite diagram. Enlarging the range of names merely renames its variables;

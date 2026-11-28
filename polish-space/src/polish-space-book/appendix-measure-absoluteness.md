@@ -3,10 +3,12 @@
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 付録の目的と構成順序の導入。個々の測度値構成・比較定理は後続で別に対応し、この段落で新たな局所証明を提示していない。)
---> This appendix constructs measure values inside a transitive model and identifies them with external Borel measure.
+--> This appendix compares Borel measure values inside and outside a transitive model.
 The Borel interpretations and rank certificates come from §{sec:appendix-borel-absoluteness}.
-We first construct internal approximations, then codes for real measure values, and finally verify the measure laws
-and the comparison with the external measure. Each construction states the model axioms it needs.<!--
+We first construct internal approximations and codes for real measure values. We then express the measure
+axioms as conditions on the graph of the value map. Assuming internal countable additivity and the prescribed
+cylinder values, we identify the decoded values with those of the external Borel measure. Each construction
+states the model axioms it needs.<!--
 formalization: skip-end
 -->
 
@@ -378,7 +380,7 @@ formula. Thus $E$ is a first-order formula with all its arithmetic parameters sp
 \begin{proposition*}[\termdefine{Internal tests for approximation errors}]
 For $h,d\in\omega$ with $d>0$ and $h\le d$,
 $$M\models E(W_T,W_S,h,d)\quad\Longleftrightarrow\quad
-\mu(\SetDifference{\CantorSpace}{\mathcal F\cup \mathcal K})<\frac hd.$$
+\mu(\SetDifference{\CantorSpace}{(\mathcal F\cup \mathcal K)})<\frac hd.$$
 \end{proposition*}
 
 \begin{proof}[Proof]
@@ -386,12 +388,12 @@ The union code $Z=W_T\cup W_S=W_{T\cup S}$ belongs to $M$ by
 §{sec:internal-finite-measure-bounds}, and $\TreeBody{T\cup S}=\mathcal F\cup \mathcal K$.
 The criterion for $H$ gives
 $$M\models H(Z,a,b)\quad\Longleftrightarrow\quad
-\mu(\SetDifference{\CantorSpace}{\mathcal F\cup \mathcal K})\le 1-\frac ab.$$
+\mu(\SetDifference{\CantorSpace}{(\mathcal F\cup \mathcal K)})\le 1-\frac ab.$$
 For positive $b,d$, the finite arithmetic clause is equivalent to
 $$bd<ad+hb\quad\Longleftrightarrow\quad 1-\frac hd<\frac ab.$$
 Together these two inequalities imply the required strict error bound.
 
-Conversely, write $r=\mu(\SetDifference{\CantorSpace}{\mathcal F\cup \mathcal K})$ and suppose $r<h/d$.
+Conversely, write $r=\mu(\SetDifference{\CantorSpace}{(\mathcal F\cup \mathcal K)})$ and suppose $r<h/d$.
 Since $h/d\le1$, rational density supplies a nonnegative rational $a/b$ with $b>0$ such that
 $$1-\frac hd<\frac ab<1-r.$$
 Its numerator and denominator are actual natural numbers and hence belong to $M$. The internal union
@@ -401,7 +403,7 @@ meaning in $M$, so these witnesses establish $M\models E(W_T,W_S,h,d)$.
 
 For an inner tree $T$ and an outer open code $O$, take $S=D(O)$ from
 §{sec:internal-finite-measure-bounds}. The exact identity
-$$\SetDifference{\CantorSpace}{\TreeBody{T}\cup\TreeBody{D(O)}}
+$$\SetDifference{\CantorSpace}{(\TreeBody{T}\cup\TreeBody{D(O)})}
 =\SetDifference{U(O)}{\TreeBody{T}}$$
 shows that the proposition tests the original approximation error. <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -449,7 +451,7 @@ Let $T,S$ be binary word families with $W_T,W_S\in M$, and let $a,b\in\omega$ sa
 Then $M\models\mathrm{Adm}(B,W_T,W_S,a,b)$ holds exactly when $T,S$ are downward closed and
 $$\begin{gathered}
 \TreeBody{T}\IncludedIn A\IncludedIn\TreeBody{S}^c,\\
-\mu(\SetDifference{\CantorSpace}{\TreeBody{T}\cup\TreeBody{S}})<\frac ab.
+\mu(\SetDifference{\CantorSpace}{(\TreeBody{T}\cup\TreeBody{S})})<\frac ab.
 \end{gathered}$$
 These inclusions and the measure refer to all external binary points.
 \end{theorem*}
@@ -474,7 +476,7 @@ $$M\models\mathrm{Adm}(B,W,V,a,b).$$
 Apply the definition of $\mathcal R_M$ with error $a/b$. It supplies an inner tree $T$ and an outer open
 code $O$, both internal. Put $S=D(O)$. Then $W_S\in M$ and
 $$\TreeBody{T}\IncludedIn A\IncludedIn\TreeBody{S}^c,
-\qquad\SetDifference{\CantorSpace}{\TreeBody{T}\cup\TreeBody{S}}
+\qquad\SetDifference{\CantorSpace}{(\TreeBody{T}\cup\TreeBody{S})}
 =\SetDifference{U(O)}{\TreeBody{T}}.$$
 The admissibility theorem therefore supplies the required internal witnesses $W_T,W_S$.
 \end{proof}
@@ -577,7 +579,7 @@ formalization: skip-end
 
 \begin{proposition*}[\termdefine{Re-rooting inside the model}]
 Let $c$ be valid with its label graph in $M$, using the standard cylinder enumeration whose first
-cylinder is the whole Baire space. Let $A_s$ be its external binary interpretation at a finite node $s$,
+cylinder is the whole Baire space. Let $A_s$ be its external binary interpretation at a node $s$,
 and retain $B_s$ for its internal Baire interpretation. There is a valid code $\eta_s$ with internal label graph
 such that
 $$\BorelInterpretation{\eta_s}{M}=B_s,\qquad i^{-1}(\BorelValue{\eta_s})=A_s.$$
@@ -612,7 +614,7 @@ Then $M\models\mathrm{Adm}(B_s,W,V,a,b)$ holds exactly when $W=W_T$ and $V=W_S$ 
 binary trees $T,S$ satisfying
 $$\begin{gathered}
 \TreeBody{T}\IncludedIn A_s\IncludedIn\TreeBody{S}^c,\\
-\mu(\SetDifference{\CantorSpace}{\TreeBody{T}\cup\TreeBody{S}})<\frac ab.
+\mu(\SetDifference{\CantorSpace}{(\TreeBody{T}\cup\TreeBody{S})})<\frac ab.
 \end{gathered}$$
 If $A_s\in\mathcal R_M$ and $0<a\le b$, such internal witnesses $W,V$ exist.
 \end{theorem*}
@@ -626,7 +628,7 @@ the same. This proves the equivalence, including for absent nodes. The internal-
 \end{proof}
 
 \begin{proposition*}[\termdefine{Internal inputs at a union node}]
-Keep the hypotheses and notation for $\mathcal I_c$. For a finite node $s$ and $k\in\omega$, put
+Keep the hypotheses and notation for $\mathcal I_c$. For a node $s$ and $k\in\omega$, put
 $$B_n=B_{s\concat\SingletonSeq{n}},\qquad a_n=1,\qquad b_n=2^{k+2+n}.$$
 Then all three input graphs $G_B,G_a,G_b$ belong to $M$. The corresponding errors satisfy
 $$\delta_n:=\frac{a_n}{b_n}=\frac{1}{2^{k+2+n}}>0,
@@ -659,7 +661,7 @@ Then there are downward-closed binary trees $T_n,S_n$, with $W_{T_n},W_{S_n}\in 
 $$\begin{gathered}
 \{\Pair{n}{\Pair{W_{T_n}}{W_{S_n}}}:n\in\omega\}\in M,\\
 \TreeBody{T_n}\IncludedIn A_n\IncludedIn\TreeBody{S_n}^c,\\
-\mu(\SetDifference{\CantorSpace}{\TreeBody{T_n}\cup\TreeBody{S_n}})<\frac{1}{2^{k+2+n}}.
+\mu(\SetDifference{\CantorSpace}{(\TreeBody{T_n}\cup\TreeBody{S_n})})<\frac{1}{2^{k+2+n}}.
 \end{gathered}$$
 The inclusions and measure bounds hold on all external binary points.
 \end{theorem*}
@@ -678,7 +680,8 @@ selection of the approximations is asserted.
 \end{proof}
 
 \begin{proposition*}[\termdefine{Operations on entire approximation families}]
-Retain the transitive-model hypotheses above. Suppose $T_n,S_n\IncludedIn\finseq{2}$ have internal
+Retain the transitive-model hypotheses above. Suppose $T_n\IncludedIn\finseq{2}$ and $S_n\IncludedIn\finseq{2}$
+have internal
 codes and their entire paired graph
 $$\mathcal H=\{\Pair{n}{\Pair{W_{T_n}}{W_{S_n}}}:n\in\omega\}$$
 belongs to $M$. Put $O_n=\SetDifference{\finseq{2}}{S_n}$. Then
@@ -764,7 +767,7 @@ for this particular cutoff. No internal sequence of cutoff choices is needed.
 \end{proof}
 
 \begin{theorem*}[\termdefine{Internal approximation of Borel interpretations}]
-If $c$ is valid and its label graph belongs to $M$, then $A_s\in\mathcal R_M$ for every finite node $s$.
+If $c$ is valid and its label graph belongs to $M$, then $A_s\in\mathcal R_M$ for every node $s$.
 In particular,
 $$i^{-1}(\BorelValue{c})\in\mathcal R_M.$$
 Thus every positive real error admits an inner closed tree and an outer open word family with internal
@@ -978,7 +981,7 @@ $$\begin{aligned}
 \InternalTreeLevel{M}{T}{n}&:=\{g\in Y_M:\exists \sigma\in L_n\;(\sigma\IncludedIn g)\},\\
 \InternalTreeBody{M}{T}&:=\{g\in Y_M:\forall n\in\omega\;(g\in\InternalTreeLevel{M}{T}{n})\}.
 \end{aligned}$$
-The relation $\sigma\IncludedIn g$ says that the finite word is an initial segment of the point represented by $g$.
+The relation $\sigma\IncludedIn g$ says that the finite word is a prefix of the point represented by $g$.
 
 \begin{theorem*}[\termdefine{Internal decreasing clopen approximation}]
 The graph of the sequence and the intersection of its terms belong to $M$:
@@ -1325,7 +1328,7 @@ $$\RealCutValue{\TreeLevelMeasureCode{T}{n}}=\mu(C_n(T)).$$
 
 \begin{proof}[Proof]
 The entire count sequence $\Sequence{k_n}{n\in\omega}$ belongs to $M$ by §{sec:internal-borel-measure-cut}.
-The entire sequence $\Sequence{2^n}{n\in\omega}$ belongs to $M$ by §{sec:internal-natural-arithmetic}.
+The entire sequence $\Sequence{2^n}{n\in\omega}$ belongs to $M$ by §{sec:internal-finite-measure-bounds}.
 Apply the preceding proposition to these sequences. Validity and the decoded values follow from
 §{sec:internal-borel-measure-cut} and the finite-level measure calculation.
 \end{proof}
@@ -1411,7 +1414,7 @@ $$M\models\FiniteAdditivityLaw{D}{R}{F}
 
 \begin{proof}[Proof]
 Disjointness is the bounded test $\forall x\in A\;(x\notin B)$.
-The union equation says $A,B\IncludedIn U$ and $\forall x\in U\;(x\in A\lor x\in B)$.
+The union equation says $A\IncludedIn U$ and $B\IncludedIn U$ and $\forall x\in U\;(x\in A\lor x\in B)$.
 For the equation between value codes, require $V\IncludedIn\omega\times\omega$ and, for every pair in
 that ambient set, equivalence of membership in $V$ with the bounded sum condition from
 §{sec:internal-real-cut-addition}. The shared extensionality argument for a boundedly specified subset
@@ -1644,7 +1647,8 @@ Suppose $A$ has internal two-sided approximation codes as in §{sec:internal-app
 Suppose also that every downward-closed binary tree $T$ with $W_T\in M$ satisfies
 $$\InternalTreeBody{M}{T}\in D,\qquad
 \nu(\InternalTreeBody{M}{T})=\mu(\TreeBody{T}).$$
-Then $\nu(X)=\mu(A)$.
+Writing $\mu^*$ for the outer measure induced by $\mu$, we have $\nu(X)=\mu^*(A)$.
+Moreover, $A$ is measurable in the completion, with the same value.
 \end{lemma*}
 
 \begin{proof}[Proof]
@@ -1658,15 +1662,20 @@ $$\InternalTreeBody{M}{T}\IncludedIn X
 \IncludedIn\SetDifference{Y_M}{\InternalTreeBody{M}{S}}.$$
 Monotonicity, the complement formula, and the closed-value identities yield
 $$\mu(\TreeBody{T})\le\nu(X)\le1-\mu(\TreeBody{S})=\mu(U(O)).$$
-The external value $\mu(A)$ lies in the same interval, whose length is
+The outer measure $\mu^*(A)$ lies in the same interval, whose length is
 $\mu(\SetDifference{U(O)}{\TreeBody{T}})<\varepsilon$.
 Since $\varepsilon$ is arbitrary, the two values coincide.
+For each $n\in\NN$, take such approximations with error less than $1/(n+1)$.
+Their closed inner sets have a Borel union $H\IncludedIn A$. The outer measure of $\SetDifference{A}{H}$
+is at most each error, hence zero. Thus $A$ is measurable in the completion and its completed measure
+equals $\mu(H)=\mu^*(A)$.
 \end{proof}
 
 Let $c$ be a valid Borel code with its label graph in $M$. Write $A$ for its full external
-interpretation on Cantor space and $X=\BorelInterpretation{c}{M}$ for its internal interpretation there.
-For codes using the standard Baire-cylinder labels, this means first evaluating those same labels and
-then intersecting with $Y_M$. Labels whose cylinders have no binary points contribute the empty set.
+interpretation on Cantor space and $X:=\BorelInterpretation{c}{M}\cap Y_M$ for its internal Cantor-space
+interpretation. For codes using the standard Baire-cylinder labels, $\BorelInterpretation{c}{M}$ evaluates
+those same labels in $X_M$, and $X$ is obtained by intersecting with $Y_M$. Labels whose cylinders have no binary
+points contribute the empty set.
 The internal interpretation construction and bounded Separation give $X\in M$.
 
 \begin{theorem*}[\termdefine{Identification of the internal Borel measure}]
@@ -1689,7 +1698,9 @@ encoding-decoding identity in §{sec:internal-borel-measure-cut} identify the wh
 
 \begin{corollary*}[\termdefine{The usual measure has the internal rational cut}]
 Let $B$ be the Baire-space interpretation used as the parameter in
-§{sec:internal-borel-measure-cut}, and let $X$ be its restriction to $Y_M$. For $a,b\in\omega$ with $b>0$,
+§{sec:internal-borel-measure-cut}, and let $X$ be its restriction to $Y_M$. Retain the preceding theorem's
+assumptions of internal countable additivity, the fair-coin cylinder values, and $X\in D$.
+For $a,b\in\omega$ with $b>0$,
 $$M\models L(B,a,b)\quad\longleftrightarrow\quad \frac ab<\nu(X).$$
 \end{corollary*}
 

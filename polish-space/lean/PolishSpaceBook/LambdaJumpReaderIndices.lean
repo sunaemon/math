@@ -227,7 +227,7 @@ theorem uniform_computed_reader_indices :
     $$\LambdaTermName{varyReader}:=\lambdaab{o}{\lambdaab{w}{\LambdaTermName{readEnds}o(\LambdaTermName{readerInput}w)}}$$
     and specialize its first numerical component:
     $$P_{\psi(e,h,a)}=\lambdaab{o}{\lambdaab{z}{\LambdaTermName{varyReader}o(\LambdaNumericPair\,\ChurchNumeral{a}\,z)}}.$$
-    To compute its code uniformly, first replace $\LambdaTermName{upperProg}, \LambdaTermName{lowerProg}$ by two
+    To compute its code uniformly, first replace $\LambdaTermName{upperProg}$, $\LambdaTermName{lowerProg}$ by two
     fresh free variables in the expression for $\LambdaTermName{varyReader}$.
     Fix one named representative of that expression. The two-input substitution construction in
     §{sec:lambda-code-substitution} computes a code $\rho(e,h)$ of $\LambdaTermName{varyReader}$ from the supplied
@@ -235,7 +235,8 @@ theorem uniform_computed_reader_indices :
     Now use the joint specialization map $\kappa$ from §{sec:lambda-pair-tree-programs} and put
     $$\psi(e,h,a):=\kappa(\rho(e,h),a).$$
     All fixed representatives are chosen before $e,h$ are supplied. Both code transformations terminate without
-    running $\LambdaTermName{upperProg},\LambdaTermName{lowerProg},\LambdaTermName{varyReader}$ or searching for a path.
+    running $\LambdaTermName{upperProg}$, $\LambdaTermName{lowerProg}$, $\LambdaTermName{varyReader}$ or searching
+    for a path.
 
     For correctness, every trial of $\LambdaTermName{findEnds}$ terminates because $\Theta$ is total. An accepted
     path has a finite

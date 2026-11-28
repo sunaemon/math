@@ -1,5 +1,5 @@
 # Appendix: Category Theory and Realizability {#sec:appendix-category-realizability}
-\index{realizability}
+\termref{realizability}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -63,9 +63,9 @@ without qualification means $U$-small. For the realizability constructions of
 and tripos predicate uses $U$-small data, and the resulting effective topos $\EffCat$ is locally $U$-small.
 
 ### Categories, functors, and natural transformations {#sec:cat-basics}
-\index{category}
-\index{functor}
-\index{natural transformation}
+\termref{category}
+\termref{functor}
+\termref{natural transformation}
 
 A \termdefine{category} $\mathcal C$ consists of:
 
@@ -117,7 +117,7 @@ arrow: $f \circ g = f \circ g'$ implies $g = g'$. An \termdefine{epimorphism} is
 The \termdefineas{opposite category}{opposite category} $\opcat{\mathcal C}$ has the same objects and reverses arrows:
 $\HomSet{\opcat{\mathcal C}}{A}{B} = \HomSet{\mathcal C}{B}{A}$, with composition reversed. The
 \termdefine{product category} $\mathcal C \times \mathcal D$ has pairs of objects and pairs of morphisms, composed
-coordinate-wise.
+coordinatewise.
 
 **Functors.** A \termdefine{functor} $F : \mathcal C \to \mathcal D$ assigns to each object $A$ of $\mathcal C$ an
 object $F(A)$ of $\mathcal D$, and to each morphism $f : A \to B$ a morphism $F(f) : F(A) \to F(B)$, in such a way that
@@ -125,7 +125,7 @@ $F(\mathrm{id}_A) = \mathrm{id}_{F(A)}$ and $F(g \circ f) = F(g) \circ F(f)$. A 
 $\mathcal C \to \mathcal D$ is the same data as a functor $\opcat{\mathcal C} \to \mathcal D$.
 
 For each object $A$, the \termdefine{representable functor} $\HomSet{\mathcal C}{A}{-} : \mathcal C \to \SetCat$ sends
-$B$ to the hom-set $\HomSet{\mathcal C}{A}{B}$ and $f : B \to B'$ to post-composition $f_* : g \mapsto f \circ g$.
+$B$ to the hom-set $\HomSet{\mathcal C}{A}{B}$ and $f : B \to B'$ to postcomposition $f_* : g \mapsto f \circ g$.
 Dually, $\HomSet{\mathcal C}{-}{A} : \opcat{\mathcal C} \to \SetCat$ uses pre-composition.
 
 **Natural transformations.** Given functors $F, G : \mathcal C \to \mathcal D$, a \termdefine{natural transformation}
@@ -147,7 +147,8 @@ $\mathcal C$ and $\mathcal D$ in $\CatCat$. When $\mathcal C$ is $U$-small and $
 $U$-small, $\functorCat{\mathcal C}{\mathcal D}$
 is again locally $U$-small.
 
-The **Yoneda lemma** is the basic structural fact: for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
+For a large base category we take natural transformations in the outer universe.
+The **Yoneda lemma** states that for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
 \to \SetCat$, and any object $A$ of $\mathcal C$, evaluation at $\mathrm{id}_A$ gives a bijection
 $$\HomSet{\functorCat{\mathcal C}{\SetCat}}{\HomSet{\mathcal C}{A}{-}}{F} \;\cong\; F(A),$$
 natural in both arguments. In particular, when $\mathcal C$ is $U$-small, $A \mapsto \HomSet{\mathcal C}{A}{-}$ embeds
@@ -228,6 +229,10 @@ terminal; in $\TopCat$ a one-point space is.<!--
 formalization: skip-end
 -->
 
+\begin{mathmeta}
+  \define{Pairing}
+\end{mathmeta}
+
 A \termdefine{binary product} of $A$ and $B$ is an object $A \times B$ together with projections $\pi_A : A \times B \to
 A$ and $\pi_B : A \times B \to B$ such that for every pair of arrows $f : C \to A$, $g : C \to B$ there is a unique
 $\Pairing{f}{g} : C \to A \times B$ with $\pi_A \circ \Pairing{f}{g} = f$ and $\pi_B \circ \Pairing{f}{g}
@@ -275,8 +280,8 @@ formalization: skip-end
 -->
 
 ### Subobject classifiers and elementary toposes {#sec:cat-toposes}
-\index{subobject classifier}
-\index{elementary topos}
+\termref{subobject classifier}
+\termref{elementary topos}
 
 \begin{mathmeta}
   \define{SubobjectClassifier,Subobjects}
@@ -321,7 +326,11 @@ formalization: skip-begin (引用・背景説明・読書案内:
 初等トポスの3条件はIsElementaryToposに標準的な圏論の型で記録した。有限余極限、Heyting部分対象、power objects、
 epi–mono分解が従うという一般トポス理論は章頭で指定するMac Lane–Moerdijkの外部背景として使う。
 一般定理をこの短い定義だけからLeanで証明済みとは扱わない。)
---> From this short list one derives that $\mathcal E$ also has finite
+--> A \termdefine{Heyting algebra} is a bounded distributive lattice in which, for any $a,b$, the elements
+$c$ with $c\land a\le b$ have a greatest member $a\Rightarrow b$.
+A \termdefine{frame} is a complete lattice in which finite meets distribute over arbitrary joins.
+Equivalently, it is a complete Heyting algebra.
+From the defining conditions of a topos one derives that $\mathcal E$ also has finite
 colimits, that $\Subobjects{A}$ is a Heyting algebra for every $A$, that the \termdefine{power object}
 $\catExp{A}{\SubobjectClassifier}$ exists and represents subobjects of products $A \times -$, and that every morphism
 factors as an epi followed by a mono.<!--
@@ -356,8 +365,10 @@ formalization: skip-end
 \begin{mathmeta}
   \define{ShCat}
 \end{mathmeta}
-*   The category $\ShCat{X}$ of \termdefineas{sheaf}{sheaves} on a topological space $X$ — or, more generally, on a
-    Grothendieck site — with $\SubobjectClassifier(U)$ the open subsets of $U$.
+*   An object of $\ShCat{X}$, a \termdefine{sheaf} on a space $X$, is a presheaf in which every family of
+    sections over an open cover that agree on pairwise overlaps glues to a unique section over the covered open.
+    Here $\SubobjectClassifier(U)$ consists of the open subsets of $U$. On a general Grothendieck site the
+    same gluing condition uses matching families on covering sieves, and the classifier consists of closed sieves.
 *   The \termuse{effective topos} $\EffCat$ of §{sec:effective-topos}, constructed from realizability data via the
     tripos-to-topos passage of §{sec:realizability-tripos}.<!--
     formalization: skip-end
@@ -368,13 +379,13 @@ formalization: skip-begin (引用・背景説明・読書案内:
 有効トポスの命題PERと特性写像の説明はLambdaRealizabilityTruthValuesのtruthValues/characterist
 icMapに狭く接続した。残る閉篩とsheafの切断・大域要素、一般にassemblyでないという説明はMac Lane–Moerdijkとvan
 Oostenの標準的背景の区別で、ここにはその新規証明がない。)
---> For sheaves on a site, the classifier is described by closed sieves; the open-subset description above
-is its specialization to a topological space. Its global elements correspond to subterminal objects, which
-alone do not describe all of its sections.<!--
+--> Global elements of the sheaf classifier correspond to subterminal objects. These alone do not describe
+all of its sections.<!--
 formalization: skip-end
 -->  In $\EffCat$, $\SubobjectClassifier$ is the PER object of
 propositions with equality witnessed by implications in both directions, as described in
-§{sec:effective-topos-construction}. <!--
+§{sec:effective-topos-subobjects-truth-values}. Its classifying property is proved in
+§{sec:effective-topos-classifier}. <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 有効トポスの命題PERと特性写像の説明はLambdaRealizabilityTruthValuesのtruthValues/characterist
 icMapに狭く接続した。残る閉篩とsheafの切断・大域要素、一般にassemblyでないという説明はMac Lane–Moerdijkとvan
@@ -403,7 +414,7 @@ $A_1 \times \cdots \times A_n \to B$. Substitution is composition.
 
 **Propositions.** An \termdefineas{internal proposition}{proposition} in context $\Gamma = (x_1 : A_1, \ldots, x_n :
 A_n)$ is a morphism $A_1 \times \cdots \times A_n \to \SubobjectClassifier$, equivalently a subobject of $A_1 \times
-\cdots \times A_n$. <!--
+\cdots \times A_n$. Here a proposition may depend on the variables in its context. <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 文脈内命題を分類子への射または部分対象と読む定義はCategoryVocabularyのPropositionInContext/classifier
 HomEquivに接続した。残る任意の初等トポスの部分対象がHeyting代数をなすという一般定理はMac Lane–Moerdijkの外部背景。
@@ -504,7 +515,7 @@ CT・MPのtrackerやKLS/Ceitinが別途必要という参照案内であり、�
 logic from a set of axioms holds in any topos satisfying the interpretations of those axioms. Every elementary topos
 also carries an internal language in which its categorical constructions can be expressed and checked by this soundness
 theorem. The topos axioms alone do not validate the additional principles listed in
-§{sec:effective-topos-internal-logic}. Church's Thesis and Markov's Principle require their standard recursive trackers
+§{sec:effective-topos-internal-logic}. Church's Thesis and Markov's Principle require their standard trackers
 in $K_1$ realizability, while the Continuity Principle uses the substantive
 Kreisel--Lacombe--Shoenfield/Ceitin effective-operations theorem.<!--
 formalization: skip-end
@@ -621,7 +632,8 @@ $$e\cdot n\simeq\varphi_e(n),\qquad
 \varphi_e(n)=m\quad\Longleftrightarrow\quad P_e\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{m}.$$
 Here $P_e$ is the closed lambda program with index $e$ from §{sec:lambda-indices}. Uniqueness of numerical outputs
 makes this a partial function. This is the algebra underlying $\EffCat$. We construct its combinators using the
-lambda programs for syntax codes and finite reduction certificates from §{sec:lambda-input-universal-evaluation}.
+lambda programs for syntax codes and reduction certificates from §{sec:lambda-syntax-programs} and
+§{sec:lambda-indices}.
 
 \begin{proposition*}[
 \termdefineas{lambda-index partial combinatory algebra}{Lambda indices form a partial combinatory algebra}]
@@ -670,7 +682,7 @@ Q&:=\lambdaab{z}{\LambdaResultSearch
 \end{aligned}
 $$
 All these terms are closed. The zero test reverses the trial answer because result search stops at zero.
-If the three applications have values, their finite certificates give a successful trial. Every successful trial has
+If the three applications have values, their certificates give a successful trial. Every successful trial has
 the same output, by uniqueness of the two intermediate values and the final value. Result search therefore returns
 that value. If any required application lacks a value, every trial fails; the no-output part of the result-search
 lemma excludes every numerical output, regardless of reduction order. Consequently
@@ -695,7 +707,7 @@ Both applications are always defined. Applying the program with code $\sigma(a,b
 to $Q\ChurchNumeral{\NatPair{a}{\NatPair{b}{c}}}$. The exact-output equivalence above therefore proves
 $$\mathsf s\cdot a\cdot b\cdot c\simeq(a\cdot c)\cdot(b\cdot c),$$
 including the case where either side is undefined. This completes the construction using only lambda terms and
-beta reduction.
+beta-reduction.
 \end{proof}
 
 <!--
@@ -706,7 +718,7 @@ realizabilityを局所的に構成・証明しない。数値lambda添字のK1�
   \define{RTCat}
 \end{mathmeta}
 **Kleene's second algebra $K_2$.** The carrier is $\BaireSpace$, with application defined by treating $f \in
-\BaireSpace$ as a partial continuous functional on $\BaireSpace$ via the standard "consult $f$ on initial segments"
+\BaireSpace$ as a partial continuous functional on $\BaireSpace$ via the standard "consult $f$ on prefixes"
 protocol. It underlies the *function* realizability topos $\RTCat{K_2}$. Allowing arbitrary elements as trackers
 gives continuous name transformations. Restricting trackers to the computable subalgebra while retaining all
 Baire-space names gives relative realizability, the Kleene–Vesley setting. These are different choices of
@@ -726,8 +738,8 @@ formalization: skip-end
 -->
 
 ### Assemblies and modest sets {#sec:realizability-assemblies}
-\index{assembly}
-\index{modest set}
+\termref{assembly}
+\termref{modest set}
 
 \begin{mathmeta}
   \define{AsmCat,PCAPair}
@@ -739,9 +751,9 @@ over $A$ and is where the external concept of "set with realizers" lives intrins
 \termdefine{underlying set} —
 together with a function
 $$\Vdash_X \;:\; \UnderlyingSet{X} \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$$
-assigning to each element $x \in \UnderlyingSet{X}$ a non-empty set $\Vdash_X x \IncludedIn A$ of
+assigning to each element $x \in \UnderlyingSet{X}$ a nonempty set $\Vdash_X x \IncludedIn A$ of
 \termdefineas{assembly realizer}{realizers} of $x$. We read $a \Vdash_X x$ as "$a$ realizes $x$" or "$a$ is a name for
-$x$." The non-emptiness
+$x$." The nonemptiness
 condition is essential: every element must be realizable.
 
 A \termdefine{morphism of assemblies} $f : X \to Y$ is a function $f : \UnderlyingSet{X} \to \UnderlyingSet{Y}$ on
@@ -830,9 +842,9 @@ For the binary coproduct, use the disjoint union $\UnderlyingSet{X}\disjointUnio
 $i,j$ and prescribe
 $$\begin{aligned}
 \PCAPair{\mathsf k}{a}&\Vdash_{X+Y}i(x)
-&&\text{when }a\Vdash_X x,\\
+&&\CaseIf{a\Vdash_X x},\\
 \PCAPair{\mathsf q}{b}&\Vdash_{X+Y}j(y)
-&&\text{when }b\Vdash_Y y.
+&&\CaseIf{b\Vdash_Y y}.
 \end{aligned}$$
 These are exactly the realizers of the indicated elements. Each realizer set is nonempty, and the injections
 are tracked by $\mathsf p\mathsf k$ and $\mathsf p\mathsf q$ respectively.
@@ -871,7 +883,7 @@ functions $\UnderlyingSet{X}\to\UnderlyingSet{Y}$, and a realizer of such a func
 Each function in this underlying set has a tracker by definition, so the prescribed realizer sets give an
 assembly. Evaluation and its tracker are
 $$\evalMap:\catExp{X}{Y}\times X\to Y,\qquad
-\evalMap\Pair{f}{x}=f(x),\qquad
+\evalMap(\Pair{f}{x})=f(x),\qquad
 \mathsf e:=\PCAAbstract{w}{(\mathsf l w)(\mathsf r w)}.$$
 Indeed, if $r$ tracks $f$ and $b\Vdash_X x$, then
 $\mathsf e\PCAPair{r}{b}\simeq rb$ is defined and realizes $f(x)$.
@@ -1065,7 +1077,7 @@ realizabilityの概念的比較で、先行TTE章およびBauer §3.5.5の引用
 K2全点のPCA構成やrelativeトポスとの圏同値を局所的に証明したとは扱わない。)
 --> The full represented space $X$ is therefore better read one level up, through its name space and equality PER: names
 $p,q\in \DomainOf{\rho_X}$ represent the same element exactly when $\rho_X(p)=\rho_X(q)$, and computable maps are
-tracked by Type-Two realizers transforming names.<!--
+tracked by Type-2 realizers transforming names.<!--
 formalization: skip-end
 -->  The $K_1$ construction above instead retains only computable
 points. <!--
@@ -1090,8 +1102,8 @@ next subsection records how $\RTCat{A}$ itself is
 built.
 
 ## The tripos-to-topos construction {#sec:realizability-tripos}
-\index{tripos}
-\index{tripos-to-topos construction}
+\termref{tripos}
+\termref{tripos-to-topos construction}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -1236,13 +1248,13 @@ Oosten/Pittsを参照する。この付録で局所的に証明する任意PCA�
 \termdefineas{topos from a tripos}{topos $\mathcal C[\mathcal P]$} as follows. Its objects are pairs $\Pair{I}{
 \sim}$ where $I \in \mathcal C$ and
 $\sim \in \mathcal P(I \times I)$ satisfies, internally in the tripos's logic, the axioms of a partial equivalence
-relation: symmetry $\sim\Pair{i}{j} \le \sim\Pair{j}{i}$ and transitivity $\sim\Pair{i}{j} \land \sim\Pair{j}{k} \le
-\sim\Pair{i}{k}$. A morphism
+relation: symmetry ${\sim}(i,j) \le {\sim}(j,i)$ and transitivity ${\sim}(i,j) \land {\sim}(j,k) \le
+{\sim}(i,k)$. A morphism
 $\Pair{I}{\sim} \to \Pair{J}{\approx}$ is represented by $F \in \mathcal P(I \times J)$ behaving like a functional
 relation, modulo
 mutual entailment: it is
 $\sim/\approx$-strict and -extensional, single-valued, and total on the \termuseas{effective topos extent}{extent}
-$E_\sim(i) := \sim\Pair{i}{i}$.<!--
+$E_\sim(i) := {\sim}(i,i)$.<!--
 formalization: skip-end
 -->
 
@@ -1252,7 +1264,7 @@ formalization: skip-begin (引用・背景説明・読書案内:
 Oosten/Pittsの一般定理を局所証明したとは扱わず、指定されていない普遍性も主張しない。具体的PCAと有効トポスのPER計算は別に監査する。)
 --> The tripos-to-topos theorem makes $\mathcal C[\mathcal P]$ an elementary topos. The construction uses
 functional relations and their uniform realizability data, not just pointwise logical operations.
-§{sec:effective-topos-construction} gives the concrete PER presentation and identifies where the general
+§{sec:effective-topos-objects-morphisms} gives the concrete PER presentation and identifies where the general
 theorem is invoked. We do not assert a universal property without specifying the relevant categories and morphisms.<!--
 formalization: skip-end
 -->
@@ -1266,7 +1278,7 @@ embedding proved there applies to $\AsmCat{K_1}$ as defined in this appendix.
 For an assembly $X$ over $A$, put
 $$\begin{aligned}
 E(x)&:=\{a\in A:a\Vdash_X x\},\\
-\delta(x,y)&:=\begin{cases}E(x),&x=y,\\\emptyset,&x\ne y,\end{cases}\\
+\delta(x,y)&:=\begin{cases}E(x),&\CaseIf{x=y},\\\emptyset,&\CaseIf{x\ne y},\end{cases}\\
 D(x,y)&:=E(x)\land E(y).
 \end{aligned}$$
 In the PER presentation, $\neg\neg$-separation says that equality is stable under double negation
@@ -1290,17 +1302,18 @@ a\in(\neg\neg\varphi)(i)&\quad\Longleftrightarrow\quad\varphi(i)\ne\emptyset.
 Indeed, no computation can return an element of the empty set, while an implication with empty domain
 has no input obligations. The second equivalence also uses that the PCA is nonempty. These are
 external descriptions of the realizer sets, not a procedure for deciding whether they are empty.
-Since every element of an assembly has a realizer, $(\neg\neg\delta)\Pair{x}{y}$ is $A$ when $x=y$
+Since every element of an assembly has a realizer, $(\neg\neg\delta)(x,y)$ is $A$ when $x=y$
 and empty otherwise.
 
 An input realizer of $D\land\neg\neg\delta$ has the form
 $$\PCAPair{\PCAPair{a}{b}}{c},\qquad a\in E(x),\quad b\in E(y),\quad
-c\in(\neg\neg\delta)\Pair{x}{y}.$$
+c\in(\neg\neg\delta)(x,y).$$
 The last membership implies $x=y$. Thus the tracker
 $$\PCAAbstract{w}{\mathsf l(\mathsf l w)}$$
 returns $a\in\delta(x,y)$, proving stability. The identity combinator tracks the underlying identity
-map into $C$. Equality in $C$ is exactly $\neg\neg\delta$, so the same tracker reflects equality
-on the two source extents; this is the monomorphism condition in the PER presentation.
+map into $C$. Equality in $C$ is exactly $\neg\neg\delta$. To reflect equality in the presence of both
+source extents, use the displayed tracker that takes the first projection twice. This proves the
+monomorphism condition in the PER presentation.
 
 Let $\delta_C$ denote equality in $C$. The image predicate of this map is
 $$J(y):=\bigcup_{x\in\UnderlyingSet{X}}\bigl(E(x)\land\delta_C(x,y)\bigr).$$
@@ -1314,7 +1327,7 @@ from an external element.
 \end{proof}
 
 The functional-relation construction above works over every PCA. Composition is
-$$ (G\circ F)\Pair{x}{z}:=\bigcup_y\{\PCAPair{a}{b}:a\in F(x,y),\ b\in G(y,z)\}, $$
+$$ (G\circ F)(x,z):=\bigcup_y\{\PCAPair{a}{b}:a\in F(x,y),\ b\in G(y,z)\}, $$
 and equality of arrows is mutual uniform entailment. Pairing and projections, together with the
 strictness, extensionality, and PER trackers, prove the identity and associativity laws exactly as in
 §{sec:effective-topos-objects-morphisms}. Intermediate points occur only as witnesses in these unions.
@@ -1344,7 +1357,7 @@ For the converse, let $\rho$ be the equality PER of an object with underlying se
 $E(x):=\rho(x,x)$. Restrict first to the supported representatives and then form their external quotient:
 $$\begin{aligned}
 S&:=\{x\in I:E(x)\ne\emptyset\},\\
-x\approx y&\quad\Longleftrightarrow\quad\rho(x,y)\ne\emptyset\quad\Pair{x}{y}\in S,\\
+x\approx y&\quad\Longleftrightarrow\quad\rho(x,y)\ne\emptyset\quad\text{for }x,y\in S,\\
 Q&:=\SetQuotient{S}{\approx}.
 \end{aligned}$$
 This is an equivalence relation: reflexivity uses the definition of the support, and the symmetry and
@@ -1357,8 +1370,8 @@ $$a\Vdash_Q q\quad\Longleftrightarrow\quad
 Every class has such a name, so this defines an assembly. Define relations in the two directions by
 $$F(x,q)=G(q,x):=
 \begin{cases}
-E(x),&x\in S\text{ and }\EquivalenceClass{\approx}{x}=q,\\
-\emptyset,&\text{otherwise}.
+E(x),&\CaseIf{x\in S\text{ and }\EquivalenceClass{\approx}{x}=q},\\
+\emptyset,&\CaseOtherwise.
 \end{cases}$$
 No value of a tracker depends on choosing a representative of a class.
 
@@ -1373,7 +1386,7 @@ representative, and first projection supplies a name of that class.
 
 Let $s$ track the assumed stability condition. If $a\in E(x)$ and $b\in E(y)$ with
 $\rho(x,y)\ne\emptyset$, put $w:=\PCAPair{a}{b}$. Then $w$ realizes the two extents and also belongs
-to $(\neg\neg\rho)\Pair{x}{y}$, so
+to $(\neg\neg\rho)(x,y)$, so
 $$s\PCAPair{w}{w}\downarrow\in\rho(x,y).$$
 This is a fixed operation on the supplied names. For single-valuedness of $G$, two names coming from
 the same class give the required nonempty equality set by the quotient definition. The displayed
@@ -1532,8 +1545,8 @@ preimage point $x$.
 \begin{proof}
 Suppose first that the displayed entailment holds and that $G\circ F=H\circ F$.
 From $b\in G(y,z)$, strictness and the assumed entailment give $a\in F(x,y)$ for some $x$.
-The realizer $\PCAPair{a}{b}$ lies in $(G\circ F)\Pair{x}{z}$, so the assumed equality transforms it into
-$\PCAPair{c}{e}\in(H\circ F)\Pair{x}{z}$, with $c\in F(x,y')$ and $e\in H(y',z)$ for some $y'$.
+The realizer $\PCAPair{a}{b}$ lies in $(G\circ F)(x,z)$, so the assumed equality transforms it into
+$\PCAPair{c}{e}\in(H\circ F)(x,z)$, with $c\in F(x,y')$ and $e\in H(y',z)$ for some $y'$.
 Single-valuedness of $F$ gives a realizer of $\rho_Y(y,y')$ from $a,c$.
 Symmetry and extensionality of $H$ then transform $e$ into an $H(y,z)$-realizer. Every operation is
 uniform in the original input $b$. Thus $G\le H$, and the one-inclusion criterion gives $G=H$.
@@ -1622,8 +1635,8 @@ Setting $\mathcal C = \SetCatU$ and $\mathcal P = \mathcal P_{K_1}$ in the reali
 gives
 $$\EffCat \;:=\; \SetCatU[\mathcal P_{K_1}].$$
 An object of $\EffCat$ is a $U$-small set $I$ together with a $\mathcal P_{K_1}$-PER $\sim$, which one can read as: $I$
-is a set of *would-be elements*, and $\sim\Pair{i}{j}$ specifies the realizers witnessing that $i$ and $j$ name the same
-actual element. The extent $E_\sim(i) = \sim\Pair{i}{i}$ is the set of realizers of $i$, recovering the assembly
+is a set of *would-be elements*, and ${\sim}(i,j)$ specifies the realizers witnessing that $i$ and $j$ name the same
+actual element. The extent $E_\sim(i) = {\sim}(i,i)$ is the set of realizers of $i$, recovering the assembly
 perspective
 when $\sim$ is the equality PER. Each object and morphism uses $U$-small data, although the collection of all
 objects is $U$-large, so $\EffCat$ is locally $U$-small in the sense

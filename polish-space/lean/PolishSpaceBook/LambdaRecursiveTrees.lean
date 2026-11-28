@@ -106,13 +106,15 @@ theorem cutoffProduct_value (f : ℕ → List ℕ) (e : ℕ) :
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    On the code of $t$, compute $|t|$. For each $i\le|t|$, compute the code of $s_i$ and test whether $s_i$ is a prefix
-    of $t$. This test compares the code of $s_i$ with the code of the first $|s_i|$ entries of $t$; if $s_i$ is longer
+    On the code of $t$, compute $\Length{t}$. For each $i\le\Length{t}$, compute the code of $s_i$ and test whether $s_i$ is
+    a prefix
+    of $t$. This test compares the code of $s_i$ with the code of the first $\Length{s_i}$ entries of $t$; if $s_i$ is
+    longer
     than $t$, the codes differ. Prefix extraction and numerical equality are computed by closed terms in
     §{sec:lambda-prefix-margin-programs}. Let $a_i$ be zero when the prefix test succeeds and one otherwise. Starting
-    with $b_0=1$, use numerical primitive recursion to compute $b_{i+1}=b_i a_i$ through stage $|t|+1$. Every test
+    with $b_0=1$, use numerical primitive recursion to compute $b_{i+1}=b_i a_i$ through stage $\Length{t}+1$. Every test
     terminates, so the bounded recursion terminates. The output is one exactly when none of the forbidden words
-    with index at most $|t|$ is a prefix of $t$, which is exactly membership in the stage-cutoff tree. It is zero
+    with index at most $\Length{t}$ is a prefix of $t$, which is exactly membership in the stage-cutoff tree. It is zero
     otherwise. Pairing, composition, and the recursor combine these operations into one closed term. The tree and
     body assertions are those of the preceding lemma.
 -/
@@ -132,7 +134,7 @@ theorem cutoffProduct_value (f : ℕ → List ℕ) (e : ℕ) :
     $$C_F:=\lambdaab{e}{\LambdaBoundedProduct{T_F}\,
      \bigl(\LambdaNumericPair\,e\,(\LambdaSucc(\LambdaListLength\,e))\bigr)}.$$
     The bounded-product lemma shows that $C_F$ terminates and returns one exactly when none of the first
-    $|\LambdaListDecode{e}|+1$ forbidden words is a prefix of the decoded list. Its other output is zero.
+    $\Length{\LambdaListDecode{e}}+1$ forbidden words is a prefix of the decoded list. Its other output is zero.
     Thus it decides precisely the stage-cutoff tree in §{sec:edst-recursive-trees}. Lifting this ordinary numerical
     term to ignore an input-name argument gives the same decider relative to any fixed real parameter.
 -/
@@ -150,6 +152,7 @@ def stageCutoff (ε : ℕ → ℕ) (f : ℕ → List ℕ) (F : AlphaTerm)
   tree := stageCutoffTree f
   downward := stageCutoffTree_isSubtree f
   decidable := by
+    apply LambdaRelative.decidablePredicate_iff_bits.mpr
     let h := (cutoffProgram_computes hF).uniform
     refine ⟨liftNumericalProgram (cutoffProgram F),h.1,fun xs => ⟨?_,?_⟩⟩
     · intro hx
@@ -197,10 +200,10 @@ def relativeCutoffProgram (F : AlphaTerm) : AlphaTerm :=
   target: proof
   excerpt: |
     Use the preceding prefix test, passing the same input variable to the enumeration program at every stage.
-    For a word $t$, exactly $|t|+1$ tests are required. Each terminates with the fixed parameter, and the
+    For a word $t$, exactly $\Length{t}+1$ tests are required. Each terminates with the fixed parameter, and the
     input-query recursor multiplies their zero/one answers. The construction in §{sec:lambda-prefix-margin-programs}
     proves this finite recursion directly by beta/query reduction and gives a closed program, uniformly in the
-    code of $t$. The output is one precisely when no forbidden word with index at most $|t|$ is a prefix of $t$.
+    code of $t$. The output is one precisely when no forbidden word with index at most $\Length{t}$ is a prefix of $t$.
     The stage-cutoff identity supplies downward closure and the asserted body.
 -/
 /-@ booklink:
@@ -218,7 +221,7 @@ def relativeCutoffProgram (F : AlphaTerm) : AlphaTerm :=
      \bigl(\LambdaNumericPair\,e\,(\LambdaSucc(\LambdaListLength\,e))\bigr)}}.
     \end{aligned}$$
     As before, expand the abbreviations inside the abstractions. At a decoded list $t$, the bounded-product lemma
-    applies to exactly $|t|+1$ reversed prefix tests. It proves that $C_F$ is the relative decider asserted in
+    applies to exactly $\Length{t}+1$ reversed prefix tests. It proves that $C_F$ is the relative decider asserted in
     §{sec:edst-recursive-trees}. Termination of $F$ for every index with this fixed parameter suffices.
 -/
 theorem relativeCutoffProgram_computes {ε : ℕ → ℕ} {F : AlphaTerm} {f : ℕ → List ℕ}
@@ -235,6 +238,7 @@ def relativeStageCutoff (ε : ℕ → ℕ) (f : ℕ → List ℕ) (F : AlphaTerm
   tree := stageCutoffTree f
   downward := stageCutoffTree_isSubtree f
   decidable := by
+    apply LambdaRelative.decidablePredicate_iff_bits.mpr
     let h := relativeCutoffProgram_computes hF
     refine ⟨relativeCutoffProgram F,h.1,fun xs => ⟨?_,?_⟩⟩
     · intro hx

@@ -54,6 +54,27 @@ class BuildPipelineCliTest(unittest.TestCase):
             self.assertIn("no \\input", errors.getvalue())
             self.assertEqual(path.read_text(encoding="utf-8"), "no macros input")
 
+            release = Path(temporary) / "release.tex"
+            derived = Path(temporary) / "derived-debug.tex"
+            release.write_text(
+                "\\PassOptionsToPackage{unicode}{hyperref}\n"
+                "\\input{example/tex/macros.tex}\n"
+                "\\hypersetup{\n"
+                "  pdftitle={Example {Title}},\n"
+                "  hidelinks,\n"
+                "  pdfcreator={LaTeX via pandoc}}\n"
+                "\\begin{document}\nBody\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                highlight.main(["highlight", "--source", str(release), "--out", str(derived), "--hyperref-borders"]),
+                0,
+            )
+            out_text = derived.read_text(encoding="utf-8")
+            self.assertIn("pdfborder={0 0 1}", out_text)
+            self.assertIn("\\booklinkhighlighttrue", out_text)
+            self.assertNotIn("hidelinks,", out_text)
+
     def test_discovery_lists_multiple_books_and_rejects_duplicate_stems(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

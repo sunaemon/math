@@ -63,7 +63,7 @@ theorem recursiveSeparatorCode_computable {ε : ℕ → ℕ} (T S : PairTree ε)
     ∃ P, LambdaRelative.Computes ε P (recursiveSeparatorCode T S hd).val := by
   classical
   obtain ⟨P,hP⟩ := sectionEdgeLabels_computable S
-  obtain ⟨Q,hQ⟩ := jointTree_relation_decidable T S
+  obtain ⟨Q,hQ⟩ := LambdaRelative.decidablePredicate_iff_bits.mp (jointTree_relation_decidable T S)
   exact ⟨_,RankBound.rankCodeLabelProgram_computes (sectionEdgeCode S)
     (jointTree T S).codedExtension
     ((jointTree T S).codedExtension_wellFounded (jointTree_wellFounded T S hd)) hP hQ 0 0⟩
@@ -77,7 +77,7 @@ theorem recursiveSeparatorCode_computable {ε : ℕ → ℕ} (T S : PairTree ε)
     u_b,u_a\in J,\quad u_a\prefixOf u_b,\quad \Length{u_a}<\Length{u_b}.$$
     Codes of words outside $J$ are isolated. Thus $R$ is well founded, its root is zero, and its decision
     program uses only word projections, prefix tests, lengths, and the two original membership programs.
-    For the section $S_x$, let $E_x(b,a)$ be the same strict-extension relation on its word codes.
+    For the section $S_x$, let $E_x(b,a)$ be the same proper-extension relation on its word codes.
     The rank bound just proved shows that the layer $\RankLayer{0}{0}$ for these relations contains $A$.
     It is disjoint from $B$, since a branch of $S_x$ gives an infinite descending chain from its root.
 -/

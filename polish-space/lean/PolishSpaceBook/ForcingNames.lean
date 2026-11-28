@@ -22,9 +22,9 @@ open ZFSet
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    Use the usual ordered pair $\langle\sigma,p\rangle=\{\{\sigma\},\{\sigma,p\}\}$.
-    If $\langle\sigma,p\rangle\in\tau$, then
-    $$\sigma\in\{\sigma\}\in\langle\sigma,p\rangle\in\tau.$$
+    Use the usual ordered pair $\Pair{\sigma}{p}=\{\{\sigma\},\{\sigma,p\}\}$.
+    If $\Pair{\sigma}{p}\in\tau$, then
+    $$\sigma\in\{\sigma\}\in\Pair{\sigma}{p}\in\tau.$$
     Thus the rank of $\sigma$ is strictly smaller than that of $\tau$, so the recursion is well founded.
 -/
 lemma child_rank_lt {σ p τ : ZFSet.{u}} (h : pair σ p ∈ τ) : σ.rank < τ.rank := by
@@ -44,7 +44,7 @@ lemma child_mem_doubleUnion {σ p τ : ZFSet.{u}} (h : pair σ p ∈ τ) :
     For a set $P$ of conditions, define the class of \termdefineas{P-name}{$P$-names} recursively:
     $$\tau \text{ is a } P\text{-name}
     \quad\Longleftrightarrow\quad
-    \tau \IncludedIn \{\langle \sigma,p\rangle : \sigma \text{ is a } P\text{-name and } p \in P\}.$$
+    \tau \IncludedIn \{\Pair{\sigma}{p} : \sigma \text{ is a } P\text{-name and } p \in P\}.$$
 -/
 /-- Every member is a pair whose first coordinate is an earlier name. -/
 def IsName (P τ : ZFSet.{u}) : Prop :=
@@ -72,7 +72,7 @@ abbrev ActiveChild (G : Set ZFSet.{u}) (τ : ZFSet.{u}) :=
   target: prose
   excerpt: |
     For $G\IncludedIn P$, the \termdefine{valuation} of a name is defined by the same rank recursion:
-    $$\tau^G := \{\sigma^G : \exists p \in G,\; \langle \sigma,p\rangle \in \tau\}.$$
+    $$\tau^G := \{\sigma^G : \exists p \in G,\; \Pair{\sigma}{p} \in \tau\}.$$
     The first coordinates occurring here form a subset of $\bigcup\bigcup\tau$, so Replacement makes the right-hand side
     a set.
 -/
@@ -124,10 +124,10 @@ decreasing_by all_goals exact child_rank_lt hστ
   target: prose
   excerpt: |
     For any set $x$, its \termdefine{check name} is defined by membership recursion:
-    $$\check{x} := \{\langle \check{y},p\rangle : y \in x,\; p \in P\}.$$
+    $$\check{x} := \{\Pair{\check{y}}{p} : y \in x,\; p \in P\}.$$
     We use this all-conditions convention below; it does not require a weakest condition.
     When $P$ has a weakest condition $1_P$, the usual alternative is
-    $$\check{x} := \{\langle \check{y},1_P\rangle : y \in x\}.$$
+    $$\check{x} := \{\Pair{\check{y}}{1_P} : y \in x\}.$$
 -/
 /-- The all-conditions convention works without adjoining a weakest condition. -/
 def check (P x : ZFSet.{u}) : ZFSet.{u} :=
@@ -286,7 +286,7 @@ lemma genericName_isName (P : ZFSet.{u}) : IsName P (genericName P) :=
   target: prose
   excerpt: |
     The filter itself has the canonical name
-    $$\dot G := \{\langle \check{p},p\rangle : p \in P\}.$$
+    $$\dot G := \{\Pair{\check{p}}{p} : p \in P\}.$$
     The lemma with labels $a_p=p$ gives $\dot G^G=G$.
 -/
 /-- The generic name evaluates to precisely the chosen conditions in P. -/
@@ -367,9 +367,9 @@ lemma child_mem_ground {M τ σ p : ZFSet.{u}} (hM : M.IsTransitive)
   target: prose
   excerpt: |
     \begin{proof}[Proof]
-    Take $x=\tau^G\in M[G]$ and $y\in x$. Some pair $\langle\sigma,p\rangle\in\tau$ with $p\in G$ satisfies
+    Take $x=\tau^G\in M[G]$ and $y\in x$. Some pair $\Pair{\sigma}{p}\in\tau$ with $p\in G$ satisfies
     $y=\sigma^G$. Since $\tau$ is a name, so is $\sigma$. Transitivity of $M$, applied successively along
-    $$\sigma\in\{\sigma\}\in\langle\sigma,p\rangle\in\tau\in M,$$
+    $$\sigma\in\{\sigma\}\in\Pair{\sigma}{p}\in\tau\in M,$$
     gives $\sigma\in M$. Thus $y\in M[G]$, proving transitivity.
     Under the additional check-name closure hypothesis, each $x\in M$ equals $\check{x}^G$ for a name in $M$,
     so $x\in M[G]$.

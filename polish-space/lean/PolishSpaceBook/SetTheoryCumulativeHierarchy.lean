@@ -23,9 +23,9 @@ universe u
     ordinals:
     $$V_0 := \emptyset, \qquad V_{\alpha+1} := \PowerSet{V_\alpha}, \qquad V_\lambda := \bigcup_{\alpha<\lambda} V_\alpha
     \text{ at limits } \lambda.$$
-    Then $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$ — by Foundation every set lies in some $V_\alpha$. The least
-    $\alpha$ with $x \in V_{\alpha+1}$ is the \termdefine{rank} of $x$; ranks of ordinals satisfy $\mathrm{rank}(\alpha) =
-    \alpha$. Each $V_\alpha$ is a transitive set, so the universe builds up in transitive layers.
+    By Foundation every set lies in some $V_\alpha$, so $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$.
+    The \termdefine{rank} $\SetRank{x}$ of $x$ is the least $\alpha$ with $x \in V_{\alpha+1}$.
+    For ordinals, $\SetRank{\alpha} = \alpha$. Each $V_\alpha$ is a transitive set.
 -/
 theorem cumulative_hierarchy_recursion (a : Ordinal.{u}) :
     ZFSet.vonNeumann (0 : Ordinal.{u}) = ∅ ∧
@@ -42,9 +42,9 @@ theorem cumulative_hierarchy_recursion (a : Ordinal.{u}) :
     ordinals:
     $$V_0 := \emptyset, \qquad V_{\alpha+1} := \PowerSet{V_\alpha}, \qquad V_\lambda := \bigcup_{\alpha<\lambda} V_\alpha
     \text{ at limits } \lambda.$$
-    Then $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$ — by Foundation every set lies in some $V_\alpha$. The least
-    $\alpha$ with $x \in V_{\alpha+1}$ is the \termdefine{rank} of $x$; ranks of ordinals satisfy $\mathrm{rank}(\alpha) =
-    \alpha$. Each $V_\alpha$ is a transitive set, so the universe builds up in transitive layers.
+    By Foundation every set lies in some $V_\alpha$, so $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$.
+    The \termdefine{rank} $\SetRank{x}$ of $x$ is the least $\alpha$ with $x \in V_{\alpha+1}$.
+    For ordinals, $\SetRank{\alpha} = \alpha$. Each $V_\alpha$ is a transitive set.
 -/
 theorem cumulative_hierarchy_limit (a : Ordinal.{u}) (ha : IsSuccLimit a) :
     ZFSet.vonNeumann a = ZFSet.iUnion (fun b : Set.Iio a => ZFSet.vonNeumann b.val) :=
@@ -60,9 +60,9 @@ theorem cumulative_hierarchy_limit (a : Ordinal.{u}) (ha : IsSuccLimit a) :
     ordinals:
     $$V_0 := \emptyset, \qquad V_{\alpha+1} := \PowerSet{V_\alpha}, \qquad V_\lambda := \bigcup_{\alpha<\lambda} V_\alpha
     \text{ at limits } \lambda.$$
-    Then $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$ — by Foundation every set lies in some $V_\alpha$. The least
-    $\alpha$ with $x \in V_{\alpha+1}$ is the \termdefine{rank} of $x$; ranks of ordinals satisfy $\mathrm{rank}(\alpha) =
-    \alpha$. Each $V_\alpha$ is a transitive set, so the universe builds up in transitive layers.
+    By Foundation every set lies in some $V_\alpha$, so $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$.
+    The \termdefine{rank} $\SetRank{x}$ of $x$ is the least $\alpha$ with $x \in V_{\alpha+1}$.
+    For ordinals, $\SetRank{\alpha} = \alpha$. Each $V_\alpha$ is a transitive set.
 -/
 theorem cumulative_hierarchy_exhausts (x : ZFSet.{u}) :
     ∃ a : Ordinal.{u}, x ∈ ZFSet.vonNeumann a := ZFSet.exists_mem_vonNeumann x
@@ -77,9 +77,9 @@ theorem cumulative_hierarchy_exhausts (x : ZFSet.{u}) :
     ordinals:
     $$V_0 := \emptyset, \qquad V_{\alpha+1} := \PowerSet{V_\alpha}, \qquad V_\lambda := \bigcup_{\alpha<\lambda} V_\alpha
     \text{ at limits } \lambda.$$
-    Then $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$ — by Foundation every set lies in some $V_\alpha$. The least
-    $\alpha$ with $x \in V_{\alpha+1}$ is the \termdefine{rank} of $x$; ranks of ordinals satisfy $\mathrm{rank}(\alpha) =
-    \alpha$. Each $V_\alpha$ is a transitive set, so the universe builds up in transitive layers.
+    By Foundation every set lies in some $V_\alpha$, so $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$.
+    The \termdefine{rank} $\SetRank{x}$ of $x$ is the least $\alpha$ with $x \in V_{\alpha+1}$.
+    For ordinals, $\SetRank{\alpha} = \alpha$. Each $V_\alpha$ is a transitive set.
 -/
 theorem rank_least_next_layer (x : ZFSet.{u}) :
     IsLeast {a : Ordinal.{u} | x ∈ ZFSet.vonNeumann (a + 1)} x.rank := by
@@ -98,9 +98,9 @@ theorem rank_least_next_layer (x : ZFSet.{u}) :
     ordinals:
     $$V_0 := \emptyset, \qquad V_{\alpha+1} := \PowerSet{V_\alpha}, \qquad V_\lambda := \bigcup_{\alpha<\lambda} V_\alpha
     \text{ at limits } \lambda.$$
-    Then $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$ — by Foundation every set lies in some $V_\alpha$. The least
-    $\alpha$ with $x \in V_{\alpha+1}$ is the \termdefine{rank} of $x$; ranks of ordinals satisfy $\mathrm{rank}(\alpha) =
-    \alpha$. Each $V_\alpha$ is a transitive set, so the universe builds up in transitive layers.
+    By Foundation every set lies in some $V_\alpha$, so $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$.
+    The \termdefine{rank} $\SetRank{x}$ of $x$ is the least $\alpha$ with $x \in V_{\alpha+1}$.
+    For ordinals, $\SetRank{\alpha} = \alpha$. Each $V_\alpha$ is a transitive set.
 -/
 theorem ordinal_rank_as_set (a : Ordinal.{u}) : a.toZFSet.rank = a := Ordinal.rank_toZFSet a
 
@@ -114,9 +114,9 @@ theorem ordinal_rank_as_set (a : Ordinal.{u}) : a.toZFSet.rank = a := Ordinal.ra
     ordinals:
     $$V_0 := \emptyset, \qquad V_{\alpha+1} := \PowerSet{V_\alpha}, \qquad V_\lambda := \bigcup_{\alpha<\lambda} V_\alpha
     \text{ at limits } \lambda.$$
-    Then $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$ — by Foundation every set lies in some $V_\alpha$. The least
-    $\alpha$ with $x \in V_{\alpha+1}$ is the \termdefine{rank} of $x$; ranks of ordinals satisfy $\mathrm{rank}(\alpha) =
-    \alpha$. Each $V_\alpha$ is a transitive set, so the universe builds up in transitive layers.
+    By Foundation every set lies in some $V_\alpha$, so $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$.
+    The \termdefine{rank} $\SetRank{x}$ of $x$ is the least $\alpha$ with $x \in V_{\alpha+1}$.
+    For ordinals, $\SetRank{\alpha} = \alpha$. Each $V_\alpha$ is a transitive set.
 -/
 theorem cumulative_hierarchy_transitive (a : Ordinal.{u}) :
     (ZFSet.vonNeumann a).IsTransitive := ZFSet.isTransitive_vonNeumann a
@@ -129,9 +129,9 @@ transitive model for any specified finite list of ambient true sentences. -/
   target: prose
   excerpt: |
     This is the theorem behind the common forcing convention "work in a sufficiently large finite fragment of ZFC."
-    Reflection supplies transitive sets $V_\alpha$ satisfying any prescribed finite fragment; compactness, downward
-    Löwenheim--Skolem, and Mostowski collapse then explain the countable-transitive-model reduction used in
-    §{sec:internal-model-closure}.
+    Reflection supplies a transitive $V_\alpha$ satisfying the prescribed finite fragment. The downward
+    Löwenheim–Skolem theorem and the Mostowski collapse give the countable transitive model as in
+    §{sec:internal-countable-reduction}.
 -/
 theorem finite_fragment_countable_transitive_model
     (Φ : List ForcingFormulas.membershipLanguage.Sentence)

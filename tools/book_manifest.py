@@ -1,15 +1,66 @@
-"""Library for reading a chaptered book document manifest."""
+"""Library for reading shared book build configuration and chaptered book manifests."""
+
+from __future__ import annotations
 
 import json
 import re
 from pathlib import Path
 from typing import Any
 
-STEM_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
+CONFIG_PATH = Path(__file__).resolve().with_name("book-build-config.json")
+_FALLBACK_BUILD_CONFIG: dict[str, Any] = {
+    "manifest": {"stemPattern": r"^[A-Za-z0-9][A-Za-z0-9_-]*$"},
+    "pandoc": {
+        "chapterDivisionFlag": "--top-level-division=chapter",
+        "chapterDivisionDocumentClasses": ["ltjsbook"],
+        "chapterDivisionStemSuffixes": ["-ja"],
+        "boxlinks": True,
+        "hyperrefBorderOptions": [
+            "pdfborder={0 0 1}",
+            "linkbordercolor={1 0 0}",
+            "citebordercolor={1 0 0}",
+            "urlbordercolor={1 0 0}",
+            "filebordercolor={1 0 0}",
+            "runbordercolor={1 0 0}",
+            "menubordercolor={1 0 0}",
+        ],
+    },
+}
+
+
+def load_build_config(config_path: Path = CONFIG_PATH) -> dict[str, Any]:
+    if not config_path.is_file():
+        return _FALLBACK_BUILD_CONFIG
+    return json.loads(config_path.read_text(encoding="utf-8"))
+
+
+BUILD_CONFIG: dict[str, Any] = load_build_config()
+STEM_PATTERN = re.compile(str(BUILD_CONFIG["manifest"]["stemPattern"]))
+DOCUMENTCLASS_RE = re.compile(r"^documentclass:\s*['\"]?([A-Za-z0-9_-]+)['\"]?\s*$", re.MULTILINE)
 
 
 class ManifestError(ValueError):
     """The contents of a book manifest are invalid."""
+
+
+def pandoc_hyperlink_border_flags(config: dict[str, Any] = BUILD_CONFIG) -> list[str]:
+    pandoc_cfg = config["pandoc"]
+    flags: list[str] = []
+    if pandoc_cfg.get("boxlinks"):
+        flags.extend(["-V", "boxlinks=true"])
+    for opt in pandoc_cfg["hyperrefBorderOptions"]:
+        flags.extend(["-V", f"hyperrefoptions={opt}"])
+    return flags
+
+
+def needs_chapter_division_flag(stem: str, master_text: str, config: dict[str, Any] = BUILD_CONFIG) -> bool:
+    pandoc_cfg = config["pandoc"]
+    for suffix in pandoc_cfg.get("chapterDivisionStemSuffixes", []):
+        if stem.endswith(suffix):
+            return True
+    classes = set(pandoc_cfg.get("chapterDivisionDocumentClasses", []))
+    match = DOCUMENTCLASS_RE.search(master_text)
+    return bool(match and match.group(1) in classes)
 
 
 def require_string(value: Any, field: str) -> str:

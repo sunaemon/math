@@ -38,7 +38,7 @@ lemma first_mem_doubleUnion {a b f : ZFSet.{u}} (h : ZFSet.pair a b ∈ f) :
   target: prose
   excerpt: |
     For a set of ordered pairs $g$, write $\GraphRange{g}$ for its range. More generally, for any set $g$ put
-    $$\GraphRange{g}:=\{b\in\bigcup\bigcup g:\exists a\,(\langle a,b\rangle\in g)\}.$$
+    $$\GraphRange{g}:=\{b\in\bigcup\bigcup g:\exists a\,(\Pair{a}{b}\in g)\}.$$
 -/
 def graphRange (f : ZFSet.{u}) : ZFSet.{u} :=
   (ZFSet.sUnion (ZFSet.sUnion f)).sep (fun b => ∃ a, ZFSet.pair a b ∈ f)
@@ -55,7 +55,7 @@ def rangeMemberFormula {n : ℕ} (f b : Fin n) : ForcingFormulas.Formula n :=
   target: prose
   excerpt: |
     Its defining equality is the first-order formula
-    $$\forall b\,\bigl(b\in r\leftrightarrow\exists a\,(\langle a,b\rangle\in g)\bigr).$$
+    $$\forall b\,\bigl(b\in r\leftrightarrow\exists a\,(\Pair{a}{b}\in g)\bigr).$$
 -/
 def rangeFormula {n : ℕ} (f r : Fin n) : ForcingFormulas.Formula n :=
   ((memberAt (Fin.last n) r.castSucc).iff (rangeMemberFormula f.castSucc (Fin.last n))).all

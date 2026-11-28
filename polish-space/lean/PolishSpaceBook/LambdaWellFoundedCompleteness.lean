@@ -51,7 +51,7 @@ def rootedSectionCodeProgram (P : AlphaTerm) : AlphaTerm :=
     (relativeComposeProgram (compositionProgram P (parameterProjectionProgram true)) sectionInputProgram))
 
 theorem rootedSectionCodeProgram_computes {ε : ℕ → ℕ} (T : PairTree ε)
-    {P : AlphaTerm} (hP : Decides ε P (· ∈ T.tree)) (x : ℕ → ℕ) :
+    {P : AlphaTerm} (hP : ComputesDecisionBit ε P (· ∈ T.tree)) (x : ℕ → ℕ) :
     Computes (pairBaire ε x) (rootedSectionCodeProgram P) (rootedSectionCode T x) := by
   have hleft : Computes (sectionParameter ε x) (parameterProjectionProgram true) ε :=
     parameterProjection_computes true ε x
@@ -75,7 +75,7 @@ theorem rootedSectionCodeProgram_computes {ε : ℕ → ℕ} (T : PairTree ε)
 
 theorem rootedSectionCode_continuous {ε : ℕ → ℕ} (T : PairTree ε) :
     Continuous (rootedSectionCode T) := by
-  obtain ⟨P, hP⟩ := T.decidable
+  obtain ⟨P, hP⟩ := decidablePredicate_iff_bits.mp T.decidable
   have hc := LambdaContinuousCode.continuous_of_parameter (D := Set.univ)
     (F := fun x => rootedSectionCode T x.val) ε (rootedSectionCodeProgram P)
     (fun x n => by
@@ -147,7 +147,7 @@ theorem relative_wellFounded_reduction {ε : ℕ → ℕ} {A : Set (ℕ → ℕ)
       (∀ x, Computes (pairBaire ε x) P (f x)) ∧
       ∀ x, x ∈ A ↔ f x ∈ WellFoundedTreeCodes := by
   obtain ⟨T, hT⟩ := hA
-  obtain ⟨P, hP⟩ := T.decidable
+  obtain ⟨P, hP⟩ := decidablePredicate_iff_bits.mp T.decidable
   refine ⟨rootedSectionCode T, rootedSectionCodeProgram P,
     rootedSectionCode_continuous T, rootedSectionCodeProgram_computes T hP, ?_⟩
   intro x
@@ -161,8 +161,9 @@ theorem relative_wellFounded_reduction {ε : ℕ → ℕ} {A : Set (ℕ → ℕ)
     Conversely, let $A\IncludedIn\BaireSpace$ be $\bPi^1_1$. Apply the pair-tree representation
     of §{sec:edst-recursive-trees}, relative to a code for its complement, to obtain a tree $S$ such that
     $$p\notin A\quad\Longleftrightarrow\quad
-    \exists q\;\forall n\;(\restrict{p}{n},\restrict{q}{n})\in S.$$
-    Put $V_p=\{t:(\restrict{p}{|t|},t)\in S\}$, adding the empty root if necessary; this does not add any infinite
+    \exists q\;\forall n\;\Pair{\restrict{p}{n}}{\restrict{q}{n}}\in S.$$
+    Put $V_p=\{t:\Pair{\restrict{p}{\Length{t}}}{t}\in S\}$, adding the empty root if necessary; this does not add any
+    infinite
     branch. Let $c(p)$ be its characteristic code under the preceding convention, so $T_{c(p)}=V_p$.
     Each membership test uses only a finite prefix of the input, so $p\mapsto c(p)$ is continuous and recursive
     relative to the chosen code. The section-tree test gives

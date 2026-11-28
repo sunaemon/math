@@ -83,7 +83,7 @@ def crucialPairGraph : (n : ℕ) → SimpleGraph (binaryWord n)
   target: prose
   excerpt: |
     At level $n+1$ there are two copies of the level-$n$ tree, obtained by appending the last bit, joined by the new edge
-    $(0^n\concat(0),0^n\concat(1))$. Induction proves that the graph is connected and has no cycles.
+    $\Pair{0^n\concat(0)}{0^n\concat(1)}$. Induction proves that the graph is connected and has no cycles.
 -/
 theorem crucialPairGraph_isTree (n : ℕ) : (crucialPairGraph n).IsTree := by
   induction n with
@@ -98,7 +98,7 @@ theorem crucialPairGraph_isTree (n : ℕ) : (crucialPairGraph n).IsTree := by
   excerpt: |
     For each $n$, make $2^n$ a finite tree by joining
     $$0^k\concat(0)\concat w\quad\text{to}\quad0^k\concat(1)\concat w
-    \qquad(k<n,\ |w|=n-k-1).$$
+    \qquad(k<n,\ \Length{w}=n-k-1).$$
     Call these the \termdefineas{crucial pair}{crucial pairs}, oriented from $0$ to $1$ at the displayed coordinate.
 -/
 /-- An oriented crucial pair starts with a zero-prefix joining edge and is
@@ -231,8 +231,8 @@ theorem related_common_tail_of_crucial_pairs {X : Type*} (E : Setoid X)
     This proves both directions of the reduction on Baire space. For a general Polish $X$, take a closed
     $F\IncludedIn\BaireSpace$ and a continuous Borel isomorphism from $F$ onto $X$, as constructed in
     §{sec:closed-presentation-baire}. Pull $E$ back to $F$ and extend it to Baire space by putting all points outside
-    $F$ into one new class. This extension is Borel and nonsmooth: a complete Borel invariant for it would restrict
-    to one for $E$. Apply the Baire-space result. The inverse image of $F$ under the resulting embedding is closed
+    $F$ into one new class. This extension is Borel and nonsmooth: a Borel complete invariant for it would restrict
+    to one for $E$. Apply the Baire-space result. The preimage of $F$ under the resulting embedding is closed
     and $\EventualEqualityER$-invariant. It is nonempty, since otherwise all images would be equivalent. Every nonempty
     closed $\EventualEqualityER$-invariant subset of Cantor space is the whole space: changing increasingly long
     prefixes of one member approximates any prescribed binary sequence. Hence the embedding takes values in $F$.

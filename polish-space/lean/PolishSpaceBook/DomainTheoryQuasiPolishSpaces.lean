@@ -40,7 +40,7 @@ variable {X : Type*}
   target: prose
   excerpt: |
     A \termdefine{quasi-metric} on a set $X$ is a function
-    $$d:X\times X\to[0,\infty)$$
+    $$d:X\times X\to\LeftClosedInterval{0}{\infty}$$
     such that:
 -/
 /-@ booklink:
@@ -141,8 +141,8 @@ theorem QuasiMetricData.ball_refine (d : QuasiMetricData X) {x y : X} {r : ℝ}
   excerpt: |
     Symmetry is not required. The open balls
     $$\Ball{x}{\varepsilon}=\{y:d(x,y)<\varepsilon\}$$
-    generate a $T_0$ topology. The asymmetry is intentional: $d(x,y)$ measures how much information is needed to refine $x$
-    into $y$, so the cost from $x$ to $y$ need not match the cost from $y$ to $x$.
+    generate a $T_0$ topology. In the information order, $d(x,y)$ measures the information lost in passing
+    from $x$ to $y$. This loss can differ from the loss in going from $y$ to $x$.
 -/
 @[reducible] def QuasiMetricData.topology (d : QuasiMetricData X) : TopologicalSpace X :=
   TopologicalSpace.generateFrom {U | ∃ x r, 0 < r ∧ U = d.ball x r}
@@ -154,8 +154,8 @@ theorem QuasiMetricData.ball_refine (d : QuasiMetricData X) {x y : X} {r : ℝ}
   excerpt: |
     Symmetry is not required. The open balls
     $$\Ball{x}{\varepsilon}=\{y:d(x,y)<\varepsilon\}$$
-    generate a $T_0$ topology. The asymmetry is intentional: $d(x,y)$ measures how much information is needed to refine $x$
-    into $y$, so the cost from $x$ to $y$ need not match the cost from $y$ to $x$.
+    generate a $T_0$ topology. In the information order, $d(x,y)$ measures the information lost in passing
+    from $x$ to $y$. This loss can differ from the loss in going from $y$ to $x$.
 -/
 theorem QuasiMetricData.ball_basis (d : QuasiMetricData X) :
     @TopologicalSpace.IsTopologicalBasis X d.topology
@@ -206,8 +206,8 @@ quasi-metric topology is T₀, without assuming symmetry or T₁ separation. -/
   excerpt: |
     Symmetry is not required. The open balls
     $$\Ball{x}{\varepsilon}=\{y:d(x,y)<\varepsilon\}$$
-    generate a $T_0$ topology. The asymmetry is intentional: $d(x,y)$ measures how much information is needed to refine $x$
-    into $y$, so the cost from $x$ to $y$ need not match the cost from $y$ to $x$.
+    generate a $T_0$ topology. In the information order, $d(x,y)$ measures the information lost in passing
+    from $x$ to $y$. This loss can differ from the loss in going from $y$ to $x$.
 -/
 theorem QuasiMetricData.t0Space (d : QuasiMetricData X) : @T0Space X d.topology := by
   let := d.topology
@@ -380,9 +380,10 @@ in the ambient Baire space. -/
     f^{-1}\!\left[\bigcap_n\bigl(\SetDifference{Z}{U_n}\cup V_n\bigr)\right]
     =\bigcap_n\bigl(\SetDifference{Y}{f^{-1}[U_n]}\cup f^{-1}[V_n]\bigr),
     $$
-    and the inverse images of the open sets remain open. Next, let $C$ be closed in $Y$ and let
+    and the preimages of the open sets remain open. Next, let $C$ be closed in $Y$ and let
     $A\IncludedIn C$ be generalized $\bPi^0_2$ in the subspace topology. Write its defining relatively open sets as
-    $C\cap O_n$ and $C\cap P_n$, where $O_n,P_n$ are open in $Y$. Viewed as a subset of $Y$, it has the following description:
+    $C\cap O_n$ and $C\cap P_n$, where $O_n,P_n$ are open in $Y$. Viewed as a subset of $Y$, it has the following
+    description:
     $$
     A=C\cap\bigcap_n\bigl(\SetDifference{Y}{O_n}\cup P_n\bigr)
     $$

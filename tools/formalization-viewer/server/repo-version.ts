@@ -6,7 +6,7 @@
 // the files).
 
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import path from "node:path";
 
 // Resolve `rel` against `root`, returning the absolute path only when it stays
@@ -185,13 +185,14 @@ function readBraced(text: string, i: number): [string, number] {
 // KaTeX lacks a few lualatex/unicode-math commands the book uses; map to close
 // equivalents so the extracted macros still render.
 const KATEX_SHIMS: Record<string, string> = {
+  "\\notaccent": "\\not",
   "\\symbf": "\\boldsymbol{#1}",
   "\\symbfup": "\\mathbf{#1}",
   "\\symup": "\\mathrm{#1}",
   "\\symsf": "\\mathsf{#1}",
 };
 
-// Parse \newcommand/\renewcommand definitions from a macros.tex into a KaTeX
+// Parse command definitions from the book locale and shared macros into a KaTeX
 // `macros` map ({"\\Name": "body"}). Only the macros actually used in a rendered
 // fragment are expanded by KaTeX, so structural (non-math) ones are harmless to
 // include; unreadable file -> just the compat shims.
@@ -203,10 +204,14 @@ export function katexMacros(macrosTexPath: string): Record<string, string> {
   } catch {
     return macros;
   }
-  const re = /\\(?:re)?newcommand\s*\{\s*(\\[A-Za-z]+)\s*\}/g;
+  // The translated masters load their locale before the shared defaults.
+  const locale = path.join(path.dirname(macrosTexPath), "locale.tex");
+  if (existsSync(locale)) text = readFileSync(locale, "utf-8") + "\n" + text;
+  const re = /\\(?:(?:re)?new|provide)command\s*\{\s*(\\[A-Za-z]+)\s*\}/g;
   let match: RegExpExecArray | null;
   while ((match = re.exec(text)) !== null) {
     const name = match[1];
+    if (match[0].startsWith("\\providecommand") && Object.hasOwn(macros, name)) continue;
     let i = match.index + match[0].length;
     while (i < text.length && (text[i] === " " || text[i] === "\t")) i += 1;
     while (i < text.length && text[i] === "[") {

@@ -1,5 +1,6 @@
 module
 
+public import PolishSpaceBook.BorelCodeCardinality
 public import PolishSpaceBook.BorelExpressionFold
 public import PolishSpaceBook.BorelExpressionConstructors
 public import Mathlib.SetTheory.Ordinal.Rank
@@ -16,6 +17,7 @@ open scoped Ordinal
   source: polish-space-book/borel-structure.md
   target: prose
   excerpt: |
+    The Borel rank belongs to the set. The structural rank and the code level below belong to a chosen code.
     The \termdefineas{tree rank}{structural rank} of a code measures the nesting of its constructors. Define it by
     structural recursion:
     $$
@@ -106,7 +108,7 @@ noncomputable def nodeRank (c : BorelExpression) (hc : c.Valid) : List ℕ → O
     \sup_{n\in\omega}\alpha_{e(n)}=\sup_{k\in C}\alpha_k.$$
     For the code level, use the subcodes' levels as $\alpha_k$; for the structural rank, use their ranks plus $1$.
     The leaf and complement clauses are unchanged. Induction on immediate subcodes now proves preservation of all three
-    recursively computed values. The enumerations are chosen set-theoretically; no effective choice from a code is asserted.
+    values. The enumerations are chosen set-theoretically; no effective choice from a code is asserted.
     \end{proof}
 -/
 /-@ booklink:
@@ -201,31 +203,6 @@ theorem accessibility_rank_eq_children (c : BorelExpression) (hc : c.Valid)
   source: polish-space-book/borel-structure.md
   target: prose
   excerpt: |
-    Fix a bijection
-    $$
-    \finseq{\omega}\longrightarrow\omega,\qquad s\longmapsto\FiniteSequenceCode{s}.
-    $$
-    The natural number $\FiniteSequenceCode{s}$ is the code of the finite sequence $s$ under this fixed bijection.
-    We use the concrete list coding constructed in §{sec:lambda-finite-lists} for this bijection.
-    Thus corner notation for finite sequences has the same meaning in the classical and computational chapters.
-
-    An external record of a \termuse{Borel code} is a function $c\in\BaireSpace$ whose value
-    $c(\FiniteSequenceCode{s})$ records the constructor at position $s$. Use $0$ for an unused position,
-    $1$ for a countable union, $2$ for a complement, and $n+3$ for a leaf specifying $U_n$.
-    Record the inductive constructors as follows:
-
-    *   For $\BorelLeafCode{n}$ at position $s$, record $n+3$ at $s$; it has no subcodes.
-
-    *   For $\BorelComplementCode{d}$ at position $s$, record $2$ at $s$ and record $d$ starting at $s\concat(0)$.
-
-    *   For $\BorelUnionCode{\Sequence{d_k}{k\in\omega}}$ at position $s$, record $1$ at $s$ and record each $d_k$
-        starting at $s\concat(k)$.
-
-    For example, $\BorelComplementCode{\BorelLeafCode{n}}$ has the record
-    $$c(\FiniteSequenceCode{\emptyset})=2,\qquad c(\FiniteSequenceCode{\langle0\rangle})=n+3,$$
-    with value $0$ at every other position. Thus $\FiniteSequenceCode{s}$ specifies where to look,
-    whereas $c(\FiniteSequenceCode{s})$ specifies which constructor is there.
-
     We also allow the immediate subcodes of a union to be numbered by any nonempty subset of $\omega$,
     and the unique subcode of a complement to have any number. This only changes the indexing of subcodes;
     §{sec:borel-codes-rank} proves that reindexing preserves evaluation and the ordinal measures.
@@ -233,20 +210,6 @@ theorem accessibility_rank_eq_children (c : BorelExpression) (hc : c.Valid)
     all prefixes of a present position are present, and the leaf, complement, and union cases have respectively
     zero, exactly one, and at least one immediate subcode. In addition, following immediate subcodes cannot continue
     indefinitely. These conditions permit reconstruction by the same inductive rules that define Borel codes.
-
-    To evaluate a record, apply the three evaluation rules from §{sec:borel-codes} to its subcodes.
-    Writing $A_s$ for the set represented at a present position $s$, we have:
-
-    *   If $c(\FiniteSequenceCode{s})=n+3$, set $A_s:=U_n$.
-
-    *   If $c(\FiniteSequenceCode{s})=1$, set
-        $$A_s:=\bigcup\{A_{s\concat(k)}:c(\FiniteSequenceCode{s\concat(k)})\ne0\}.$$
-
-    *   If $c(\FiniteSequenceCode{s})=2$, with its unique subcode at $s\concat(k)$, set
-        $$A_s:=\SetDifference{X}{A_{s\concat(k)}}.$$
-
-    The whole record represents $A_c:=A_\emptyset$. This is the same evaluation of inductive data as before,
-    now carried out on the recorded positions.
 -/
 /-- The operation-based rank agrees with mathlib's canonical rank of the child relation. -/
 theorem nodeRank_eq_accessibility_rank (c : BorelExpression) (hc : c.Valid)
@@ -309,7 +272,7 @@ theorem all_nodeRanks_lt_omega_one (c : BorelExpression) (hc : c.Valid) :
   excerpt: |
     Structural induction shows that $\rho(c)$ is countable for every code $c$: each constructor takes a successor
     or the supremum of countably many countable successors. Regularity of $\omegaOneOrd$ keeps the result countable.
-    This explains why the recursive data suffice for the Borel hierarchy up to its stabilization at $\omegaOneOrd$.
+    This explains why these codes suffice for the Borel hierarchy up to its stabilization at $\omegaOneOrd$.
 -/
 /-- The supremum of the canonical ranks of all present nodes is countable. -/
 theorem all_accessibility_ranks_lt_omega_one (c : BorelExpression) (hc : c.Valid) :
@@ -358,8 +321,8 @@ end BorelExpression
   source: polish-space-book/borel-structure.md
   target: prose
   excerpt: |
-    This reconstructs inductive constructor data from any valid external record, preserving interpretation, level,
-    and rank. Conversely, the recording rules in §{sec:borel-codes-encoding} turn inductive data into a valid external
+    This reconstructs a Borel code from any valid external record, preserving interpretation, level,
+    and rank. Conversely, the recording rules in §{sec:borel-codes-encoding} turn a Borel code into a valid external
     record. The three evaluation equations show that this preserves the represented set.
     Thus the coding construction and the ordinal bounds apply to the external records as well.
 -/
@@ -369,12 +332,112 @@ def BorelCode.expression : BorelCode → BorelExpression
   | .union f => BorelExpression.union (fun n => (f n).expression)
   | .compl c => BorelExpression.complement c.expression
 
+open NamedLambda
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    Fix a bijection
+    $$
+    \finseq{\omega}\longrightarrow\omega,\qquad s\longmapsto\FiniteSequenceCode{s}.
+    $$
+    The natural number $\FiniteSequenceCode{s}$ is the code of the finite sequence $s$ under this fixed bijection.
+-/
+def BorelCode.addressEquiv : List ℕ ≃ ℕ where
+  toFun := NatListCode.encode
+  invFun := NatListCode.decode
+  left_inv := NatListCode.decode_encode
+  right_inv := NatListCode.encode_decode
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    An external record of a \termuse{Borel code} is a function $c\in\BaireSpace$ whose value
+    $c(\FiniteSequenceCode{s})$ records the constructor at position $s$. Use $0$ for an unused position,
+    $1$ for a countable union, $2$ for a complement, and $n+3$ for a leaf specifying $U_n$.
+    Record the constructors as follows:
+-/
+theorem BorelCode.serialize_encode (c : BorelCode) (s : List ℕ) :
+    c.serialize (NatListCode.encode s) = c.expression s := by
+  rw [serialize, NatListCode.encode_eq_denumerable, Equiv.symm_apply_apply]
+  induction c generalizing s with
+  | leaf n => cases s <;> simp [label, expression, BorelExpression.basic]
+  | union f ih => cases s <;> simp [label, expression, ih]
+  | compl c ih => cases s <;> simp [label, expression, ih]
+
+theorem BorelCode.serialize_decode (c : BorelCode) (i : ℕ) :
+    c.serialize i = c.expression (NatListCode.decode i) := by
+  simpa using c.serialize_encode (NatListCode.decode i)
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    *   For $\BorelLeafCode{n}$ at position $s$, record $n+3$ at $s$; it has no subcodes.
+-/
+theorem BorelCode.record_leaf (n : ℕ) (s : List ℕ) :
+    (leaf n).serialize (NatListCode.encode s) = if s = [] then n + 3 else 0 := by
+  rw [serialize_encode]
+  cases s <;> simp [expression, BorelExpression.basic]
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    *   For $\BorelComplementCode{d}$ at position $s$, record $2$ at $s$ and record $d$ starting at $s\concat(0)$.
+-/
+theorem BorelCode.record_compl (d : BorelCode) (i : ℕ) (s : List ℕ) :
+    d.compl.serialize (NatListCode.encode []) = 2 ∧
+    d.compl.serialize (NatListCode.encode (i :: s)) =
+      if i = 0 then d.serialize (NatListCode.encode s) else 0 := by
+  simp only [serialize_encode, expression, BorelExpression.complement_nil, BorelExpression.complement_cons,
+    and_self]
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    *   For $\BorelUnionCode{\Sequence{d_k}{k\in\omega}}$ at position $s$, record $1$ at $s$ and record each $d_k$
+        starting at $s\concat(k)$.
+-/
+theorem BorelCode.record_union (d : ℕ → BorelCode) (i : ℕ) (s : List ℕ) :
+    (union d).serialize (NatListCode.encode []) = 1 ∧
+    (union d).serialize (NatListCode.encode (i :: s)) = (d i).serialize (NatListCode.encode s) := by
+  simp only [serialize_encode, expression, BorelExpression.union_nil, BorelExpression.union_cons, and_self]
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    For example, $\BorelComplementCode{\BorelLeafCode{n}}$ has the record
+    $$c(\FiniteSequenceCode{\emptyset})=2,\qquad c(\FiniteSequenceCode{\SingletonSeq{0}})=n+3,$$
+    with value $0$ at every other position. Thus $\FiniteSequenceCode{s}$ specifies where to look,
+    whereas $c(\FiniteSequenceCode{s})$ specifies which constructor is there.
+-/
+theorem BorelCode.record_compl_leaf (n : ℕ) (s : List ℕ) :
+    (leaf n).compl.serialize (NatListCode.encode s) =
+      if s = [] then 2 else if s = [0] then n + 3 else 0 := by
+  cases s with
+  | nil => exact (record_compl (leaf n) 0 []).1
+  | cons i s =>
+    rw [(record_compl _ i s).2, record_leaf]
+    by_cases h : i = 0 <;> simp [h]
+
 theorem BorelCode.valid_expression (c : BorelCode) : c.expression.Valid := by
   induction c with
   | leaf n => exact BorelExpression.valid_basic n
   | union f ih => exact BorelExpression.valid_union _ ih
   | compl c ih => exact BorelExpression.valid_complement _ ih
 
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    The whole record represents $A_c:=A_\emptyset$. This is the same evaluation of the code as before,
+    now carried out on the recorded positions.
+-/
 theorem BorelCode.denotes_expression {X : Type*} (c : BorelCode) (U : ℕ → Set X) :
     c.expression.denotes c.valid_expression U = c.decode U := by
   induction c with
@@ -400,7 +463,7 @@ theorem BorelCode.denotes_expression {X : Type*} (c : BorelCode) (U : ℕ → Se
         $A$,
         including $A=\emptyset$.
     *   $\alpha>1$, $A\in\bSigma^0_\alpha$: write $A=\bigcup_n B_n$ with $B_n\in\bPi^0_{\beta_n}(X)$ and
-        $\beta_n<\alpha$. Recursively choose a code $c_n$ for each $B_n$; then
+        $\beta_n<\alpha$. At the lower levels, choose a code $c_n$ for each $B_n$; then
         $\BorelUnionCode{\Sequence{c_n}{n\in\omega}}$ codes $A$.
     *   $A\in\bPi^0_\alpha$: first construct a code $c$ for $\complement A\in\bSigma^0_\alpha$, then use
         $\BorelComplementCode{c}$.

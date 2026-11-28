@@ -401,9 +401,16 @@ theorem outputTestTerm_start {E N M S : AlphaTerm}
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    First compute the code of the program applied to its input and the code of the proposed output numeral. The finite-stage reduction tester gives the first formula. The two projections of a candidate pair supply exactly its output and stage, so the candidate program gives the same result. Uniqueness of numeral outputs shows that a candidate program reduces to one exactly when its Boolean test is true; a false test already yields zero.
+    First compute the code of the program applied to its input and the code of the proposed output numeral. The finite-stage
+    reduction tester gives the first formula. The two projections of a candidate pair supply exactly its output and stage,
+    so the candidate program gives the same result. Uniqueness of numeral outputs shows that a candidate program reduces to
+    one exactly when its Boolean test is true; a false test already yields zero.
 
-    A reduction of $P_e\ChurchNumeral{n}$ to $\ChurchNumeral{m}$ has a finite accepted certificate between the chosen representatives. Some stage exceeds its code, so the corresponding candidate succeeds. Conversely, a successful candidate gives a true finite-stage test and hence the asserted reduction. If two candidates succeed, both proposed numerals are outputs of the same term $P_e\ChurchNumeral{n}$. Uniqueness of numeral outputs makes their numerical values equal.
+    A reduction of $P_e\ChurchNumeral{n}$ to $\ChurchNumeral{m}$ has an accepted certificate between the chosen
+    representatives. Some stage exceeds its code, so the corresponding candidate succeeds. Conversely, a successful
+    candidate gives a true finite-stage test and hence the asserted reduction. If two candidates succeed, both proposed
+    numerals are outputs of the same term $P_e\ChurchNumeral{n}$. Uniqueness of numeral outputs makes their numerical values
+    equal.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-lambda-calculus-computability.md

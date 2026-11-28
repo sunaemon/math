@@ -81,7 +81,7 @@ theorem measurable_miss_compact [MetricSpace X] (K : Set X) (hK : IsCompact K) :
     The nonempty members of $\ClosedSets{\hat X}$ form a compact Polish \termuse{hyperspace} under the Hausdorff metric;
     adjoining
     $\emptyset$ as an isolated point preserves compactness and Polishness [@Kechris1995, §4.F]. Its topology is the Vietoris
-    topology. Fix a countable open basis of $\hat X$. Finite families from this basis give a countable Vietoris basis:
+    topology. Fix a countable base of $\hat X$. Finite families from this base give a countable Vietoris base:
     a closed set must be contained in the union of the chosen basic opens and meet each of them. The containment
     condition is a miss of the compact complement of that union; the other conditions are open hits.
 -/
@@ -158,7 +158,10 @@ construction to its closed subsets. -/
   target: statement
   kind: theorem
   excerpt: |
-    For every Polish space $X$, $(\ClosedSets{X}, \text{Effros–Borel})$ is a standard Borel space [@Kechris1995, Theorem 12.6]. \end{theorem*}
+    For every Polish space $X$, $\Pair{\ClosedSets{X}}{\text{Effros–Borel}}$ is a standard Borel space
+    [@Kechris1995, Theorem 12.6].
+
+    \end{theorem*}
 -/
 theorem standardBorel [TopologicalSpace X] [PolishSpace X] : StandardBorelSpace (Closeds X) := by
   obtain ⟨f, hf, hG⟩ := exists_hilbert_cube_embedding X

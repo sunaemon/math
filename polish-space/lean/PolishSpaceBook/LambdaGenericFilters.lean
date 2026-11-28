@@ -83,8 +83,8 @@ def parameterPointFilter (ε : ℕ → ℕ) (x : FusionReal) :
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    Also the filter is determined by its point: every analytic
-    condition containing that point belongs to the filter.
+    A filter meeting all these tests and having $x$ in every member is determined by $x$. Indeed, for each
+    condition containing $x$, the disjoint alternative is impossible, so upward closure puts it in the filter.
 -/
 /-- A filter meeting each analytic decision test is exactly the filter of
 conditions containing its actual point. -/
@@ -122,12 +122,12 @@ common refinement containing both specified decision-generic points. -/
   source: polish-space-book/effective-dst-gandy-harrington-dichotomies.md
   target: proof
   excerpt: |
-    Now let $A_0\times B_0$ and $A_1\times B_1$ be restricted rectangles containing $(x,y)$, and put
+    Now let $A_0\times B_0$ and $A_1\times B_1$ be restricted rectangles containing $\Pair{x}{y}$, and put
     $$C:=A_0\cap A_1,\qquad D:=B_0\cap B_1.$$
     Both are nonempty analytic conditions. Their saturations are invariant analytic sets, so the preceding
     invariant-agreement argument gives $x\in\ERSaturation{D}{E}$ and $y\in\ERSaturation{C}{E}$. Consequently
     $$(C\cap\ERSaturation{D}{E})\times(D\cap\ERSaturation{C}{E})$$
-    is a restricted rectangle containing $(x,y)$ and refining both original rectangles. Its two saturations
+    is a restricted rectangle containing $\Pair{x}{y}$ and refining both original rectangles. Its two saturations
     are $\ERSaturation{C}{E}\cap\ERSaturation{D}{E}$.
 -/
 theorem parameter_rectangle_common_refinement (E : Setoid FusionReal)

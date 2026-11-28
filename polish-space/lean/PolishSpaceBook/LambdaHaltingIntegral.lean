@@ -160,12 +160,12 @@ theorem haltingIntegralFunction_on_window (R : ℕ) (x : ℝ) (hx : |x| ≤ R) :
   target: prose
   excerpt: |
     Define the triangular bump and the function by
-    $$\tau(x):=\max(1-|x|,0),\qquad
+    $$\tau(x):=\max(1-\Abs{x},0),\qquad
      f(x):=\sum_{s=0}^{\infty}c_s\tau(x-3s).$$
-    The function is nonnegative. For an integer $R\ge0$, if $|x|\le R$ and $s\ge R+1$, then
+    The function is nonnegative. For an integer $R\ge0$, if $\Abs{x}\le R$ and $s\ge R+1$, then
     $$3s-x\ge3(R+1)-R\ge1,\qquad \tau(x-3s)=0.$$
     Consequently,
-    $$f(x)=\sum_{s=0}^{R}c_s\tau(x-3s)\qquad(|x|\le R).$$
+    $$f(x)=\sum_{s=0}^{R}c_s\tau(x-3s)\qquad(\Abs{x}\le R).$$
     This is an exact finite description on the whole interval, including its endpoints. Each summand is continuous,
     and every point has a neighborhood in some such interval, so $f$ is continuous.
 -/
@@ -224,11 +224,11 @@ theorem haltingSetReal_le_one : haltingSetReal diagonalHalts ≤ 1 := by
   target: prose
   excerpt: |
     There is also a global Lipschitz bound. Taking the maximum with zero does not increase distances, and
-    $\bigl||u|-|v|\bigr|\le|u-v|$, so $|\tau(u)-\tau(v)|\le|u-v|$.
+    $\Abs{\Abs{u}-\Abs{v}}\le\Abs{u-v}$, so $\Abs{\tau(u)-\tau(v)}\le\Abs{u-v}$.
     For any $x,y$, choose an integer $R$ containing both in the preceding window. Then
     $$\begin{aligned}
-    |f(x)-f(y)|&\le\sum_{s=0}^{R}c_s|\tau(x-3s)-\tau(y-3s)|\\
-     &\le a_R|x-y|\le|x-y|.
+    \Abs{f(x)-f(y)}&\le\sum_{s=0}^{R}c_s\Abs{\tau(x-3s)-\tau(y-3s)}\\
+     &\le a_R\Abs{x-y}\le\Abs{x-y}.
     \end{aligned}$$
 -/
 theorem haltingIntegralFunction_lipschitz (x y : ℝ) :
@@ -380,7 +380,7 @@ theorem haltingEvaluationProgram_computes : NumericalComputes haltingEvaluationP
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
-    To evaluate at a rational input with code $i=\RationalCode{u}{v}{w}$, take $R=u+v$, which bounds $|q_i|$.
+    To evaluate at a rational input with code $i=\RationalCode{u}{v}{w}$, take $R=u+v$, which bounds $\Abs{q_i}$.
     For each $s\le R$, compute $c_s$, subtract $3s$ from $q_i$, take the absolute value, subtract it from one, and
     replace the result by zero if it is negative. Multiply it by $c_s$ and add the terms using a finite recursion
     that retains $i$ as its parameter. All these operations use the closed rational programs already constructed.
@@ -426,8 +426,8 @@ theorem haltingFunctionName_realizes :
     If $p$ is a Cauchy name of $x$, set $F(p)(n):=g(p(n))$. The closed term
     $$P:=\lambdaab{o}{\lambdaab{n}{E(on)}}$$
     computes this transformation by one input query followed by exact rational evaluation. For $m\ge n$,
-    $$|q_{F(p)(n)}-q_{F(p)(m)}|
-     =|f(q_{p(n)})-f(q_{p(m)})|\le|q_{p(n)}-q_{p(m)}|\le2^{-n}.$$
+    $$\Abs{q_{F(p)(n)}-q_{F(p)(m)}}
+     =\Abs{f(q_{p(n)})-f(q_{p(m)})}\le\Abs{q_{p(n)}-q_{p(m)}}\le2^{-n}.$$
     Continuity gives $q_{F(p)(n)}\to f(x)$, so the output is a Cauchy name of $f(x)$.
     This proves that $f$ is computable as a map on represented real numbers.
 -/
@@ -517,7 +517,8 @@ theorem haltingIntegral_fourier_not_computable :
   target: prose
   excerpt: |
     A computable locally uniform polynomial name of the Fourier transform would give computable rational approximations
-    to this value: request precision $n$ on $[-1,1]$ and read the real part of the constant coefficient. Evaluation at zero
+    to this value: request precision $n$ on $\ClosedInterval{-1}{1}$ and read the real part of the constant coefficient.
+    Evaluation at zero
     makes all positive powers vanish, and the uniform error bound gives error at most $2^{-n}$. This contradicts the
     noncomputability of $\HaltingReal$. A computable $L^1$-name of $f$ would produce precisely such a polynomial name under
     the preceding Fourier realizer, so no computable $L^1$-name exists either. The missing information is effective

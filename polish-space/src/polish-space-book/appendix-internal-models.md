@@ -25,8 +25,8 @@ formalization: skip-end
 
 ### Transitivity and Elementary Closure {#sec:internal-transitive-closure}
 
-Fix a transitive model $M$ of a sufficiently large finite fragment of ZFC. Here "sufficiently large" means: large enough
-to include the particular ZFC axioms and schema instances used in the forcing construction under discussion. The finite
+Fix a transitive model $M$ of a sufficiently large finite fragment of ZFC. For each construction this fragment
+must contain the axioms and individual schema instances used in that construction and its proof. The finite
 reflection theorem in §{sec:zfc-cumulative-hierarchy} justifies this convention. Given any prescribed finite fragment,
 and any set of parameters that must be present, reflection gives some transitive $V_\alpha$ satisfying that fragment and
 containing those parameters.
@@ -55,13 +55,15 @@ formalization: skip-end
 -->
 
 \begin{lemma*}[Elementary closure of a transitive model]
-Let $M$ be transitive. Each closure assertion below requires only the indicated axiom to hold in $M$.
-Infinity gives $\emptyset\in M$. Pairing gives $\{a,b\}\in M$ for $a,b\in M$, and hence
-$\{a\}\in M$ and $\Pair{a}{b}\in M$.
-Union gives $\bigcup x\in M$ for $x\in M$; together with Pairing it gives $a\cup b\in M$ for $a,b\in M$.
-Power Set gives
+Let $M$ be a transitive set. Each closure assertion below requires only the indicated axiom to hold in $M$:
+\begin{enumerate}
+\item Infinity gives $\emptyset\in M$.
+\item Pairing gives $\{a,b\}\in M$ for $a,b\in M$, and hence $\{a\}\in M$ and $\Pair{a}{b}\in M$.
+\item Union gives $\bigcup x\in M$ for $x\in M$; together with Pairing it gives $a\cup b\in M$ for $a,b\in M$.
+\item Power Set gives
 $$\PowerSet{x}\cap M=\{z\in M:z\IncludedIn x\}\in M\qquad(x\in M).$$
 It need not give $\PowerSet{x}\in M$.
+\end{enumerate}
 \end{lemma*}
 
 \begin{proof}[Proof]
@@ -90,7 +92,7 @@ It makes no assertion that an arbitrary external subset of $x$ belongs to $M$.
 \end{proof}
 
 \begin{lemma*}[Separation and definable images in a transitive model]
-Let $M$ be transitive, let $x\in M$, and let $\vec p$ be a finite tuple from $M$.
+Let $M$ be a transitive set, let $x\in M$, and let $\vec p$ be a finite tuple from $M$.
 Suppose the relevant Separation instance holds in $M$, and an external predicate $R$ satisfies
 $$M\models\varphi(a,\vec p)\quad\Longleftrightarrow\quad R(a)\qquad(a\in x).$$
 Then $\{a\in x:R(a)\}\in M$. In particular, this applies when $R$ is the external interpretation of a
@@ -129,12 +131,8 @@ formalization: skip-end
 
 ### Products and Function Graphs {#sec:internal-products-graphs}
 
-\begin{mathmeta}
-  \vars{x}{Nat}
-\end{mathmeta}
-
 \begin{lemma*}[Cartesian products in a transitive model]
-Suppose $M$ is transitive and satisfies Pairing, Union, Power Set, and the Separation instance for the bounded
+Suppose $M$ is a transitive set satisfying Pairing, Union, Power Set, and the Separation instance for the bounded
 product predicate below. Then $x,y\in M$ implies $x\times y\in M$.
 \end{lemma*}
 
@@ -155,17 +153,10 @@ The required Separation instance can itself be obtained from Infinity and one Re
 §{sec:zfc-axioms}.
 \end{proof}
 
-\begin{lemma*}[Function spaces and definable graphs in a transitive model]
-Let $M$ be transitive and satisfy Pairing, Union, Power Set, and the Separation instances for products and
+\begin{lemma*}[Function spaces in a transitive model]
+Let $M$ be a transitive set satisfying Pairing, Union, Power Set, and the Separation instances for products and
 for the bounded function predicate in §{sec:zfc-absoluteness}. For $x,y\in M$,
 $\funcspace{x}{y}\cap M\in M$. This is the set of functions from $x$ to $y$ that belong to $M$.
-
-Also suppose that $f:x\to M$ is internally defined by $\psi(a,b,\vec p)$ in the sense of the definable-image
-lemma above. Define
-$$\theta(a,q,\vec p)\;:\equiv\;\exists b\,\bigl(\psi(a,b,\vec p)\land q=\Pair{a}{b}\bigr).$$
-If the Replacement instance for $\theta$ holds in $M$, then
-$$\Gamma_f:=\{\Pair{a}{f(a)}:a\in x\}\in M.$$
-Thus the entire graph, not just its individual pairs, belongs to $M$.
 \end{lemma*}
 
 \begin{proof}[Proof]
@@ -176,8 +167,19 @@ The bounded function predicate recognizes the actual function graphs in any tran
 §{sec:zfc-absoluteness}. Separation therefore gives
 $$\{g\in B:g:x\to y\}=\funcspace{x}{y}\cap M\in M.$$
 This does not imply that every external function between those sets belongs to $M$.
+\end{proof}
 
-For the second assertion, take $a\in x$. Transitivity gives $a\in M$, and the assumed internal definition
+\begin{lemma*}[Definable graphs in a transitive set]
+Let $M$ be a transitive set satisfying Pairing and let $x\in M$. Suppose that $f:x\to M$ is internally
+defined by $\psi(a,b,\vec p)$ in the sense of the definable-image lemma above. Define
+$$\theta(a,q,\vec p)\;:\equiv\;\exists b\,\bigl(\psi(a,b,\vec p)\land q=\Pair{a}{b}\bigr).$$
+If the Replacement instance for $\theta$ holds in $M$, then
+$$\Gamma_f:=\{\Pair{a}{f(a)}:a\in x\}\in M.$$
+Thus the entire graph, not just its individual pairs, belongs to $M$.
+\end{lemma*}
+
+\begin{proof}[Proof]
+Take $a\in x$. Transitivity gives $a\in M$, and the assumed internal definition
 supplies the unique value $f(a)\in M$. Pairing puts $\Pair{a}{f(a)}$ in $M$.
 The bounded ordered-pair formula identifies this actual pair, so $\theta(a,q,\vec p)$ holds internally exactly
 when $q=\Pair{a}{f(a)}$. Apply the definable-image lemma to this pair-valued function to obtain
@@ -206,10 +208,6 @@ If $f,x\in M$, two applications of Union put $B$ in $M$, and bounded Separation 
 No bound on the values external to the graph is needed.
 
 ### Membership Recursion {#sec:internal-membership-recursion}
-
-\begin{mathmeta}
-  \vars{a,x}{Nat}
-\end{mathmeta}
 
 \begin{definition*}[Partial solutions of membership recursion]
 Fix a rule $H(a,g)$ assigning a set to each pair of sets. A
@@ -306,7 +304,7 @@ The transitivity, function, and ordered-pair clauses are the explicit formulas a
 with the indicated finite tuple of parameters. No boundedness claim is made for $\sigma$ or for $\psi$.
 
 \begin{lemma*}[Internal definition of partial solutions]
-Suppose $M$ is transitive and satisfies Union and the bounded Separation instance used to restrict graphs.
+Suppose $M$ is a transitive set satisfying Union and the bounded Separation instance used to restrict graphs.
 For $D,f\in M$, the internal statement $\sigma(D,f,\vec p)$ holds exactly when $f$ is an actual partial solution
 for $H$ on $D$.
 \end{lemma*}
@@ -338,7 +336,7 @@ needed for Replacement. Existence at each required input remains a separate step
 postulate a solution on the whole ground model.
 
 \begin{theorem*}[\termdefine{Internal membership recursion}]
-Let $M$ be transitive and satisfy Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Pairing, Union, Power Set, Separation, and Replacement.
 Suppose the rule $H$ has the internal defining formula $\psi$ above and
 $H(a,g)\in M$ whenever $a,g\in M$. For every transitive $A\in M$, there is a unique function graph
 $F\in M$ on $A$ satisfying
@@ -406,7 +404,7 @@ formalization: skip-end
 \end{mathmeta}
 
 \begin{lemma*}[Natural numbers in a transitive model]
-Suppose $M$ is transitive and satisfies Infinity and the Separation instance for the bounded formula below.
+Suppose $M$ is a transitive set satisfying Infinity and the Separation instance for the bounded formula below.
 Then the actual set $\omega$ of finite von Neumann ordinals belongs to $M$.
 \end{lemma*}
 
@@ -445,7 +443,7 @@ $$\forall b\,\bigl(b\in r\leftrightarrow\exists a\,(\Pair{a}{b}\in g)\bigr).$$
 The same transitivity argument identifies internal unions and insertions with their actual set operations.
 
 \begin{lemma*}[Internal transitive bounds]
-Let $M$ be transitive and satisfy Infinity, Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, and Replacement.
 For every $x\in M$, there is a transitive $T\in M$ with $x\in T$.
 \end{lemma*}
 
@@ -633,7 +631,7 @@ formalization: skip-end
 ### Internal Ranks and Cumulative Stages {#sec:internal-model-hierarchy}
 
 \begin{lemma*}[Rank ordinals in the ground model]
-Let $M$ be transitive and satisfy Infinity, Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, and Replacement.
 Then $\mathrm{rank}(a)\in M$ for every $a\in M$, where ranks are viewed as von Neumann ordinals.
 \end{lemma*}
 
@@ -684,7 +682,7 @@ $$\chi(R,S)\;:\equiv\;
 Its internal interpretation is exactly the displayed equality for $S$.
 
 \begin{theorem*}[Internal cumulative stages]
-Let $M$ be transitive and satisfy Infinity, Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, and Replacement.
 For every ordinal $\alpha$, put
 $$\InternalHierarchy{M}{\alpha}:=V_\alpha\cap M.$$
 If $\alpha\in M$, then $\InternalHierarchy{M}{\alpha}\in M$.
@@ -713,7 +711,7 @@ In the ambient universe, membership recursion with parameter $M$ defines
 $$K_M(a):=\bigcup_{z\in a}\InternalPowerSet{M}{K_M(z)}.$$
 This is precisely the equation $K_M(a)=H_M(a,\Gamma_{K_M,a})$.
 Internal recursion and comparison give $K_M(a)\in M$ for $a\in M$, and their value formula satisfies
-$$M\models\nu(a,b)\quad\Longleftrightarrow\quad b=K_M(a)\qquad\Pair{a}{b}\in M.$$
+$$M\models\nu(a,b)\quad\Longleftrightarrow\quad b=K_M(a)\qquad\text{for }a,b\in M.$$
 
 We prove by induction on all ordinals $\alpha$ that
 $$x\in K_M(\alpha)
@@ -731,7 +729,7 @@ For $\alpha\in M$, the preceding closure and value formula give the theorem, wit
 ### Internal Least Fixed Points {#sec:internal-model-fixed-points}
 
 \begin{theorem*}[\termdefine{Internal least fixed points}]
-Let $M$ be transitive and satisfy Separation, and let $B,\vec p\in M$.
+Let $M$ be a transitive set satisfying Separation, and let $B,\vec p\in M$.
 Suppose an external operation $\Phi$ on sets satisfies $\Phi(T)\IncludedIn B$ and is monotone:
 $$S\IncludedIn T\quad\Longrightarrow\quad\Phi(S)\IncludedIn\Phi(T).$$
 Suppose also that a first-order formula $\varphi$ satisfies
@@ -789,7 +787,7 @@ The ordinal, function, and pair predicates are the bounded formulas spelled out 
 Thus $\iota$ is a $\Delta_0$ formula; it does not quantify over arbitrary subsets to test well-ordering.
 
 \begin{lemma*}[\termdefine{Internal recognition of ordinal representations}]
-Let $M$ be transitive and $W,R,\alpha,f\in M$. Then
+Let $M$ be a transitive set and $W,R,\alpha,f\in M$. Then
 $$M\models\iota(W,R,\alpha,f)$$
 if and only if $\alpha$ is an actual ordinal and $f$ is an actual order-isomorphism from $\Pair{W}{R}$ onto $\alpha$.
 For fixed $W,R\in M$, at most one pair $\alpha,f\in M$ satisfies this formula.
@@ -806,7 +804,7 @@ because an ordinal has no nonidentity order-automorphism.
 \end{proof}
 
 \begin{lemma*}[\termdefine{Internal restriction of ordinal representations}]
-Let $M$ be transitive and satisfy Union and Separation. Suppose $W,R,\alpha,f\in M$ and
+Let $M$ be a transitive set satisfying Union and Separation. Suppose $W,R,\alpha,f\in M$ and
 $M\models\iota(W,R,\alpha,f)$. For each $a\in W$, put
 $$D_a:=\{x\in W:\Pair{x}{a}\in R\},\qquad
   \beta_a:=f(a),\qquad g_a:=\restrict{f}{D_a}.$$
@@ -846,7 +844,7 @@ Transitivity identifies $D$ with the actual predecessor segment.
 The recognition lemma therefore gives at most one ordinal $\beta\in M$ satisfying this formula.
 
 \begin{lemma*}[\termdefine{Gluing internal ordinal representations}]
-Let $M$ be transitive and satisfy Pairing and Replacement. Suppose $W,R\in M$, the relation coded by $R$
+Let $M$ be a transitive set satisfying Pairing and Replacement. Suppose $W,R\in M$, the relation coded by $R$
 is a strict linear order on $W$, and
 $$M\models\exists\beta\,\psi(W,R,a,\beta)\qquad(a\in W).$$
 Then there are unique $\alpha,F\in M$ such that $M\models\iota(W,R,\alpha,F)$.
@@ -889,7 +887,7 @@ When interpreted in $M$, the variable $B$ ranges only over sets belonging to $M$
 We do not assume that every external subset of $W$ belongs to $M$.
 
 \begin{theorem*}[\termdefine{Internal ordinal representation theorem}]
-Let $M$ be transitive and satisfy Pairing, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Pairing, Separation, and Replacement.
 Suppose $W,R\in M$, the relation coded by $R$ is a strict linear order on $W$, and $M\models\chi(W,R)$.
 Then there are unique $\alpha,F\in M$ such that $M\models\iota(W,R,\alpha,F)$.
 \end{theorem*}
@@ -913,7 +911,7 @@ Collection bounds witnesses to a relation that need not be single-valued.
 The internal cumulative stages provide such a bound without choosing one witness for each input.
 
 \begin{lemma*}[\termdefine{Collection in transitive models}]
-Let $M$ be transitive and satisfy Infinity, Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, and Replacement.
 For every formula $\varphi(\vec p,a,b)$, parameters $\vec p$ from $M$, and $x\in M$, there is $W\in M$ such that
 $$\begin{aligned}
 &\forall a\in x\,\bigl[(M\models\exists b\,\varphi(\vec p,a,b))\\
@@ -965,17 +963,13 @@ enumeration whose entire graph belongs to the model.
 
 ### Choice and Internal Selection Recursion {#sec:internal-choice-recursion}
 
-\begin{mathmeta}
-  \vars{a}{Nat}
-\end{mathmeta}
-
 To construct an internal well-order, first obtain a single choice graph for all nonempty internal subsets.
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 最初に全nonempty internal subsets用のchoice graphを得る主張はinternal_subset_choiceへ、
 Choice sentenceの展開と内部unionの解釈は既存のchoiceSentence・models_choice_iffへ接続した。
 残る866–868行のThroughout this section以降は、この節で仮定する公理を列挙する規約で、新しい数学的結論は含まない。)
---> Throughout this section, $M$ is transitive and satisfies Infinity, Pairing, Union, Power Set, Separation,
+--> Throughout this section, $M$ is a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation,
 and Replacement, as well as Choice.<!--
 formalization: skip-end
 -->  The Choice sentence says that every family $A$ of nonempty sets admits a
@@ -1003,8 +997,8 @@ $$r_g:=\{z\in W:z\notin\GraphRange{g}\}.$$
 The range-membership predicate and Separation give $r_g\in M$, even when $g$ is not a function graph.
 Define the total step rule
 $$H(a,g):=\begin{cases}
-c(r_g),&r_g\ne\emptyset,\\
-\emptyset,&r_g=\emptyset.
+c(r_g),&\CaseIf{r_g\ne\emptyset},\\
+\emptyset,&\CaseIf{r_g=\emptyset}.
 \end{cases}$$
 The input $a$ does not enter this rule. In the nonempty case, $r_g\in S$, so $c(r_g)$ is uniquely defined
 and belongs to $r_g\IncludedIn W$. In the empty case, Infinity gives $\emptyset\in M$.
@@ -1046,7 +1040,7 @@ of all of $W$.
 ### An Internal Hartogs Bound {#sec:internal-hartogs-bound}
 
 \begin{theorem*}[\termdefine{Internal Hartogs bound}]
-Let $M$ be transitive and satisfy Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Pairing, Union, Power Set, Separation, and Replacement.
 For every $W\in M$, there is an ordinal $H\in M$ such that no injection from $H$ into $W$ has its graph in $M$.
 This assertion requires no Choice axiom in $M$.
 \end{theorem*}
@@ -1111,7 +1105,7 @@ This contradicts $H\notin H$ and proves the bound.
 ### From Choice to Internal Ordinal Enumerations {#sec:internal-choice-enumerations}
 
 \begin{theorem*}[\termdefine{Internal ordinal enumeration from Choice}]
-Let $M$ be transitive and satisfy Infinity, Pairing, Union, Power Set, Separation, Replacement, and Choice.
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, Replacement, and Choice.
 For every $W\in M$, there are an ordinal $\gamma\in M$ and a bijection $e:\gamma\to W$ whose graph belongs to $M$.
 Moreover, there are $R,g\in M$ such that $g$ is the inverse graph of $e$, $R\IncludedIn W\times W$, and
 $$M\models\iota(W,R,\gamma,g).$$

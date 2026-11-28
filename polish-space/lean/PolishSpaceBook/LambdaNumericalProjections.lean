@@ -47,7 +47,11 @@ theorem numericalProjectionBody_subst (first : Bool) (Z V : AlphaTerm) (x : ℕ)
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    After substituting the input numeral, reduce each copy of $S$ to the numeral for $s=\lfloor\sqrt z\rfloor$ and each copy of $D$ to the numeral for $d=z-s^2$. The comparison tests $d+1\le s$, equivalently $d<s$. In that case the two branches return $d$ and $s$; otherwise they return $s$ and $d-s$. These are the two clauses of the inverse already proved in §{sec:lambda-numerical-pairing}. The encode/decode identity gives the last assertion. The only free variable of each projection body is $z$, which is bound in the displayed terms.
+    After substituting the input numeral, reduce each copy of $S$ to the numeral for $s=\Floor{\sqrt z}$ and each copy
+    of $D$ to the numeral for $d=z-s^2$. The comparison tests $d+1\le s$, equivalently $d<s$. In that case the two branches
+    return $d$ and $s$; otherwise they return $s$ and $d-s$. These are the two clauses of the inverse already proved in
+    §{sec:lambda-numerical-pairing}. The encode/decode identity gives the last assertion. The only free variable of each
+    projection body is $z$, which is bound in the displayed terms.
 -/
 theorem numericalProjectionBody_apply (first : Bool) (z : ℕ) :
     Relation.ReflTransGen Beta (numericalProjectionBody first (numeral z))

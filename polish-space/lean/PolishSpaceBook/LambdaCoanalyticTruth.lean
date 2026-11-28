@@ -42,7 +42,7 @@ containing the pair. -/
     The \termuseas{fixed-parameter basis lemma}{basis proposition} shows that the product
     Gandy--Harrington topology is second countable and refines the ordinary product topology. By the
     closed-projection Baire lemma, $S$ agrees with an open set $U$ outside a meager set. Choose countably
-    many open dense sets $V_n$ whose intersection avoids that error set. Put
+    many dense open sets $V_n$ whose intersection avoids that error set. Put
     $$\mathcal J:=\{\mathcal D(V_n):n\in\NN\}.$$
     The same proposition proves that each of these rectangle tests is downward closed and dense in the
     fixed-parameter condition order. Neither choosing the open sets nor listing these dense requirements
@@ -111,14 +111,15 @@ theorem parameter_coanalytic_local_truth (ε : ℕ → ℕ)
   target: prose
   excerpt: |
     Apply coanalytic local truth to $S=E$, and use its countable family $\mathcal J$. If an equivalent generic pair
-    belonged to $H\times H$, local truth would give nonempty analytic $A,B\IncludedIn H$ such that every
+    belonged to $H\times H$, local truth would give nonempty lightface analytic $A\IncludedIn H$ and $B\IncludedIn H$ such
+    that every
     $\mathcal J$-generic pair in $A\times B$ is $E$-equivalent.
 -/
 /-@ booklink:
   source: polish-space-book/effective-dst-gandy-harrington-dichotomies.md
   target: prose
   excerpt: |
-    For every analytic $B'\IncludedIn B$, the point $x$ meets $\mathcal L(D,B')$.
+    For every such condition $B'\IncludedIn B$, the point $x$ meets $\mathcal L(D,B')$.
     This supplies a rectangle from $D$ whose left coordinate contains $x$ and whose right coordinate lies in $B'$.
     Thus the admissible right conditions for $x$ are dense below $B$; the same holds for $x'$.
 -/
@@ -164,7 +165,7 @@ generic splitting lemma nor a truth/absoluteness hypothesis is supplied. -/
   target: proof
   excerpt: |
     First work on Baire space. Code pairs by coordinatewise numerical pairing, choose a closed witness
-    presentation of the nonrelation of $E$, and put its finite node tests in one parameter as in
+    presentation of the nonrelation of $E$, and put its node membership tests in one parameter as in
     §{sec:edst-generic-conditions}. The kernel construction then gives $H$ a pair-tree presentation at
     that same parameter, and uncountably many classes imply $H\ne\emptyset$. Thus the kernel itself is
     a condition in the fixed-parameter order. Enumerate the node witness tests and the product tests

@@ -41,7 +41,7 @@ theorem card_henkinRequest_le (κ : Cardinal.{max u v}) (hκ : ℵ₀ ≤ κ) (h
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Adding their constants gives $|L_{n+1}|\le\kappa+\kappa=\kappa$.
+    Adding their constants gives $\Card{L_{n+1}}\le\kappa+\kappa=\kappa$.
     Starting with $L_0=L$, induction therefore bounds all stage languages by $\kappa$.
 -/
 theorem card_henkinStage_le (κ : Cardinal.{max u v}) (hκ : ℵ₀ ≤ κ) (hL : L.card ≤ κ) (n : ℕ) :
@@ -117,7 +117,8 @@ theorem card_termModel_le (κ : Cardinal.{max u v}) (hκ : ℵ₀ ≤ κ) (hL : 
   excerpt: |
     *Set-sized convention.* "Model" always means \termdefine{set-sized}: the domain $M$ is a set, so quantifying over models
     stays within ZFC's class of sets — and the Henkin construction below shows this is no real restriction, since every
-    consistent theory $T$ in a language $L$ has a model of size $\le \max(|L|, |T|, \alephNull)$. Readers working inside
+    consistent theory $T$ in a language $L$ has a model of size $\le \max(\Card{L}, \Card{T}, \alephNull)$. Readers working
+    inside
     a fixed Grothendieck universe $U$ as in §{sec:inaccessible-universes} may read "set-sized" as "$U$-small" when
     the language and theory are $U$-small and the universe contains
     the set of natural numbers.
@@ -129,8 +130,10 @@ theorem card_termModel_le (κ : Cardinal.{max u v}) (hκ : ℵ₀ ≤ κ) (hL : 
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Taking $\kappa=\max(|L|,|X|,\alephNull)$ gives the general downward bound. For a consistent $L$-theory,
-    $\kappa=\max(|L|,\alephNull)$ already suffices. A separate factor for $|T|$ is unnecessary: a theory is a set of
+    Taking $\kappa=\max(\Card{L},\Card{X},\alephNull)$ gives the general downward Löwenheim–Skolem theorem:
+    this cardinal bounds the size of the elementary substructure from above. For a consistent $L$-theory,
+    $\kappa=\max(\Card{L},\alephNull)$ already suffices. A separate factor for $\Card{T}$ is unnecessary: a theory is a set
+    of
     sentences, and the total number of $L$-sentences is at most this same bound.
 -/
 theorem Consistent.exists_model_card_le {T : Set (AlphaFormula L)} (hT : Consistent T)

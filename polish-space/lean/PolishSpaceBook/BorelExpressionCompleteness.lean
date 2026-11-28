@@ -32,7 +32,7 @@ theorem HasCode.compl {X : Type*} {U : ℕ → Set X} {A : Set X} (h : HasCode U
     leaf construction. The empty word codes $U_0=\BaireSpace$, so the complement of that leaf codes the empty
     set. The complement construction closes $\mathcal C$ under complements. Given a sequence of sets in
     $\mathcal C$, choose a valid expression for each; the union construction codes their union. Thus
-    $\mathcal C$ is a sigma-algebra containing the cylinder basis, and hence contains every Borel set.
+    $\mathcal C$ is a sigma-algebra containing the cylinder base, and hence contains every Borel set.
     Conversely, well-founded induction on an expression shows that every value in its evaluation is Borel:
     leaves are cylinders, complement nodes take complements, and union nodes take countable unions.
     Apply this at the root.
@@ -59,7 +59,7 @@ theorem HasCode.iUnion {X : Type*} {U : ℕ → Set X} {A : ℕ → Set X}
     leaf construction. The empty word codes $U_0=\BaireSpace$, so the complement of that leaf codes the empty
     set. The complement construction closes $\mathcal C$ under complements. Given a sequence of sets in
     $\mathcal C$, choose a valid expression for each; the union construction codes their union. Thus
-    $\mathcal C$ is a sigma-algebra containing the cylinder basis, and hence contains every Borel set.
+    $\mathcal C$ is a sigma-algebra containing the cylinder base, and hence contains every Borel set.
     Conversely, well-founded induction on an expression shows that every value in its evaluation is Borel:
     leaves are cylinders, complement nodes take complements, and union nodes take countable unions.
     Apply this at the root.

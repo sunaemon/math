@@ -27,8 +27,8 @@ variable {Y X : Type*} [MetricSpace Y] [SecondCountableTopology Y] [MetricSpace 
   source: polish-space-book/analytic-sets-suslin-schemes.md
   target: prose
   excerpt: |
-    Suppose $P_s$ is given, and put $\epsilon:=2^{-(|s|+1)}$. For each $u\in P_s$, continuity of $f$ and the relative
-    clopen basis of $P$ give a relatively clopen neighborhood $V$ of $u$ such that
+    Suppose $P_s$ is given, and put $\epsilon:=2^{-(\Length{s}+1)}$. For each $u\in P_s$, continuity of $f$ and the relative
+    clopen base of $P$ give a relatively clopen neighborhood $V$ of $u$ such that
     $$
     V\IncludedIn P_s\cap\MetricBall{\SeqMetricName}{u}{\epsilon/2}
     \cap f^{-1}(\MetricBall{d}{f(u)}{\epsilon/2}).
@@ -218,8 +218,8 @@ theorem sourceCore [Nonempty Y] : ClopenSchemeCore (pieceTree hzero hf)
     \item $P_\emptyset=P$;
     \item $P_{s\concat(k)}\IncludedIn P_s$;
     \item $P_s=\bigcup_k P_{s\concat(k)}$;
-    \item $\MetricDiameter{\SeqMetricName}{P_s}\le 2^{-|s|}$ whenever $s\ne\emptyset$;
-    \item $\MetricDiameter{d}{F_\emptyset}\le1$, and $\MetricDiameter{d}{F_s}\le 2^{-|s|}$ whenever
+    \item $\MetricDiameter{\SeqMetricName}{P_s}\le 2^{-\Length{s}}$ whenever $s\ne\emptyset$;
+    \item $\MetricDiameter{d}{F_\emptyset}\le1$, and $\MetricDiameter{d}{F_s}\le 2^{-\Length{s}}$ whenever
           $s\ne\emptyset$.
     \end{enumerate}
 -/
@@ -249,7 +249,7 @@ theorem imageScheme_regular (hbounded : ∀ x y : X, dist x y ≤ 1) :
   excerpt: |
     Conversely, suppose $x\in\mathcal A(F_s)$, witnessed by $p$. For each $n$, choose $u_n\in P_{\restrict{p}{n}}$ with
     $$d(f(u_n),x)\le 2^{-n};$$
-    this is possible because $x\in\Closure{f(P_{\restrict{p}{n}})}$. For $m,\ell\ge n\ge1$, nesting and the diameter bound
+    this is possible because $x\in\Closure{f(P_{\restrict{p}{n}})}$. For $m\ge n\ge1$ and $\ell\ge n\ge1$, nesting and the diameter bound
     give
     $$\SeqMetric{u_m}{u_\ell}\le2^{-n}.$$
     Thus $\Sequence{u_n}{n\in\omega}$ is Cauchy in the complete space $P$. Let $u$ be its limit. For each $n$, all

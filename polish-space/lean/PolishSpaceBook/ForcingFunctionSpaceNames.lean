@@ -75,7 +75,7 @@ lemma value_internalCheckName (a : M) (G : Order.PFilter (Condition P.val)) :
     $$\begin{aligned}
     \rho_{A,B}&:=\ForcingPowerSetName{\check{(A\times B)}},\\
     \ForcingFunctionSpaceName{A}{B}&:=
-    \ForcingSeparationName{\rho_{A,B}}{\chi}{(\check A,\check B)}.
+    \ForcingSeparationName{\rho_{A,B}}{\chi}{\check A,\check B}.
     \end{aligned}$$
 -/
 def subsetNameCarrier (τ : Name P.val M) : Name P.val M :=
@@ -104,7 +104,7 @@ def subsetNameCarrier (τ : Name P.val M) : Name P.val M :=
     $$\begin{aligned}
     \rho_{A,B}&:=\ForcingPowerSetName{\check{(A\times B)}},\\
     \ForcingFunctionSpaceName{A}{B}&:=
-    \ForcingSeparationName{\rho_{A,B}}{\chi}{(\check A,\check B)}.
+    \ForcingSeparationName{\rho_{A,B}}{\chi}{\check A,\check B}.
     \end{aligned}$$
 -/
 def powerSetName (τ : Name P.val M) : Name P.val M :=
@@ -187,7 +187,7 @@ theorem value_powerSetName (τ : Name P.val M) (G : Order.PFilter (Condition P.v
     $$\begin{aligned}
     \rho_{A,B}&:=\ForcingPowerSetName{\check{(A\times B)}},\\
     \ForcingFunctionSpaceName{A}{B}&:=
-    \ForcingSeparationName{\rho_{A,B}}{\chi}{(\check A,\check B)}.
+    \ForcingSeparationName{\rho_{A,B}}{\chi}{\check A,\check B}.
     \end{aligned}$$
 -/
 def functionSpaceName (A B : M) : Name P.val M :=

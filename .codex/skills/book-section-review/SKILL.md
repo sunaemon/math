@@ -63,10 +63,9 @@ Check the matching module from the repository root with the scoped runner:
 make validate-lean LEAN_PROJECTS=polish-space LEAN_MODULES="PolishSpaceBook.PolishSpaces"
 ```
 
-Also gather plain coverage and the full exemption list with the pinned Python:
+Also gather coverage counts, flagged gaps, and the full exemption list in a single pass with the pinned Python:
 
 ```sh
-mise exec -- python3 tools/booklink_coverage.py polish-space/lean/PolishSpaceBook/PolishSpaces.lean
 mise exec -- python3 tools/booklink_coverage.py --show-exempt polish-space/lean/PolishSpaceBook/PolishSpaces.lean
 ```
 

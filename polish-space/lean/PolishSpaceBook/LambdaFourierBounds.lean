@@ -177,7 +177,7 @@ theorem intervalFourierPartial_error (a b : ℝ) (hab : a ≤ b) (R : ℝ) (M n 
   excerpt: |
     Linearity of the integral and the triangle inequality give
     $$\begin{aligned}
-    \sup_{|\xi|\le R}|\FourierTransform{s_{n+2}}(\xi)-B(\xi)|
+    \sup_{\Abs{\xi}\le R}\Abs{\FourierTransform{s_{n+2}}(\xi)-B(\xi)}
      &\le A2^{-(n+A+2)}\\
      &\le2^{-(n+2)},
     \end{aligned}$$
@@ -309,21 +309,23 @@ theorem fourierRadiusProgram_computes : NumericalComputes fourierRadiusProgram
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Write $\ExponentialPartialSum{N}{z}:=\sum_{j<N}z^j/j!$. For $r\ge0$, put $t_k=r^k/k!$. If $k+1\ge2r$, then
+    Write $\ExponentialPartialSum{N}{\zeta}:=\sum_{j<N}\zeta^j/j!$. For $r\ge0$, put $t_k=r^k/k!$. If $k+1\ge2r$, then
     $$t_{k+1}=t_k\frac{r}{k+1}\le\frac{t_k}{2}.$$
     Thus $t_{N+i}\le t_N2^{-i}$ whenever $N+1\ge2r$. Absolute convergence of the exponential series and the geometric
-    sum give, for $|z|\le r$,
-    $$|e^z-\ExponentialPartialSum{N}{z}|\le\sum_{i=0}^{\infty}t_{N+i}\le2t_N.$$
+    sum give, for $\Abs{\zeta}\le r$,
+    $$\Abs{e^\zeta-\ExponentialPartialSum{N}{\zeta}}\le\sum_{i=0}^{\infty}t_{N+i}\le2t_N.$$
     To make the cutoff explicit, take $r=M\in\NN$. Since $M\le2^M$ and $(2M)!\ge1$,
     $$t_{2M}\le M^{2M}\le2^{2M^2}.$$
     Starting at $2M$, each further step halves the bound. For $N=\FourierSeriesCutoff{M}{n}$ there are $2M^2+n+3$ such
     steps, so
-    $$|e^z-\ExponentialPartialSum{N}{z}|
+    $$\Abs{e^\zeta-\ExponentialPartialSum{N}{\zeta}}
      \le2\cdot2^{2M^2}2^{-(2M^2+n+3)}=2^{-(n+2)}.$$
     This includes $M=0$, using the usual convention $M^0=1$.
 
-    For $x\in[a,b]$ and $|\xi|\le R$, the exponent $z=-2\pi\mathrm i x\xi$ has modulus at most $M$. Integrating the last
-    bound over $[a,b]$ gives the required error. Indeed, integrating the finite sum term by term yields
+    For $x\in\ClosedInterval{a}{b}$ and $\Abs{\xi}\le \rho$, the exponent
+    $\zeta=-2\pi\mathrm i x\xi$ has modulus at most $M$.
+    Integrating the last
+    bound over $\ClosedInterval{a}{b}$ gives the required error. Indeed, integrating the finite sum term by term yields
     $$\int_a^b\ExponentialPartialSum{N}{-2\pi\mathrm i x\xi}\,dx
      =\IntervalFourierPolynomial{a}{b}{N}{\xi}.$$
     The construction uses no division by $\xi$ and works at $\xi=0$ as well. Its coefficients involve $\pi$; they will be
@@ -334,7 +336,7 @@ theorem fourierRadiusProgram_computes : NumericalComputes fourierRadiusProgram
     $$D\ChurchNumeral{\NatPair{M}{n}}\to_\beta^*\ChurchNumeral{\FourierSeriesCutoff{M}{n}}.$$
     To choose $M$, suppose the endpoint codes are $\RationalCode{p_a}{q_a}{d_a}$ and
     $\RationalCode{p_b}{q_b}{d_b}$. Their values have absolute values at most $p_a+q_a$ and $p_b+q_b$. Thus
-    $$M:=8R(p_a+q_a+p_b+q_b)$$
+    $$M:=8\rho(p_a+q_a+p_b+q_b)$$
     suffices because $\pi\le4$. The numerical projections, addition, and multiplication also compute this bound by a
     closed term. Neither construction requires a search or a test for equality of real numbers.
     \end{proof}

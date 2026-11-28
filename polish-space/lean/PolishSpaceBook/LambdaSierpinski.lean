@@ -188,16 +188,27 @@ end NamedLambda.AlphaTerm
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Let $P$ realize $\chi_U$, and let $q$ be its output name on a valid input name $p$. For a free input variable $o$, define
+    Let $P$ realize $\chi_U$, and let $q$ be its output name on a valid input name $p$. For a free input variable $o$,
+    define
     $$G_o:=\lambdaab{k}{\LambdaZeroTest\,(Pok)\,\ChurchNumeral{1}\,\ChurchNumeral{0}},
     \qquad I:=\lambdaab{x}{x}.$$
     The closed program
     $$\lambdaab{o}{\lambdaab{n}{\LambdaResultSearch\,G_o\,I}}$$
-    ignores $n$ and searches the output digits in order. Every digit is defined. If $j$ is the first nonzero digit, the test is positive before $j$ and zero at $j$, so the search returns $\ChurchNumeral{j}$. If all digits are zero, every stage continues and the search has no numeral output, by the result-search lemma in §{sec:lambda-input-universal-evaluation}. This last assertion includes arbitrary reduction orders, not just the displayed search order. Thus the program is a semidecider.
+    ignores $n$ and searches the output digits in order. Every digit is defined. If $j$ is the first nonzero digit, the test
+    is positive before $j$ and zero at $j$, so the search returns $\ChurchNumeral{j}$. If all digits are zero, every stage
+    continues and the search has no numeral output, by the result-search lemma in §{sec:lambda-input-universal-evaluation}.
+    This last assertion includes arbitrary reduction orders, not just the displayed search order. Thus the program is a
+    semidecider.
 
     Conversely, let $P_e$ be a semidecider. Use the closed program
     $$\lambdaab{o}{\LambdaFiniteTrial\,o\,\ChurchNumeral{e}\,\ChurchNumeral{0}}$$
-    to produce the name whose $k$th digit is the numerical result of the $k$th finite trial. Every digit is defined, including when the semidecider has no output. A digit is nonzero exactly when that trial succeeds, and some trial succeeds exactly when $P_e$ has a numeral output on input zero. This name therefore represents $\chi_U(x)$ for every name of $x$. Both displayed constructions use fixed lambda terms and the given finite program or its index; neither chooses a program after the input name has been supplied. At the code level, the first construction inserts the supplied closed term into a fixed syntax template, and the second inserts the numeral for its syntax code. Syntax constructors and the numeral-code construction are primitive recursive, proving the asserted uniformity.
+    to produce the name whose $k$th digit is the numerical result of the $k$th finite trial. Every digit is defined,
+    including when the semidecider has no output. A digit is nonzero exactly when that trial succeeds, and some trial
+    succeeds exactly when $P_e$ has a numeral output on input zero. This name therefore represents $\chi_U(x)$ for every
+    name of $x$. Both displayed constructions use fixed lambda terms and the given program or its index; neither
+    chooses a program after the input name has been supplied. At the code level, the first construction inserts the supplied
+    closed term into a fixed syntax template, and the second inserts the numeral for its syntax code. Syntax constructors
+    and the numeral-code construction are primitive recursive, proving the asserted uniformity.
     \end{proof}
 -/
 theorem lambda_computable_sierpinski_iff {X : Type*} (δ : Representation X) (U : Set X) :

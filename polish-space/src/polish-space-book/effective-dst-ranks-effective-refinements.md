@@ -1,8 +1,19 @@
 # Effective DST: Ranks, Borel Codes, and Refinements {#sec:effective-dst-ranks}
 \index{effective descriptive set theory!ranks}
 
+<!-- formalization: skip-begin (chapter overview, references, and proof scope) -->
+The previous chapter introduced the lightface hierarchy and recursive ordinals. This chapter develops the reusable
+rank and coding tools: boundedness, norms and separation, uniform operations at a fixed parameter, and recursive
+Borel expressions. The final section applies them to effective forms of the classical theorems.
+
+§{sec:effective-dst-dichotomies} uses these tools for the Gandy--Harrington topology and the complete proofs of
+Silver's dichotomy and HKL. Readers continuing to computable analysis can instead proceed from the effective versions
+here to §{sec:computable-polish-tte}. The Kondo--Addison basis theorem and Spector--Gandy remain cited inputs;
+they are identified where used below.
+<!-- formalization: skip-end -->
+
 <!-- formalization: skip-begin (conceptual EDST/TTE bridge and chapter summary) -->
-EDST is the technical bridge between three subjects:
+Three sources of data enter these constructions.
 
 1.  **Classical descriptive set theory** — provides the boldface framework parameterized over reals.
 2.  **Recursion theory** — provides the lightface notion of "recursive predicate" and the recursive-ordinal
@@ -22,30 +33,6 @@ Relativizing lightface definitions to real parameters also explains their relati
 The standard references are [@MansfieldWeitkamp1985] for the recursion-theoretic development and
 [@Moschovakis2009] for the unified treatment of classical and effective sides.
 
-<!-- formalization: skip-end -->
-
-The bridge to TTE is concrete. If $X$ is a computable Polish space with Cauchy representation $\rho_X$, an effectively
-open subset of $X$ is one whose preimage under $\rho_X$ is $\lSigma^0_1$ in $\DomainOf{\rho_X}$. A computable map
-$f:X\to Y$ pulls effectively open sets of $Y$ back to effectively open sets of $X$, because a realizer for $f$
-transforms Cauchy names before the semidecision procedure runs. Thus computable maps preserve effective openness under
-preimages, whereas arbitrary Borel maps preserve Borel
-measurability under preimages. <!--
-formalization: skip-begin (引用・背景説明・読書案内:
-名前での半決定の定義、realizer合成によるeffective-open逆像、およびBorel可測写像の可測集合逆像はそれぞれLeanに接続済み。
-残りの一文だけは任意のBorel写像に階層レベル保存を期待してはならないという一般的注意で、具体的反例を局所的に証明していない。)
---> The latter need not preserve individual levels of the Borel hierarchy.<!--
-formalization: skip-end
--->
-
-<!-- formalization: skip-begin (chapter overview, references, and proof scope) -->
-The previous chapter introduced the lightface hierarchy and recursive ordinals. This chapter develops the reusable
-rank and coding tools: boundedness, norms and separation, uniform operations at a fixed parameter, and recursive
-Borel expressions. The final section applies them to effective forms of the classical theorems.
-
-§{sec:effective-dst-dichotomies} uses these tools for the Gandy--Harrington topology and the complete proofs of
-Silver's dichotomy and HKL. Readers continuing to computable analysis can instead proceed from the effective versions
-here to §{sec:computable-polish-tte}. The Kondo--Addison basis theorem and Spector--Gandy remain cited inputs;
-they are identified where used below.
 <!-- formalization: skip-end -->
 
 <!-- formalization: skip-begin (chapter prerequisites and learning goals) -->
@@ -99,13 +86,13 @@ $$p\in A\quad\Longleftrightarrow\quad c(p)\in\WellFoundedTrees.$$
 For lightface data the map is recursive without an extra parameter. Hence $\WellFoundedTrees$ is
 \termuseas{Gamma-complete}{$\bPi^1_1$-complete}, and the reduction is effective in the lightface case.
 
-For a well-founded rooted tree $T$, write $\rho_T(t)$ for the rank of its node $t$ under strict extension,
+For a well-founded rooted tree $T$, write $\rho_T(t)$ for the rank of its node $t$ under proper extension,
 and put $\rho(T):=\rho_T(\emptySeq)$. Thus terminal nodes have rank zero. The countability argument in
 §{sec:borel-codes-rank} shows $\rho(T)<\omegaOneOrd$ for every individual tree.
 
 \begin{lemma*}[\termdefineas{tree-rank comparison lemma}{Tree-rank comparison}]
-Let $T$ and $S$ be trees with roots. Consider root-preserving maps $f:T\to S$ that send strict extensions in $T$ to
-strict extensions in $S$.
+Let $T$ and $S$ be trees with roots. Consider root-preserving maps $f:T\to S$ that send proper extensions in $T$ to
+proper extensions in $S$.
 
 \begin{enumerate}
 \item if such a map exists and $S$ is well founded, then $T$ is well founded and $\rho(T)\leq\rho(S)$;
@@ -114,7 +101,7 @@ strict extensions in $S$.
 \end{lemma*}
 
 \begin{proof}[Proof]
-For (1), an infinite branch through $T$ would map to an infinite strict-extension chain in $S$. Once $T$ is known to be
+For (1), an infinite branch through $T$ would map to an infinite chain of proper extensions in $S$. Once $T$ is
 well founded, induction upward from the terminal nodes gives
 $$
 \rho_T(t)\leq\rho_S(f(t))
@@ -122,10 +109,10 @@ $$
 for every $t\in T$, and applying this at the roots gives the rank inequality.
 
 For (2), send the root of $T$ to the root of $S$ and recurse down $T$. Maintain
-$\rho_T(t)\leq\rho_S(f(t))$. If $u$ is an immediate successor of $t$, then
-$\rho_T(u)<\rho_S(f(t))$. The definition of the rank at $f(t)$ therefore supplies a strict extension $v$ of $f(t)$
-with $\rho_T(u)\leq\rho_S(v)$. Put $f(u)=v$. Choices for different successors may coincide, which is harmless because
-only strict-extension preservation is required.
+$\rho_T(t)\leq\rho_S(f(t))$. If $u$ is a child of $t$, then
+$\rho_T(u)<\rho_S(f(t))$. The definition of the rank at $f(t)$ therefore supplies a proper extension $v$ of $f(t)$
+with $\rho_T(u)\leq\rho_S(v)$. Put $f(u)=v$. Choices for different children may coincide, which is harmless because
+only preservation of proper extensions is required.
 \end{proof}
 
 \begin{theorem*}[\termdefineas{boundedness theorem for well-founded trees}{Boundedness theorem}]
@@ -169,7 +156,7 @@ Its membership program extracts the three coordinates and runs the two finite de
 parameter. An infinite branch would give a point in both projections, so $J$ is well founded.
 For $p\in A$, choose a witness $u$ with $\Pair{p}{u}\in[U]$. The map
 $$t\longmapsto\WordPair{\restrict{p}{\Length{t}}}{\WordPair{\restrict{u}{\Length{t}}}{t}}$$
-sends $S_p$ into $J$, preserves the root and strict extension, and hence gives $\rho(S_p)\le\rho(J)$.
+sends $S_p$ into $J$, preserves the root and proper extension, and hence gives $\rho(S_p)\le\rho(J)$.
 The witness is used only to compare ranks; the program deciding membership in the common tree does not choose it.
 
 By §{sec:edst-recursive-tree-ranks}, the Kleene--Brouwer order of $J$ has an $\varepsilon$-recursive
@@ -253,8 +240,8 @@ Fix an $\varepsilon$-recursive pair tree $T$. Retain an empty root in its sectio
 $$T_x:=\{\emptySeq\}\cup\{t:\Pair{\restrict{x}{\Length{t}}}{t}\in T\},\qquad
 A:=\{x:T_x\text{ is well founded}\}.$$
 Then $A=\SetDifference{\BaireSpace}{\pi_0([T])}$. On $A$ define $\varphi(x):=\rho(T_x)$.
-Let $L(x,y)$ assert that there is a root-preserving map from $T_x$ to $T_y$ preserving strict extension.
-Let $K(x,y)$ assert the existence of a strict-extension-preserving map that sends the root to a nonempty node.
+Let $L(x,y)$ assert that there is a root-preserving map from $T_x$ to $T_y$ preserving proper extension.
+Let $K(x,y)$ assert the existence of a map preserving proper extensions that sends the root to a nonempty node.
 Define the four relations on the whole ambient space by
 $$\begin{aligned}
 x\leq_\Sigma y&\quad\Longleftrightarrow\quad L(x,y),&
@@ -280,7 +267,7 @@ Thus this root-rank function is a \termuse{coanalytic norm}.
 \begin{proof}[Proof]
 The complement of $A$ is the projection of the recursive pair tree, so $A$ is coanalytic at the original
 parameter. Each node rank is countable. Indeed, well-founded induction shows that every ordinal below a node's
-rank occurs as the rank of another node: in the defining supremum choose a successor whose rank still dominates
+rank occurs as the rank of another node: in the defining supremum choose a child whose rank still dominates
 the desired ordinal and apply the induction hypothesis. There are only countably many nodes, so there are only
 countably many ordinals below each rank.
 
@@ -352,12 +339,14 @@ formalization: skip-begin (引用・背景説明・読書案内:
 formalization: skip-end
 -->
 
-\begin{statement*}[Effective Lusin separation from ranks] If $A_0,A_1\IncludedIn\BaireSpace$ are disjoint analytic
+\begin{statement*}[Effective Lusin separation from ranks] If $A_0\IncludedIn\BaireSpace$ and
+$A_1\IncludedIn\BaireSpace$ are disjoint analytic
 sets, then there is a Borel set $B$ with
 $$
 A_0\IncludedIn B\IncludedIn \SetDifference{\BaireSpace}{A_1}.
 $$
-Moreover, if both sets have pair-tree presentations decidable relative to a real parameter $a$, one can take
+Moreover, if both sets are represented by pair trees whose membership predicates are decidable relative to a real
+parameter $a$, one can take
 $B$ to be a tree-rank layer at an ordinal with an $a$-recursive well-order presentation. The labels of a Borel
 code for this same $B$ are computable relative to $a$, so in particular $B$ is hyperarithmetic in $a$.
 
@@ -411,9 +400,9 @@ formalization: skip-end
 
 \begin{proposition*}[\termdefineas{common parameter for analytic presentations}{A common parameter for
 analytic presentations}]
-Let $\Sequence{A_i}{i\in\NN}$ be any countable family of analytic subsets of $\BaireSpace$. There are a real
+Let $\Sequence{A_i}{i\in\NN}$ be any sequence of analytic subsets of $\BaireSpace$. There are a real
 $\varepsilon$ and pair trees $T_i$ such that $A_i=\pi_0([T_i])$ and membership in $T_i$ is decided by
-one lambda program relative to $\varepsilon$, jointly in the index and finite node. No computability of
+one lambda program relative to $\varepsilon$, jointly in the index and node. No computability of
 the initially given family is assumed.
 \end{proposition*}
 
@@ -428,10 +417,10 @@ $K_i$ is empty.
 
 Encode all node tests in one parameter by
 $$\varepsilon\bigl(\NatPair{i}{\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}}\bigr)
- =\begin{cases}1,&\Pair{s}{t}\in T_i,\\0,&\Pair{s}{t}\notin T_i.\end{cases}$$
-The list code and numerical pairing are bijective, so this specifies every coordinate without ambiguity.
-The closed lambda program that queries its parameter at its numerical input and returns the answer
-now decides the joint predicate. Fixing the first component gives a decider for each tree.
+ =\begin{cases}1,&\CaseIf{\Pair{s}{t}\in T_i},\\0,&\CaseIf{\Pair{s}{t}\notin T_i}.\end{cases}$$
+List coding and numerical pairing are bijections, so this specifies every coordinate without ambiguity.
+Query the parameter at the input code. Returning $\LambdaTrue$ on one and $\LambdaFalse$ on zero
+decides the joint predicate. Fixing the first component gives a decider for each tree.
 This packs the required information into the parameter; it does not compute that parameter from an
 unspecified presentation of the analytic sets.
 \end{proof}
@@ -466,7 +455,7 @@ The image-length guard is essential: membership in the target section must wait 
 
 \begin{lemma*}[\termdefineas{finite comparison-map tests}{Finite comparison-map tests}]
 Apply the finite-test tree construction of §{sec:edst-finite-check-trees} to $R_r$, and call the resulting
-tree $C_r(T,S)$. Then $\Pair{x}{q}\in[C_r(T,S)]$ exactly when $f_q$ maps $T_x$ into $S_x$, preserves strict
+tree $C_r(T,S)$. Then $\Pair{x}{q}\in[C_r(T,S)]$ exactly when $f_q$ maps $T_x$ into $S_x$, preserves proper
 extensions, and satisfies $r(f_q([]))$. If the input trees have a joint decider at parameter $\varepsilon$,
 so do these comparison trees, uniformly in the family index.
 \end{lemma*}
@@ -478,15 +467,16 @@ the finite section test at $\restrict{x}{n}$ agrees with membership in $T_x$.
 Conversely, suppose every prefix test passes. The root is checked at length one. For any $u\in T_x$,
 choose $n\ge\max\{\LambdaListCode{u}+1,\Length{u},\Length{f_q(u)}\}$. The image-membership test then proves
 $f_q(u)\in S_x$.
-For a strict prefix $v$ of $u$, choose $n\ge\max\{\LambdaListCode{u}+1,\LambdaListCode{v}+1,\Length{u}\}$; the edge
-test proves strict
+For a proper prefix $v$ of $u$, choose $n\ge\max\{\LambdaListCode{u}+1,\LambdaListCode{v}+1,\Length{u}\}$; the edge
+test proves proper
 extension preservation. These bounds are used to verify the construction, not to compute the infinite map.
 The finite tests use only list access, lengths, prefixes, the two tree deciders, and two bounded loops.
 Their explicit lambda programs in §{sec:lambda-comparison-programs} use the original parameter throughout.
 \end{proof}
 
 \begin{proposition*}[\termdefineas{uniform lambda separation}{Uniform separation at a fixed parameter}]
-For disjoint projections $A=\pi_0([T])$ and $B=\pi_0([S])$ of pair trees decidable relative to
+For disjoint projections $A=\pi_0([T])$ and $B=\pi_0([S])$ of pair trees whose membership predicates are
+decidable relative to
 $\varepsilon$, there are projections $D,D'$ at the same parameter such that
 $$A\IncludedIn D\IncludedIn B^{\complement},\qquad D=(D')^{\complement}.$$
 On the tree indices of §{sec:edst-pair-tree-indices}, two total numerical lambda programs produce indices
@@ -526,7 +516,7 @@ D_e&:=A_{\sigma(e)},\qquad D'_e:=A_{\tau(e)},\\
 V_e&:=D_e,\qquad W_e:=(D'_e)^{\complement}.
 \end{aligned}$$
 The input programs need not be total: the delayed tree presentation defines $A_e$ for every index.
-The trees presenting $D_e$ and $D'_e$ have joint deciders in $e$ and the finite node, obtained by
+The trees presenting $D_e$ and $D'_e$ have joint deciders in $e$ and the node, obtained by
 computing $\sigma(e)$ or $\tau(e)$ before running the uniform indexed-tree decider.
 
 \begin{proposition*}[\termdefineas{codes for complemented relative projections}{Codes for sets and their complements}]
@@ -547,14 +537,15 @@ from unspecified set data.
 \end{proof}
 
 \begin{proposition*}[\termdefineas{uniform witnesses to invalid codes}{Uniform witnesses to invalid codes}]
-There is a jointly decidable family of pair trees $U_e$ at the original parameter such that
+There is a family of pair trees $U_e$ with node membership uniformly decidable in the index relative to the
+original parameter such that
 $$\pi_0([U_e])=\{z\in\BaireSpace:e\notin C\}.$$
 Moreover, a total numerical lambda program transforms $e$ into an analytic index for this projection.
 Thus invalidity has a uniform analytic witness, and $C$ is coanalytic; no decision of validity is required.
 \end{proposition*}
 
 \begin{proof}[Proof]
-For any pair tree $T$, first take the inverse image of its projection under the first coordinate of a
+For any pair tree $T$, first take the preimage of its projection under the first coordinate of a
 coded pair, then project to the second coordinate. The resulting tree $N(T)$ has the exact body identity
 $$[N(T)]=\{\Pair{z}{q}:\Pair{\NameProjection{1}{q}}{\NameProjection{2}{q}}\in[T]\}.$$
 Its projection is therefore the whole space when $\pi_0([T])$ is nonempty, and empty otherwise.
@@ -572,7 +563,7 @@ is a statement about the projection; it is not a test deciding which case holds.
 
 \begin{proposition*}[\termdefineas{uniform analytic kernel tests}{Uniform analytic kernel tests}]
 Families of pair-tree projections with a joint decision program are closed under binary union,
-intersection, and inverse images under the two point projections. From such a family $A_e$ one can
+intersection, and preimages under the two point projections. From such a family $A_e$ one can
 also construct a joint tree family for $\{z:A_e\ne\emptyset\}$. The intersection $\bigcap_e A_e$
 has a pair-tree presentation at the same parameter.
 \end{proposition*}
@@ -607,7 +598,8 @@ $$\neg R(x(0),q(0),k)\qquad(k\in\NN).$$
 In either case row $i$ reads only the first $i+1$ entries of the point and witness. On arbitrary finite
 words, read missing entries as zero; this makes each row a total decidable predicate on word codes.
 The bounded-prefix construction of §{sec:lambda-recursive-borel-separation} turns these rows, with bound
-$i+1$, into a decidable pair tree. A branch satisfies every row, and every pair satisfying the rows is
+$i+1$, into a pair tree with decidable node membership.
+A branch satisfies every row, and every pair satisfying the rows is
 a branch. Projecting the first tree yields $A$: existence of all the numerical witnesses permits choosing
 the sequence $q$. Projecting the second yields its complement: a single failed input can be stored in
 a constant sequence. This is an existence argument for witnesses, not a procedure selecting them.
@@ -663,7 +655,7 @@ $$\begin{aligned}
 \BorelLeafCode{n}((i)\concat s)&:=0,\\
 \BorelComplementCode{c}(\emptySeq)&:=2,&
 \BorelComplementCode{c}((i)\concat s)&:=
- \begin{cases}c(s)&i=0,\\0&i>0,\end{cases}\\
+ \begin{cases}c(s)&\CaseIf{i=0},\\0&\CaseIf{i>0},\end{cases}\\
 \BorelUnionCode{(c_i)}(\emptySeq)&:=1,&
 \BorelUnionCode{(c_i)}((i)\concat s)&:=c_i(s).
 \end{aligned}$$
@@ -701,7 +693,7 @@ Let $\mathcal C$ consist of the sets having valid expressions. It contains each 
 leaf construction. The empty word codes $U_0=\BaireSpace$, so the complement of that leaf codes the empty
 set. The complement construction closes $\mathcal C$ under complements. Given a sequence of sets in
 $\mathcal C$, choose a valid expression for each; the union construction codes their union. Thus
-$\mathcal C$ is a sigma-algebra containing the cylinder basis, and hence contains every Borel set.
+$\mathcal C$ is a sigma-algebra containing the cylinder base, and hence contains every Borel set.
 Conversely, well-founded induction on an expression shows that every value in its evaluation is Borel:
 leaves are cylinders, complement nodes take complements, and union nodes take countable unions.
 Apply this at the root.
@@ -727,7 +719,7 @@ computes the labels of $\BorelUnionCode{(c_i)}$ at the same parameter.
 \begin{proof}[Proof]
 Test whether the input word is empty. Otherwise decode its first entry and remaining word. The leaf
 returns zero on nonempty words; the complement retains only first entry zero; the union supplies the
-first entry and remaining word to the given joint program. The list encoding, numerical projections,
+first entry and remaining word to the given joint program. List coding, numerical projections,
 and branching terms implement these operations. The explicit closed terms and their beta/query
 reductions are given in §{sec:lambda-borel-constructor-programs}. They compute labels on every word,
 including absent nodes. No test of expression validity or evaluation of Borel membership is used.
@@ -754,8 +746,7 @@ that $t$ is below $s$. The relations $E_x$ need not be well founded.
 \end{mathmeta}
 Let $\RankLayer{a}{s}$ be the set of $x$ for which the restriction of $E_x$ to nodes reachable from $s$
 by finitely many downward steps is well founded, and the rank at $s$ is at most $r(a)$. The rank at $s$ is used only
-when that part is well founded; no ordinal
-rank is assigned to a node above an infinite descending chain.
+when that part is well founded; we assign no rank to a node from which an infinite descending chain starts.
 
 \begin{lemma*}[\termdefineas{bounded-rank recursion}{Bounded-rank recursion}]
 For every $a,s$,
@@ -805,7 +796,7 @@ jointなdeciderを要求する点はrankMatrixProgram_decidesへ、
 --> A separate program for each lower stage does not
 supply this decider.<!--
 formalization: skip-end
--->  For a recursive well order, the following construction supplies the input functions
+-->  For a recursive well-order, the following construction supplies the input functions
 for the lower stages, together with a computable map of reader indices.
 
 \begin{proposition*}[\termdefineas{computed readers for rank recursion}{Computed readers for rank recursion}]
@@ -813,8 +804,8 @@ Let $W=\Pair{D}{R}$ be a recursive well-order presentation. There are total nume
 by closed lambda terms, such that $g(a)\in\KleeneO$ for every $a\in D$ and the following holds for every
 starting set $A$. Put
 $$B_{a,b}:=\begin{cases}
-(\IteratedJump{A}{g(b)})''&b\in D,\ bRa,\\
-A&b\notin D\lor\neg(bRa).
+(\IteratedJump{A}{g(b)})''&\CaseIf{b\in D,\ bRa},\\
+A&\CaseIf{b\notin D\lor\neg(bRa)}.
 \end{cases}$$
 For $a\in D$, the program $P_{i(a)}$ with input function $\chi_{\IteratedJump{A}{g(a)}}$ returns
 $\chi_{B_{a,b}}(m)$ on input $\NatPair{b}{m}$. The functions $g,i$ are independent of $A$ and are total
@@ -831,8 +822,8 @@ $$\begin{gathered}
 \end{gathered}$$
 The numerical function
 $$\ell(a,b):=\begin{cases}
-\KleeneSuccIter{g(b)}{2}&b\in D,\ bRa,\\
-1&b\notin D\lor\neg(bRa)
+\KleeneSuccIter{g(b)}{2}&\CaseIf{b\in D,\ bRa},\\
+1&\CaseIf{b\notin D\lor\neg(bRa)}
 \end{cases}$$
 is total and computable: decide domain membership and comparison, compute $g(b)$ when needed, and apply
 the successor constructor twice. For $a\in D$, every $\ell(a,b)$ therefore has a finite certified path
@@ -934,13 +925,13 @@ $$\begin{aligned}
 \BorelIntersectionCode{\Sequence{d_i}{i\in\omega}}&:=
  \BorelComplementCode{\BorelUnionCode{\Sequence{\BorelComplementCode{d_i}}{i\in\omega}}},\\
 \BorelBinaryUnionCode{c}{d}&:=\BorelUnionCode{\Sequence{f_i}{i\in\omega}},\qquad
- f_i:=\begin{cases}c&i=0,\\d&i>0.\end{cases}
+ f_i:=\begin{cases}c&\CaseIf{i=0},\\d&\CaseIf{i>0}.\end{cases}
 \end{aligned}$$
 Their values are the empty set, the countable intersection, and the binary union, respectively.
 Define $\RankLayerCode{a}{s}$ by well-founded recursion on $R$:
 $$\begin{aligned}
-d_{a,t,b}&:=\begin{cases}\RankLayerCode{b}{t}&R(b,a),\\
-                         \BorelEmptyCode&\neg R(b,a),\end{cases}\\
+d_{a,t,b}&:=\begin{cases}\RankLayerCode{b}{t}&\CaseIf{R(b,a)},\\
+                         \BorelEmptyCode&\CaseIf{\neg R(b,a)},\end{cases}\\
 \RankLayerCode{a}{s}&:=\BorelIntersectionCode{
   \Sequence{\BorelBinaryUnionCode{\BorelComplementCode{e_{t,s}}}
      {\BorelUnionCode{\Sequence{d_{a,t,b}}{b\in\omega}}}}{t\in\omega}}.
@@ -973,8 +964,8 @@ $$\begin{aligned}
 \RankLayerCode{a}{s}(\Tuple{0,t,0,0,0}\concat v)&=e_{t,s}(v),\\
 \RankLayerCode{a}{s}(\Tuple{0,t,0,j})&=1\quad(j>0),\\
 \RankLayerCode{a}{s}(\Tuple{0,t,0,j,b}\concat v)&=
- \begin{cases}\RankLayerCode{b}{t}(v)&R(b,a),\\
-               \BorelEmptyCode(v)&\neg R(b,a)\end{cases}\quad(j>0).
+ \begin{cases}\RankLayerCode{b}{t}(v)&\CaseIf{R(b,a)},\\
+               \BorelEmptyCode(v)&\CaseIf{\neg R(b,a)}\end{cases}\quad(j>0).
 \end{aligned}$$
 All remaining labels are zero. These equations specify a label map even for a relation $R$ that is
 not well founded: each call to another rank-layer label consumes five entries of the address.
@@ -1147,7 +1138,7 @@ by lambda programs at the same parameter.
 \end{proposition*}
 
 \begin{proof}[Proof]
-Let a witness $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
+Let a candidate certificate $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
 coordinate $\LambdaListCode{s}$. Require $u_s\le1$ at every word. For every word $s$ and number $k$,
 put $t=s\concat(k)$ and impose the following clauses:
 $$\begin{aligned}
@@ -1165,10 +1156,10 @@ when $x\in A_c$; a certificate with root bit zero exists exactly when $x\notin A
 
 Number the rows by $i=\NatPair{\LambdaListCode{s}}{k}$, and set
 $$b(i):=\max\{\LambdaListCode{s}+1,\LambdaListCode{t}+1,1,\Length{\LambdaListDecode{k}}\}.$$
-The row reads the witness at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
+The row reads the candidate certificate at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
 length $\Length{\LambdaListDecode{k}}$. Hence the first $b(i)$ entries of $x,w$ suffice, including the prescribed
 root bit. The bound is computed by list concatenation, length, pairing, successor, and maximum.
-The clause tester runs the supplied label program at $s,t$, extracts the witness entries, compares
+The clause tester runs the supplied label program at $s,t$, extracts the certificate entries, compares
 the indicated prefix with $\LambdaListDecode{k}$, and combines the resulting decision bits.
 The explicit lambda constructions are given in §{sec:lambda-recursive-borel-separation}.
 
@@ -1180,21 +1171,25 @@ These programs decide finite certificate tests; validity is a hypothesis of the 
 construction does not decide validity or membership in $A_c$ from $x$.
 \end{proof}
 
+### Analytic Conditions and Fusion {#sec:edst-condition-fusion}
+
 \begin{mathmeta}
   \define{GHConditions}
   \forward{forces}
 \end{mathmeta}
-For a positive integer $d$, let $\GHConditions{d}$ be the partial order of nonempty $\lSigma^1_1$ subsets of $X^d$,
+Fix $X=\BaireSpace$ and one parameter $\varepsilon$ throughout the construction. For each positive integer $d$,
+let $\GHConditions{d}$ be the partial order of nonempty $\lSigma^1_1$ subsets of $X^d$ relative to this parameter,
 ordered by inclusion, with smaller sets stronger. Work with indices modulo equality, so this is a countable coded
-partial order. Distinguish $\GHConditions{2}$, whose conditions are arbitrary analytic sets of pairs, from
-$\GHConditions{1}\times\GHConditions{1}$, whose conditions are rectangles. In particular, a condition in
-$\GHConditions{2}$ may require its two coordinates to be $E$-equivalent.
+partial order. Distinguish $\GHConditions{2}$, whose conditions are nonempty lightface analytic sets of pairs
+at that parameter, from $\GHConditions{1}\times\GHConditions{1}$, whose conditions are rectangles.
+In particular, the graph of $E$ itself is a condition in $\GHConditions{2}$ if it is nonempty and lightface
+analytic relative to the same parameter.
 
 \begin{lemma*}[\termdefineas{fixed-parameter analytic condition presentations}{Closed presentations and
 refinements of the condition order}]
 At a fixed $\varepsilon$, the nonempty relative pair-tree projections form a countable condition order.
 There is a sequence of closed presentations $K_e=[T_e]$ covering every condition, where the $T_e$ have
-jointly decidable node membership relative to $\varepsilon$. For finite prefixes $s,t$ of the same length,
+jointly decidable node membership relative to $\varepsilon$. For prefixes $s,t$ of the same length,
 write
 $$W_{e,s,t}:=\pi_0\bigl(K_e\cap(\cyl{s}\times\cyl{t})\bigr).$$
 For every condition $P$, each nonempty set $P\cap W_{e,s,t}$ and $P\cap\cyl{s}$ is again a condition.
@@ -1208,7 +1203,7 @@ countably many nonempty ones. Different indices may represent the same condition
 of the represented sets nor nonemptiness needs to be decidable.
 
 Restrict $T_e$ by requiring its point prefix to be comparable with $s$ and its witness prefix to be
-comparable with $t$. The prefix-restriction construction of §{sec:edst-relative-programs} has body
+comparable with $t$. The prefix-restriction construction of §{sec:edst-recursive-trees} has body
 $K_e\cap(\cyl{s}\times\cyl{t})$, so its projection is exactly $W_{e,s,t}$. Intersect its projection
 with $P$ by pairing witnesses. Cylinders themselves have relative pair-tree presentations, so the
 same intersection construction handles $P\cap\cyl{s}$. All component programs keep the original
@@ -1253,7 +1248,8 @@ membership in $P_r$.
 For a specified countable family of downward-closed dense sets, call a point generic when it belongs to a condition
 from each set in the family. The same convention applies to pairs and rectangle conditions. We always include the
 witness tests just constructed when obtaining points by fusion. Countable families of additional tests are listed
-explicitly in the arguments that need them.
+explicitly in the arguments that need them. Genericity for an arbitrary specified family alone need not
+decide membership in every condition.
 
 \begin{proposition*}[\termdefineas{generic point below an analytic condition}{Generic points below a condition}]
 Fix a condition $A$ and a countable family $\mathcal F$ of downward-closed dense subsets of the order
@@ -1282,12 +1278,14 @@ require the construction of a generic extension.<!--
 formalization: skip-end
 -->
 
-A useful consequence is that a $\GHConditions{1}$-generic point $x$ decides every lightface analytic set $A$:
-its filter meets the dense family of conditions contained in $A$ or disjoint from $A$. Thus if $x\notin A$, some
-analytic condition containing $x$ is disjoint from $A$. Also the filter is determined by its point: every analytic
-condition containing that point belongs to the filter. Projection preserves genericity for
-$\GHConditions{2}$, since restricting one coordinate to a stronger analytic set gives a stronger pair condition
-whenever the restriction is nonempty.
+Now include all witness tests in the family for $\GHConditions{1}$. Taking both prefixes empty gives a test
+for each lightface analytic set $A$: the selected condition is contained in $A$ or disjoint from $A$.
+Thus if the resulting point $x$ satisfies $x\notin A$, an analytic condition containing $x$ is disjoint from $A$.
+A filter meeting all these tests and having $x$ in every member is determined by $x$. Indeed, for each
+condition containing $x$, the disjoint alternative is impossible, so upward closure puts it in the filter.
+For $\GHConditions{2}$, a dense test on one coordinate lifts to a dense test on pairs. Refine the projection
+into the test and restrict the pair condition to this smaller coordinate. The restriction remains nonempty.
+Thus meeting these lifted tests ensures genericity of the projection for the specified coordinate tests.
 
 \begin{proposition*}[\termdefineas{generic coordinates of an analytic pair condition}{Generic coordinates of a
 pair condition}]
@@ -1303,7 +1301,7 @@ whose image $f[Q]$ is contained in some $U\in D$. This requirement is downward c
 is dense, start with any $Q\IncludedIn P$. Its image is a nonempty condition below $A$ by
 §{sec:edst-coordinate-projections}. Choose $U\in D$ with $U\IncludedIn f[Q]$, and put
 $$V=Q\cap f^{-1}(U).$$
-The set $V$ is nonempty because every point of $U$ has a preimage in $Q$. Coordinatewise inverse images
+The set $V$ is nonempty because every point of $U$ has a preimage in $Q$. Coordinatewise preimages
 and intersections give it a presentation at the same parameter. Thus it is a stronger condition and
 $f[V]\IncludedIn U$, as required.
 
@@ -1345,7 +1343,7 @@ implies membership at length zero in the original pair trees by downward closure
 For $x\in A$, fix a witness $p$ with $\Pair{x}{p}\in[T]$. Map a word $v\in S_x$ to
 $$\WordPair{\restrict{x}{\Length{v}}}{\WordPair{\restrict{p}{\Length{v}}}{v}}.$$
 This word belongs to $J$, has length $\Length{v}$, and the map sends the root to the root and preserves
-strict extension. The tree-rank comparison lemma proves the assertion. The witness $p$ is used only
+proper extension. The tree-rank comparison lemma proves the assertion. The witness $p$ is used only
 in this rank comparison; the membership program for $J$ does not select such a witness.
 \end{proof}
 
@@ -1354,7 +1352,7 @@ $$R(b,a)\quad\Longleftrightarrow\quad
 u_b,u_a\in J,\quad u_a\prefixOf u_b,\quad \Length{u_a}<\Length{u_b}.$$
 Codes of words outside $J$ are isolated. Thus $R$ is well founded, its root is zero, and its decision
 program uses only word projections, prefix tests, lengths, and the two original membership programs.
-For the section $S_x$, let $E_x(b,a)$ be the same strict-extension relation on its word codes.
+For the section $S_x$, let $E_x(b,a)$ be the same proper-extension relation on its word codes.
 The rank bound just proved shows that the layer $\RankLayer{0}{0}$ for these relations contains $A$.
 It is disjoint from $B$, since a branch of $S_x$ gives an infinite descending chain from its root.
 
@@ -1363,8 +1361,8 @@ $$H(b,a,k)\quad\Longleftrightarrow\quad
 u_a\prefixOf u_b,\quad \Length{u_a}<\Length{u_b},\quad \Length{u_k}=\Length{u_b},\quad\Pair{u_k}{u_b}\in S.$$
 Then
 $$\begin{aligned}
-f_{b,a,k}&:=\begin{cases}\BorelLeafCode{k}&H(b,a,k),\\
-                         \BorelEmptyCode&\neg H(b,a,k),\end{cases}\\
+f_{b,a,k}&:=\begin{cases}\BorelLeafCode{k}&\CaseIf{H(b,a,k)},\\
+                         \BorelEmptyCode&\CaseIf{\neg H(b,a,k)},\end{cases}\\
 e_{b,a}&:=\BorelUnionCode{\Sequence{f_{b,a,k}}{k\in\omega}},\\
 \BorelValue{e_{b,a}}&=\{x:E_x(b,a)\}.
 \end{aligned}$$
@@ -1419,9 +1417,22 @@ formalization: skip-end
 formalization: skip-begin (引用・背景説明・読書案内:
 後続の短いカタログと計算章への読書案内。各数学的主張は対応する後続の命題・証明・本文で個別に監査する。)
 -->
-This subsection is a compact catalog of what changes when a classical theorem is asked to produce recursive data. The
-point is not to reprove the whole subject, but to prepare the reader for the next computational chapters: effective open
-sets, computable compactness, and realizers are the operational versions of the lightface classes introduced here.<!--
+Here we ask which data can be produced recursively in classical theorems. In computable analysis, beginning
+with §{sec:computable-polish-tte}, these questions concern effectively open sets, computable compactness
+and realizers.<!--
+formalization: skip-end
+-->
+
+The bridge to TTE is concrete. If $X$ is a computable Polish space with Cauchy representation $\rho_X$, an effectively
+open subset of $X$ is one whose preimage under $\rho_X$ is $\lSigma^0_1$ in $\DomainOf{\rho_X}$. A computable map
+$f:X\to Y$ pulls effectively open sets of $Y$ back to effectively open sets of $X$, because a realizer for $f$
+transforms Cauchy names before the semidecision procedure runs. Thus computable maps preserve effective openness under
+preimages, whereas arbitrary Borel maps preserve Borel
+measurability under preimages. <!--
+formalization: skip-begin (引用・背景説明・読書案内:
+名前での半決定の定義、realizer合成によるeffective-open逆像、およびBorel可測写像の可測集合逆像はそれぞれLeanに接続済み。
+残りの一文だけは任意のBorel写像に階層レベル保存を期待してはならないという一般的注意で、具体的反例を局所的に証明していない。)
+--> The latter need not preserve individual levels of the Borel hierarchy.<!--
 formalization: skip-end
 -->
 
@@ -1451,7 +1462,7 @@ presentation $W=\Pair{D}{R}$; let $a\in D$ be the code of its empty root.
 For $n\in\NN$, put $x_n(k)=n$ for every $k$ and let $S_n$ be the rooted section of $S$ at $x_n$.
 If $n\in B$, choose a witness $p$ with $\Pair{x_n}{p}\in[T]$. The map
 $$t\longmapsto\WordPair{\restrict{x_n}{\Length{t}}}{\WordPair{\restrict{p}{\Length{t}}}{t}}$$
-sends $S_n$ into $J$ and preserves strict extension. Every strict extension precedes its prefix in the
+sends $S_n$ into $J$ and preserves proper extension. Every proper extension precedes its prefix in the
 Kleene--Brouwer order, so this map proves that $S_n$ is well founded and its root rank is at most
 $\rho_W(a)$. The bound and its presentation do not depend on $n$ or on the chosen witness.
 If $n\notin B$, then $x_n\in A^{\complement}$, so $S_n$ has an infinite branch.
@@ -1528,7 +1539,7 @@ A finite bound on its height would contradict the displayed condition.
 We now replace branches by finite tables. Decode $c=\NatPair{N}{U}$, where $U$ codes a list of
 word codes, and let $u_i$ be its $i$th word. Let $v_i$ similarly come from the table code $V$.
 A missing entry denotes the empty word. Define $R_T(s,m,c,n,V)$ by requiring all words used below
-to be binary and, for $i,j<m$, requiring
+to be binary and, for $i<m$ and $j<m$, requiring
 $$\begin{gathered}
  \Length{u_i}=N,\quad s\prefixOf u_i,\quad
  \Length{v_i}=N+n,\quad u_i\prefixOf v_i,\quad v_i\in T,\\
@@ -1574,7 +1585,7 @@ predicate with membership in the derivative tree, including when the original tr
 \begin{mathmeta}
   \define{CantorMatrixIndex}
 \end{mathmeta}
-There is a total function $\delta:\NN\to\NN$ computed by a closed numerical lambda term such that,
+There is a function $\delta:\NN\to\NN$ computed by a closed numerical lambda term such that,
 whenever $P_e$ decides membership in a subtree $T\IncludedIn\finseq{2}$ at $\varepsilon$,
 $P_{\delta(e)}$ decides membership in $\ClosedTreeCode{\cbderivative{\TreeBody{T}}}$ at four successive
 jumps of $\varepsilon$. The function $\delta$ is independent of $T$ and $\varepsilon$, and the input
@@ -1749,14 +1760,14 @@ if the decoded word is not binary, put $U_n=\emptyset$. In particular, $U_0=\Can
 zero codes the empty word. Define
 $$\begin{aligned}
  e^T_n&:=\begin{cases}
- \BorelEmptyCode,&n\text{ codes a word in }T,\\
- \BorelLeafCode{n},&\text{otherwise},
+ \BorelEmptyCode,&\CaseIf{n\text{ codes a word in }T},\\
+ \BorelLeafCode{n},&\CaseOtherwise,
  \end{cases}\\
  O_T&:=\BorelUnionCode{\Sequence{e^T_n}{n\in\omega}},\qquad
  C_T:=\BorelComplementCode{O_T},\\
  D_{T,S}&:=\BorelComplementCode{\BorelBinaryUnionCode{O_T}{C_S}}.
 \end{aligned}$$
-A point fails to belong to the body of a tree exactly when one of its finite prefixes is missing
+A point fails to belong to the body of a tree exactly when one of its prefixes is missing
 from the tree. Hence
 $$\BorelValue{O_T}=\SetDifference{\CantorSpace}{\TreeBody{T}},\qquad
  \BorelValue{C_T}=\TreeBody{T},\qquad
@@ -1799,12 +1810,12 @@ is not a valid notation. Validity is used to prove that the descent tree is well
 run its domain test. The empty word always belongs to the tree and has code zero.
 
 Every candidate predecessor has a certificate. The descent-rank comparison therefore bounds
-$\KleeneValue{a}$ by the strict-extension rank of the root. Every proper extension precedes its
-prefix in Kleene--Brouwer order. Induction on strict extension bounds each node's rank by its
+$\KleeneValue{a}$ by the proper-extension rank of the root. Every proper extension precedes its
+prefix in Kleene--Brouwer order. Induction on proper extension bounds each node's rank by its
 position in that order, giving the displayed inequality at the root.
 
-The stage tree depends only on ordinal position. To see this, compare the recursion on a well
-order with the same recursion indexed by ordinals. Induct on the position of the current element.
+The stage tree depends only on ordinal position. To see this, compare the recursion on a
+well-order with the same recursion indexed by ordinals. Induct on the position of the current element.
 Its predecessors occur at exactly the smaller ordinal positions, each once. The induction
 hypothesis identifies the earlier stage trees, so the derivative factors and their intersection
 are identical. In particular the bodies agree. If a stage at position $\alpha$ is stable, the
@@ -1852,7 +1863,7 @@ presentation at its root, whose node code is $0$, and use the preceding stable-s
 There are total computable maps $a\mapsto \nu(a)$, $\Pair{a}{p}\mapsto \CantorKernelLabelIndex{a}{p}$, and
 $\Pair{a}{p}\mapsto \CantorScatteredLabelIndex{a}{p}$
 with the following property. For $a\in\KleeneO$, we have $\nu(a)\in\KleeneO$. Suppose $p$ codes a
-closed program that decides a recursive binary tree $T$ at the constant-zero parameter, and the
+closed program that decides membership in a binary tree $T$ at the constant-zero parameter, and the
 derivative sequence stabilizes at a position at most $\KleeneValue{a}$. Then the programs
 $P_{\CantorKernelLabelIndex{a}{p}}$ and $P_{\CantorScatteredLabelIndex{a}{p}}$ compute valid Borel codes for the
 perfect kernel and scattered part
@@ -1910,7 +1921,8 @@ The classical theorem of §{sec:cantor-bendixson} decomposes $F$ into a perfect 
 <!--
 formalization: skip-end
 -->
-Effectively, the safe jump-by-stage conclusion requires both a recursive ordinal bound and compact finite branching.
+The effective argument counts jumps by stage. It uses a recursive ordinal bound and the compactness
+of Cantor space that comes from finite branching.
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 jump-by-stageのcompact/binaryかつrecursive-bound付きの適用範囲はrecursive_cantor_stage
@@ -1944,7 +1956,7 @@ property. Suppose $P_p$ decides a prefix tree $T$ at $\varepsilon$, put $F=[T]$,
 $f:F\to\BaireSpace$. Suppose that, for every $x\in F$ and $n\in\NN$, the program $P_e$ with input
 function $\NamePair{\varepsilon}{x}$ returns $f(x)(n)$ on numerical input $n$. Then
 $$[T_{\gamma(e,p)}]=\{\Pair{f(x)}{x}:x\in F\}.$$
-The index map and the finite-node tests are total for all input indices. Correctness of the graph
+The index map and the node membership tests are total for all input indices. Correctness of the graph
 presentation requires termination of the map program only on its stated domain.
 \end{proposition*}
 
@@ -2036,18 +2048,18 @@ No choice of shrinking open neighborhoods is needed for this image formula.
 
 \begin{proof}[Proof]
 If $\Pair{y}{x}\in[T_e]$, choose $s=\restrict{x}{n}$ at every length. The graph-prefix equivalence gives
-$y\in H_s$, and the branch condition gives membership of the finite pair.
+$y\in H_s$, and the branch condition gives membership of the corresponding pair of prefixes.
 Conversely, choose a word $s_n$ at every length on the right-hand side. For $n\le m$, the word
 $\restrict{s_m}{n}$ has length $n$, and the output belongs to its coherent test. Disjointness at that
 length forces $s_n=\restrict{s_m}{n}$. These compatible words define a sequence $x$ with
-$\restrict{x}{n}=s_n$ for all $n$. Every finite pair belongs to the tree, so $\Pair{y}{x}\in[T_e]$.
+$\restrict{x}{n}=s_n$ for all $n$. Every such pair of prefixes belongs to the tree, so $\Pair{y}{x}\in[T_e]$.
 The argument includes the empty-graph case: satisfying the right-hand side would produce a branch.
 \end{proof}
 
 The inverse prefix sets satisfy the exact identity
 $$\{y:\exists x\ (\Pair{y}{x}\in[T_e]\land x\in\cyl{s})\}
    =\pi_0([T_e])\cap C_s.$$
-For a graph of an injection, the left-hand side is the inverse image of the domain cylinder under
+For a graph of an injection, the left-hand side is the preimage of the domain cylinder under
 the inverse map. The separated test supplies its restriction to the image; the image formula
 supplies the additional condition that the output actually has a preimage.
 
@@ -2063,7 +2075,7 @@ $$\begin{aligned}
 \pi_0([T_{I_+(\NatPair{\NatPair{e}{p}}{j})}])&=A_s,&
 \pi_0([T_{I_-(\NatPair{\NatPair{e}{p}}{j})}])&=A_s^{\complement}.
 \end{aligned}$$
-Thus the image and the inverse images of cylinders under the inverse map are uniformly
+Thus the image and the preimages of cylinders under the inverse map are uniformly
 $\lDelta^1_1(\varepsilon)$. The generators are total on all numerical inputs; their correctness
 requires the stated domain and map hypotheses. The map program need terminate only on its domain.
 \end{theorem*}
@@ -2080,7 +2092,7 @@ lengths. The image identity proves that the positive presentation projects to th
 identities prove that the negative presentation projects to its complement. Intersect the image with
 each separated prefix test to obtain the inverse prefix sets, and take the union of the two negative
 presentations for their complements. Every stage retains the graph index and the relevant word and
-length codes as numerical inputs. Specialize the resulting fixed joint finite-node programs and compose
+length codes as numerical inputs. Specialize the resulting fixed joint node membership programs and compose
 with the graph-index generator. This gives all four total index maps without testing injectivity,
 nonemptiness, or termination of the supplied map program.
 \end{proof}

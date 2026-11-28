@@ -19,25 +19,6 @@ universe u v
 variable {L : Language.{u,v}}
 namespace Formula
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  exclude-books: polish-space-ch1
-  target: prose
-  excerpt: |
-    To prove that substitution respects $\alpha$-equivalence, compare expressions under a relation $R$ between variable
-    names. Write $\FirstOrderNameCorrespondence{R}{t}{t'}$ when corresponding variables satisfy $R$ and function
-    symbols and argument positions agree. For formulas, write $\FirstOrderNameCorrespondence{R}{\varphi}{\psi}$ when
-    the outer constructors agree and their components compare. At an atomic formula, require the same relation symbol
-    or equality sign and compare corresponding terms. At a binary connective, compare its two pairs of subformulas.
-    The formula $\bot$ compares with itself.
-    At quantifiers of the same kind with binders $x,y$, compare their bodies under the relation defined by
-    $$\begin{aligned}
-    \FirstOrderBoundNames{R}{x}{y}(a,b)\quad\Longleftrightarrow\quad
-    &(a=x\land b=y)\\
-    &{}\lor(a\ne x\land b\ne y\land R(a,b)).
-    \end{aligned}$$
-    Thus the new binders replace any earlier correspondence involving either bound name.
--/
 inductive NameRel : (ℕ → ℕ → Prop) → Formula L → Formula L → Prop where
   | falsum (R : ℕ → ℕ → Prop) : NameRel R .falsum .falsum
   | equal {R : ℕ → ℕ → Prop} {t t' r r' : L.Term ℕ} :
@@ -49,14 +30,15 @@ inductive NameRel : (ℕ → ℕ → Prop) → Formula L → Formula L → Prop 
   | quant (q : Quantifier) {R : ℕ → ℕ → Prop} {x y : ℕ} {φ ψ : Formula L} :
       NameRel (bindNames R x y) φ ψ → NameRel R (.quant q x φ) (.quant q y ψ)
 
+theorem compare_bound_variable_example (P : L.Relations 1) {x y : ℕ} (h : x ≠ y) :
+    bindNames Eq x y x y ∧ ¬ bindNames Eq x y x x ∧
+    NameRel Eq (.quant .all x (.rel P fun _ => .var x)) (.quant .all y (.rel P fun _ => .var y)) := by
+  have hxy : bindNames Eq x y x y := Or.inl ⟨rfl, rfl⟩
+  refine ⟨hxy, ?_, .quant .all (.rel P fun _ => .var hxy)⟩
+  simp [bindNames, h]
+
 namespace NameRel
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    Structural induction shows that a comparison depends only on the relation on the two free-variable sets,
--/
 theorem congr {R : ℕ → ℕ → Prop} {φ ψ : Formula L} (h : NameRel R φ ψ)
     {S : ℕ → ℕ → Prop}
     (hs : ∀ a ∈ φ.fv, ∀ b ∈ ψ.fv, R a b → S a b) : NameRel S φ ψ := by
@@ -96,12 +78,6 @@ theorem mono {R S : ℕ → ℕ → Prop} {φ ψ : Formula L} (h : NameRel R φ 
     (hs : ∀ a b, R a b → S a b) : NameRel S φ ψ :=
   h.congr (fun a _ b _ => hs a b)
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    Comparison with equality is reflexive and symmetric.
--/
 theorem refl (φ : Formula L) : NameRel Eq φ φ := by
   induction φ with
   | falsum => exact .falsum _
@@ -117,12 +93,6 @@ theorem refl (φ : Formula L) : NameRel Eq φ φ := by
     · exact Or.inl ⟨ha, ha⟩
     · exact Or.inr ⟨ha, ha, rfl⟩
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    Comparison with equality is reflexive and symmetric.
--/
 theorem symm {R : ℕ → ℕ → Prop} {φ ψ : Formula L} (h : NameRel R φ ψ) :
     NameRel (fun b a => R a b) ψ φ := by
   induction h with
@@ -138,12 +108,6 @@ theorem symm {R : ℕ → ℕ → Prop} {φ ψ : Formula L} (h : NameRel R φ ψ
     · exact Or.inl ⟨hb, ha⟩
     · exact Or.inr ⟨hb, ha, hab⟩
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    and that each free name on either side has a corresponding free name on the other.
--/
 theorem fv_left {R : ℕ → ℕ → Prop} {φ ψ : Formula L} (h : NameRel R φ ψ)
     {a : ℕ} (ha : a ∈ φ.fv) : ∃ b ∈ ψ.fv, R a b := by
   induction h with
@@ -171,14 +135,6 @@ theorem fv_left {R : ℕ → ℕ → Prop} {φ ψ : Formula L} (h : NameRel R φ
     · exact (hax he).elim
     · exact ⟨b, Finset.mem_erase.mpr ⟨hby, hb⟩, hab⟩
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    Comparisons compose by induction on constructors:
-    under two quantifiers, the intermediate name is either bound in both comparisons or free in both.
-    In particular, comparison with equality is transitive.
--/
 theorem trans {R : ℕ → ℕ → Prop} {φ ψ : Formula L} (h : NameRel R φ ψ)
     {S T : ℕ → ℕ → Prop} {χ : Formula L} (h' : NameRel S ψ χ)
     (ht : ∀ a b c, R a b → S b c → T a c) : NameRel T φ χ := by
@@ -204,25 +160,6 @@ theorem trans {R : ℕ → ℕ → Prop} {φ ψ : Formula L} (h : NameRel R φ �
         · exact (hby he).elim
         · exact Or.inr ⟨hax, hcz, ht a b c hab hbc⟩
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    The key renaming fact is that $\FirstOrderNameCorrespondence{R}{\varphi}{\psi}$ implies
-    $\FirstOrderNameCorrespondence{S}{\varphi\subst{x}{z}}{\psi}$ whenever, for corresponding free names $a,b$,
-    $$\begin{aligned}
-    R(a,b)\land a=x&\ \Longrightarrow\ S(z,b),\\
-    R(a,b)\land a\ne x&\ \Longrightarrow\ S(a,b).
-    \end{aligned}$$
-    Prove this by strong induction on the number of formula constructors, allowing both relations to vary.
-    Terms follow by structural induction; atomic formulas and binary connectives follow componentwise.
-    At a binder for $x$, substitution stops and the binder correspondence masks that name.
-    At any other binder different from $z$, apply the induction hypothesis to the body.
-    If the binder is $z$, the substitution rule first renames it to a fresh name.
-    Apply the induction hypothesis to this renaming and then to the remaining substitution.
-    Both calls concern bodies of the original body's size. Freshness ensures that only the intended correspondence changes.
-    The same assertion holds on the right by symmetry.
--/
 theorem rename_left {R S : ℕ → ℕ → Prop} {M N : Formula L} (h : NameRel R M N)
     (x z : ℕ)
     (hs : ∀ a ∈ M.fv, ∀ b ∈ N.fv, R a b → S (if a = x then z else a) b) :
@@ -383,24 +320,6 @@ theorem eq_rename (q : Quantifier) (M : Formula L) (x z : ℕ) (hz : z ∉ M.fv)
     have haz : a ≠ z := by intro he; subst a; exact hz ha
     exact Or.inr ⟨haz, hax, rfl⟩
 
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: statement
-  kind: lemma
-  title: Comparison of named formulas
--/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    It follows that renaming a binder and updating its recorded name preserve comparison.
-    Every generating $\alpha$-renaming therefore preserves comparison with equality, and the equivalence and
-    congruence rules preserve it as well. Conversely, induct on the number of formula constructors.
-    Atomic formulas that compare with equality are identical, and binary connectives reduce to their components.
-    For quantifiers, rename both binders to one name fresh for both bodies.
-    The renaming fact makes the two renamed bodies compare with equality, so induction gives their $\alpha$-equivalence.
-    Restore the common quantifier and undo the two renamings to obtain the original formulas' $\alpha$-equivalence.
--/
 theorem eq_alpha {M N : Formula L} (h : NameRel Eq M N) : Alpha M N := by
   have bounded : ∀ k (M N : Formula L), M.nodes ≤ k → NameRel Eq M N → Alpha M N := by
     intro k
@@ -448,9 +367,14 @@ theorem Alpha.nameRel {M N : Formula L} (h : Alpha M N) : NameRel Eq M N := by
 
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
-  target: statement
-  kind: lemma
-  title: Comparison of named formulas
+  target: proof
+  excerpt: |
+    To recognize $\alpha$-equivalent formulas, keep the name at each free occurrence and record at each bound
+    occurrence the position of its quantifier in the syntax tree. Omit the names on the quantifiers themselves.
+    Two formulas are $\alpha$-equivalent exactly when the resulting trees agree.
+    Indeed, renaming a binder preserves these data. Conversely, if the trees agree, choose a distinct new name
+    for each quantifier position, avoiding all names in both formulas. Rename the binders from the outside in,
+    using the same names at matching positions. The resulting formulas are identical.
 -/
 theorem alpha_iff_nameRel (M N : Formula L) : Alpha M N ↔ NameRel Eq M N :=
   ⟨Alpha.nameRel, NameRel.eq_alpha⟩

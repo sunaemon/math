@@ -93,7 +93,7 @@ lemma measure_bounds {A : Set (ℕ → Bool)} (hA : MeasurableSet A)
   target: proof
   excerpt: |
     Both $a$ and $\mu(A)$ lie in the same interval of length less than $\varepsilon$, so
-    $|a-\mu(A)|<\varepsilon$.
+    $\Abs{a-\mu(A)}<\varepsilon$.
 -/
 lemma abs_sub_measure_lt {A : Set (ℕ → Bool)} (hA : MeasurableSet A)
     {T S : Set (List Bool)} (hT : treeBody T ⊆ A) (hS : treeBody S ⊆ Aᶜ)
@@ -116,7 +116,7 @@ lemma abs_sub_measure_lt {A : Set (ℕ → Bool)} (hA : MeasurableSet A)
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    If the two numbers differed, taking $\varepsilon=|a-\mu(A)|$ would be a contradiction.
+    If the two numbers differed, taking $\varepsilon=\Abs{a-\mu(A)}$ would be a contradiction.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-borel-absoluteness.md

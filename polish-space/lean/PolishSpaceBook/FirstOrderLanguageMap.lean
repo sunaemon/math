@@ -61,11 +61,13 @@ def mapLanguage (f : L →ᴸ K) : Formula L → Formula K
     \begin{proof}
     The inclusion changes only the ambient language of function and relation symbols, leaving their arities and
     all variable names unchanged. Induction on terms proves preservation of free variables and commutation with
-    term substitution. Induction on formulas preserves their free-variable sets and constructor counts.
-    To check formula substitution, induct on the recursion budget in its definition. At a quantifier, the test for
-    capture is unchanged, and a renaming clause chooses the same least fresh variable in both languages.
-    Apply induction to both recursive calls in that clause. Since the constructor count is unchanged, this proves
-    the substitution identity for the total operation. The generators of $\alpha$-equivalence are therefore preserved.
+    term substitution. Induction on formulas preserves their free-variable sets and lengths.
+    For the auxiliary substitution, induction on $n$ gives
+    $$i(\varphi\subst{x}{t}_n)=i(\varphi)\subst{x}{i(t)}_n.$$
+    At a quantifier, the test for capture is unchanged, and both languages choose the same least fresh variable.
+    Apply the induction hypothesis first to the renaming and then to substitution into the renamed body.
+    Since inclusion preserves formula length, taking $n=\FormulaLength{\varphi}$ gives the stated substitution identity.
+    The generators of $\alpha$-equivalence are therefore preserved.
 -/
 theorem mapLanguage_substFuel (f : L →ᴸ K) (k : ℕ) (φ : Formula L) (x : ℕ) (t : L.Term ℕ) :
     (substFuel k φ x t).mapLanguage f = substFuel k (φ.mapLanguage f) x (f.onTerm t) := by

@@ -115,7 +115,7 @@ lemma hierarchyStep_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: proof
   excerpt: |
     Internal recursion and comparison give $K_M(a)\in M$ for $a\in M$, and their value formula satisfies
-    $$M\models\nu(a,b)\quad\Longleftrightarrow\quad b=K_M(a)\qquad(a,b\in M).$$
+    $$M\models\nu(a,b)\quad\Longleftrightarrow\quad b=K_M(a)\qquad\text{for }a,b\in M.$$
 -/
 theorem internalHierarchy_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)
@@ -226,7 +226,7 @@ def internalHierarchyFormula : ForcingFormulas.Formula 2 :=
   target: proof
   excerpt: |
     Internal recursion and comparison give $K_M(a)\in M$ for $a\in M$, and their value formula satisfies
-    $$M\models\nu(a,b)\quad\Longleftrightarrow\quad b=K_M(a)\qquad(a,b\in M).$$
+    $$M\models\nu(a,b)\quad\Longleftrightarrow\quad b=K_M(a)\qquad\text{for }a,b\in M.$$
 -/
 theorem realize_internalHierarchyFormula_value {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)

@@ -27,7 +27,7 @@ convergence criteria determine their topologies. The homeomorphisms and clopen b
 each
 coordinate eventually agrees with that of $x$:
 $$\forall n\in\omega\;\exists J\in\omega\;\forall j\ge J,\quad x_j(n)=x(n).$$
-The index $J$ may depend on $n$. Equivalently, any fixed finite initial segment eventually agrees with that of the
+The index $J$ may depend on $n$. Equivalently, any fixed finite prefix eventually agrees with that of the
 limit; the whole infinite sequence need not agree at any one stage.
 
 \item \emph{Power set.} Give $\PowerSet{\omega}$ the topology transported from binary sequences by characteristic
@@ -50,7 +50,7 @@ $$\forall\varepsilon>0\;\exists J\in\omega\;\forall j\ge J,\quad \Abs{z_j-z}<\va
 
 For $s\in\finseq{2}$, the usual cylinder in $\CantorSpace$ is
 $\cyl{s}=\{x\in\CantorSpace:s\prefixOf x\}$. These cylinders split into two immediate
-subcylinders at each node and form the standard clopen basis.
+subcylinders at each node and form the standard clopen base.
 A sequence converges to a point exactly when it eventually belongs to every cylinder containing that point.
 This is the finite-prefix criterion above; it is equivalent to coordinatewise eventual agreement because one can
 take the maximum of the finitely many indices needed for a given prefix.
@@ -61,13 +61,13 @@ $$
 \qquad
 \chi(E)(n)=
 \begin{cases}
-1,&n\in E,\\
-0,&n\notin E.
+1,&\CaseIf{n\in E},\\
+0,&\CaseIf{n\notin E}.
 \end{cases}
 $$
 The inverse sends $x\in2^\omega$ to $\{n\in\omega:x(n)=1\}$. Equip $\PowerSet{\omega}$ with the topology
 that makes this bijection $\chi$ a homeomorphism onto $2^\omega$ with its product topology.
-The inverse image of a cylinder is
+The preimage of a cylinder is
 $$
 \chi^{-1}(\cyl{s})=
 \left\{E\IncludedIn\omega:\forall n<\Length{s},\quad
@@ -77,10 +77,11 @@ s(n)=0&\implies n\notin E
 \end{aligned}
 \right\}.
 $$
-These inverse images form a clopen basis.
+These preimages form a clopen base.
 
 More generally, a \termuse{cylinder} is a set obtained by prescribing values at finitely many positions of a sequence.
-Under the characteristic-function identification, for finite sets $F,G\IncludedIn\omega$, define the cylinder
+Under the characteristic-function identification, for finite sets $F\IncludedIn\omega$ and $G\IncludedIn\omega$,
+define the cylinder
 $$
 \relax[F;G]:=
 \left\{E\IncludedIn\omega:\forall n\in\omega,\quad
@@ -91,7 +92,7 @@ n\in G&\implies n\notin E
 \right\}.
 $$
 
-The inverse image $\chi^{-1}(\cyl{s})$ is $[F_s;G_s]$, where
+The preimage $\chi^{-1}(\cyl{s})$ is $[F_s;G_s]$, where
 $F_s=\{n<\Length{s}:s(n)=1\}$ and $G_s=\{n<\Length{s}:s(n)=0\}$.
 Conversely, choose $k$ such that $F\cup G\IncludedIn\{0,\ldots,k-1\}$.
 Then
@@ -99,7 +100,7 @@ $$
 \relax[F;G]=\bigcup\left\{\chi^{-1}(\cyl{s}):
 s\in\funcspace{k}{2},\;F\IncludedIn F_s,\;G\IncludedIn G_s\right\}.
 $$
-The right-hand side is a finite union, so the sets $[F;G]$ also form a clopen basis.
+The right-hand side is a finite union, so the sets $[F;G]$ also form a clopen base.
 If $F\cap G\ne\emptyset$, then $[F;G]=\emptyset$.
 
 <!-- formalization: skip (applications of the power-set presentation) -->
@@ -382,18 +383,19 @@ The derivative of this fractional-linear function has the sign of
 $$p_{n+1} q_n - p_n q_{n+1} = (-1)^{n+1},$$
 by (ii), so it is decreasing when $n$ is even and increasing when $n$ is odd. As $x$ ranges over
 $\SetDifference{\OpenInterval{1}{\infty}}{\QQ}$, the two endpoint limits are obtained at $x \to \infty$ and $x \to 1^+$,
-giving
-$p_{n+1}/q_{n+1}$ and
-$(p_{n+1}+p_n)/(q_{n+1}+q_n)$. Hence
+giving $a_0+p_{n+1}/q_{n+1}$ and $a_0+(p_{n+1}+p_n)/(q_{n+1}+q_n)$.
+The map and its inverse have rational coefficients and preserve rationality wherever defined.
+Thus the image of the irrational tails consists precisely of the irrationals between the two endpoints. Hence
 $$
 \theta_{a_0}^{-1}\!\left(\cyl{\Tuple{a_1, \ldots, a_n}}\right)
 \;=\;
 \begin{cases}
-\SetDifference{\OpenInterval{a_0 + \dfrac{p_{n+1}}{q_{n+1}}}{a_0 + \dfrac{p_{n+1} + p_n}{q_{n+1} + q_n}}}{\QQ}, & n
-\text{ even},
+\SetDifference{\OpenInterval{a_0 + \dfrac{p_{n+1}}{q_{n+1}}}{a_0 + \dfrac{p_{n+1} + p_n}{q_{n+1} + q_n}}}{\QQ}, &
+\CaseIf{n
+\text{ is even}},
 \\[1.2em]
 \SetDifference{\OpenInterval{a_0 + \dfrac{p_{n+1} + p_n}{q_{n+1} + q_n}}{a_0 + \dfrac{p_{n+1}}{q_{n+1}}}}{\QQ},
-& n \text{ odd},
+& \CaseIf{n \text{ is odd}},
 \end{cases}
 $$
 an open subinterval of $\SetDifference{\OpenInterval{a_0}{a_0+1}}{\QQ}$, so $\theta_{a_0}$ is continuous. For the
@@ -477,8 +479,8 @@ $$
 \theta_{a_0}^{-1}(\cyl{s})
 \;=\;
 \begin{cases}
-\SetDifference{\OpenInterval{a_0 + F_s(\infty)}{a_0 + F_s(1)}}{\QQ}, & n \text{ even}, \\[0.8em]
-\SetDifference{\OpenInterval{a_0 + F_s(1)}{a_0 + F_s(\infty)}}{\QQ}, & n \text{ odd}.
+\SetDifference{\OpenInterval{a_0 + F_s(\infty)}{a_0 + F_s(1)}}{\QQ}, & \CaseIf{n \text{ is even}}, \\[0.8em]
+\SetDifference{\OpenInterval{a_0 + F_s(1)}{a_0 + F_s(\infty)}}{\QQ}, & \CaseIf{n \text{ is odd}}.
 \end{cases}
 $$
 
@@ -494,8 +496,8 @@ $$
 \theta_{a_0}^{-1}(\cyl{s \concat (k)})
 \;=\;
 \begin{cases}
-\SetDifference{\OpenInterval{a_0 + F_s(k+1)}{a_0 + F_s(k)}}{\QQ}, & n \text{ even}, \\[0.8em]
-\SetDifference{\OpenInterval{a_0 + F_s(k)}{a_0 + F_s(k+1)}}{\QQ}, & n \text{ odd}.
+\SetDifference{\OpenInterval{a_0 + F_s(k+1)}{a_0 + F_s(k)}}{\QQ}, & \CaseIf{n \text{ is even}}, \\[0.8em]
+\SetDifference{\OpenInterval{a_0 + F_s(k)}{a_0 + F_s(k+1)}}{\QQ}, & \CaseIf{n \text{ is odd}}.
 \end{cases}
 $$
 
@@ -557,8 +559,8 @@ $$
 \qquad
 D_n =
 \begin{cases}
-R, & n \text{ even}, \\
-L, & n \text{ odd}.
+R, & \CaseIf{n \text{ is even}}, \\
+L, & \CaseIf{n \text{ is odd}}.
 \end{cases}
 $$
 For $s=\emptyset$ this gives $\wordRepeat{R}{a_0}$; in particular $1=[0;1]$ gets the empty word. Thus $\tfrac{1}{2} =
@@ -662,8 +664,8 @@ Use the convergent recurrence $(*)$ for $s$, and put $P_j=a_0q_j+p_j$.
 Before appending $D_{n+1}$, the endpoints of $J_{v_n}$, in increasing order, are
 $$
 \begin{cases}
-\Pair{P_{n+1}/q_{n+1}}{P_n/q_n},&n\text{ even},\\
-\Pair{P_n/q_n}{P_{n+1}/q_{n+1}},&n\text{ odd}.
+\Pair{P_{n+1}/q_{n+1}}{P_n/q_n},&\CaseIf{n\text{ is even}},\\
+\Pair{P_n/q_n}{P_{n+1}/q_{n+1}},&\CaseIf{n\text{ is odd}}.
 \end{cases}
 $$
 For $n=0$ these are $a_0/1$ and $1/0$. To pass from $n$ to $n+1$, repeat the next direction $a_{n+1}$ times.
@@ -707,7 +709,7 @@ respectively.
 
 On the nonconstant eventually constant branches in $\SetDifference{\CantorSpace}{S}$,
 $\MediantLimitMap$ is $2$-to-$1$ onto
-$\RestrictedSet{\QQ}{>0}$. The rational at finite node $b$ has the two endpoint branches
+$\RestrictedSet{\QQ}{>0}$. The rational at node $b$ has the two endpoint branches
 $b\concat(L)\concat\wordRepeat{R}{\omega}$ and $b\concat(R)\concat\wordRepeat{L}{\omega}$, analogous to the dyadic
 ambiguity $0.0\overline{1}=0.1\overline{0}$.
 
@@ -731,7 +733,7 @@ $\MediantLimitMap(\wordRepeat{R}{a_0}\wordRepeat{L}{a_1}\wordRepeat{R}{a_2}\word
 This run-length map
 $$S \longrightarrow \NN \times \funcspace{\omega}{\RestrictedSet{\NN}{\ge 1}}$$
 is a homeomorphism. Indeed, at a point of $S$, any finite list of run lengths is determined by a finite L/R prefix long
-enough to include the next change of letter, so the coordinate maps are continuous. Conversely, the inverse image of a
+enough to include the next change of letter, so the coordinate maps are continuous. Conversely, the preimage of a
 binary cylinder under the inverse run-length map only asks for finitely many completed run lengths and possibly a finite
 lower bound on the next run length; this is open in the product of discrete coordinate spaces. Composing with the
 continued-fraction homeomorphism from §{sec:simple-continued-fractions} shows that $\MediantLimitMap$ restricts to a
@@ -799,7 +801,7 @@ infinite set with the same membership pattern below this finite bound has the sa
 the same first $k$ gap coordinates. Therefore the gap map is continuous, and
 $\infiniteSubsets{\omega} \cong \BaireSpace$.
 
-The gap map is the run-length encoding of §{sec:boundary-mediant-limit-map} in another guise. For $b \in S$, let $r_0,
+The gap map is the run-length coding of §{sec:boundary-mediant-limit-map} in another guise. For $b \in S$, let $r_0,
 r_1, r_2, \ldots$ denote its alternating run lengths starting at position $0$, each $r_i \ge 1$. Then $\Delta(b)$ has
 $i$-th element $r_0 + r_1 + \cdots + r_i - 1$, so applying the gap map to $\Delta(b)$ recovers the run lengths shifted
 down by one to land in $\NN$: $g_i = r_i - 1$.
@@ -808,7 +810,7 @@ down by one to land in $\NN$: $g_i = r_i - 1$.
   \forward{alephNull}
 \end{mathmeta}
 
-### Comparison of the Models {#sec:concrete-pictures-bridges}
+## Comparison of the Models {#sec:concrete-pictures-bridges}
 
 <!-- formalization: skip-begin (chapter summary, comparison tables, native-uses discussion, and the
   continued-fraction/Stern-Brocot comparison; motivational, not proof obligations) -->
@@ -825,6 +827,7 @@ In every row, finite information indexes the basic clopen sets.
 |---------------------|------------------|--------------------|
 | cylinder base | $\BaireSpace$ | a finite sequence of natural numbers |
 | irrational line | $\SetDifference{\R}{\QQ}$ | a finite continued-fraction prefix |
+| Stern--Brocot paths | paths $S$ that are not eventually constant | a finite L/R prefix |
 | infinite subsets | $\infiniteSubsets{\omega}\IncludedIn\PowerSet{\omega}$ | initial gaps, or switch positions |
 
 The homeomorphisms constructed above relate the models as follows. Simple continued fractions give
@@ -840,7 +843,7 @@ convergents and the ergodic theory of the Gauss map. Stern--Brocot paths give a 
 irrationals. Infinite subsets support almost inclusion $A \IncludedIn^* B$, almost disjointness
 $\Card{A \cap B} < \alephNull$, Ramsey-theoretic partitions, and cardinal invariants of the continuum.
 
-#### Continued fractions and Stern--Brocot {#sec:cf-stern-brocot-comparison}
+### Continued fractions and Stern--Brocot {#sec:cf-stern-brocot-comparison}
 
 \begin{mathmeta}
   \vars{L}{Seq}

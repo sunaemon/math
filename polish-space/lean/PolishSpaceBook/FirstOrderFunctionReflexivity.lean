@@ -8,7 +8,7 @@ public import PolishSpaceBook.FirstOrderFunctionVariableSubstitution
 # Equality reflexivity after function elimination
 
 Open one graph value for the term and use it for both translated arguments.
-The two existential introductions are justified by capture-avoiding variable
+The two existential introductions are justified by capture-free variable
 substitution; the temporary value is absent from the final translated equality.
 -/
 

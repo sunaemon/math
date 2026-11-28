@@ -26,10 +26,12 @@ namespace AlphaFormula
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{theory} in a language $L$ is a set $T$ of $L$-sentences, called its \termdefineas{axiom}{axioms}; the
-    notation $T\vdash\varphi$ means that $\Gamma\vdash\varphi$ for some finite $\Gamma\IncludedIn T$. The
-    consequences of $T$ are the sentences in its \termdefine{deductive closure} $\{\varphi : T \vdash \varphi\}$. When an
-    axiom schema is written using an open formula, each instance is its universal closure: all free variables not explicitly
+    For any set $S$ of formulas, possibly open, write $S\vdash\varphi$ if $\Gamma\vdash\varphi$ for some finite
+    $\Gamma\IncludedIn S$. A \termdefine{theory} in a language $L$ is a set $T$ of $L$-sentences, called its
+    \termdefineas{axiom}{axioms}.
+    The \termdefine{deductive closure} of $T$ consists of the sentences $\varphi$ such that $T\vdash\varphi$.
+    We call these sentences theorems of $T$ or deductive consequences of $T$.
+    When we write an axiom schema using an open formula, we take its universal closure. All free variables not explicitly
     bound in the displayed formula are universally quantified outside the displayed expression. In schemas with parameters,
     such as Replacement and Separation, the parameters are precisely those additional free variables before this universal
     closure is applied. \termdefine{ZFC} is the $L_\in$-theory whose axioms are listed in §{sec:zfc-axioms}.

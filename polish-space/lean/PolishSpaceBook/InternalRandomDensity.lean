@@ -33,7 +33,7 @@ include hM hinf hpair hunion hpower hsep hrep hchoice hc
   target: proof
   excerpt: |
     Separation on $\omega\times(\omega\times\omega)$ collects each whole deviation-comparison relation, indexed
-    by $(k,N,s)$. The union, complement, selected-leaf, and empty-leaf cases give a bounded description of every
+    by $\Tuple{k,N,s}$. The union, complement, selected-leaf, and empty-leaf cases give a bounded description of every
     label in the nested Borel expressions above. The shared graph-collection construction puts the entire label
     graphs and the required sequences of label graphs in $M$. The internal Boolean constructors then give a code
     in $M$ for

@@ -26,7 +26,7 @@ catalog. The only relation hypothesis is relative coanalyticity of E. -/
     Use $D_e,D'_e$ from the complemented-code construction, so that for valid $e$ they are complements.
     Let
     $$\begin{aligned}
-    B_e&:=\{(u,v):u,v\in D_e,\ u\mathrel{\not E}v\},\\
+    B_e&:=\{\Pair{u}{v}:u,v\in D_e,\ u\mathrel{\not E}v\},\\
     J_e&:=\{x:e\notin C\},\qquad K_e:=\{x:B_e\ne\emptyset\}.
     \end{aligned}$$
     The relation $\neg E$ has an analytic presentation. Pulling back $D_e$ along both coordinates and
@@ -111,18 +111,18 @@ No code for the larger relation is supplied as an extra hypothesis. -/
     It contains $E$ and is Borel, being the intersection of countably many Borel tests.
     To construct its analytic presentation at the fixed parameter, put
     $$\begin{aligned}
-    B_e&:=\{(u,v):u\in D_e,\ v\in D'_e,\ u\mathrel E v\},\\
+    B_e&:=\{\Pair{u}{v}:u\in D_e,\ v\in D'_e,\ u\mathrel E v\},\\
     J_e&:=\{p:e\notin C\},\qquad K_e:=\{p:B_e\ne\emptyset\},\\
     L_e&:=(D'_e\times X\ \cup\ X\times D_e)
            \cap(X\times D'_e\ \cup\ D_e\times X).
     \end{aligned}$$
     For valid $e$, nonemptiness of $B_e$ is exactly failure of invariance of $D_e$. One implication follows
     from a pair leaving $D_e$; for the other, symmetry of $E$ turns either direction of failed invariance
-    into such a pair. Also, membership of $(x,y)$ in $L_e$ says exactly that both points agree on membership
+    into such a pair. Also, membership of $\Pair{x}{y}$ in $L_e$ says exactly that both points agree on membership
     in $D_e$. Consequently the graph is
     $$\EffectiveClosureER{E}=\bigcap_e(J_e\cup K_e\cup L_e),$$
     where pairs are coded as points of Baire space. Each family on the right has a joint tree decider:
-    use coordinate inverse images, intersections, and the nonemptiness operation for $B_e,K_e$, and
+    use coordinate preimages, intersections, and the nonemptiness operation for $B_e,K_e$, and
     binary unions and intersections for $L_e$. Invalidity is handled by $J_e$. Uniform countable
     intersection therefore gives an analytic presentation of the actual invariant-test relation, without
     a procedure selecting the valid invariant codes.

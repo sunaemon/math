@@ -60,12 +60,16 @@ theorem mapOutputProgram_runs {p : ℕ → ℕ} {A P : AlphaTerm}
   source: polish-space-book/appendix-type-two-computation.md
   target: prose
   excerpt: |
-    Choose closed lambda terms $\LambdaNumericPair$ and $\LambdaNumericProjection{i}$ implementing these numerical functions on Church numerals. Their concrete constructions and reductions are given in §{sec:lambda-numerical-pairing} and §{sec:lambda-numerical-projections}; only their stated numerical behavior is used here. Given closed programs $P,Q$, define
+    Choose closed lambda terms $\LambdaNumericPair$ and $\LambdaNumericProjection{i}$ implementing these numerical functions
+    on Church numerals. Their concrete constructions and reductions are given in §{sec:lambda-numerical-pairing} and
+    §{sec:lambda-numerical-projections}; only their stated numerical behavior is used here. Given closed programs $P,Q$,
+    define
     $$\begin{aligned}
     \LambdaPairOutputs{P}{Q}&:=\lambdaab{a}{\lambdaab{b}{\LambdaNumericPair\,(Pab)\,(Qab)}},\\
     \LambdaProjectOutput{i}{P}&:=\lambdaab{a}{\lambdaab{b}{\LambdaNumericProjection{i}\,(Pab)}}\qquad(i=1,2).
     \end{aligned}$$
-    Both constructions yield closed finite lambda terms. The arguments $a,b$ pass the same input name and output coordinate to the component programs.
+    Both constructions yield closed lambda terms. The arguments $a,b$ pass the same input name and output coordinate
+    to the component programs.
 -/
 def pairOutputProgram (P Q : AlphaTerm) : AlphaTerm :=
   lam 1 (lam 2 (app (app numericalPairTerm (app (app P (var 1)) (var 2)))

@@ -213,8 +213,8 @@ lemma measureReal_abs_sub_le_symmDiff {Ω : Type*} [MeasurableSpace Ω]
     with $S=T=A$, $S'=B$, and $T'=\sigma^*(B)$:
     $$
     \begin{aligned}
-    |\mu(A) - \mu(B \cap \sigma^*(B))|
-    &= |\mu(A \cap A) - \mu(B \cap \sigma^*(B))|\\
+    \Abs{\mu(A) - \mu(B \cap \sigma^*(B))}
+    &= \Abs{\mu(A \cap A) - \mu(B \cap \sigma^*(B))}\\
     &\le \mu(A \triangle B) + \mu(A \triangle \sigma^*(B))\\
     &< 2\varepsilon.
     \end{aligned}
@@ -223,10 +223,11 @@ lemma measureReal_abs_sub_le_symmDiff {Ω : Type*} [MeasurableSpace Ω]
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    Also $|\mu(A) - \mu(B)| < \varepsilon$, hence $|\mu(A)^2 - \mu(B)^2| < 2\varepsilon$ since both are in $[0, 1]$.
+    Also $\Abs{\mu(A) - \mu(B)} < \varepsilon$, hence $\Abs{\mu(A)^2 - \mu(B)^2} < 2\varepsilon$ since both are in
+    $\ClosedInterval{0}{1}$.
     Therefore
-    $$|\mu(A) - \mu(A)^2| \;\le\; |\mu(A) - \mu(B)^2| + |\mu(B)^2 - \mu(A)^2| \;<\; 2\varepsilon + 2\varepsilon =
-    4\varepsilon.$$
+    $$\Abs{\mu(A) - \mu(A)^2} \;\le\; \Abs{\mu(A) - \mu(B)^2} + \Abs{\mu(B)^2 - \mu(A)^2} \;<\; 2\varepsilon + 2\varepsilon
+    = 4\varepsilon.$$
     Letting $\varepsilon \to 0$ gives $\mu(A) = \mu(A)^2$, so $\mu(A) \in \{0, 1\}$.
 -/
 /-- Two independent approximations force the measure of the event to equal

@@ -21,7 +21,7 @@ closure keeps the new matrix at its original level. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Now induct simultaneously on the level for the two polarities. Level zero follows directly from the bounded
+    Now induct simultaneously on the level for the two polarities. Level $0$ follows directly from the bounded
     syntax. Suppose both polarities at level $n$ are closed under bounded quantification. Any finite existential
     prefix with a $\Pi_n$ matrix can be compressed to one existential quantifier: replace two successive witnesses
     by a set containing both, and quantify the two witnesses boundedly over that set. Pairing gives the equivalence,

@@ -177,7 +177,7 @@ theorem cauchySignedNumerator_eq_partial (p : ℕ → ℕ) (n : ℕ) :
     Conversely, let $p$ be a $\rho_\nu$-name of $x$. Starting with $v_0(p)=1$, at stage $n$ compute the rational numbers
     $$c_n:=\frac{v_n(p)}{2^{n+1}},\qquad h_n:=2^{-(n+2)},\qquad e_n:=\nu_{p(n+4)}-c_n,$$
     choose the digit code
-    $$d_n:=\begin{cases}0,&e_n<-h_n/2,\\2,&h_n/2<e_n,\\1,&-h_n/2\le e_n\le h_n/2,\end{cases}$$
+    $$d_n:=\begin{cases}0,&\CaseIf{e_n<-h_n/2},\\2,&\CaseIf{h_n/2<e_n},\\1,&\CaseIf{-h_n/2\le e_n\le h_n/2},\end{cases}$$
     and put $v_{n+1}(p):=2v_n(p)+d_n-1$ and $\psi(p)(n):=d_n$. All comparisons are between rational numbers, including
     the equality cases at the thresholds. The bounds $1\le v_n(p)<2^{n+1}$ hold for every input stream, since
     $d_n\in\{0,1,2\}$ regardless of whether that stream is a valid Cauchy name.
@@ -244,7 +244,7 @@ theorem cauchySignedStepProgram_computes : UniformNumericalComputes cauchySigned
     Here are closed terms for these recurrences. Let $\LambdaTermName{signedBase}:= \lambdaab{o}{
     \ChurchNumeral{1}}$, and let $\LambdaTermName{signedStep}$ compute
     $\NatPair{m}{d}\mapsto2m+d-1$ when $m\ge1$. On the unused input $m=d=0$, let $\LambdaTermName{signedStep}$ return $0$.
-    Multiplication, addition, and predecessor give such a total closed term. Let $\LambdaTermName{selectDigit}$ be
+    Multiplication, addition, and predecessor give such a closed total term. Let $\LambdaTermName{selectDigit}$ be
     the closed term that, on
     input $o,\ChurchNumeral{\NatPair{n}{m}}$, performs the rational comparisons defining $d_n$, using the center
     $\min(m,2^{n+1})/2^{n+1}$. It reads $o\ChurchNumeral{n+4}$, decodes the dyadic index, subtracts the center,
@@ -252,13 +252,15 @@ theorem cauchySignedStepProgram_computes : UniformNumericalComputes cauchySigned
     $\LambdaTermName{selectDigit}$;
     the minimum is computed by comparing natural numbers and selecting the smaller one. Define
     $$\begin{aligned}
-    \LambdaTermName{signedUpdate}&:= \lambdaab{o}{ \lambdaab{n}{ \lambdaab{m}{ \LambdaTermName{signedStep}(
+    &\LambdaTermName{signedUpdate}:= \lambdaab{o}{ \lambdaab{n}{ \lambdaab{m}{ \LambdaTermName{signedStep}(
     \LambdaNumericPair\,m\,(on))}}},\\
-    \LambdaTermName{selectedUpdate}&:= \lambdaab{o}{ \lambdaab{n}{ \lambdaab{m}{ \LambdaTermName{signedStep}(
+    &\LambdaTermName{selectedUpdate}:=\\
+    &\quad \lambdaab{o}{ \lambdaab{n}{ \lambdaab{m}{ \LambdaTermName{signedStep}(
     \LambdaNumericPair\,m\,
     (\LambdaTermName{selectDigit}\,o\,(\LambdaNumericPair\,n\,m)))}}},\\
-    \LambdaTermName{signedNumerator}&:= \LambdaParamRec{ \LambdaTermName{signedBase}}{
-    \LambdaTermName{signedUpdate}}, \qquad \LambdaTermName{selectedNumerator}:= \LambdaParamRec{
+    &\LambdaTermName{signedNumerator}:= \LambdaParamRec{ \LambdaTermName{signedBase}}{
+    \LambdaTermName{signedUpdate}},\\
+    &\LambdaTermName{selectedNumerator}:= \LambdaParamRec{
     \LambdaTermName{signedBase}}{ \LambdaTermName{selectedUpdate}}.
     \end{aligned}$$
 -/

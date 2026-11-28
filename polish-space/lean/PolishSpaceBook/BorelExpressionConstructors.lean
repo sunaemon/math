@@ -51,7 +51,7 @@ def complement (c : BorelExpression) : BorelExpression :=
     \BorelLeafCode{n}((i)\concat s)&:=0,\\
     \BorelComplementCode{c}(\emptySeq)&:=2,&
     \BorelComplementCode{c}((i)\concat s)&:=
-     \begin{cases}c(s)&i=0,\\0&i>0,\end{cases}\\
+     \begin{cases}c(s)&\CaseIf{i=0},\\0&\CaseIf{i>0},\end{cases}\\
     \BorelUnionCode{(c_i)}(\emptySeq)&:=1,&
     \BorelUnionCode{(c_i)}((i)\concat s)&:=c_i(s).
     \end{aligned}$$

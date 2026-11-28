@@ -71,7 +71,7 @@ lemma exists_mem_finiteSequences (P : ZFSet.{u} → Prop) :
   target: proof
   excerpt: |
     and the leaf condition is
-    $$\restrict{a}{|\LambdaListDecode{k}|}=\LambdaListDecode{k}
+    $$\restrict{a}{\Length{\LambdaListDecode{k}}}=\LambdaListDecode{k}
     \quad\Longleftrightarrow\quad e(\LambdaListDecode{k})\IncludedIn e(a).$$
 -/
 lemma wordGraph_subset_take_iff (s t : List ℕ) :

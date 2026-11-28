@@ -122,8 +122,9 @@ end MaximallyConsistent
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    The domain is nonempty: the Henkin axiom for $\existsbind{x}{\bot}$ includes a constant, whose class is an element.
-    Its existence does not require the existential sentence to hold.
+    Apply the Henkin witness condition to $x$ and $\bot$ to obtain a constant $c$.
+    The class of the closed term $c$ belongs to the domain, so the domain is nonempty.
+    The axiom for $\existsbind{x}{\bot}$ need not mention the constant, since substitution leaves falsity unchanged.
 -/
 theorem HasHenkinWitnesses.nonempty_termModel {T : Set (AlphaFormula L)} (hT : HasHenkinWitnesses T) :
     Nonempty (TermModel T) := by

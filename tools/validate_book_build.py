@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -88,7 +89,9 @@ def check_debug(stem: Path, report_dir: Path) -> list[dict]:
 
 
 def run_make(targets: list[Path], log: Path) -> dict:
-    command = ["make", "--no-print-directory", *map(str, targets)]
+    makeflags = os.environ.get("MAKEFLAGS", "")
+    jobs_arg = [] if re.search(r"(?:^|\s)-j", makeflags) else [f"-j{max(1, min(os.cpu_count() or 4, 8))}"]
+    command = ["make", "--no-print-directory", *jobs_arg, *map(str, targets)]
     print("Building " + ", ".join(map(str, targets)), flush=True)
     started = time.monotonic()
     with log.open("w") as output:
@@ -133,15 +136,12 @@ def validate(phase: str, books: dict[str, Path], report_dir: Path) -> dict:
         ]
         issues.extend(generation_issues)
         if result["exit_code"] == 0:
-            latex_lock.acquire_lock(latex_lock.LOCK_DIR, ["validate-book-logs"])
-            try:
-                for stem in books.values():
+            for stem in books.values():
+                with latex_lock.build_lock(stem.parent / ".latex-build.flock"):
                     issues.extend(check_debug(stem, report_dir))
-                if generation_issues:
-                    for stem in books.values():
+                    if generation_issues:
                         stem.with_name(stem.name + "-debug.tex").unlink(missing_ok=True)
-            finally:
-                latex_lock.release_lock(latex_lock.LOCK_DIR)
+                        stem.with_suffix(".tex").unlink(missing_ok=True)
     report["passed"] = not issues and all(result["exit_code"] == 0 for result in report["commands"])
     return report
 

@@ -87,8 +87,8 @@ theorem complemented_streamSyntax (ε : ℕ → ℕ) :
       (queryOutputProgram (liftNumericalProgram numericalIdentity)))
       (fun p z => streamLabels (rightBaire p) (NatListCode.decode z)) := by
     simpa [streamLabels,rightBaire] using hc
-  obtain ⟨P,hP⟩ := uniform_syntaxRow (fun p => streamLabels (rightBaire p)) hc'
-  have hh : ∀ x, Decides (pairBaire ε x) P
+  obtain ⟨P,hP⟩ := LambdaRelative.uniformPredicate_iff_bits.mp (uniform_syntaxRow (fun p => streamLabels (rightBaire p)) hc')
+  have hh : ∀ x, ComputesDecisionBit (pairBaire ε x) P
       (fun z : ℕ => syntaxRow (streamLabels x) z.unpair.1 z.unpair.2) := by
     intro x
     simpa only [rightBaire_pair] using hP (pairBaire ε x)
@@ -120,11 +120,13 @@ theorem complemented_streamSyntax (ε : ℕ → ℕ) :
     w&:=\LambdaNumericProjection{1}h_0,\quad k:=\LambdaNumericProjection{2}h_0,
      \quad u:=\LambdaNumericProjection{1}h_1.
     \end{aligned}$$
-    Using $\LambdaTermName{childCode}, \LambdaTermName{equal}, \LambdaTermName{zero}$ defined above,
+    Using $\LambdaTermName{childCode}$, $\LambdaTermName{equal}$, $\LambdaTermName{zero}$ defined above,
     expand and abstract $o,n$ in
-    $$\LambdaMul\,(\LambdaTermName{zero}(\LambdaTermName{zero}(\LambdaTermName{streamLabel}(o,w))))\,
-     ( \LambdaMul\,( \LambdaTermName{zero}( \LambdaTermName{zero}( \LambdaTermName{streamLabel}(o,u))))\,(
-    \LambdaTermName{equal}(u, \LambdaTermName{childCode}(w,k)))).$$
+    $$\begin{aligned}
+    &\LambdaMul\,(\LambdaTermName{zero}(\LambdaTermName{zero}(\LambdaTermName{streamLabel}(o,w))))\,
+     ( \LambdaMul\,( \LambdaTermName{zero}( \LambdaTermName{zero}( \LambdaTermName{streamLabel}(o,\\
+    &u))))\,(
+    \LambdaTermName{equal}(u, \LambdaTermName{childCode}(w,k)))).
 -/
 theorem uniform_streamChain : UniformDecidablePredicate (fun p (n : ℕ) =>
     chainPair (streamLabels (leftBaire (rightBaire p)))
@@ -162,8 +164,8 @@ theorem uniform_streamChain : UniformDecidablePredicate (fun p (n : ℕ) =>
 -/
 theorem projected_streamNotWellFounded (ε : ℕ → ℕ) :
     LambdaTree.Projected ε {x | ¬ WellFounded (streamLabels x).Child} := by
-  obtain ⟨P,hP⟩ := uniform_streamChain
-  have hh : ∀ x, Decides (pairBaire ε x) P (fun n =>
+  obtain ⟨P,hP⟩ := LambdaRelative.uniformPredicate_iff_bits.mp (uniform_streamChain)
+  have hh : ∀ x, ComputesDecisionBit (pairBaire ε x) P (fun n =>
       chainPair (streamLabels (leftBaire x)) (rightBaire x n) (rightBaire x (n+1))) := by
     intro x
     simpa only [rightBaire_pair] using hP (pairBaire ε x)

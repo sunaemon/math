@@ -25,7 +25,7 @@ variable {R : Type r} {K : PartialCombinatoryAlgebra R}
     For an assembly $X$ over $A$, put
     $$\begin{aligned}
     E(x)&:=\{a\in A:a\Vdash_X x\},\\
-    \delta(x,y)&:=\begin{cases}E(x),&x=y,\\\emptyset,&x\ne y,\end{cases}\\
+    \delta(x,y)&:=\begin{cases}E(x),&\CaseIf{x=y},\\\emptyset,&\CaseIf{x\ne y},\end{cases}\\
     D(x,y)&:=E(x)\land E(y).
     \end{aligned}$$
     In the PER presentation, $\neg\neg$-separation says that equality is stable under double negation
@@ -88,7 +88,7 @@ theorem nonempty_trans (X : RealizerPER.{r,u} K) {x y z : X.Carrier}
     $E(x):=\rho(x,x)$. Restrict first to the supported representatives and then form their external quotient:
     $$\begin{aligned}
     S&:=\{x\in I:E(x)\ne\emptyset\},\\
-    x\approx y&\quad\Longleftrightarrow\quad\rho(x,y)\ne\emptyset\quad(x,y\in S),\\
+    x\approx y&\quad\Longleftrightarrow\quad\rho(x,y)\ne\emptyset\quad\text{for }x,y\in S,\\
     Q&:=\SetQuotient{S}{\approx}.
     \end{aligned}$$
     This is an equivalence relation: reflexivity uses the definition of the support, and the symmetry and
@@ -116,8 +116,8 @@ theorem component_eq_iff (X : RealizerPER.{r,u} K) (x y : X.Supported) :
     Every class has such a name, so this defines an assembly. Define relations in the two directions by
     $$F(x,q)=G(q,x):=
     \begin{cases}
-    E(x),&x\in S\text{ and }\EquivalenceClass{\approx}{x}=q,\\
-    \emptyset,&\text{otherwise}.
+    E(x),&\CaseIf{x\in S\text{ and }\EquivalenceClass{\approx}{x}=q},\\
+    \emptyset,&\CaseOtherwise.
     \end{cases}$$
     No value of a tracker depends on choosing a representative of a class.
 -/

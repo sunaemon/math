@@ -108,7 +108,7 @@ including the specified root bit. The code need not be valid for this bridge. -/
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Let a witness $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
+    Let a candidate certificate $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
     coordinate $\LambdaListCode{s}$. Require $u_s\le1$ at every word. For every word $s$ and number $k$,
     put $t=s\concat(k)$ and impose the following clauses:
     $$\begin{aligned}
@@ -126,10 +126,10 @@ including the specified root bit. The code need not be valid for this bridge. -/
 
     Number the rows by $i=\NatPair{\LambdaListCode{s}}{k}$, and set
     $$b(i):=\max\{\LambdaListCode{s}+1,\LambdaListCode{t}+1,1,\Length{\LambdaListDecode{k}}\}.$$
-    The row reads the witness at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
+    The row reads the candidate certificate at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
     length $\Length{\LambdaListDecode{k}}$. Hence the first $b(i)$ entries of $x,w$ suffice, including the prescribed
     root bit. The bound is computed by list concatenation, length, pairing, successor, and maximum.
-    The clause tester runs the supplied label program at $s,t$, extracts the witness entries, compares
+    The clause tester runs the supplied label program at $s,t$, extracts the certificate entries, compares
     the indicated prefix with $\LambdaListDecode{k}$, and combines the resulting decision bits.
     The explicit lambda constructions are given in §{sec:lambda-recursive-borel-separation}.
 

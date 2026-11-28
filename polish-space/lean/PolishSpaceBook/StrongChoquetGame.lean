@@ -22,10 +22,10 @@ variable (X : Type u) [TopologicalSpace X]
   target: prose
   excerpt: |
     The \termdefine{strong Choquet game} on a topological space $X$ uses the same move set for both players:
-    $$M_X:=\{(x,U):x\in X,\ U\IncludedIn X\text{ is open},\ x\in U\}.$$
+    $$M_X:=\{\Pair{x}{U}:x\in X,\ U\IncludedIn X\text{ is open},\ x\in U\}.$$
     Let $L_X\IncludedIn\funcspace{\omega}{M_X}$ be the set of alternating sequences of pairs
     $$
-    (x_0,U_0),\ (x_0,V_0),\ (x_1,U_1),\ (x_1,V_1),\ldots
+    \Pair{x_0}{U_0},\ \Pair{x_0}{V_0},\ \Pair{x_1}{U_1},\ \Pair{x_1}{V_1},\ldots
     $$
     such that
     $$x_n\in V_n\IncludedIn U_n
@@ -34,7 +34,7 @@ variable (X : Type u) [TopologicalSpace X]
     for every $n$. Let $A_X\IncludedIn L_X$ consist of those plays for which the open sets chosen by Player I have empty
     intersection:
     $$\bigcap_{n\in\omega} U_n=\emptyset.$$
-    The strong Choquet game is $(M_X,L_X,A_X)$. Thus Player I wins exactly on $A_X$, and Player II wins otherwise,
+    The strong Choquet game is $\Tuple{M_X,L_X,A_X}$. Thus Player I wins exactly on $A_X$, and Player II wins otherwise,
     equivalently when the nested play has a surviving point.
 -/
 structure Move where
@@ -53,7 +53,7 @@ structure Response (m : Move X) where
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    A strategy for Player II can be specified by its response to the finite history of Player I's moves
+    A strategy for Player II can be specified by its response to the history of Player I's moves
     and the current move. Its previous responses can be recovered from that history. The response to
     $x\in U$ must be an open set $V$ with $x\in V\IncludedIn U$. A play following the strategy is legal when
     each next open set chosen by Player I is contained in the preceding response. The strategy is winning

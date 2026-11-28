@@ -29,16 +29,16 @@ def rawStep (E : ℕ → ℕ → BorelExpression) (R : ℕ → ℕ → Prop) [De
   excerpt: |
     The well-founded recursion also has a description at finite word addresses. Its fixed initial labels are
     $$\begin{array}{c|ccccc}
-    w&\emptySeq&(0)&(0,t)&(0,t,0)&(0,t,0,0)\\\hline
+    w&\emptySeq&(0)&\Pair{0}{t}&\Tuple{0,t,0}&\Tuple{0,t,0,0}\\\hline
     \RankLayerCode{a}{s}(w)&2&1&2&1&2.
     \end{array}$$
     The other potentially nonzero labels are
     $$\begin{aligned}
-    \RankLayerCode{a}{s}((0,t,0,0,0)\concat v)&=e_{t,s}(v),\\
-    \RankLayerCode{a}{s}((0,t,0,j))&=1\quad(j>0),\\
-    \RankLayerCode{a}{s}((0,t,0,j,b)\concat v)&=
-     \begin{cases}\RankLayerCode{b}{t}(v)&R(b,a),\\
-                   \BorelEmptyCode(v)&\neg R(b,a)\end{cases}\quad(j>0).
+    \RankLayerCode{a}{s}(\Tuple{0,t,0,0,0}\concat v)&=e_{t,s}(v),\\
+    \RankLayerCode{a}{s}(\Tuple{0,t,0,j})&=1\quad(j>0),\\
+    \RankLayerCode{a}{s}(\Tuple{0,t,0,j,b}\concat v)&=
+     \begin{cases}\RankLayerCode{b}{t}(v)&\CaseIf{R(b,a)},\\
+                   \BorelEmptyCode(v)&\CaseIf{\neg R(b,a)}\end{cases}\quad(j>0).
     \end{aligned}$$
     All remaining labels are zero. These equations specify a label map even for a relation $R$ that is
     not well founded: each call to another rank-layer label consumes five entries of the address.

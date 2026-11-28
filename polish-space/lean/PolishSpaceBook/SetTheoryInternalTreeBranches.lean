@@ -44,9 +44,9 @@ lemma mem_union_sequenceRange {s : ℕ → ZFSet.{u}} {p : ZFSet.{u}} :
   target: proof
   excerpt: |
     The range and union constructions give $g\in M$, and membership in $g$ means membership in some $e(t_n)$.
-    Induction gives $n\le |t_n|$. In particular,
-    $$k<k+1\le |t_{k+1}|,\qquad
-    \langle k,t_{k+1}(k)\rangle\in e(t_{k+1})\IncludedIn g.$$
+    Induction gives $n\le \Length{t_n}$. In particular,
+    $$k<k+1\le \Length{t_{k+1}},\qquad
+    \Pair{k}{t_{k+1}(k)}\in e(t_{k+1})\IncludedIn g.$$
     Thus every natural-number coordinate occurs in $g$. If two values for the same coordinate occur in $e(t_i)$
     and $e(t_j)$, both pairs belong to $e(t_{\max(i,j)})$ and the values are equal. Thus $g$ is a function graph on
     $\omega$ with values in $\omega$.
@@ -147,9 +147,9 @@ theorem internal_branch_of_extension_chain {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: proof
   excerpt: |
     Otherwise, some nonempty $B\in M$ with $B\IncludedIn W$ has no $R$-minimal element. Every $x\in B$ then has
-    $y\in B$ with $\langle y,x\rangle\in R$. Choose $a\in B$ and apply internal dependent choice. It gives an internal
-    graph $G_s$ of a sequence in $B$ satisfying $\langle s(n+1),s(n)\rangle\in R$. Each $s(n)$ is the finite graph
-    $e(t_n)$ of a unique node $t_n\in T$. The definition of $R_W$ says that $t_{n+1}$ strictly extends $t_n$.
+    $y\in B$ with $\Pair{y}{x}\in R$. Choose $a\in B$ and apply internal dependent choice. It gives an internal
+    graph $G_s$ of a sequence in $B$ satisfying $\Pair{s(n+1)}{s(n)}\in R$. Each $s(n)$ is the finite graph
+    $e(t_n)$ of a unique node $t_n\in T$. The definition of $R_W$ says that $t_{n+1}$ properly extends $t_n$.
     The union lemma therefore produces a branch whose graph belongs to $M$, a contradiction.
 -/
 /-@ booklink:
@@ -157,8 +157,8 @@ theorem internal_branch_of_extension_chain {M : ZFSet.{u}} (hM : M.IsTransitive)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Absence of internal branches supplies both the subset-minimum assertion
-    and the rank.
+    In this construction, if the tree has no internal branch, every nonempty set of nodes belonging
+    to the model has a minimal element for the extension relation. This gives a rank inside the model.
 -/
 theorem internal_tree_minima_of_no_internal_branch {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)
@@ -194,8 +194,8 @@ for a tree without an internal branch. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Absence of internal branches supplies both the subset-minimum assertion
-    and the rank.
+    In this construction, if the tree has no internal branch, every nonempty set of nodes belonging
+    to the model has a minimal element for the extension relation. This gives a rank inside the model.
 -/
 theorem internal_tree_rank_of_no_internal_branch {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)

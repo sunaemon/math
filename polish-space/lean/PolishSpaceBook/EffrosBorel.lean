@@ -118,7 +118,7 @@ theorem ambientClosure_injective (f : X → Y) (hf : IsEmbedding f) :
     reduces "$\tilde C \cap X$ dense in $\tilde C$" to "$\tilde C \cap W_n$ dense in $\tilde C$ for every $n$" —
     equivalently, for every basic open $U_k$ of $\hat X$ and every $n$, $\tilde C \cap U_k \ne \emptyset$ implies $\tilde C
     \cap (U_k \cap W_n) \ne \emptyset$. Each clause is an implication between two Effros–Borel hit sets, and the countable
-    conjunction over $(n, k)$ is again Effros–Borel. So $\Phi(\ClosedSets{X})$ is Effros–Borel in
+    conjunction over $\Pair{n}{k}$ is again Effros–Borel. So $\Phi(\ClosedSets{X})$ is Effros–Borel in
     $\ClosedSets{\hat X}$.
 -/
 /-- A closed ambient set is in the image exactly when its intersection with

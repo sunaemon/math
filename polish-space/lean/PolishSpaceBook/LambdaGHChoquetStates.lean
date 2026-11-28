@@ -32,7 +32,7 @@ structure State (ε : ℕ → ℕ) where
     $$\begin{aligned}
      V_n:=\{z\in\BaireSpace:\ &u_n\preceq z,\quad
       \forall i\le n\ \exists y\in\BaireSpace\\
-     &v_{i,n}\preceq y\ \land\ (z,y)\in\TreeBody{T_i}\}.
+     &v_{i,n}\preceq y\ \land\ \Pair{z}{y}\in\TreeBody{T_i}\}.
     \end{aligned}$$
     Finite-prefix restrictions and finite intersections preserve pair-tree presentations at
     $\varepsilon$, so $V_n$ is $\lSigma^1_1(\varepsilon)$ and hence open. The chosen witnesses show that

@@ -56,7 +56,7 @@ The condition order consists of sets, so different indices may name one conditio
     of the represented sets nor nonemptiness needs to be decidable.
 
     Restrict $T_e$ by requiring its point prefix to be comparable with $s$ and its witness prefix to be
-    comparable with $t$. The prefix-restriction construction of §{sec:edst-relative-programs} has body
+    comparable with $t$. The prefix-restriction construction of §{sec:edst-recursive-trees} has body
     $K_e\cap(\cyl{s}\times\cyl{t})$, so its projection is exactly $W_{e,s,t}$. Intersect its projection
     with $P$ by pairing witnesses. Cylinders themselves have relative pair-tree presentations, so the
     same intersection construction handles $P\cap\cyl{s}$. All component programs keep the original
@@ -127,13 +127,12 @@ index and node. This is not a procedure for finding the parameter from sets. -/
   excerpt: |
     Encode all node tests in one parameter by
     $$\varepsilon\bigl(\NatPair{i}{\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}}\bigr)
-     =\begin{cases}1,&(s,t)\in T_i,\\0,&(s,t)\notin T_i.\end{cases}$$
-    The list code and numerical pairing are bijective, so this specifies every coordinate without ambiguity.
-    The closed lambda program that queries its parameter at its numerical input and returns the answer
-    now decides the joint predicate. Fixing the first component gives a decider for each tree.
+     =\begin{cases}1,&\CaseIf{\Pair{s}{t}\in T_i},\\0,&\CaseIf{\Pair{s}{t}\notin T_i}.\end{cases}$$
+    List coding and numerical pairing are bijections, so this specifies every coordinate without ambiguity.
+    Query the parameter at the input code. Returning $\LambdaTrue$ on one and $\LambdaFalse$ on zero
+    decides the joint predicate. Fixing the first component gives a decider for each tree.
     This packs the required information into the parameter; it does not compute that parameter from an
     unspecified presentation of the analytic sets.
-    \end{proof}
 -/
 theorem pairTrees_in_one_parameter (S : ℕ → Set (List ℕ × List ℕ))
     (hs : ∀ i z, z ∈ S i → z.1.length = z.2.length)
@@ -147,6 +146,7 @@ theorem pairTrees_in_one_parameter (S : ℕ → Set (List ℕ × List ℕ))
     then 1 else 0
   have hr := numericalIdentity_computes.uniform.query
   have hj : LambdaRelative.DecidablePredicate ε (fun z : ℕ × (List ℕ × List ℕ) => z.2 ∈ S z.1) := by
+    apply LambdaRelative.decidablePredicate_iff_bits.mpr
     refine ⟨_,hr.1,fun z => ⟨?_,?_⟩⟩
     · intro hz
       simpa [ε,Encodable.encode,Encodable.encodeSigma,hz] using hr.2 ε (Encodable.encode z)

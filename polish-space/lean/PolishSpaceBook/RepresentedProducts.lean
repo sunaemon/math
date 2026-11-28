@@ -39,15 +39,18 @@ def typeTwoRightName (p : ℕ → ℕ) : ℕ → ℕ := fun n => (p n).unpair.2
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    **Products.** For represented spaces $\mathbf X=(X,\delta_X)$ and $\mathbf Y=(Y,\delta_Y)$, define the product representation by
+    **Products.** For represented spaces $\mathbf X=\Pair{X}{\delta_X}$ and $\mathbf Y=\Pair{Y}{\delta_Y}$, define the
+    product
+    representation by
     $$\delta_{X\times Y}(r):=
-    \bigl(\delta_X(\NameProjection{1}{r}),\delta_Y(\NameProjection{2}{r})\bigr),$$
+    \Pair{\delta_X(\NameProjection{1}{r})}{\delta_Y(\NameProjection{2}{r})},$$
     with domain
     $$\bigl\{r\in\BaireSpace:\NameProjection{1}{r}\in\DomainOf{\delta_X},\;
     \NameProjection{2}{r}\in\DomainOf{\delta_Y}\bigr\}.$$
     The inverse identities show that its valid names are exactly the pairs of valid component names. In particular,
-    $$\delta_{X\times Y}(\NamePair{p}{q})=(\delta_X(p),\delta_Y(q)).$$
-    For any point of $X\times Y$, choose names of its two coordinates and pair them. This proves surjectivity, so the construction is indeed a representation.
+    $$\delta_{X\times Y}(\NamePair{p}{q})=\Pair{\delta_X(p)}{\delta_Y(q)}.$$
+    For any point of $X\times Y$, choose names of its two coordinates and pair them. This proves surjectivity, so the
+    construction is indeed a representation.
 -/
 def typeTwoProductRepresentation (δX : Representation X) (δY : Representation Y) :
     Representation (X × Y) where

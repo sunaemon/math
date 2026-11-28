@@ -1,11 +1,13 @@
 # Borel Structure {#sec:borel-structure}
-\index{Borel structure}
+
+A family of subsets of $X$ containing $X$ and closed under complements and countable unions is a
+\termdefineas{sigma-algebra}{$\sigma$-algebra}. Its members are measurable sets. A set equipped with a
+$\sigma$-algebra is a \termdefine{measurable space}. A map between such spaces is a \termdefine{measurable map}
+if the preimage of every measurable set is measurable. On a topological space, the smallest
+$\sigma$-algebra containing the open sets is the \termdefine{Borel structure} of the topology. It is also called
+the Borel $\sigma$-algebra. De Morgan's laws give closure under countable intersections as well.
 
 <!-- formalization: skip-begin (chapter intro / Borel σ-algebra motivation) -->
-The Borel $\sigma$-algebra of a topological space is the smallest $\sigma$-algebra containing the open sets.
-Equivalently, it is obtained from the open sets by iterating countable unions and complements, with countable
-intersections falling out by De Morgan duality.
-
 For Polish spaces this measurable structure is rich enough for analysis and probability, but still controlled enough to
 admit ranks, codes, and transfer theorems. The first ranks already carry real topology: $\Gdelta$ subsets of a Polish
 space are exactly its Polish subspaces, and the hierarchy stabilizes at the first uncountable ordinal. The standard
@@ -23,8 +25,8 @@ ranks, and explains validity and evaluation.
 \begin{mathmeta}
   \vars{p}{Nat}
 \end{mathmeta}
-\index{Fsigma set@$\Fsigma$ set}
-\index{Gdelta set@$\Gdelta$ set}
+\termref{Fsigma set@$\Fsigma$ set}
+\termref{Gdelta set@$\Gdelta$ set}
 
 \begin{mathmeta}
   \define{GdeltaSigma,FsigmaDelta}
@@ -34,7 +36,7 @@ Recall from Alexandrov's theorem in §{sec:alexandrov-theorem} that $\Fsigma$ me
 $\Gdelta$ means a countable intersection of open sets. The two classes are dual:
 $$A \text{ is } \Fsigma \quad\Longleftrightarrow\quad \SetDifference{X}{A} \text{ is } \Gdelta.$$
 
-Longer strings record iterated operations from inside out:
+Longer strings of symbols record the operations from the inside out:
 
 *   **$\GdeltaSigma$** means a countable union of $\Gdelta$ sets, i.e. a set of the form
     $$\bigcup_{n \in \omega}\bigcap_{m \in \omega} U_{n,m}$$
@@ -43,8 +45,8 @@ Longer strings record iterated operations from inside out:
     $$\bigcap_{n \in \omega}\bigcup_{m \in \omega} C_{n,m}$$
     with each $C_{n,m}$ closed.
 
-The same convention continues: the final symbol is the outermost operation, and the initial letter tells whether the
-construction starts from closed sets ($F$) or open sets ($G$).
+The last subscript gives the outermost operation. The initial letter indicates whether the construction
+starts from closed sets ($F$) or open sets ($G$).
 
 In metric spaces, every closed set $C$ is $\Gdelta$. The empty set is open and hence $\Gdelta$; for $C\ne\emptyset$,
 $$C = \bigcap_{n \ge 1} \{x : d(x,C) < 1/n\}.$$
@@ -94,7 +96,7 @@ $B\in\Gamma(\BaireSpace)$ is the continuous preimage of $P$ under some continuou
 $P$ is \termdefineas{Gamma-complete}{$\Gamma$-complete} if, in addition, $P\in\Gamma(Z)$. This convention makes both
 the source of the reductions and the ambient space of $P$ explicit.
 
-At the first nontrivial stage the recursive definition recovers the classical notation. Since the only ordinal below $2$
+At the first nontrivial stage the definition recovers the classical notation. Since the only ordinal below $2$
 and at least $1$ is $1$,
 $$
 \begin{aligned}
@@ -155,16 +157,16 @@ $$
 \bSigma^0_\lambda \stackrel{?}{=} \bigcup_{\alpha<\lambda}\bSigma^0_\alpha,
 $$
 which would only keep sets already appearing at one fixed earlier level. It would miss countable unions whose $n$-th
-term has complexity increasing with $n$ — exactly the sets the recursive definition was designed to admit.
+term has complexity increasing with $n$ — exactly the sets the definition was designed to admit.
 
 The first failure occurs at $\lambda=\omega$. The correct definition permits sets of the form
 $$
 \bigcup_n A_n
 \qquad\text{with}\qquad
-A_n \in \bPi^0_{\beta_n}(\R),\;\beta_n<\omega,
+A_n \in \bPi^0_{\beta_n}(\BaireSpace),\;\beta_n<\omega,
 $$
-with no finite bound on the ranks $\beta_n$. The naive rule would give only $\bigcup_{m<\omega}\bSigma^0_m(\R)$, the
-sets appearing at some finite level. The construction in §{sec:borel-hierarchy-baire} exhibits a set at level $\omega$
+with no finite bound on the ranks $\beta_n$. The naive rule gives $\bigcup_{1\le m<\omega}\bSigma^0_m(\BaireSpace)$,
+the sets at finite levels. The construction in §{sec:borel-hierarchy-baire} exhibits a set at level $\omega$
 that lies at no finite level.
 
 The recursion may be written for all ordinals, but no new sets appear after $\omegaOneOrd$. At the first
@@ -202,7 +204,9 @@ $\bSigma^0_{\omegaOneOrd}$ is complement-closed. Since $\bPi^0_{\omegaOneOrd}$ c
 $\bSigma^0_{\omegaOneOrd}$ sets, this closure forces
 $$\bSigma^0_{\omegaOneOrd} \;=\; \bPi^0_{\omegaOneOrd};$$
 the members of this common class are the \termdefineas{Borel set}{Borel sets} of $X$, and the common class is the Borel
-$\sigma$-algebra of $X$.
+$\sigma$-algebra of $X$. For a Borel set $A$, its \termdefine{Borel rank} is the least level containing it on
+either side of the hierarchy, namely
+$$\min\{\alpha\ge 1:A\in\bSigma^0_\alpha(X)\cup\bPi^0_\alpha(X)\}.$$
 
 A map $f:X\to Y$ between topological spaces is a \termdefine{Borel-measurable map} if $f^{-1}(V)$ is Borel in $X$ for
 every open set $V\IncludedIn Y$. This open-set criterion is equivalent to requiring $f^{-1}(B)$ to be Borel in $X$ for
@@ -210,7 +214,7 @@ every Borel set $B\IncludedIn Y$: the family
 $$
 \{B\IncludedIn Y:f^{-1}(B)\text{ is Borel in }X\}
 $$
-is a $\sigma$-algebra because inverse images commute with complements and countable unions, and a $\sigma$-algebra that
+is a $\sigma$-algebra because preimages commute with complements and countable unions, and a $\sigma$-algebra that
 contains the open sets contains the Borel $\sigma$-algebra.
 
 <!-- formalization: skip (stabilization-method observation and guide to strictness results) -->
@@ -245,7 +249,7 @@ $$
 U_1:=\{\Pair{a}{p}:\exists k\;(a(k)\ne0\text{ and }\sigma(k)\prefixOf p)\}.
 $$
 This is a union of open rectangles, hence open. For an open set $S$, choose $a(k)=1$ when
-$\cyl{\sigma(k)}\IncludedIn S$ and $a(k)=0$ otherwise. Since the cylinders form a basis,
+$\cyl{\sigma(k)}\IncludedIn S$ and $a(k)=0$ otherwise. Since the cylinders form a base,
 $S=(U_1)_a$; in particular, the constant zero parameter represents the empty set.
 Fix a bijection $q:\omega\times\omega\to\omega$ and decode each parameter by
 $$a_k(j):=a(q(k,j)).$$
@@ -296,7 +300,7 @@ finding a prefix of $x$ that falls out of that tree.
 A $\bDelta^0_1$ set is both open and closed, so finite prefix information decides the answer either way.
 
 Beyond these first levels, the construction in §{sec:borel-codes} records the required countable unions and
-complements as inductive constructor data.
+complements in a Borel code.
 
 For example, in $\BaireSpace$ the set
 $$
@@ -354,8 +358,8 @@ with the same alternating quantifiers as above.
 Induct on $k$. For $k=1$, the set $B$ is closed. Enumerate all finite words as $s_i$ and put
 $$
 C_i:=\begin{cases}
-\SetDifference{\BaireSpace}{\cyl{s_i}},&\cyl{s_i}\IncludedIn\SetDifference{\BaireSpace}{B},\\
-\BaireSpace,&\text{otherwise}.
+\SetDifference{\BaireSpace}{\cyl{s_i}},&\CaseIf{\cyl{s_i}\IncludedIn\SetDifference{\BaireSpace}{B}},\\
+\BaireSpace,&\CaseOtherwise.
 \end{cases}
 $$
 Each $C_i$ is clopen and $B=\bigcap_i C_i$, since every point outside $B$ lies in a cylinder contained in its open
@@ -381,10 +385,10 @@ Thus the displayed alternating formula puts $P_k$ in $\bPi^0_k$.
 For any $B\in\bPi^0_k$, choose its clopen matrix from the preceding lemma and define
 $f:\BaireSpace\to\funcspace{\seqPower{\omega}{k}}{\omega}$ by
 $$
-f(x)\Tuple{n_1,\ldots,n_k}=
+f(x)(n_1,\ldots,n_k)=
 \begin{cases}
-0,&x\in C_{n_1,\ldots,n_k},\\
-1,&x\notin C_{n_1,\ldots,n_k}.
+0,&\CaseIf{x\in C_{n_1,\ldots,n_k}},\\
+1,&\CaseIf{x\notin C_{n_1,\ldots,n_k}}.
 \end{cases}
 $$
 Each coordinate of $f$ is continuous because its two fibers are clopen. Therefore $f$ is continuous, and
@@ -414,7 +418,7 @@ diagonal witness from §{sec:finite-borel-universal}. Finally, if $A\in\bPi^0_m$
 $A\in\bSigma^0_{m+1}$ by the successor inclusion, which has just been ruled out.
 \end{proof}
 
-#### Cantor space {#sec:hierarchy-cantor}
+### Cantor space {#sec:hierarchy-cantor}
 
 \begin{mathmeta}
   \vars{x}{Name}
@@ -433,7 +437,8 @@ reading a single bounded prefix length.
 | $\bPi^0_1$ | bodies $\TreeBody{T}$ of pruned binary trees $T\IncludedIn\finseq{2}$; necessarily compact |
 | $\bDelta^0_1$ | finite unions of cylinders, equivalently sets decided at some bounded depth $N$ uniformly in $x$ |
 | $\bSigma^0_2$ | countable unions $\bigcup_n\TreeBody{T_n}$ of binary tree bodies |
-| $\bSigma^0_\alpha,\bPi^0_\alpha$ ($\alpha\ge 3$) | identical recursive form to Baire space |
+| $\bPi^0_2$ | countable intersections of open sets |
+| $\bSigma^0_\alpha,\bPi^0_\alpha$ ($\alpha\ge 3$) | same definition as in Baire space |
 
 The boundedness of $\bDelta^0_1$ is the substantive difference. For example,
 $$
@@ -460,7 +465,7 @@ which yields the Cantor-space example.
 ## Borel Codes {#sec:borel-codes}
 
 A \termforward{Borel code} records how a set is built from basic open sets by complements and countable unions.
-We first define these records as inductive data, just as terms and formulas are defined by constructors in
+We first define these codes inductively, just as terms and formulas are defined by constructors in
 §{sec:appendix-logic}. Their interpretation is then given by structural recursion. Later we encode the same data
 as real parameters, so that statements about Borel sets can be expressed as statements about reals.
 
@@ -485,8 +490,8 @@ $\BorelUnionCode{\Sequence{c_k}{k\in\omega}}$ is a Borel code.
 \end{enumerate}
 \end{definition*}
 
-The third rule takes an arbitrary countable sequence of previously constructed codes as its argument.
-It need not be a finite list or a computable sequence.
+The third rule accepts any sequence of previously constructed codes. The sequence need not be
+computable.
 
 The set $A_c\IncludedIn X$ interpreted by a code is defined by structural recursion:
 $$
@@ -503,12 +508,12 @@ closed under complements and countable unions.
 
 Allowing only complement and countable union suffices because countable intersection is recoverable as
 $$\bigcap_n B_n = \SetDifference{X}{\bigcup_n (\SetDifference{X}{B_n})}.$$
-Finite nonempty unions and intersections are obtained by repeating terms in a countable sequence.
+Finite nonempty unions and intersections are obtained by repeating terms to form a sequence.
 The whole space is coded by $\BorelUnionCode{\Sequence{\BorelLeafCode{n}}{n\in\omega}}$, since $\bigcup_nU_n=X$;
 its complement codes the empty set. Thus the three constructors suffice for the whole Borel $\sigma$-algebra.
 
 For example, let $F\IncludedIn X$ be closed. If $F=X$, use $\BorelUnionCode{\Sequence{\BorelLeafCode{n}}{n\in\omega}}$.
-Otherwise its open complement is nonempty. Enumerate the basis sets it contains, with repetitions if necessary, as
+Otherwise its open complement is nonempty. Enumerate the basic open sets it contains, with repetitions if necessary, as
 $$\SetDifference{X}{F}=\bigcup_n U_{i_n}.$$
 Then $\BorelComplementCode{\BorelUnionCode{\Sequence{\BorelLeafCode{i_n}}{n\in\omega}}}$ codes $F$.
 The distinction matters because the union constructor takes a sequence indexed by $\omega$; it has no empty input.
@@ -537,7 +542,7 @@ $\bSigma^0_\alpha(X)$ or $\bPi^0_\alpha(X)$ for some $\alpha<\omegaOneOrd$. Cons
     $A$,
     including $A=\emptyset$.
 *   $\alpha>1$, $A\in\bSigma^0_\alpha$: write $A=\bigcup_n B_n$ with $B_n\in\bPi^0_{\beta_n}(X)$ and
-    $\beta_n<\alpha$. Recursively choose a code $c_n$ for each $B_n$; then
+    $\beta_n<\alpha$. At the lower levels, choose a code $c_n$ for each $B_n$; then
     $\BorelUnionCode{\Sequence{c_n}{n\in\omega}}$ codes $A$.
 *   $A\in\bPi^0_\alpha$: first construct a code $c$ for $\complement A\in\bSigma^0_\alpha$, then use
     $\BorelComplementCode{c}$.
@@ -548,9 +553,9 @@ Thus the same union constructor handles the limit step in the \termuse{Borel hie
 
 <!-- formalization: skip (non-canonicity remark; existence is formalized as exists_decode_eq) -->
 The construction depends on choices of representations at each step, hence the code is not canonical, but every
-\termuse{Borel set} admits at least one \termuseas{Borel code}{code}. Non-canonicity is useful rather than harmful:
-different proofs that a set is Borel give different codes, and later arguments can choose whichever code has the best
-rank, uniformity, or \termforwardas{absoluteness}{absoluteness properties}.
+\termuse{Borel set} admits at least one \termuseas{Borel code}{code}. Different presentations of a set can
+yield different codes. Later arguments can choose the code best suited to the desired rank, uniformity,
+or \termforwardas{absoluteness}{absoluteness properties}.
 
 ### Encoding the data as a real {#sec:borel-codes-encoding}
 
@@ -578,7 +583,7 @@ Thus corner notation for finite sequences has the same meaning in the classical 
 An external record of a \termuse{Borel code} is a function $c\in\BaireSpace$ whose value
 $c(\FiniteSequenceCode{s})$ records the constructor at position $s$. Use $0$ for an unused position,
 $1$ for a countable union, $2$ for a complement, and $n+3$ for a leaf specifying $U_n$.
-Record the inductive constructors as follows:
+Record the constructors as follows:
 
 *   For $\BorelLeafCode{n}$ at position $s$, record $n+3$ at $s$; it has no subcodes.
 
@@ -611,7 +616,7 @@ Writing $A_s$ for the set represented at a present position $s$, we have:
 *   If $c(\FiniteSequenceCode{s})=2$, with its unique subcode at $s\concat(k)$, set
     $$A_s:=\SetDifference{X}{A_{s\concat(k)}}.$$
 
-The whole record represents $A_c:=A_\emptyset$. This is the same evaluation of inductive data as before,
+The whole record represents $A_c:=A_\emptyset$. This is the same evaluation of the code as before,
 now carried out on the recorded positions.
 
 ### Borel rank and structural rank {#sec:borel-codes-rank}
@@ -620,6 +625,7 @@ now carried out on the recorded positions.
   \vars{k,p}{Nat}
 \end{mathmeta}
 
+The Borel rank belongs to the set. The structural rank and the code level below belong to a chosen code.
 The \termdefineas{tree rank}{structural rank} of a code measures the nesting of its constructors. Define it by
 structural recursion:
 $$
@@ -653,13 +659,13 @@ $A_{c_k} \in \bSigma^0_{\ell(c_k)} \IncludedIn \bSigma^0_{\sup_k \ell(c_k)}$, an
 closed under countable unions, so the union stays at level $\sup_k \ell(c_k)$. Since every $\ell(c)$ is a countable
 ordinal, a countable-rank code always decodes to a Borel set of countable Borel rank.
 
-Conversely, the recursive construction in the previous subsection gives inductive constructor data for every
+Conversely, the construction in the previous subsection gives a code for every
 Borel set. Neither the code level nor the structural rank need be the least Borel level of the decoded set:
 redundant complements can increase both without changing that set.
 
 Structural induction shows that $\rho(c)$ is countable for every code $c$: each constructor takes a successor
 or the supremum of countably many countable successors. Regularity of $\omegaOneOrd$ keeps the result countable.
-This explains why the recursive data suffice for the Borel hierarchy up to its stabilization at $\omegaOneOrd$.
+This explains why these codes suffice for the Borel hierarchy up to its stabilization at $\omegaOneOrd$.
 
 \begin{lemma*}[\termdefineas{reindexing Borel-code children}{Reindexing the subcodes of a Borel code}]
 In evaluating a union and computing its code level and structural rank, any nonempty family of immediate subcodes
@@ -675,11 +681,11 @@ $$\bigcup_{n\in\omega} A_{e(n)}=\bigcup_{k\in C}A_k,
 \sup_{n\in\omega}\alpha_{e(n)}=\sup_{k\in C}\alpha_k.$$
 For the code level, use the subcodes' levels as $\alpha_k$; for the structural rank, use their ranks plus $1$.
 The leaf and complement clauses are unchanged. Induction on immediate subcodes now proves preservation of all three
-recursively computed values. The enumerations are chosen set-theoretically; no effective choice from a code is asserted.
+values. The enumerations are chosen set-theoretically; no effective choice from a code is asserted.
 \end{proof}
 
-This reconstructs inductive constructor data from any valid external record, preserving interpretation, level,
-and rank. Conversely, the recording rules in §{sec:borel-codes-encoding} turn inductive data into a valid external
+This reconstructs a Borel code from any valid external record, preserving interpretation, level,
+and rank. Conversely, the recording rules in §{sec:borel-codes-encoding} turn a Borel code into a valid external
 record. The three evaluation equations show that this preserves the represented set.
 Thus the coding construction and the ordinal bounds apply to the external records as well.
 
@@ -720,8 +726,8 @@ The code construction connects with four recurring uses of parameters.
     which gives a common countable rank bound for analytic families of well-founded trees.
 *   **Absoluteness.** In §{sec:forcing-absoluteness}, evaluation of the same Borel code in a ground model and a forcing
     extension agrees on ground-model points.
-*   **Effectivization.** For a recursively presented Polish space with its effective basis and recursive coding
+*   **Effectivization.** For a recursively presented Polish space with its effective base and recursive coding
     conventions, recursive Borel codes describe the hyperarithmetic sets $\lDelta^1_1$. The corresponding relativized
     statement recovers all Borel sets by allowing real parameters. This requires an effective presentation, not merely
-    an arbitrary enumeration of a topological basis; see §{sec:hyperarithmetic-hierarchy}.
+    an arbitrary enumeration of a topological base; see §{sec:hyperarithmetic-hierarchy}.
 <!-- formalization: skip-end -->

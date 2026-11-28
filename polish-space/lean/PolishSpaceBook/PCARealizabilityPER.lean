@@ -62,8 +62,9 @@ theorem relationComp_intro {I A B C : Type*} {Γ : I → Set R}
     gives
     $$\EffCat \;:=\; \SetCatU[\mathcal P_{K_1}].$$
     An object of $\EffCat$ is a $U$-small set $I$ together with a $\mathcal P_{K_1}$-PER $\sim$, which one can read as: $I$
-    is a set of *would-be elements*, and $\sim(i, j)$ specifies the realizers witnessing that $i$ and $j$ name the same
-    actual element. The extent $E_\sim(i) = \sim(i, i)$ is the set of realizers of $i$, recovering the assembly perspective
+    is a set of *would-be elements*, and ${\sim}(i,j)$ specifies the realizers witnessing that $i$ and $j$ name the same
+    actual element. The extent $E_\sim(i) = {\sim}(i,i)$ is the set of realizers of $i$, recovering the assembly
+    perspective
     when $\sim$ is the equality PER. Each object and morphism uses $U$-small data, although the collection of all
     objects is $U$-large, so $\EffCat$ is locally $U$-small in the sense
     of §{sec:cat-universe}.
@@ -88,8 +89,9 @@ namespace RealizerPER
     gives
     $$\EffCat \;:=\; \SetCatU[\mathcal P_{K_1}].$$
     An object of $\EffCat$ is a $U$-small set $I$ together with a $\mathcal P_{K_1}$-PER $\sim$, which one can read as: $I$
-    is a set of *would-be elements*, and $\sim(i, j)$ specifies the realizers witnessing that $i$ and $j$ name the same
-    actual element. The extent $E_\sim(i) = \sim(i, i)$ is the set of realizers of $i$, recovering the assembly perspective
+    is a set of *would-be elements*, and ${\sim}(i,j)$ specifies the realizers witnessing that $i$ and $j$ name the same
+    actual element. The extent $E_\sim(i) = {\sim}(i,i)$ is the set of realizers of $i$, recovering the assembly
+    perspective
     when $\sim$ is the equality PER. Each object and morphism uses $U$-small data, although the collection of all
     objects is $U$-large, so $\EffCat$ is locally $U$-small in the sense
     of §{sec:cat-universe}.

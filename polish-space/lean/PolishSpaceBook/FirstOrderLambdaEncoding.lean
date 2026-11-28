@@ -236,7 +236,7 @@ theorem encode_term_subst (t : membershipLanguage.Term ℕ) (x y : ℕ) :
   | func f _ => exact isEmptyElim f
 
 set_option backward.isDefEq.respectTransparency.types false in
-/-- Capture-avoiding substitution commutes with the encoding up to alpha.
+/-- Capture-free substitution commutes with the encoding up to alpha.
 Both substitution algorithms choose the same least fresh name, because the
 encoding preserves free variables. Closed tags need only be preserved up to alpha. -/
 theorem encode_subst_renameEq (φ : FOL) (x y : ℕ) :

@@ -37,11 +37,11 @@ theorem haltingWord_disjoint_lt {e f : ℕ} (h : e < f) :
   excerpt: |
     \begin{proof}[Proof]
     Let $K$ be the diagonal halting set used there. For each $e\in\NN$, take the binary word
-    $$s_e:=\wordRepeat{0}{2e}\concat(1,0),\qquad U:=\bigcup_{e\in K}\cyl{s_e}.$$
+    $$s_e:=\wordRepeat{0}{2e}\concat[1,0],\qquad U:=\bigcup_{e\in K}\cyl{s_e}.$$
     These cylinders are pairwise disjoint. Indeed, if $e<f$, their members have different bits at coordinate $2e$:
     a member of $\cyl{s_e}$ has bit $1$, whereas a member of $\cyl{s_f}$ has bit $0$.
     Their lengths and measures are
-    $$|s_e|=2e+2,\qquad \mu(\cyl{s_e})=2^{-(2e+2)}=4^{-(e+1)}.$$
+    $$\Length{s_e}=2e+2,\qquad \mu(\cyl{s_e})=2^{-(2e+2)}=4^{-(e+1)}.$$
 -/
 theorem haltingWord_disjoint : Pairwise (fun e f => Disjoint (cyl (haltingWord e)) (cyl (haltingWord f))) := by
   intro e f h
@@ -125,8 +125,8 @@ def haltingOpenProgram : AlphaTerm :=
     Let $c_e(k)\in\{0,1\}$ be the finite certificate test for the numerical halting of $\varphi_e(e)$ at candidate $k$.
     The certificate theorem says that $e\in K$ exactly when some $k$ satisfies $c_e(k)=1$. Define an enumeration by
     $$p(\NatPair{e}{k}):=\begin{cases}
-    \LambdaListCode{s_e}+1,&c_e(k)=1,\\
-    0,&c_e(k)=0.
+    \LambdaListCode{s_e}+1,&\CaseIf{c_e(k)=1},\\
+    0,&\CaseIf{c_e(k)=0}.
     \end{cases}$$
     A closed term computing this total function is
     $$\begin{aligned}

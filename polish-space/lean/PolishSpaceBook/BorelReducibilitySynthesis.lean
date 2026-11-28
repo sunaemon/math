@@ -54,8 +54,9 @@ variable {X : Type u} {Y : Type v} {Z : Type w}
   target: prose
   excerpt: |
     Let $E$ and $F$ be equivalence relations on standard Borel spaces $X$ and $Y$. Say $E$ is
-    \termdefine{Borel reducible} to $F$, written $E \BorelReducesTo F$, if there exists a Borel function $f : X \to Y$ with
-    $$x \mathrel{E} x' \;\Longleftrightarrow\; f(x) \mathrel{F} f(x') \qquad (x, x' \in X).$$
+    \termdefine{Borel reducible} to $F$, written $E \BorelReducesTo F$, if there exists a Borel function $f : X \to Y$ such
+    that, for all $x, x' \in X$,
+    $$x \mathrel{E} x' \;\Longleftrightarrow\; f(x) \mathrel{F} f(x').$$
 -/
 /-- A particular measurable map reduces `E` to `F`. -/
 def BorelReduces [MeasurableSpace X] [MeasurableSpace Y]
@@ -226,9 +227,11 @@ def SameFirst (p q : X × Bool) : Prop :=
     on
     $\R$, and let $F$ be the equivalence relation on $\R\times\{0,1\}$ defined by
     $$
-    (r,i)\mathrel F(s,j)\quad\Longleftrightarrow\quad r=s.
+    \Pair{r}{i}\mathrel F\Pair{s}{j}\quad\Longleftrightarrow\quad r=s.
     $$
-    Then $E\BorelReducesTo F$ by $r\mapsto(r,0)$, while $F\BorelReducesTo E$ by $(r,i)\mapsto r$. Hence $E\BorelEquivalentTo F$.
+    Then $E\BorelReducesTo F$ by $r\mapsto\Pair{r}{0}$, while $F\BorelReducesTo E$ by $\Pair{r}{i}\mapsto r$. Hence
+    $E\BorelEquivalentTo
+    F$.
 -/
 theorem equality_bireducible_sameFirst [MeasurableSpace X] :
     BorelBiReducible (Eq : X → X → Prop)
@@ -244,9 +247,9 @@ theorem equality_bireducible_sameFirst [MeasurableSpace X] :
   target: prose
   excerpt: |
     But there is no Borel
-    isomorphism $h:\R\to\R\times\{0,1\}$ whose pullback of $F$ is equality and whose image is all of
-    $\R\times\{0,1\}$. If such an $h$ existed, the two points $(r,0)$ and $(r,1)$ would have distinct preimages by
-    injectivity and surjectivity,
+    isomorphism $h:\R\to\R\times\{0,1\}$ whose pullback of $F$ is equality and whose image is all of $\R\times\{0,1\}$. If
+    such an $h$ existed, the two points $\Pair{r}{0}$ and $\Pair{r}{1}$ would have distinct preimages by injectivity and
+    surjectivity,
     but they are $F$-equivalent, so the pullback condition would force those preimages to be equal.
 -/
 /-@ booklink:
@@ -282,7 +285,8 @@ def CompleteInvariant (E : X → X → Prop) (c : X → Y) : Prop :=
   source: polish-space-book/borel-reducibility-synthesis.md
   target: prose
   excerpt: |
-    $E$ is \termdefine{smooth} (or *concretely classifiable*) if $E \BorelReducesTo \RealEqualityER$, where $\RealEqualityER$ is equality
+    $E$ is \termdefine{smooth}, or *concretely classifiable*, if $E \BorelReducesTo \RealEqualityER$, where
+    $\RealEqualityER$ is equality
     on $\R$. By Kuratowski's isomorphism theorem in §{sec:kuratowski-isomorphism}, the choice of uncountable standard
     Borel codomain is immaterial. Concretely, $E$ is smooth iff there is a Borel map $f : X \to \R$ separating
     $E$-classes — a
@@ -474,6 +478,7 @@ def Hyperfinite (E : X → X → Prop) : Prop :=
   source: polish-space-book/borel-reducibility-synthesis.md
   target: prose
   excerpt: |
+    A \termdefine{finite Borel equivalence relation} is a Borel equivalence relation whose classes are all finite.
     The most important tame subclass is the class of \termdefineas{hyperfiniteness}{hyperfinite} equivalence relations.
     A
     countable Borel equivalence relation $E$ is hyperfinite if
@@ -520,8 +525,10 @@ section Consequences
   source: polish-space-book/borel-reducibility-synthesis.md
   target: proof
   excerpt: |
-    The alternatives are mutually exclusive. If $E$ is smooth and $\EventualEqualityER \BorelReducesTo E$, then composing a
-    reduction $\EventualEqualityER \BorelReducesTo E$ with a complete Borel invariant for $E$ gives a complete Borel invariant for $\EventualEqualityER$,
+    The alternatives are mutually exclusive. If $E$ is smooth and $\EventualEqualityER \BorelReducesTo
+    E$, then composing a
+    reduction $\EventualEqualityER \BorelReducesTo E$ with a Borel complete invariant for $E$ gives a Borel complete
+    invariant for $\EventualEqualityER$,
     contradicting the nonsmoothness of $\EventualEqualityER$ proved above.
 -/
 theorem smooth_excludes_e0_reduction

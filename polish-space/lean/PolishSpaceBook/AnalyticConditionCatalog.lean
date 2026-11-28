@@ -271,7 +271,7 @@ def catalogLeftProjection (C : AnalyticConditionCatalog) (A B : C.Condition)
   source: polish-space-book/effective-dst-gandy-harrington-dichotomies.md
   target: prose
   excerpt: |
-    For $D\in\mathcal J$ and each nonempty analytic $B'\IncludedIn B$, put
+    For $D\in\mathcal J$ and each nonempty lightface analytic condition $B'\IncludedIn B$ at the fixed parameter, put
     $$\mathcal L(D,B'):=\{C\in\GHConditions{1}:C\IncludedIn A,\quad
      \exists V\in\GHConditions{1}\ (V\IncludedIn B'\ \land\ C\times V\in D)\}.$$
     This family is dense below $A$: refine any rectangle $C_0\times B'$ into $D$ and take its left coordinate.
@@ -363,7 +363,8 @@ are explicit, and the right point is obtained by witnessed fusion. -/
   source: polish-space-book/effective-dst-gandy-harrington-dichotomies.md
   target: proof
   excerpt: |
-    Any two individually generic points $x,x'\in A$ have a common point $y\in B$ such that both $(x,y)$ and $(x',y)$
+    Any two individually generic points $x,x'\in A$ have a common point $y\in B$ such that both $\Pair{x}{y}$ and
+    $\Pair{x'}{y}$
     are product generic.
 -/
 /-@ booklink:

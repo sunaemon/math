@@ -56,7 +56,7 @@ lemma forcingAssignment_name_test {α : Type*} {n : ℕ} (xs : Fin n → α) (P 
     \rho_{x_i=x_j}(P,R,p,\vec\tau)
      &\;:\equiv\;\delta_1(P,R,p,\tau_i,\tau_j),\\
     \rho_{\varphi\to\theta}(P,R,p,\vec\tau)
-     &\;:\equiv\;\forall q\in P\;\bigl(\langle q,p\rangle\in R\\
+     &\;:\equiv\;\forall q\in P\;\bigl(\Pair{q}{p}\in R\\
      &\qquad\longrightarrow(\rho_\varphi(P,R,q,\vec\tau)\\
      &\qquad\qquad\longrightarrow\rho_\theta(P,R,q,\vec\tau))\bigr),\\
     \rho_{\forall x\,\varphi}(P,R,p,\vec\tau)
@@ -134,7 +134,7 @@ def nameInModel {P M : ZFSet.{u}} (σ : Name P M) : M := ⟨σ.val, σ.property.
   excerpt: |
     Induct on the input formula. Falsity is immediate, and the atomic cases are the previously proved equivalences.
     For implication, transitivity ensures that the internal variables $q\in P$ run over all actual conditions;
-    the test $\langle q,p\rangle\in R$ is precisely $q\le p$.
+    the test $\Pair{q}{p}\in R$ is precisely $q\le p$.
     The induction hypotheses therefore turn this clause into the defining implication clause of $\forces^*$.
     For universal quantification, the equivalence for $\eta$ identifies the domain with $M^P$.
     Apply the induction hypothesis to each extended tuple $\vec\tau,\sigma$ to obtain exactly the universal forcing
@@ -146,7 +146,7 @@ def nameInModel {P M : ZFSet.{u}} (σ : Name P M) : M := ⟨σ.val, σ.property.
   target: prose
   excerpt: |
     The atomic definitions in §{sec:internal-atomic-forcing} extend to every fixed formula once the domain of
-    name quantification is defined internally. Throughout this construction, let $M$ be transitive and satisfy
+    name quantification is defined internally. Throughout this construction, let $M$ be a transitive set satisfying
     Infinity, Pairing, Union, Power Set, Separation, and Replacement. Let $P,R\in M$, with $R$ coding the forcing order.
     No generic filter is needed for the construction.
 -/

@@ -111,7 +111,7 @@ theorem parameterRectangleDecisionTests_dense_lower
   target: proof
   excerpt: |
     Meeting these rectangle tests makes each coordinate meet the analytic decision tests of
-    §{sec:edst-generic-conditions}. Let $D$ be an invariant $\lDelta^1_1$ set. A rectangle meeting the left decision
+    §{sec:edst-condition-fusion}. Let $D$ be an invariant $\lDelta^1_1$ set. A rectangle meeting the left decision
     test for $D$ has its left coordinate contained in $D$ or disjoint from $D$. Equal $E$-saturations and
     invariance of $D$ force the same alternative for its right coordinate. Thus $x\in D$ if and only if $y\in D$;
     the empty-set case is automatic. This proves $x\mathrel{\EffectiveClosureER{E}}y$.

@@ -25,7 +25,7 @@ natural-pair ambient set, proposed sum code. -/
     $$\begin{aligned}
     p\in V\quad\longleftrightarrow\quad
     &\exists n\in\omega\;\exists B\in D\;\exists C\in R\\
-    &\bigl(B=P_n(A)\land\langle B,C\rangle\in F\land p\in C\bigr).
+    &\bigl(B=P_n(A)\land\Pair{B}{C}\in F\land p\in C\bigr).
     \end{aligned}$$
     Here $B=P_n(A)$ abbreviates the bounded membership description in the first proof, together with
     $B\IncludedIn\bigcup_n A_n$. The fixed parameters include $G_A$, its range, and its union.
@@ -51,7 +51,7 @@ def countableSumParameters (D R F : ZFSet.{u}) (A : ℕ → ZFSet.{u}) (V : ZFSe
     $$\begin{aligned}
     p\in V\quad\longleftrightarrow\quad
     &\exists n\in\omega\;\exists B\in D\;\exists C\in R\\
-    &\bigl(B=P_n(A)\land\langle B,C\rangle\in F\land p\in C\bigr).
+    &\bigl(B=P_n(A)\land\Pair{B}{C}\in F\land p\in C\bigr).
     \end{aligned}$$
     Here $B=P_n(A)$ abbreviates the bounded membership description in the first proof, together with
     $B\IncludedIn\bigcup_n A_n$. The fixed parameters include $G_A$, its range, and its union.

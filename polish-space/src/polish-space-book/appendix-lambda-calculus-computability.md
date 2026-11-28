@@ -8,7 +8,7 @@ formalization: skip-begin (引用・背景説明・読書案内:
 --> This appendix fixes the concrete \termdefine{computability} convention used in
 §{sec:cauchy-representation-admissibility}, §{sec:effective-dst}, §{sec:domain-theory-quasi-polish}, and
 §{sec:effective-topos}. The computational syntax throughout the book is \termdefine{lambda calculus}. A numerical
-computation is a finite reduction of a lambda term to a numeral. Type-Two computation additionally permits queries to
+computation is a finite reduction of a lambda term to a numeral. Type-2 computation additionally permits queries to
 the input name, passed as a function argument. The words "recursive," "computable," "partial recursive," and "realized
 by a program" refer to lambda-definable partial functions in this convention. Comparisons with other formal models are
 external background, not prerequisites for the constructions below. The Church--Turing thesis is the separate assertion
@@ -40,11 +40,11 @@ formalization: skip-end
 ## Untyped lambda calculus {#sec:lambda-calculus}
 \index{lambda calculus!untyped}
 
-### Terms and Capture-Avoiding Substitution {#sec:lambda-terms-substitution}
+### Terms and Substitution {#sec:lambda-terms-substitution}
 
 Fix countably infinitely many variables $x,y,z,\ldots$ in an effective order. We use $M,N,P,\ldots$ as
 metavariables ranging over lambda terms. The
-\termdefineas{lambda term}{lambda terms} are defined recursively:
+\termdefineas{lambda term}{lambda terms} are defined inductively:
 
 *   Every variable $x$ is a lambda term.
 *   If $M$ and $N$ are lambda terms, then $(MN)$ is a lambda term, called
@@ -86,14 +86,14 @@ $$\begin{aligned}
 \FreeVars{\lambdaab{x}{M}} &= \SetDifference{\FreeVars{M}}{\{x\}}.
 \end{aligned}$$
 
-We first define capture-avoiding substitution on named terms. For a term $N$ substituted for a variable $x$, the clauses
+We first define capture-free substitution on named terms. For a term $N$ substituted for a variable $x$, the clauses
 for $M\subst{x}{N}$ are:
 $$\begin{aligned}
 y\subst{x}{N}
 &:=
 \begin{cases}
-N & \text{if } y=x,\\
-y & \text{if } y\ne x,
+N & \CaseIf{y=x},\\
+y & \CaseIf{y\ne x},
 \end{cases}\\
 (MP)\subst{x}{N}
 &:= (M\subst{x}{N})(P\subst{x}{N}),\\
@@ -101,20 +101,20 @@ y & \text{if } y\ne x,
 &:=
 \begin{cases}
 \lambdaab{y}{M}
-    & \text{if } y=x,\\
+    & \CaseIf{y=x},\\
 \lambdaab{y}{(M\subst{x}{N})}
-    & \text{if } y\ne x \text{ and } y\notin\FreeVars{N},\\
+    & \CaseIf{y\ne x \text{ and } y\notin\FreeVars{N}},\\
 \lambdaab{z}{\bigl(M\subst{y}{z}\subst{x}{N}\bigr)}
-    & \text{if } y\ne x \text{ and } y\in\FreeVars{N},
+    & \CaseIf{y\ne x \text{ and } y\in\FreeVars{N}},
 \end{cases}
 \end{aligned}$$
 where in the last case $z$ is the first variable not in $\FreeVars{M}\cup\FreeVars{N}\cup\{x\}$. The last clause is the
 hygiene step: before $N$ is moved under a binder whose variable occurs free in $N$, that binder is renamed to the fresh
 variable $z$.
 
-\begin{lemma*}[\termdefineas{Termination of capture-avoiding substitution}{Termination of capture-avoiding
+\begin{lemma*}[\termdefineas{Termination of capture-free substitution}{Termination of capture-free
 substitution}]
-The displayed clauses define a total substitution operation on finite named terms. Replacing a variable by a variable
+The displayed clauses define a total substitution operation on named terms. Replacing a variable by a variable
 preserves the number of nodes in the syntax tree. A recursive depth bound equal to the original number of nodes
 suffices, and every larger bound gives the same result.
 \end{lemma*}
@@ -139,13 +139,13 @@ also explains why recursion merely on literal subterms would not justify the ren
 \end{proof}
 
 \begin{lemma*}[\termdefineas{Free variables under lambda substitution}{Free variables under substitution}]
-For finite named terms,
+For named terms,
 $$
 \FreeVarsLambda{\SubstLambda{M}{x}{N}}=
 \begin{cases}
 \SetDifference{\FreeVarsLambda{M}}{\{x\}}\cup\FreeVarsLambda{N},
-  & x\in\FreeVarsLambda{M},\\
-\FreeVarsLambda{M}, & x\notin\FreeVarsLambda{M}.
+  & \CaseIf{x\in\FreeVarsLambda{M}},\\
+\FreeVarsLambda{M}, & \CaseIf{x\notin\FreeVarsLambda{M}}.
 \end{cases}
 $$
 \end{lemma*}
@@ -176,12 +176,13 @@ The occurrence of $y$ introduced by the substitution remains free; returning $\l
   \define{AlphaEquivalent}
 \end{mathmeta}
 
-Define \termdefine{alpha-equivalence}, written $\AlphaEquivalent{M}{N}$, as the least equivalence relation preserved by
-application and abstraction and containing the fresh binder renamings
+Define \termdefineas{lambda alpha-equivalence}{alpha-equivalence}, written $\AlphaEquivalent{M}{N}$, as the least
+equivalence relation preserved by application and abstraction and containing the fresh binder renamings
 $$\AlphaEquivalent{\lambdaab{x}{M}}{\lambdaab{z}{(\SubstLambda{M}{x}{z})}},
 \qquad z\notin\FreeVarsLambda{M}.$$
 Thus a bound variable may be renamed inside any subterm, provided substitution avoids capture. Alpha-equivalence records
 a finite sequence of such changes, used in either direction.
+A subterm of the form $(\lambdaab{x}{B})A$ is a \termdefine{beta-redex}.
 
 \begin{proposition*}[\termdefineas{Invariants of binder renaming}{Invariants of binder renaming}]
 Alpha-equivalent terms have the same free variables, the same number of syntax-tree nodes, and the same outer
@@ -225,7 +226,7 @@ names literally while allowing corresponding bound names to differ.
 
 \begin{lemma*}[\termdefineas{Named-term comparison}{Comparison of named terms}]
 Two named terms satisfy $\AlphaEquivalent{M}{N}$ if and only if $\LambdaNameCorrespondence{=}{M}{N}$. More generally, if
-the relation $R$ is decidable, then $\LambdaNameCorrespondence{R}{M}{N}$ is decidable for all finite terms.
+the relation $R$ is decidable, then $\LambdaNameCorrespondence{R}{M}{N}$ is decidable for all terms.
 \end{lemma*}
 
 \begin{proof}[Proof]
@@ -297,7 +298,7 @@ preserves body size, so this recursive call has a smaller bound.
 \begin{samepage}
 
 \begin{theorem*}[\termdefineas{Alpha-equivalence and binder renaming}{Alpha-equivalence by renaming}]
-Alpha-equivalence is decidable and is preserved by capture-avoiding substitution. More precisely,
+Alpha-equivalence is decidable and is preserved by capture-free substitution. More precisely,
 $\AlphaEquivalent{M}{M'}$ and $\AlphaEquivalent{N}{N'}$ imply
 $$
 \AlphaEquivalent{\SubstLambda{M}{x}{N}}{\SubstLambda{M'}{x}{N'}}.
@@ -332,7 +333,7 @@ $$
 \qquad
 \dfrac{B\to_\beta B'}{\lambdaab{x}{B}\to_\beta \lambdaab{x}{B'}}\;(\lambda).
 $$
-The rule $(\beta)$ contracts an actual redex and uses the capture-avoiding substitution just defined. The context rules
+The rule $(\beta)$ contracts an actual redex and uses the capture-free substitution just defined. The context rules
 say that the outermost term need not itself have the form $(\lambdaab{x}{B})A$: a beta step may occur in the left side
 of an application, in the right side of an application, or in the body of an abstraction. The reflexive transitive
 closure of $\to_\beta$ is written $\to_\beta^*$.
@@ -395,7 +396,7 @@ any other variable, both sides leave it unchanged. The application case follows 
 an abstraction, first rename its binder to a variable different from $x,y$ and absent from the free-variable sets of
 $N$, $P$ and $\SubstLambda{N}{y}{P}$. The renamed body has the original body's node count. Move each substitution under
 this common binder by the abstraction formula, apply the induction hypothesis to the body, and restore the abstraction.
-Thus the argument uses only named terms and capture-avoiding renaming.
+Thus the argument uses only named terms and renaming that avoids capture.
 \end{proof}
 
 \begin{samepage}
@@ -419,7 +420,7 @@ induct on the derivation of the beta step. Consider a contraction at the root. F
 binder to a variable absent from the body's and replacement's free-variable sets and different from the variable being
 replaced. The abstraction formula moves substitution under this binder. The composition formula then identifies the new
 contractum with the substituted old contractum. Thus one substitution takes a root redex to a root redex with the
-required contractum. Iterating this observation proves the root case for a finite list.
+required contractum. Iterating this observation proves the root case for a list of substitutions.
 
 Application contexts follow because the list distributes over both sides of an application. In an abstraction context,
 choose a common binder absent from both bodies' free-variable sets, from every replacement's free-variable set, and from
@@ -489,7 +490,7 @@ First, induction on a parallel derivation proves inclusion of free-variable sets
 free-variable formula for substitution and the inclusions for the body and argument. The other rules use unions and
 deletion of the binder variable.
 
-For substitution, strengthen the assertion to two finite lists of substitutions. Apply each list from left to right, and
+For substitution, strengthen the assertion to two lists of substitutions. Apply each list from left to right, and
 assume that the final image of every variable under the first list reduces in parallel to its final image under the
 second. Induct on the parallel derivation. The variable case is the assumption, and application distributes over both
 lists.
@@ -654,9 +655,9 @@ proves the assertion after identifying bound-variable names as well.
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 有限データ用lambda項を構成する順序とType-Two利用節への案内。各閉項と有限β還元は後続の定理に別に対応。)
---> This section defines the finite data used by the numerical and Type-Two programs: numerals, selectors, numerical
+--> This section defines the finite data used by the numerical and Type-2 programs: numerals, selectors, natural-number
 codes, and finite lists. It constructs their closed lambda terms and proves their behavior by finite beta-reductions.
-The order is arithmetic and branching, recursion with parameters, numerical coding, and list processing. Program syntax
+We cover arithmetic and branching, recursion with parameters, natural-number coding, and list processing. Program syntax
 is coded only after these constructions. §{sec:tte-finite-data} summarizes their use in computable analysis.<!--
 formalization: skip-end
 -->
@@ -802,14 +803,14 @@ $$\begin{aligned}
 The three displayed terms are closed. For $m,n\in\NN$,
 $$\LambdaPred\,\ChurchNumeral{n}\to_\beta^*
 \begin{cases}
-\ChurchNumeral{0},&n=0,\\
-\ChurchNumeral{n-1},&n\ge1,
+\ChurchNumeral{0},&\CaseIf{n=0},\\
+\ChurchNumeral{n-1},&\CaseIf{n\ge1},
 \end{cases}$$
 and
 $$\LambdaSub\,\ChurchNumeral{m}\,\ChurchNumeral{n}\to_\beta^*
 \begin{cases}
-\ChurchNumeral{m-n},&m>n,\\
-\ChurchNumeral{0},&m\le n.
+\ChurchNumeral{m-n},&\CaseIf{m>n},\\
+\ChurchNumeral{0},&\CaseIf{m\le n}.
 \end{cases}$$
 \end{proposition*}
 
@@ -845,14 +846,16 @@ selects $Y$ otherwise. Indeed, the two cases of the subtraction formula show tha
 numeral in the first case and to a positive numeral otherwise. The zero-test reductions therefore select the required
 branch. This is an abbreviation for the displayed lambda term.
 
-We use one and zero as the numerical answers to a predicate. Define equality testing by
+A predicate returns a Church boolean. To use its answer $b$ in arithmetic, take
+$b\,\ChurchNumeral{1}\,\ChurchNumeral{0}$. Conversely, a numerical bit $v$ gives the truth value
+$\LambdaZeroTest\,v\,\LambdaFalse\,\LambdaTrue$. The following term computes the numerical bit for equality:
 $$\begin{aligned}
 E(u,v)&:=\LambdaLeCase{v}{u}{\ChurchNumeral{1}}{\ChurchNumeral{0}},\\
 \LambdaEqual&:=\lambdaab{u}{\lambdaab{v}{\LambdaLeCase{u}{v}{E(u,v)}{\ChurchNumeral{0}}}}.
 \end{aligned}$$
 Expand $E$ inside the abstractions. The two comparisons give
 $$\LambdaEqual\,\ChurchNumeral{i}\,\ChurchNumeral{j}\to_\beta^*
-\begin{cases}\ChurchNumeral{1},&i=j,\\\ChurchNumeral{0},&i\ne j.\end{cases}$$
+\begin{cases}\ChurchNumeral{1},&\CaseIf{i=j},\\\ChurchNumeral{0},&\CaseIf{i\ne j}.\end{cases}$$
 
 ### Primitive recursion with parameters {#sec:lambda-primitive-recursion}
 
@@ -861,14 +864,19 @@ $$\LambdaEqual\,\ChurchNumeral{i}\,\ChurchNumeral{j}\to_\beta^*
   \vars{k}{Nat}
 \end{mathmeta}
 
-The pair state can carry an arbitrary closed value, not just the previous counter. Given a closed step term $G$, define
+The \termdefineas{primitive recursive function}{primitive recursive functions} form the least class of numerical
+functions containing zero, successor and the projections and closed under composition and primitive recursion.
+The latter rule forms $h$ from $f$ and $g$ by
+$$h(\vec a,0)=f(\vec a),\qquad h(\vec a,n+1)=g(\vec a,n,h(\vec a,n)).$$
+To implement this rule, let the pair state carry an arbitrary closed value together with the counter.
+Given a closed step term $G$, define
 $$\LambdaRecUpdate{G}:=\lambdaab{s}{\LambdaPair\,(\LambdaSucc(s\LambdaTrue))\,(G(s\LambdaTrue)(s\LambdaFalse))}.$$
 It reads the current index and value, increments the index, and applies $G$ to the old index and value. Define one
 closed \termdefine{lambda recursor} by
 $$\LambdaRecursor:=\lambdaab{g}{\lambdaab{a}{\lambdaab{n}{\bigl(n\LambdaRecUpdate{g}(\LambdaPair\,\ChurchNumeral{0}
 \,a)\bigr)\LambdaFalse}}}.$$
 In this expression, expand the definition of $\LambdaRecUpdate{g}$ using a binder $s$ distinct from $g,a,n$. The step
-term and initial value are arguments of this single finite lambda term.
+term and initial value are arguments of this single lambda term.
 
 \begin{theorem*}[\termdefineas{lambda primitive recursion theorem}{Primitive recursion by a closed lambda term}]
 Let $G$ be closed and let $\Sequence{V_k}{k\in\NN}$ be closed lambda terms such that
@@ -921,7 +929,7 @@ same constructed term works for every valid $X$. In particular, several closed p
 nested functional pairs.
 \end{proof}
 
-### Numerical Codes for Pairs and Rationals {#sec:lambda-finite-codes}
+### Natural-Number Codes for Pairs and Rationals {#sec:lambda-finite-codes}
 
 #### Numerical pairing {#sec:lambda-numerical-pairing}
 
@@ -933,15 +941,16 @@ nested functional pairs.
 For numerical data use the \termdefine{square-shell pairing}
 $$\NatPair{a}{b}:=
 \begin{cases}
-b^2+a,&a<b,\\
-a^2+a+b,&b\le a.
+b^2+a,&\CaseIf{a<b},\\
+a^2+a+b,&\CaseIf{b\le a}.
 \end{cases}$$
 Pairs with $\max(a,b)=s$ occupy the consecutive integers from $s^2$ through $(s+1)^2-1$.
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 既出の数値pairingを6×6格子に表示する図の座標と読み方。新しいpairingの定理ではなく、図の視覚的再審査はここでは行わない。)
---> The diagram places the value $\NatPair{a}{b}$ beside each lattice point $\Pair{a}{b}$ for $0\le a,b\le5$; the
+--> The diagram places the value $\NatPair{a}{b}$ beside each lattice point $\Pair{a}{b}$ for $0\le a\le5$ and
+$0\le b\le5$; the
 horizontal
 coordinate is $a$ and the vertical coordinate is $b$.<!--
 formalization: skip-end
@@ -977,8 +986,8 @@ formalization: skip-end
 The pairing is a bijection from $\NN^2$ to $\NN$. Given $z$, let $s=\Floor{\sqrt z}$ and $d=z-s^2$. Its inverse is
 $$z\longmapsto
 \begin{cases}
-\Pair{d}{s},&d<s,\\
-\Pair{s}{d-s},&s\le d.
+\Pair{d}{s},&\CaseIf{d<s},\\
+\Pair{s}{d-s},&\CaseIf{s\le d}.
 \end{cases}$$
 \end{proposition*}
 
@@ -1042,7 +1051,7 @@ $$\LambdaSqrt\,\ChurchNumeral{z}\to_\beta^*\ChurchNumeral{\Floor{\sqrt z}}.$$
 
 \begin{proof}[Proof]
 Fix $z$ and put $s=\Floor{\sqrt z}$. The step term computes the recurrence
-$$r_0=0,\qquad r_{k+1}=\begin{cases}k+1,&(k+1)^2\le z,\\r_k,&(k+1)^2>z.\end{cases}$$
+$$r_0=0,\qquad r_{k+1}=\begin{cases}k+1,&\CaseIf{(k+1)^2\le z},\\r_k,&\CaseIf{(k+1)^2>z}.\end{cases}$$
 We claim that $r_k=\min(k,s)$. The claim holds at zero. If $k+1\le s$, then $(k+1)^2\le z$ and the next value is $k+1$.
 Otherwise $s\le k$, the test fails, and the induction hypothesis gives the retained value $s$. This proves the claim by
 induction. The parameterized recursor therefore returns the numeral for $\min(z,s)$ after $z$ iterations. Since $s\le
@@ -1060,7 +1069,7 @@ $$\begin{aligned}
 Here $S$ and $D$ are expanded inside each abstraction.
 
 \begin{proposition*}[\termdefineas{lambda numerical projections}{Numerical projections by lambda terms}]
-Let $\Pair{a}{b}$ be the inverse image of $z$ under square-shell pairing. Then
+Let $\Pair{a}{b}$ be the preimage of $z$ under square-shell pairing. Then
 $$\LambdaNumericProjection{1}\,\ChurchNumeral{z}\to_\beta^*\ChurchNumeral{a},\qquad
 \LambdaNumericProjection{2}\,\ChurchNumeral{z}\to_\beta^*\ChurchNumeral{b}.$$
 In particular, the projections applied to the numeral for $\NatPair{a}{b}$ return the numerals for $a$ and $b$,
@@ -1075,7 +1084,7 @@ return $d$ and $s$; otherwise they return $s$ and $d-s$. These are the two claus
 projection body is $z$, which is bound in the displayed terms.
 \end{proof}
 
-#### Rational arithmetic on numerical codes {#sec:lambda-rational-arithmetic}
+#### Rational arithmetic on natural-number codes {#sec:lambda-rational-arithmetic}
 
 \begin{mathmeta}
   \vars{a,b,c}{Nat}
@@ -1143,8 +1152,8 @@ $$\begin{aligned}
 \LambdaRationalAdd\,\ChurchNumeral{\NatPair{r}{s}}
  &\to_\beta^*\ChurchNumeral{\RationalCode{ae+ud}{be+vd}{de-1}},\\
 \LambdaRationalLess\,\ChurchNumeral{\NatPair{r}{s}}
- &\to_\beta^*\begin{cases}\ChurchNumeral{1},&ae+vd<ud+be,\\
- \ChurchNumeral{0},&ud+be\le ae+vd,\end{cases}\\
+ &\to_\beta^*\begin{cases}\ChurchNumeral{1},&\CaseIf{ae+vd<ud+be},\\
+ \ChurchNumeral{0},&\CaseIf{ud+be\le ae+vd},\end{cases}\\
 \LambdaDyadic\,\ChurchNumeral{k}
  &\to_\beta^*\ChurchNumeral{\RationalCode{1}{0}{2^k-1}}.
 \end{aligned}$$
@@ -1212,7 +1221,7 @@ Thus every natural number codes exactly one finite list.
 \end{proposition*}
 
 \begin{proof}[Proof]
-Induction on the list proves the first identity using the inverse equations for pairing. For the second, use strong
+Induction on the list proves the first identity using the inverse equations for pairing. For the second, use
 induction on the code. Zero is immediate. At a positive code, the tail has smaller code, so the induction hypothesis
 recovers it; pairing the unchanged head with that tail and adding one recovers the original code.
 \end{proof}
@@ -1293,16 +1302,16 @@ $$\begin{aligned}
 \LambdaListAppend\,\ChurchNumeral{\LambdaListCode{\ell}}\,\ChurchNumeral{\LambdaListCode{m}}
  &\to_\beta^*\ChurchNumeral{\LambdaListCode{\ListConcat{\ell}{m}}},\\
 \LambdaListMember\,\ChurchNumeral{x}\,\ChurchNumeral{\LambdaListCode{\ell}}
- &\to_\beta^*\begin{cases}\ChurchNumeral{1},&x\in\ell,\\\ChurchNumeral{0},&x\notin\ell.\end{cases}
+ &\to_\beta^*\begin{cases}\ChurchNumeral{1},&\CaseIf{x\in\ell},\\\ChurchNumeral{0},&\CaseIf{x\notin\ell}.\end{cases}
 \end{aligned}$$
 If a closed term $F$ satisfies $F\ChurchNumeral{a}\to_\beta^*\ChurchNumeral{f(a)}$ for every natural number $a$, then
 $$\LambdaListMap\,F\,\ChurchNumeral{\LambdaListCode{\ell}}
  \to_\beta^*\ChurchNumeral{\LambdaListCode{\ListMap{f}{\ell}}}.$$
 If a closed term $P$ returns one or zero according as a predicate $p(a)$ is true or false, for every $a$, then
 $$\LambdaListAny\,P\,\ChurchNumeral{\LambdaListCode{\ell}}
- \to_\beta^*\begin{cases}\ChurchNumeral{1},&\exists a\in\ell\;p(a),\\
- \ChurchNumeral{0},&\text{otherwise}.\end{cases}$$
-All four conclusions apply to arbitrary numerical list codes through decoding.
+ \to_\beta^*\begin{cases}\ChurchNumeral{1},&\CaseIf{\exists a\in\ell\;p(a)},\\
+ \ChurchNumeral{0},&\CaseOtherwise.\end{cases}$$
+All four conclusions apply to arbitrary list codes through decoding.
 \end{proposition*}
 
 \begin{proof}[Proof]
@@ -1327,12 +1336,12 @@ To inspect a finite prefix, we need its length and its entries. Extend both list
 returning zero. Define
 $$\begin{aligned}
 H_0&:=\lambdaab{a}{\LambdaSucc},\\
-\LambdaListLength&:=\LambdaListRecursor\,H_0\,\ChurchNumeral{0},\\
+\LambdaListLength&:=\LambdaListFold{\ChurchNumeral{0}}{H_0},\\
 \LambdaListDrop&:=\lambdaab{e}{\lambdaab{n}{n\,\LambdaListField{2}\,e}},\\
 \LambdaListGet&:=\lambdaab{z}{\LambdaListField{1}\bigl(
  \LambdaListDrop\,(\LambdaNumericProjection{1}z)\,(\LambdaNumericProjection{2}z)\bigr)}.
 \end{aligned}$$
-These formulas use the list coding and recursor of §{sec:lambda-finite-lists}. The zero extension specifies the behavior
+These formulas use the list coding and fold of §{sec:lambda-finite-lists}. The zero extension specifies the behavior
 at the boundary explicitly; no rule for natural-number subtraction is needed here.
 
 \begin{proposition*}[\termdefineas{lambda finite-list access}{Length and entries of finite lists}]
@@ -1341,7 +1350,7 @@ $\Length{s}$.
 Given that code and $n$, $\LambdaListDrop$ returns the code of the list with its first $n$ entries removed; it returns
 the empty-list code when $n\ge\Length{s}$. On input $\NatPair{\LambdaListCode{s}}{n}$, $\LambdaListGet$ returns $s(n)$
 when
-$n<\Length{s}$, and zero otherwise. Every numerical code decodes to a finite list, so no validity check is needed.
+$n<\Length{s}$, and zero otherwise. Every natural-number code decodes to a finite list, so no validity check is needed.
 \end{proposition*}
 
 \begin{proof}[Proof]
@@ -1381,7 +1390,7 @@ The entries are listed in increasing order of $k$; for $n=0$ the list is empty.
 Induct on the number of updates. Zero updates return the empty-list code. At stage $k$, pairing computes
 the input for $F$, whose output becomes a singleton list. Concatenation appends it to the accumulated
 first $k$ values, giving exactly the first $k+1$ values in their original order. The parameterized numerical
-recursor realizes this recurrence by beta reduction. Every component terminates, and abstraction binds
+recursor realizes this recurrence by beta-reduction. Every component terminates, and abstraction binds
 all added variables, proving totality and closedness.
 \end{proof}
 
@@ -1394,7 +1403,7 @@ formalization: skip-begin (引用・背景説明・読書案内:
 -->
 The preceding constructions represent natural numbers, pairs and finite lists by closed lambda terms. Statements about
 algorithms on these data refer to lambda terms operating on those representations. We now fix the corresponding notion
-of a computable partial function.<!--
+of a partial computable function.<!--
 formalization: skip-end
 -->
 
@@ -1402,11 +1411,14 @@ A partial function
 $$
 \PartialFunctionMap{\varphi}{\seqPower{\omega}{k}}{\omega}
 $$
-is \termdefine{lambda-computable} if there is a closed lambda term $P$ such that, on numerals for $\vec n$, the term
-$P\vec n$ reduces to the numeral for $m$ exactly when $\varphi(\vec n)=m$, and otherwise has no normal-form numeral
-output. A total function is computable if it is lambda-computable and defined on every input. A set $A\IncludedIn\omega$
-is \termdefine{decidable} if its characteristic function is computable, and \termdefine{recursively enumerable} if some
-computable partial function halts exactly on the members of $A$.
+is \termdefine{lambda-computable} if a closed lambda term $P$ satisfies the following condition for every input
+$\vec n$ and every output $m$. On the corresponding Church numerals, $P\vec n$ reduces to the numeral for $m$
+if and only if $\varphi(\vec n)=m$. In particular, when the function is undefined at the input, the term has
+no numeral output. A total function is computable if it is lambda-computable and defined on every input.
+A set $A\IncludedIn\omega$
+is \termdefine{decidable} if a closed term returns $\LambdaTrue$ on its members and $\LambdaFalse$ elsewhere.
+By the bit conversions above, this is equivalent to computability of its numerical characteristic function.
+It is \termdefine{recursively enumerable} if a partial computable function halts exactly on its members.
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -1420,7 +1432,7 @@ formalization: skip-end
 
 ## Programs for Lambda Syntax {#sec:lambda-syntax-programs}
 
-### Finite syntax codes {#sec:lambda-syntax-codes}
+### Coding lambda terms {#sec:lambda-syntax-codes}
 
 \begin{mathmeta}
   \define{LambdaSyntaxCode,LambdaSyntaxDecode,LambdaVarCode,LambdaTaggedCode}
@@ -1450,7 +1462,7 @@ Given $e$, put $q:=\Floor{e/3}$ and $r:=e\bmod3$. If $r=0$, return $x_q$. Otherw
 $\NatPair{a}{b}$: for $r=1$, return the application of $\LambdaSyntaxDecode{a}$ to $\LambdaSyntaxDecode{b}$; for $r=2$,
 return the abstraction with binder $x_a$ and body $\LambdaSyntaxDecode{b}$. Each unpaired component is at most $q$, and
 $q<e$ in these two cases. Recursion on the code therefore terminates. Induction on a term proves the first identity,
-using the inverse equations for numerical pairing. Strong induction on $e$ proves the second: the recursive calls
+using the inverse equations for numerical pairing. Induction on $e$ proves the second: the recursive calls
 recover the component codes, pairing recovers $q$, and $e=3q+r$. The same inequalities prove the assertion about subterm
 codes.
 \end{proof}
@@ -1522,7 +1534,7 @@ $$\begin{aligned}
 
 \begin{proof}[Proof]
 Successor, multiplication and comparison show that $G$ computes the recurrence
-$$r_0=0,\qquad r_{k+1}=\begin{cases}r_k+1,&3(r_k+1)\le k+1,\\r_k,&3(r_k+1)>k+1.\end{cases}$$
+$$r_0=0,\qquad r_{k+1}=\begin{cases}r_k+1,&\CaseIf{3(r_k+1)\le k+1},\\r_k,&\CaseIf{3(r_k+1)>k+1}.\end{cases}$$
 We prove $r_k=\Floor{k/3}$ by induction. It holds at zero. At stage $k$, the induction hypothesis gives $3r_k\le
 k<3r_k+3$. If the next comparison succeeds, $k+1=3(r_k+1)$ and the quotient increases by one. Otherwise $3r_k\le
 k+1<3(r_k+1)$ and the quotient is unchanged. The recursor theorem therefore gives the claimed payload reduction after
@@ -1574,7 +1586,7 @@ K&:=\lambdaab{s}{\lambdaab{z}{B(ss,z)}},\\
 \LambdaSyntaxFold{V}{A}{L}&:=KK.
 \end{aligned}$$
 Thus the recursive call is the same self-application, with a subterm code as its input. The three handlers are fixed
-parts of this finite term; they do not vary with the input code.
+parts of this term; they do not vary with the input code.
 
 \begin{theorem*}[\termdefineas{lambda structural recursion on syntax}{Structural recursion by a lambda term}]
 Let $V,A,L$ be closed, and let $W_M$ be a lambda term for each named term $M$. Suppose
@@ -1636,7 +1648,7 @@ L_\#&:=\lambdaab{i}{\LambdaSucc},\\
 The term $\LambdaSyntaxNodes$ is closed and, for every $e\in\NN$,
 $$\LambdaSyntaxNodes\,\ChurchNumeral{e}
 \to_\beta^*\ChurchNumeral{\LambdaNodeCount{\LambdaSyntaxDecode{e}}}.$$
-In particular, on a term code it returns the node-count bound used to define capture-avoiding substitution in
+In particular, on a term code it returns the node-count bound used to define capture-free substitution in
 §{sec:lambda-calculus}.
 \end{corollary*}
 
@@ -1653,7 +1665,7 @@ coding identity for $\LambdaSyntaxDecode{e}$.
   \define{LambdaFreeVarTest,LambdaFreshVar}
 \end{mathmeta}
 
-Capture-avoiding substitution must test free-variable membership and choose a fresh variable. The structural recursor
+Capture-free substitution must test free-variable membership and choose a fresh variable. The structural recursor
 and the equality test from §{sec:lambda-numerical-comparisons} supply the first operation.
 
 Each recursive value will be a function of the variable index to be tested. Define closed handlers and the membership
@@ -1669,9 +1681,9 @@ index.
 \begin{proposition*}[\termdefineas{lambda free-variable decision}{Free-variable membership by a lambda term}]
 The term $\LambdaFreeVarTest$ is closed. For every named term $M$ and index $i$,
 $$\LambdaFreeVarTest\,\ChurchNumeral{\LambdaSyntaxCode{M}}\,\ChurchNumeral{i}
-\to_\beta^*\begin{cases}\ChurchNumeral{1},&x_i\in\FreeVarsLambda{M},\\
-\ChurchNumeral{0},&x_i\notin\FreeVarsLambda{M}.\end{cases}$$
-Equivalently, on any numerical code $e$ it decides membership in $\FreeVarsLambda{\LambdaSyntaxDecode{e}}$.
+\to_\beta^*\begin{cases}\ChurchNumeral{1},&\CaseIf{x_i\in\FreeVarsLambda{M}},\\
+\ChurchNumeral{0},&\CaseIf{x_i\notin\FreeVarsLambda{M}}.\end{cases}$$
+Equivalently, on any natural-number code $e$ it decides membership in $\FreeVarsLambda{\LambdaSyntaxDecode{e}}$.
 \end{proposition*}
 
 \begin{proof}[Proof]
@@ -1695,7 +1707,7 @@ closed structural recursor. The decoding identity extends the result to every nu
   \vars{j}{Nat}
 \end{mathmeta}
 
-Self-application allows a finite term to continue testing candidates without a prescribed iteration bound. For a test
+Self-application lets a single term test successive candidates without a prescribed iteration bound. For a test
 term $G$, choose $s,k$ fresh for $G$ and put
 $$\LambdaSearchKernel{G}:=\lambdaab{s}{\lambdaab{k}{
 \LambdaZeroTest\,(Gk)\,k\,\bigl((ss)(\LambdaSucc\,k)\bigr)}}.$$
@@ -1703,8 +1715,8 @@ The zero branch returns the current candidate; the positive branch applies the d
 candidate. Define one closed \termdefine{lambda search term} by
 $$\LambdaSearch:=\lambdaab{g}{
 \bigl(\LambdaSearchKernel{g}\,\LambdaSearchKernel{g}\bigr)\ChurchNumeral{0}}.$$
-Expand both occurrences of the kernel before abstraction, keeping their binders distinct from $g$. These are finite
-lambda terms; no numerical bound is an argument of the search.
+Expand both occurrences of the kernel before abstraction, keeping their binders distinct from $g$. The search term
+requires no bound on the number of trials as an argument.
 
 \begin{lemma*}[\termdefineas{lambda numerical search}{Numerical search by beta-reduction}]
 Let $G$ be closed and $j\in\NN$. Suppose $G\ChurchNumeral{j}\to_\beta^*\ChurchNumeral{0}$ and that, for each $k<j$, the
@@ -1738,7 +1750,7 @@ $$x_j\notin\FreeVarsLambda{M}\cup\FreeVarsLambda{N}\cup\{x_i\}.$$
 Then
 $$\LambdaFreshVar\,\ChurchNumeral{\LambdaSyntaxCode{M}}\,\ChurchNumeral{\LambdaSyntaxCode{N}}\,\ChurchNumeral{i}
 \to_\beta^*\ChurchNumeral{j}.$$
-This is exactly the least fresh-variable choice in the capture-avoiding substitution definition.
+This is exactly the least fresh-variable choice in the capture-free substitution definition.
 \end{proposition*}
 
 \begin{proof}[Proof]
@@ -1746,10 +1758,10 @@ The excluded set is finite, so an index outside it exists and has a least value 
 free-variable decision and equality testing. At $j$ all three answers are zero. At each smaller index, membership in the
 excluded set makes at least one answer one, so their sum is positive. Apply numerical search to this closed test. Three
 outer beta steps supply the two codes and excluded index. The result is the required numeral, and the displayed binders
-show closedness. Since every natural number decodes, the same program works on arbitrary numerical codes as well.
+show closedness. Since every natural number decodes, the same program works on arbitrary natural-number codes as well.
 \end{proof}
 
-### Capture-avoiding substitution on codes {#sec:lambda-code-substitution}
+### Substitution on codes {#sec:lambda-code-substitution}
 
 \begin{mathmeta}
   \define{LambdaSubstBase,LambdaSubstStep,LambdaSubstFuel,LambdaSubstCode,LambdaBoundedSubst}
@@ -1759,7 +1771,7 @@ show closedness. Since every natural number decodes, the same program works on a
 The termination proof in §{sec:lambda-calculus} used a depth-bounded substitution procedure. Write
 $\LambdaBoundedSubst{k}{M}{x_i}{N}$ for its result at budget $k$. Budget zero returns $M$. At budget $k+1$, each
 recursive call in the substitution clauses receives budget $k$, including both calls in the renaming branch. We now
-implement that very procedure on numerical codes. The recursor's state will be a function of three inputs: the source
+implement this procedure on natural-number codes. The recursor's state will be a function of three inputs: the source
 code, the variable index, and the replacement code.
 
 For a prospective smaller-budget function $r$ and code arguments $e,i,d$, use the following abbreviations for the
@@ -1797,7 +1809,7 @@ $$\begin{aligned}
 The step term ignores its numerical argument $k$; its function argument $r$ already carries the smaller budget. The
 final program computes a sufficient budget from the source code, so the caller supplies no bound.
 
-\begin{theorem*}[\termdefineas{lambda capture-avoiding substitution program}{Capture-avoiding substitution by a
+\begin{theorem*}[\termdefineas{lambda capture-free substitution program}{Capture-free substitution by a
 lambda term}]
 For every budget $k$, named terms $M,N$, and variable index $i$,
 $$\begin{aligned}
@@ -1811,7 +1823,7 @@ $$\begin{aligned}
  \ChurchNumeral{\LambdaSyntaxCode{N}}\\
 &\qquad\to_\beta^*\ChurchNumeral{\LambdaSyntaxCode{\SubstLambda{M}{x_i}{N}}}.
 \end{aligned}$$
-On arbitrary numerical codes $e,d$, its output is the code of the substitution into $\LambdaSyntaxDecode{e}$ with
+On arbitrary natural-number codes $e,d$, its output is the code of the substitution into $\LambdaSyntaxDecode{e}$ with
 replacement $\LambdaSyntaxDecode{d}$. Thus it returns the exact named term chosen by the substitution definition, not
 merely an alpha-equivalent representative.
 \end{theorem*}
@@ -1838,7 +1850,7 @@ For the final program, three beta steps pass the input codes and index. Node cou
 The preceding result then gives the bounded substitution at that budget, which equals $\SubstLambda{M}{x_i}{N}$ by the
 termination lemma. All constants used above are closed, and all displayed variables are bound, so both programs are
 closed. Finally, decoding and recoding any natural number gives that number back, extending the result to arbitrary
-numerical codes.
+natural-number codes.
 \end{proof}
 
 \begin{lemma*}[\termdefineas{uniform fixed-template indices}{Uniform indices from a fixed template}]
@@ -1855,7 +1867,7 @@ The substitution theorem gives $V\ChurchNumeral{u}\to_\beta^*\ChurchNumeral{t(u)
 It constructs the substituted syntax without executing the term decoded from the input. Substitution respects
 alpha-equivalence, so decoding the output gives the asserted alpha-class. If the only possible free variable of
 $M$ is $x_i$ and the inserted term is closed, the free-variable formula for substitution makes the result closed.
-The representative of the fixed template is chosen once; the input syntax is supplied by its numerical code.
+The representative of the fixed template is chosen once; the input syntax is supplied by its natural-number code.
 \end{proof}
 
 The same construction accepts two input codes. Fix a named term $M$ and variable indices $i,j$, and put
@@ -1865,7 +1877,7 @@ The first substitution computes the code of $M_u$ from $u$. Use that computed co
 $\LambdaSubstCode$, with variable index $j$ and replacement code $v$. Numerical projections and composition
 therefore give a single closed term computing $t(u,v)$ on input $\NatPair{u}{v}$. Both substitutions terminate
 for every pair of input codes and execute neither decoded term. Decoding the result gives the two successive
-capture-avoiding substitutions on alpha-classes.
+capture-free substitutions on alpha-classes.
 
 ### Deciding alpha-equivalence on codes {#sec:lambda-alpha-decision}
 
@@ -1939,7 +1951,7 @@ produces the required finite sequence of renamings and context steps.
   \define{LambdaBindingCode,LambdaCloseTree,LambdaCloseCode,LambdaBindingProgram,LambdaAlphaTest}
 \end{mathmeta}
 
-We now implement equality of these indexed syntax trees. Assign each finite indexed syntax tree $A$ a numerical code
+We now implement equality of these indexed syntax trees. Assign each indexed syntax tree $A$ a natural-number code
 $\LambdaBindingCode{A}$ by the following rules. A free leaf with index $i$ has code $6i$, and a bound leaf with index
 $i$ has code $6i+3$. An application whose children have codes $a,b$ has code $3\NatPair{a}{b}+1$. An abstraction whose
 child has code $a$ has code $3\NatPair{0}{a}+2$. This reuses the syntax-code constructors: leaf indices are $2i$ for
@@ -1947,7 +1959,7 @@ free leaves and $2i+1$ for bound leaves, and every abstraction uses the dummy bi
 data; no beta-reduction of the encoded data term is intended.
 
 \begin{lemma*}[\termdefineas{lambda binding-tree code injectivity}{Injectivity of indexed syntax codes}]
-Two finite indexed syntax trees have equal codes if and only if they are equal.
+Two indexed syntax trees have equal codes if and only if they are equal.
 \end{lemma*}
 
 \begin{proof}[Proof]
@@ -1979,7 +1991,7 @@ Expand $D$ inside the abstraction. All three handlers are closed. The abstractio
 field and passes the increased depth to its body function.
 
 \begin{lemma*}[\termdefineas{lambda binding-tree closing program}{Closing a free variable by a lambda term}]
-For every finite indexed syntax tree $A$ and indices $i,k$, the closed term $\LambdaCloseCode$ satisfies
+For every indexed syntax tree $A$ and indices $i,k$, the closed term $\LambdaCloseCode$ satisfies
 $$\begin{aligned}
 &\LambdaCloseCode\,\ChurchNumeral{\LambdaBindingCode{A}}\,\ChurchNumeral{i}\,\ChurchNumeral{k}\\
 &\qquad\to_\beta^*\ChurchNumeral{\LambdaBindingCode{\LambdaCloseTree{A}{i}{k}}}.
@@ -2006,7 +2018,7 @@ L_b&:=\lambdaab{i}{\lambdaab{b}{\LambdaTaggedCode{2}\,\ChurchNumeral{0}\,
  \LambdaEqual\,(\LambdaBindingProgram\,e)\,(\LambdaBindingProgram\,d)}}.
 \end{aligned}$$
 The abstraction handler closes its binder in the already computed body tree, then adds an abstraction node. The final
-program compares the two resulting numerical codes.
+program compares the two resulting natural-number codes.
 
 \begin{theorem*}[\termdefineas{lambda alpha-equivalence decision}{Alpha-equivalence by a lambda term}]
 The terms $\LambdaBindingProgram$ and $\LambdaAlphaTest$ are closed. For all named terms $M,N$,
@@ -2014,8 +2026,8 @@ $$\LambdaBindingProgram\,\ChurchNumeral{\LambdaSyntaxCode{M}}
  \to_\beta^*\ChurchNumeral{\LambdaBindingCode{\LambdaBindingTree{M}}},$$
 and
 $$\LambdaAlphaTest\,\ChurchNumeral{\LambdaSyntaxCode{M}}\,\ChurchNumeral{\LambdaSyntaxCode{N}}
- \to_\beta^*\begin{cases}\ChurchNumeral{1},&\AlphaEquivalent{M}{N},\\
- \ChurchNumeral{0},&\neg\AlphaEquivalent{M}{N}.\end{cases}$$
+ \to_\beta^*\begin{cases}\ChurchNumeral{1},&\CaseIf{\AlphaEquivalent{M}{N}},\\
+ \ChurchNumeral{0},&\CaseIf{\neg\AlphaEquivalent{M}{N}}.\end{cases}$$
 On arbitrary numerical inputs $e,d$, the latter program decides alpha-equivalence of $\LambdaSyntaxDecode{e}$ and
 $\LambdaSyntaxDecode{d}$.
 \end{theorem*}
@@ -2042,17 +2054,17 @@ The decoding identity extends both computations to arbitrary numerical syntax co
 \end{mathmeta}
 
 For the finite syntactic checks here and in §{sec:lambda-reduction-certificates}, apply the beta rules to named terms
-using the prescribed capture-avoiding substitution. Keep variable names in these checks. Changes of representative under
+using the prescribed capture-free substitution. Keep variable names in these checks. Changes of representative under
 alpha-equivalence will be handled separately when joining the steps of a certificate.
 
 For a named term $M$, form the finite list $\LambdaBetaSuccessors{M}$ of its one-step reducts as follows. A variable has
 no reducts. At an application $AB$, include the root contraction when $A$ is an abstraction, then include the reducts
 obtained by reducing the left side and those obtained by reducing the right side. Under an abstraction, put the binder
-around each reduct of the body. Root contraction uses the capture-avoiding substitution already constructed. Induction
+around each reduct of the body. Root contraction uses the capture-free substitution already constructed. Induction
 on a term shows that every listed term is a one-step reduct; induction on a beta-step derivation shows that every reduct
 is listed.
 
-Let $\LambdaReductListCode{M}$ be the numerical code of the list of codes of the named reducts:
+Let $\LambdaReductListCode{M}$ be the natural-number code of the list of codes of the named reducts:
 $$\LambdaReductListCode{M}:=
 \LambdaListCode{\ListMap{\LambdaSyntaxCode{\cdot}}{\LambdaBetaSuccessors{M}}}.$$
 The list keeps the indicated order, including repeated entries if distinct redex positions yield the same term. A
@@ -2112,10 +2124,10 @@ $$\LambdaReductProgram\,\ChurchNumeral{\LambdaSyntaxCode{M}}
  \to_\beta^*\ChurchNumeral{\LambdaReductListCode{M}}.$$
 For named terms $M,N$,
 $$\LambdaBetaStepTest\,\ChurchNumeral{\LambdaSyntaxCode{M}}\,\ChurchNumeral{\LambdaSyntaxCode{N}}
- \to_\beta^*\begin{cases}\ChurchNumeral{1},&N\in\LambdaBetaSuccessors{M},\\
- \ChurchNumeral{0},&N\notin\LambdaBetaSuccessors{M}.\end{cases}$$
+ \to_\beta^*\begin{cases}\ChurchNumeral{1},&\CaseIf{N\in\LambdaBetaSuccessors{M}},\\
+ \ChurchNumeral{0},&\CaseIf{N\notin\LambdaBetaSuccessors{M}}.\end{cases}$$
 The membership condition is exactly one beta step on named terms with the fixed substitution convention. Both programs
-work on every numerical code by decoding it first in this specification; the programs themselves use only code
+work on every natural-number code by decoding it first in this specification; the programs themselves use only code
 operations.
 \end{theorem*}
 
@@ -2140,7 +2152,7 @@ the reduct list then identify this with a named one-step reduction. All inserted
 Finally, the syntax code-decoding identities extend both results to arbitrary natural-number inputs.
 \end{proof}
 
-### Finite reduction certificates {#sec:lambda-reduction-certificates}
+### Reduction certificates {#sec:lambda-reduction-certificates}
 
 \begin{mathmeta}
   \define{LambdaCertificateCode,LambdaBetaTest}
@@ -2155,7 +2167,7 @@ from $B$ to $N$. Each test terminates: lists are finite, the reduct list is fini
 by comparison of the named terms. The checks at the joins account for changes of representative when passing between
 named reductions and reductions of alpha-classes.
 
-\begin{proposition*}[\termdefineas{lambda reduction certificate criterion}{Finite certificates for beta-reduction}]
+\begin{proposition*}[\termdefineas{lambda reduction certificate criterion}{Certificates for beta-reduction}]
 The alpha-class of $M$ reduces in finitely many beta steps to the alpha-class of $N$ if and only if some reduction
 certificate from $M$ to $N$ is accepted.
 \end{proposition*}
@@ -2188,7 +2200,7 @@ $$[M]\to_\beta^*[N]\quad\Longleftrightarrow\quad
 \end{corollary*}
 
 \begin{proof}[Proof]
-At a fixed stage only finitely many finite certificates are checked. Increasing the stage retains every code already
+At a fixed stage only finitely many certificates are checked. Increasing the stage retains every code already
 checked. If a stage accepts, its successful certificate yields the reduction by the proposition. Conversely, take an
 accepted certificate for the reduction and choose a stage greater than its code. At that stage the certificate is
 decoded and accepted. Thus every finite successful reduction is eventually detected, even if some other reduction paths
@@ -2256,8 +2268,8 @@ $$D_{M,N,s}:=\LambdaBoundedBetaProgram\,
  \ChurchNumeral{\LambdaSyntaxCode{M}}\,\ChurchNumeral{\LambdaSyntaxCode{N}}\,\ChurchNumeral{s}.$$
 Then
 $$D_{M,N,s}\to_\beta^*\begin{cases}
- \ChurchNumeral{1},&\LambdaBetaTest{s}{M}{N}=\mathrm{true},\\
- \ChurchNumeral{0},&\LambdaBetaTest{s}{M}{N}=\mathrm{false}.
+ \ChurchNumeral{1},&\CaseIf{\LambdaBetaTest{s}{M}{N}=\mathrm{true}},\\
+ \ChurchNumeral{0},&\CaseIf{\LambdaBetaTest{s}{M}{N}=\mathrm{false}}.
 \end{cases}$$
 This calculation also holds for arbitrary numerical endpoint codes through decoding. Moreover,
 $$[M]\to_\beta^*[N]\quad\Longleftrightarrow\quad
@@ -2273,7 +2285,7 @@ input statement.
 
 For the last equivalence, a finite reduction has a certificate, which is detected once the stage exceeds its code.
 Conversely, if $D_{M,N,s}$ reduces to $\ChurchNumeral{1}$, uniqueness of numeral outputs forces the stage test to be
-true: a false test would also give a reduction to $\ChurchNumeral{0}$. The finite-certificate criterion then gives the
+true: a false test would also give a reduction to $\ChurchNumeral{0}$. The certificate criterion then gives the
 desired reduction of alpha-classes.
 \end{proof}
 
@@ -2340,8 +2352,8 @@ For $e\in\NN$, let $Q_e$ be $\LambdaSyntaxDecode{e}$ if that term is closed, and
 $\ChurchNumeral{0}$ otherwise. Thus $[Q_e]=P_e$. For every $e,n\in\NN$,
 $$\begin{aligned}
 \LambdaClosedTest\,\ChurchNumeral{e}&\to_\beta^*
- \begin{cases}\ChurchNumeral{1},&\FreeVarsLambda{\LambdaSyntaxDecode{e}}=\varnothing,\\
- \ChurchNumeral{0},&\FreeVarsLambda{\LambdaSyntaxDecode{e}}\ne\varnothing,\end{cases}\\
+ \begin{cases}\ChurchNumeral{1},&\CaseIf{\FreeVarsLambda{\LambdaSyntaxDecode{e}}=\varnothing},\\
+ \ChurchNumeral{0},&\CaseIf{\FreeVarsLambda{\LambdaSyntaxDecode{e}}\ne\varnothing},\end{cases}\\
 \LambdaProgramCode\,\ChurchNumeral{e}&\to_\beta^*\ChurchNumeral{\LambdaSyntaxCode{Q_e}},\\
 \LambdaProgramInputCode\,\ChurchNumeral{e}\,\ChurchNumeral{n}
  &\to_\beta^*\ChurchNumeral{\LambdaSyntaxCode{Q_e\ChurchNumeral{n}}}.
@@ -2374,8 +2386,8 @@ are closed. Searching such pairs treats every possible output and every finite c
 For every $e,n,m,s\in\NN$,
 $$\LambdaOutputTest\,\ChurchNumeral{e}\,\ChurchNumeral{n}\,\ChurchNumeral{m}\,\ChurchNumeral{s}
  \to_\beta^*\begin{cases}
- \ChurchNumeral{1},&\LambdaBetaTest{s}{Q_e\ChurchNumeral{n}}{\ChurchNumeral{m}}=\mathrm{true},\\
- \ChurchNumeral{0},&\LambdaBetaTest{s}{Q_e\ChurchNumeral{n}}{\ChurchNumeral{m}}=\mathrm{false}.
+ \ChurchNumeral{1},&\CaseIf{\LambdaBetaTest{s}{Q_e\ChurchNumeral{n}}{\ChurchNumeral{m}}=\mathrm{true}},\\
+ \ChurchNumeral{0},&\CaseIf{\LambdaBetaTest{s}{Q_e\ChurchNumeral{n}}{\ChurchNumeral{m}}=\mathrm{false}}.
  \end{cases}$$
 The candidate program gives the same answer on the input $\ChurchNumeral{\NatPair{m}{s}}$. In particular,
 $$\begin{aligned}
@@ -2393,7 +2405,7 @@ reduction tester gives the first formula. The two projections of a candidate pai
 so the candidate program gives the same result. Uniqueness of numeral outputs shows that a candidate program reduces to
 one exactly when its Boolean test is true; a false test already yields zero.
 
-A reduction of $P_e\ChurchNumeral{n}$ to $\ChurchNumeral{m}$ has a finite accepted certificate between the chosen
+A reduction of $P_e\ChurchNumeral{n}$ to $\ChurchNumeral{m}$ has an accepted certificate between the chosen
 representatives. Some stage exceeds its code, so the corresponding candidate succeeds. Conversely, a successful
 candidate gives a true finite-stage test and hence the asserted reduction. If two candidates succeed, both proposed
 numerals are outputs of the same term $P_e\ChurchNumeral{n}$. Uniqueness of numeral outputs makes their numerical values
@@ -2409,9 +2421,9 @@ equal.
 A \termdefine{head beta step} contracts a redex at the root or takes such a step in the operator of an application. It
 does not enter an argument or an abstraction body. Write $\LambdaHeadSteps{M}{N}$ for finitely many head steps,
 including none. Head steps are beta steps. They are preserved by substitution: a root redex remains a root redex after
-capture-avoiding substitution, and substitution preserves application contexts on the operator side.
+capture-free substitution, and substitution preserves application contexts on the operator side.
 
-We use Kashima's inductive organization of standard reduction [@Kashima2000]. Define $\LambdaStandardSteps{M}{N}$ by the
+We use Kashima's inductive definition of standard reduction [@Kashima2000]. Define $\LambdaStandardSteps{M}{N}$ by the
 following three rules:
 $$\frac{\LambdaHeadSteps{L}{x}}{\LambdaStandardSteps{L}{x}},\qquad
 \frac{\LambdaHeadSteps{L}{AB}\quad\LambdaStandardSteps{A}{C}\quad\LambdaStandardSteps{B}{D}}
@@ -2420,7 +2432,7 @@ $$\frac{\LambdaHeadSteps{L}{\lambdaab{x}{A}}\quad\LambdaStandardSteps{A}{B}}
  {\LambdaStandardSteps{L}{\lambdaab{x}{B}}}.$$
 Each rule first exposes the required outer constructor by head steps and then treats its immediate subterms.
 
-\begin{lemma*}[\termdefineas{inductive lambda standard reduction}{Inductive standard reduction}]
+\begin{lemma*}[\termdefineas{inductive lambda standard reduction}{Standard reduction}]
 For all terms modulo alpha-equivalence,
 $$M\to_\beta^*N\quad\Longleftrightarrow\quad\LambdaStandardSteps{M}{N}.$$
 \end{lemma*}
@@ -2428,7 +2440,7 @@ $$M\to_\beta^*N\quad\Longleftrightarrow\quad\LambdaStandardSteps{M}{N}.$$
 \begin{proof}[Proof]
 The rules give reflexivity by structural induction and imply finite beta-reduction. Prefixing a derivation by head steps
 also preserves the relation. Its substitution property follows by induction on the derivation, strengthened to two
-finite substitution lists whose final images of each variable are related. At an abstraction, choose a binder fresh for
+substitution lists whose final images of each variable are related. At an abstraction, choose a binder fresh for
 both bodies and both lists, rename both bodies, and prepend this renaming to each list. This gives
 $$\LambdaStandardSteps{M}{N},\quad\LambdaStandardSteps{A}{B}
 \quad\Longrightarrow\quad
@@ -2439,12 +2451,12 @@ prefixes expose a root redex in the source; contract it and apply the substituti
 Independence of contraction from the binder name identifies the resulting target. Application contexts use the
 corresponding subderivation.
 
-For an abstraction context, strengthen this argument to an arbitrary finite substitution list. Choose a common binder
+For an abstraction context, strengthen this argument to an arbitrary substitution list. Choose a common binder
 fresh also for the earlier source of the standard derivation. Head steps introduce no free variables, so the exposed
 abstraction can be written with this binder; the substitution property renames its body derivation. Prepending the
 binder renaming to the substitution list makes the induction hypothesis applicable. Lift the resulting body derivation
-under the common binder. Thus the relation is closed under appending one beta step, and induction on a finite beta
-reduction proves the forward implication.
+under the common binder. Thus the relation is closed under appending one beta step, and induction on a finite
+beta-reduction proves the forward implication.
 \end{proof}
 
 \begin{corollary*}[\termdefineas{lambda head exposure}{Head exposure of an abstraction}]
@@ -2581,7 +2593,7 @@ $$
 U(e,n)\simeq\varphi_e(n).
 $$
 Indeed, the exact-output proposition proves equality of every numerical value and of the domains. The evaluator searches
-finite reduction certificates and extracts an output only after its certificate is accepted. Thus program indices and
+reduction certificates and extracts an output only after its certificate is accepted. Thus program indices and
 the search over computations are both handled by lambda terms on natural-number codes.
 
 <!--
@@ -2592,11 +2604,17 @@ formalization: skip-end
 -->
 
 *   **Parameterization.** If a computable procedure computes a partial function $\psi(\vec a,n)$ from parameters $\vec
-    a$ and input $n$, then there is a computable function producing an index $e_{\vec a}$ such that
+    a$ and input $n$, then there is a total computable function producing an index $e_{\vec a}$ such that
     $$
     \varphi_{e_{\vec a}}(n) \simeq \psi(\vec a,n).
     $$
-    This is the lambda-calculus form of the $s$--$m$--$n$ theorem.
+    This is the lambda-calculus form of the $s$--$m$--$n$ theorem. Encode the parameters as a number $a$
+    and let $u$ code a closed program for the function on paired inputs. Take $e_{\vec a}=p(u,a)$ from
+    §{sec:lambda-index-recursion}. For every $n$ we have
+    $$P_{p(u,a)}\ChurchNumeral{n}\to_\beta^*P_u\ChurchNumeral{\NatPair{a}{n}}.$$
+    Prepending this reduction preserves every output. Conversely, confluence and normality of numerals
+    force any numeral reached on the left to be reachable on the right. Thus the domains agree, and
+    generating the index is total since it never runs the supplied program.
 *   **Recursion theorem.** Every total computable operator on program indices has an extensional fixed point:
     if $F$ is total computable, there is $e_0$ with $\varphi_{e_0}\simeq\varphi_{F(e_0)}$.
     §{sec:lambda-index-recursion} constructs the index explicitly from syntax specialization and proves
@@ -2604,8 +2622,9 @@ formalization: skip-end
     input function with the same index for all input functions.
     Lambda terms also admit a fixed-point combinator
     $$\mathsf Y := \lambdaab{f}{(\lambdaab{x}{f(xx)})(\lambdaab{x}{f(xx)})}.$$
-    It satisfies $\BetaConvertible{\mathsf Y F}{F(\mathsf Y F)}$. This is not a one-step reduction identity: with
-    $A=\lambdaab{x}{F(xx)}$, both sides reduce to $F(AA)$.
+    It satisfies $\BetaConvertible{\mathsf Y F}{F(\mathsf Y F)}$. To see this, rename the inner binder
+    $x$ so that it differs from $f$ and does not occur free in $F$. With $A=\lambdaab{x}{F(xx)}$,
+    both sides reduce to $F(AA)$, usually in several steps.
     <!--
     formalization: skip-begin (引用・背景説明・読書案内:
     パラメータ固定の正確な部分値はuniform_partial_parameter_indices、recursion
@@ -2622,15 +2641,19 @@ formalization: skip-end
     $$
     which is recursively enumerable but not decidable.
 
-\begin{proof}[Proof of undecidability] If $K$ were decidable, define a partial computable function
+\begin{proof}[Proof of undecidability] Suppose $K$ is decidable. Define a partial function
 $$
 d(e)=
 \begin{cases}
-\uparrow, & \varphi_e(e)\downarrow,\\
-0, & \varphi_e(e)\uparrow.
+\uparrow, & \CaseIf{\varphi_e(e)\downarrow},\\
+0, & \CaseIf{\varphi_e(e)\uparrow}.
 \end{cases}
 $$
-Let $d=\varphi_m$ for some index $m$. Then
+Choose a decider $D$ returning zero on $K$ and one elsewhere. By composing with the first numerical projection,
+obtain a total test $T(\NatPair{e}{k})=D(e)$. Apply the parameterized numerical search $S_T$ of
+§{sec:lambda-rational-ball-programs}. If $e\notin K$, the first trial succeeds and the search returns zero.
+If $e\in K$, all trials fail and the search has no numeral output. Thus $d$ is partial computable.
+Choose an index $m$ with $d=\varphi_m$. Then
 $$
 \varphi_m(m)\downarrow
 \quad\Longleftrightarrow\quad
@@ -2641,9 +2664,13 @@ $$
 a contradiction. Hence $K$ is not decidable.
 \end{proof}
 
-The same argument gives the usual halting language. Using a computable binary-string code
-$\BinaryPair{e}{n}\in\finseq{2}$ for pairs of natural numbers, set
+For the halting language, let $\BinaryPair{e}{n}\in\finseq{2}$ be the word of $\NatPair{e}{n}$ zeros.
+Numerical pairing followed by recursion that prepends a zero at each step computes its code. Put
 $$
 H:=\{\BinaryPair{e}{n}\in\finseq{2}:\varphi_e(n)\downarrow\}.
 $$
-Then $H$ is recursively enumerable, because the universal evaluator semidecides it, but $H$ is not decidable.
+At each stage compare the input with the all-zero word of the same length. If they differ, reject the
+candidate at every stage. Otherwise decode the length by the two numerical projections and test the
+corresponding output candidate as in §{sec:lambda-output-search}. Searching these stages halts exactly on
+$H$, so $H$ is recursively enumerable. The computable map $e\mapsto\BinaryPair{e}{e}$ reduces $K$ to $H$.
+A decider for the language would therefore decide diagonal halting.

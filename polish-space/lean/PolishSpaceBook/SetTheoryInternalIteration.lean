@@ -37,9 +37,9 @@ lemma iterationStepFormula_deltaZero : IsDeltaZero iterationStepFormula :=
   excerpt: |
     The actual set $\omega$ belongs to $M$, and so does $D=\omega\times B$. On subsets of $D$, use the operation
     $$\begin{aligned}
-    \Phi(C):={}&\{\langle 0,a\rangle\}\\
-     &{}\cup\{\langle k,y\rangle:n,k\in\omega,\ x,y\in B,\ k=n+1,\\
-     &\hspace{40mm}\langle n,x\rangle\in C,\ \langle x,y\rangle\in d\}.
+    \Phi(C):={}&\{\Pair{0}{a}\}\\
+     &{}\cup\{\Pair{k}{y}:n,k\in\omega,\ x,y\in B,\ k=n+1,\\
+     &\hspace{40mm}\Pair{n}{x}\in C,\ \Pair{x}{y}\in d\}.
     \end{aligned}$$
 -/
 def iterationStep (Ω B c a z C p : ZFSet.{u}) : Prop :=
@@ -69,7 +69,7 @@ lemma realize_iterationStepFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
   excerpt: |
     For a sequence of sets $s:\omega\to B$,
     write its function graph as
-    $$G_s:=\{\langle n,s(n)\rangle:n\in\omega\}.$$
+    $$G_s:=\{\Pair{n}{s(n)}:n\in\omega\}.$$
 -/
 def sequenceGraph (s : ℕ → ZFSet.{u}) : ZFSet.{u} :=
   ZFSet.range (fun n => pair (natOrdinal n) (s n))
@@ -122,7 +122,7 @@ lemma sequenceGraph_isFunc {B : ZFSet.{u}} (s : ℕ → ZFSet.{u}) (hs : ∀ n, 
   target: proof
   excerpt: |
     Induction on $n$ proves
-    $$\langle n,y\rangle\in C\quad\Longleftrightarrow\quad y=s(n).$$
+    $$\Pair{n}{y}\in C\quad\Longleftrightarrow\quad y=s(n).$$
     At $n=0$, only the initial pair can occur, since no natural number has successor $0$. At $n+1$, only the successor
     clause can occur. Its predecessor index must be $n$, its preceding value must be $s(n)$ by induction, and the
     function graph $d$ determines its next value uniquely. Conversely, that successor clause inserts precisely the

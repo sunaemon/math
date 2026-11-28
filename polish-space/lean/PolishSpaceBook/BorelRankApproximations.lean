@@ -30,13 +30,13 @@ open BorelExpression
     \BorelIntersectionCode{\Sequence{d_i}{i\in\omega}}&:=
      \BorelComplementCode{\BorelUnionCode{\Sequence{\BorelComplementCode{d_i}}{i\in\omega}}},\\
     \BorelBinaryUnionCode{c}{d}&:=\BorelUnionCode{\Sequence{f_i}{i\in\omega}},\qquad
-     f_i:=\begin{cases}c&i=0,\\d&i>0.\end{cases}
+     f_i:=\begin{cases}c&\CaseIf{i=0},\\d&\CaseIf{i>0}.\end{cases}
     \end{aligned}$$
     Their values are the empty set, the countable intersection, and the binary union, respectively.
     Define $\RankLayerCode{a}{s}$ by well-founded recursion on $R$:
     $$\begin{aligned}
-    d_{a,t,b}&:=\begin{cases}\RankLayerCode{b}{t}&R(b,a),\\
-                             \BorelEmptyCode&\neg R(b,a),\end{cases}\\
+    d_{a,t,b}&:=\begin{cases}\RankLayerCode{b}{t}&\CaseIf{R(b,a)},\\
+                             \BorelEmptyCode&\CaseIf{\neg R(b,a)},\end{cases}\\
     \RankLayerCode{a}{s}&:=\BorelIntersectionCode{
       \Sequence{\BorelBinaryUnionCode{\BorelComplementCode{e_{t,s}}}
          {\BorelUnionCode{\Sequence{d_{a,t,b}}{b\in\omega}}}}{t\in\omega}}.

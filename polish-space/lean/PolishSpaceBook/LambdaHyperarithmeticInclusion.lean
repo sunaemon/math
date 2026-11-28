@@ -34,8 +34,8 @@ def tableOutput (a e v : ℕ) (z : ℕ → ℕ) (s : ℕ) : Prop :=
     \LambdaTermName{outputCert}&:=\lambdaab{o}{\lambdaab{s}{\LambdaQueryOutputCandidate\,(\LambdaTermName{outRow}(o))\,
      \ChurchNumeral{e}\,(\LambdaTermName{outInput}(o))\,(\LambdaNumericPair\,\ChurchNumeral{v}\,s)}}.
     \end{aligned}$$
-    Conjoin its output bit with the test $\LambdaNumericProjection{1}( \LambdaTermName{outTable}(o,
-    \ChurchNumeral{a}))=1$ for domain membership.
+    Conjoin its output bit with the test $$\LambdaNumericProjection{1}( \LambdaTermName{outTable}(o,
+    \ChurchNumeral{a}))=1$$ for domain membership.
     The same substitution and query equations show that this is a total checker for a finite computation
     of $P_e$ on $x(0)$ with input function $G_a$ and output $v$. Existentially quantify its numerical
     certificate, intersect with the table predicate, and project out $q$. This supplies the recursive pair
@@ -62,7 +62,7 @@ theorem tableOutput_projected (ε : ℕ → ℕ) (a e v : ℕ) :
     Projected ε {x | ∃ q, JumpTable ∅ q ∧ ∃ s, tableOutput a e v (pairBaire x q) s} := by
   have hu := (tableOutput_uniform a e v).precompNumerical
     (projection_computes true) (g := fun z : ℕ => z.unpair.1) (by simp)
-  obtain ⟨P,hP⟩ := hu
+  obtain ⟨P,hP⟩ := LambdaRelative.uniformPredicate_iff_bits.mp (hu)
   have hS : Projected ε {z | ∃ s, tableOutput a e v z s} := by
     have hh := projected_exists_forall_baire (R := fun z s (_ : ℕ) => tableOutput a e v z s)
       (P := P) (ε := ε) (fun z => by simpa only [rightBaire_pair] using hP (pairBaire ε z))

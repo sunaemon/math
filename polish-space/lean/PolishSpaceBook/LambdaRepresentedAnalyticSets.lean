@@ -17,7 +17,7 @@ def LambdaPi01 (C : Set (ℕ → ℕ)) : Prop := LambdaSigma01 Cᶜ
 The fixed parameter remains paired with the point; this test ignores its left component. -/
 theorem finiteTrial_zero_decides (e : ℕ) :
     ∃ Q : AlphaTerm, ∀ (ε x : ℕ → ℕ),
-      LambdaRelative.Decides (pairBaire ε x) Q (fun k : ℕ => Term.finiteTrial x e 0 k = 0) := by
+      LambdaRelative.ComputesDecisionBit (pairBaire ε x) Q (fun k : ℕ => Term.finiteTrial x e 0 k = 0) := by
   let R := mapOutputProgram (numericalProjectionTerm false) identityProgram
   have hR : R.Closed := mapOutputProgram_closed (projection_computes false).1 identityProgram_closed
   have hr (ε x : ℕ → ℕ) (k : ℕ) : OracleRuns (pairBaire ε x) R k (x k) := by

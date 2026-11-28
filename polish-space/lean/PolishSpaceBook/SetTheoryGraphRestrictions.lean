@@ -23,9 +23,9 @@ lemma second_mem_doubleUnion {a b f : ZFSet.{u}} (h : ZFSet.pair a b ∈ f) :
   target: prose
   excerpt: |
     Restrictions of graphs can also be formed internally. Put $B=\bigcup\bigcup f$.
-    If $\langle a,b\rangle\in f$, then $b\in\{a,b\}\in\langle a,b\rangle\in f$, so $b\in B$.
+    If $\Pair{a}{b}\in f$, then $b\in\{a,b\}\in\Pair{a}{b}\in f$, so $b\in B$.
     Consequently
-    $$\restrict{f}{x}=\{q\in f:\exists a\in x\,\exists b\in B\,(q=\langle a,b\rangle)\}.$$
+    $$\restrict{f}{x}=\{q\in f:\exists a\in x\,\exists b\in B\,(q=\Pair{a}{b})\}.$$
     For a function graph, this keeps exactly the pairs whose first coordinate lies in $x$.
     If $f,x\in M$, two applications of Union put $B$ in $M$, and bounded Separation gives $\restrict{f}{x}\in M$.
     No bound on the values external to the graph is needed.

@@ -113,7 +113,8 @@ include h hle hη hpos hM hinf hpair hunion hpower hsep hrep hrepSet hD hF hca h
     The random-real construction supplies the actual real and its cylinder decisions.
     Every node of a ground-model code has an internal re-rooted code, so its interpretation belongs to $D$.
     Thus §{sec:internal-random-borel-truth} applies to every such code and proves the asserted null-set avoidance.
-    For a condition $p$, choose a coded representative $c$. The point-filter criterion and Borel truth give
+    For a condition $p$, choose a coded representative $c$.
+    The point-filter criterion and the Borel truth theorem at the root give
     $$p\in G_{r_G}\ \Longleftrightarrow\ r_G\in A_c
     \ \Longleftrightarrow\ \exists t\in G\ (t\le p)
     \ \Longleftrightarrow\ p\in G.$$

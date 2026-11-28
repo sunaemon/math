@@ -35,15 +35,23 @@ formalization: skip-begin (引用・背景説明・読書案内:
 内部モデル付録への参照と、各構成に必要な有限fragmentを満たす推移的基礎モデルを固定するという仮定の宣言。
 ここで基礎モデルの新たな存在定理を主張しない。)
 --> Transitive-model closure and recursion are developed in §{sec:appendix-internal-models}.
-Throughout this appendix, fix a transitive ground model $M$ of the finite fragment needed for each construction.<!--
+Throughout this appendix, fix a transitive set $M$ with actual membership $\in$ as the ground model. The main claims,
+such as the forcing theorem, assume that $M$ is a transitive model of $\mathrm{ZFC}$. Some intermediate
+constructions assume full Separation or Replacement. To apply finite reflection, first fix the finite list of
+axioms required in the extension and the sentence to be forced. Collect the subformulas used in the proof and
+the finitely many instances of the schemas it invokes, including those used in auxiliary constructions.
+Apply reflection to this finite list of requirements on the ground model.<!--
 formalization: skip-end
 -->
 
+\begin{mathmeta}
+  \define{ForcingCompatible,ForcingIncompatible}
+\end{mathmeta}
+
 A \termdefine{forcing notion} in $M$ is a nonempty partially ordered set $\Pair{P}{\le} \in M$. Its elements are
-\termdefineas{condition}{conditions}. The order is read as refinement:
-$$q \le p \quad\text{means that } q \text{ is stronger than } p.$$
-Two conditions $p,q$ are \termdefine{compatible}, written $p \parallel q$, if they have a common strengthening $r \le
-p,q$; otherwise they are \termdefine{incompatible}, written $p \perp q$.
+\termdefineas{condition}{conditions}. When $q \le p$, we say that $q$ is *stronger* than $p$ and that $p$ is *weaker*
+than $q$. Two conditions $p,q$ are \termdefine{compatible}, written $p \ForcingCompatible q$, if some $r \in P$
+satisfies $r \le p$ and $r \le q$; otherwise they are \termdefine{incompatible}, written $p \ForcingIncompatible q$.
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -53,34 +61,40 @@ formalization: skip-begin (引用・背景説明・読書案内:
 formalization: skip-end
 -->
 
-*   \termdefine{dense} if every $p \in P$ has some $q \le p$ with $q \in D$;
-*   \termdefine{open dense} if it is dense and downward closed: $p \in D$ and $q \le p$ imply $q \in D$;
-*   \termdefine{predense below p} if every $q \le p$ is compatible with some element of $D$.
+*   \termdefine{dense} if every $q \in P$ has some $r \le q$ with $r \in D$, and *dense below $p$* if every $q \le p$
+    has some $r \le q$ with $r \in D$;
+*   \termdefineas{open dense}{dense open} if it is dense and downward closed: $q \in D$ and $r \le q$ imply $r \in D$,
+    and *dense open below $p$* if it is dense below $p$ and $q \le p$, $q \in D$, and $r \le q$ imply $r \in D$.
+
+When $P$ has a greatest element $1_P$, every condition satisfies $q \le 1_P$, so being dense or dense open below $1_P$
+is equivalent to being dense or dense open.
 
 A \termdefine{filter} on $P$ is a nonempty set $G \IncludedIn P$ satisfying:
 
-1.  $G$ is upward closed toward weaker conditions: if $p \in G$ and $p \le q$, then $q \in G$;
-2.  $G$ is directed downward: if $p,q \in G$, then some $r \in G$ satisfies $r \le p,q$.
+1.  $G$ is upward closed, that is, closed under weaker conditions;
+2.  $G$ is directed downward, that is, any two conditions in $G$ have a common stronger condition in $G$.
 
 A filter $G$ is \termdefineas{M-generic}{$M$-generic} if it meets every dense set $D \IncludedIn P$ with $D \in M$.
 
-\begin{lemma*}[\termdefine{Open dense test for genericity}]
-Let $M$ be transitive and contain the condition set $P$ and its order relation $R$.
-Suppose the Separation instance for the bounded predicate in the proof holds in $M$.
-A filter $G$ on $P$ is $M$-generic if and only if it meets every open dense subset of $P$ belonging to $M$.
+\begin{lemma*}[\termdefineas{Open dense test for genericity}{Dense open test for genericity}]
+Let $M$ be a transitive set containing $\Pair{P}{\le}$.
+Suppose that for every $D\in M$, $M$ satisfies Separation for $\varphi_D(q) :\equiv \exists p\in D\,(q\le p)$.
+A filter $G$ on $P$ is $M$-generic if and only if it meets every dense open subset of $P$ belonging to $M$.
 \end{lemma*}
 
 \begin{proof}[Proof]
-One implication is immediate. For the converse, let $D\IncludedIn P$ be dense and belong to $M$. Put
-$$U:=\{q\in P:\exists p\in D\,(\Pair{q}{p}\in R)\}.$$
-The displayed predicate is bounded, so Separation gives $U\in M$. Reflexivity gives $D\IncludedIn U$,
-hence $U$ is dense; transitivity of the order makes $U$ downward closed.
-Choose $q\in G\cap U$ and a witness $p\in D$ with $q\le p$.
-Upward closure of the filter gives $p\in G$, so $G$ meets $D$.
+One implication is immediate. For the converse, let $D\IncludedIn P$ be dense and belong to $M$, and put
+$U:=\{q\in P:\varphi_D(q)\}$. Since $M$ is transitive and $\Pair{P}{\le}\in M$, both $P$ and the order relation
+belong to
+$M$. Because $\varphi_D(q)$ is a bounded formula with parameters in $M$, its truth in $M$ agrees with actual truth by
+§{sec:zfc-absoluteness}, and the assumed Separation instance for $\varphi_D(q)$ on $P\in M$ gives $U\in M$ by
+§{sec:internal-transitive-closure}. Reflexivity gives $D\IncludedIn U$, hence
+$U$ is dense; transitivity of the order makes $U$ downward closed. Choose $q\in G\cap U$ and a witness $p\in D$ with
+$q\le p$. Upward closure of the filter gives $p\in G$, so $G$ meets $D$.
 \end{proof}
 
 \begin{lemma*}[\termdefineas{Rasiowa--Sikorski lemma}{Rasiowa--Sikorski}]
-If $M$ is externally countable, then every condition $p_{-1}\in P$ belongs to an $M$-generic filter.
+If $M$ is (externally) countable, then every condition $p_{-1}\in P$ belongs to an $M$-generic filter.
 \end{lemma*}
 
 \begin{proof}[Proof]
@@ -89,8 +103,9 @@ Enumerate it as $\{D_n:n\in\omega\}$. Starting at the prescribed condition, choo
 $$p_{-1}\ge p_0\ge p_1\ge\cdots,\qquad p_n\in D_n,$$
 using density at each step, and put
 $$G:=\{q\in P:\exists n\in\omega\,(p_n\le q)\}.$$
-This set is upward closed. If $q,r\in G$ are witnessed by $n,m$, respectively, then $p_{\max\{n,m\}}$
-belongs to $G$ and is stronger than both. Thus $G$ is a filter. It contains $p_{-1}$ because $p_0\le p_{-1}$,
+This set is upward closed. If $q,r\in G$ are witnessed by $n,m$, respectively, then $p_{\max\{n,m\}}\in G$
+and $p_{\max\{n,m\}}\le q$ and $p_{\max\{n,m\}}\le r$. Thus $G$ is a filter. It contains $p_{-1}$ because $p_0\le
+p_{-1}$,
 and it meets every $D_n$ at $p_n$.
 \end{proof}
 
@@ -149,15 +164,15 @@ $$\check{x} := \{\Pair{\check{y}}{1_P} : y \in x\}.$$
 The two constructions need not give the same name, but they have the same valuation under every nonempty filter.
 
 \begin{lemma*}[Check names in the ground model]
-Let $M$ be transitive and satisfy Infinity, Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, and Replacement.
 If $P\in M$, then $\check{a}\in M$ for every $a\in M$.
 \end{lemma*}
 
 \begin{proof}[Proof]
 With parameter $P$, use the step rule
 $$C_P(a,g):=\GraphRange{g}\times P.$$
-The range and product constructions above put its value in the model whenever its arguments belong to the
-model. An internal defining formula is
+The range and product constructions of §{sec:internal-model-closure} put its value in the model whenever its arguments
+belong to the model. An internal defining formula is
 $$\psi_P(a,g,b)\;:\equiv\;\exists r\,(r=\GraphRange{g}\land b=r\times P).$$
 Use the range equality already displayed and expand the product equality as
 $$\forall q\,\bigl(q\in b\leftrightarrow
@@ -197,7 +212,8 @@ For Cohen forcing $P=\finseq{2}$ ordered by extension, the canonical name for th
 $$\dot c := \{\Pair{\check{\Pair{n}{\varepsilon}}}{s} : s \in \finseq{2},\; n<\Length{s},\; s(n)=\varepsilon\}.$$
 Applying the same formula to the labels $\Pair{n}{\varepsilon}$ gives
 $$\dot c^G=\{\Pair{n}{\varepsilon}:\exists s\in G,\;n<\Length{s},\;s(n)=\varepsilon\}=\bigcup G.$$
-Directedness makes this union a function, and the dense length requirements make its domain all of $\omega$.
+Directedness makes this union a function. If $G$ meets the dense set of conditions of length at least $k$
+for each $k\in\omega$, its domain is all of $\omega$.
 Thus the name evaluates to the generic real constructed in §{sec:cohen-forcing-detail}.
 
 <!--
@@ -275,7 +291,7 @@ claims. For Cohen conditions represented by finite function graphs, $\dot u$ is 
 \end{proof}
 
 \begin{lemma*}[Transitivity of the extension]
-Let $M$ be transitive and $\varnothing\ne G\IncludedIn P$. Then $M[G]$ is transitive.
+Let $M$ be a transitive set and $\varnothing\ne G\IncludedIn P$. Then $M[G]$ is transitive.
 If $\check{x}\in M$ for every $x\in M$, then also $M\IncludedIn M[G]$.
 \end{lemma*}
 
@@ -303,29 +319,29 @@ $$M[G] \models \varphi(\tau_0^G,\ldots,\tau_{k-1}^G).$$
 This definition uses generic filters outside $M$. The \termuse{forcing theorem} says that this external-looking relation
 is actually definable in $M$ and satisfies the expected truth lemma.
 
-\begin{theorem*}[\termdefine{forcing theorem}] Let $M$ be a countable transitive model of ZFC, $P \in M$, and $\varphi$
-a formula in the forcing language. Then:
+\begin{theorem*}[\termdefine{forcing theorem}] Let $M$ be a countable transitive model of ZFC, $\Pair{P}{\le} \in M$ a
+forcing notion, and $\varphi$ a formula in the forcing language. Then:
 
 \begin{enumerate}
 \item \termdefine{definability}. For each fixed $\varphi$, the relation $p \forces \varphi(\vec\tau)$ is
-definable in $M$
-from $P$ and the names $\vec\tau$. This is a schema, not a single truth definition uniform in all formula codes.
+definable in $M$ from $\Pair{P}{\le}$ and the names $\vec\tau$. This is a schema, not a single truth definition uniform
+in all formula codes.
 \item \termdefineas{forcing truth lemma}{Truth lemma}. If $G$ is $M$-generic, then
+$$M[G]\models\varphi(\vec\tau^G)
+\quad\Longleftrightarrow\quad
+\exists p \in G\; (p \forces \varphi(\vec\tau)).$$
 \end{enumerate}
-    $$M[G]\models\varphi(\vec\tau^G)
-    \quad\Longleftrightarrow\quad
-    \exists p \in G\; (p \forces \varphi(\vec\tau)).$$
 
 \end{theorem*}
 
 \begin{proof}[Proof] Distinguish the \emph{semantic} forcing relation $p \forces \varphi$, defined externally by
-quantifying over $M$-generic filters, from the \emph{syntactic} relation $p \forces^* \varphi$ given by the
+quantifying over $M$-generic filters, from the \emph{syntactic} forcing relation $p \forces^* \varphi$ given by the
 atomic recursion and formula clauses below. The construction in §{sec:internal-atomic-forcing} defines the
 atomic relations inside $M$. The construction in §{sec:internal-forcing-formulas} defines the names internally
 and extends the definition through each fixed formula. Thus $\forces^*$ is $M$-definable.
 The internal test sets constructed in §{sec:internal-generic-truth} allow the truth proof below to apply to
 every $M$-generic filter. The equivalence
-$p \forces^* \varphi \Leftrightarrow p \forces \varphi$ transfers this definition to the semantic relation,
+$p \forces^* \varphi \Leftrightarrow p \forces \varphi$ transfers this definition to the semantic forcing relation,
 and the same induction gives the truth lemma.
 
 \textbf{Atomic clauses.} Define $p \forces^* \sigma \in \tau$ and $p \forces^* \sigma = \tau$ for $P$-names $\sigma,
@@ -336,14 +352,12 @@ This order is well-founded because pairs of ordinals are well-ordered lexicograp
 
 \begin{itemize}
 \item $p \forces^* \sigma \in \tau$ iff the set
-\end{itemize}
-    $$\{q \le p \;:\; \exists \Pair{\pi}{r} \in \tau,\; q \le r \text{ and } q \forces^* \sigma = \pi\}$$
-    is dense below $p$.
-\begin{itemize}
+$$\{q \le p \;:\; \exists \Pair{\pi}{r} \in \tau,\; q \le r \text{ and } q \forces^* \sigma = \pi\}$$
+is dense below $p$.
 \item $p \forces^* \sigma = \tau$ iff for every $\Pair{\pi}{r} \in \sigma$ the set
+$$\{q \le p : q \ForcingIncompatible r \text{ or } q \forces^* \pi \in \tau\}$$
+is dense below $p$, \emph{and} the same condition holds with $\sigma,\tau$ swapped.
 \end{itemize}
-    $$\{q \le p : q \perp r \text{ or } q \forces^* \pi \in \tau\}$$
-    is dense below $p$, \emph{and} the same condition holds with $\sigma,\tau$ swapped.
 
 Each recursive call lies at a strictly smaller rank-pair. The call $q \forces^* \sigma = \pi$ inside the
 $\sigma \in \tau$ clause uses $\mathrm{rank}\pi < \mathrm{rank}\tau$. Decreasing one coordinate of a pair while
@@ -387,21 +401,21 @@ above):
 
 \begin{itemize}
 \item \textbf{Monotonicity.} If $p \forces^* \varphi$ and $q \le p$, then $q \forces^* \varphi$. The atomic and density
-clauses inherit denseness from $p$ down to $q$; the universal-style clauses ($\neg, \to, \forall$) inherit by reusing $q
-\le p$ as a stronger universal hypothesis.
+clauses inherit denseness from $p$ down to $q$; the universal-style clauses ($\neg, \to, \forall$) inherit from $q
+\le p$ by transitivity.
 \item \textbf{Density-saturation.} If $\{q \le p : q \forces^* \varphi\}$ is dense below $p$, then $p \forces^*
 \varphi$. For the atomic and density clauses, compose the two dense refinements. For conjunction, density
 of conditions forcing both conjuncts gives density for each separately, and the induction hypothesis applies.
 For negation, a condition forcing the positive formula would have a refinement forcing its negation, a contradiction.
 For implication, fix a condition forcing the antecedent; the dense refinements force the consequent, so the
-inductive saturation of the consequent applies. For universal quantification, apply inductive saturation
-to each name instance.
+induction hypothesis gives saturation for the consequent. For universal quantification, apply the
+induction hypothesis to each name instance.
 \end{itemize}
 
 Equality is symmetric directly from its two clauses. It is also reflexive, by induction on the rank of $\sigma$.
-Fix $\Pair{\pi}{r}\in\sigma$ and $q\le p$. If $q\perp r$, the required alternative already holds.
-Otherwise choose $t\le q,r$. The induction hypothesis gives $t\forces^*\pi=\pi$.
-Every strengthening of $t$ is therefore a witness for the membership clause $\pi\in\sigma$,
+Fix $\Pair{\pi}{r}\in\sigma$ and $q\le p$. If $q\ForcingIncompatible r$, the required alternative already holds.
+Otherwise choose $t\le q$ and $t\le r$. The induction hypothesis gives $t\forces^*\pi=\pi$.
+Every $s\le t$ is therefore a witness for the membership clause $\pi\in\sigma$,
 so $t\forces^*\pi\in\sigma$. This verifies the dense requirement for every pair in $\sigma$ and proves
 $p\forces^*\sigma=\sigma$.
 
@@ -418,13 +432,13 @@ If instead $p$ fails to force $\psi$, a strengthening forces $\neg\psi$ and thus
 contradiction. This proves the conjunction clause.
 
 For disjunction, if $p$ forces $\neg\varphi\to\psi$, take $q\le p$.
-Either some strengthening of $q$ forces $\varphi$, or $q$ forces $\neg\varphi$ and therefore $\psi$.
+Either some $r\le q$ forces $\varphi$, or $q$ forces $\neg\varphi$ and therefore $\psi$.
 Thus the union of the two forcing sets is dense below $p$.
 Conversely, assume this density and take $q\le p$ forcing $\neg\varphi$.
-Below each strengthening of $q$, the dense union supplies a condition forcing one of the disjuncts.
+Below each $r\le q$, the dense union supplies a condition forcing one of the disjuncts.
 The first disjunct is impossible, so the conditions forcing $\psi$ are dense below $q$.
 Saturation gives $q\forces^*\psi$, proving the implication clause for $\neg\varphi\to\psi$.
-Finally, $p$ forces $\neg\forall x\,\neg\varphi(x)$ exactly when every $q\le p$ has a strengthening that forces
+Finally, $p$ forces $\neg\forall x\,\neg\varphi(x)$ exactly when for every $q\le p$ some $r\le q$ forces
 $\varphi(\tau)$ for some name $\tau$; this is precisely the existential density clause.
 
 \textbf{Equivalence theorem and truth lemma — simultaneous induction.} We prove jointly, by induction on $\varphi$:
@@ -464,7 +478,8 @@ D(\sigma,\tau):={}&\{q:q\forces^*\sigma=\tau\}
 The set $D(\sigma,\tau)$ is dense. If $p$ fails the equality clause, one half has a pair
 $\Pair{\pi}{r}$ whose dense requirement fails. There is then $q\le p$ such that no $s\le q$ is incompatible
 with $r$ or forces the required membership. In particular $q$ is compatible with $r$.
-Choose $t\le q,r$. No strengthening of $t$ forces that membership, so $t$ lies in the corresponding defect set.
+Choose $t\le q$ and $t\le r$. No condition below $t$ forces that membership, so $t$ lies in the corresponding
+defect set.
 These tests belong to $M$ by atomic definability.
 
 \emph{Atomic, $\sigma \in \tau$, direction (‡).} If $p \in G$ has $p \forces^* \sigma \in \tau$, the dense set in the
@@ -473,12 +488,13 @@ clause meets $G$ at some $q \in G$, witnessed by $\Pair{\pi}{r} \in \tau$ with $
 \pi}{r} \in \tau$, the valuation gives $\pi^G \in \tau^G$, hence $\sigma^G \in \tau^G$. Conversely, if $\sigma^G
 \in \tau^G$, the valuation of $\tau$ produces $\Pair{\pi}{r} \in \tau$ with $r \in G$ and $\pi^G = \sigma^G$.
 Rank-pair induction (‡) applied to $\sigma = \pi$ gives some $q' \in G$ with $q' \forces^* \sigma = \pi$. Take $q \in G$
-with $q \le q', r$ (using directedness of $G$). Then $q$ belongs to the witness set in the $\sigma \in \tau$ clause, and
-every stronger condition below $q$ also belongs to that set by monotonicity. Hence the witness set is dense below $q$,
+with $q \le q'$ and $q \le r$ (using directedness of $G$). Then $q$ belongs to the witness set in the $\sigma \in
+\tau$ clause, and
+every condition below $q$ also belongs to that set by monotonicity. Hence the witness set is dense below $q$,
 so $q \forces^* \sigma \in \tau$. Since $q \in G$, this supplies the forcing condition required by (‡).
 
 \emph{Atomic, $\sigma = \tau$.} Suppose $p\in G$ and $p\forces^*\sigma=\tau$.
-Take $\Pair{\pi}{r}\in\sigma$ with $r\in G$, and choose $q\in G$ with $q\le p,r$.
+Take $\Pair{\pi}{r}\in\sigma$ with $r\in G$, and choose $q\in G$ with $q\le p$ and $q\le r$.
 We first show $q\forces^*\pi\in\tau$. Given $s\le q$, the equality clause supplies $t\le s$ that is incompatible
 with $r$ or forces $\pi\in\tau$. Since $t\le r$, incompatibility is impossible.
 Thus the conditions forcing $\pi\in\tau$ are dense below $q$, and density-saturation gives
@@ -489,8 +505,8 @@ Swapping the two names gives the reverse inclusion.
 Conversely, suppose $\sigma^G=\tau^G$ and let $G$ meet $D(\sigma,\tau)$.
 A condition $q\in G\cap F(\sigma,\tau)$ would give a pair $\Pair{\pi}{r}\in\sigma$ with $q\le r$.
 Upward closure puts $r$ in $G$, so $\pi^G\in\sigma^G=\tau^G$.
-By the lower-rank truth lemma, some condition in $G$ forces $\pi\in\tau$.
-A common strengthening with $q$ contradicts the definition of $F(\sigma,\tau)$.
+By the lower-rank truth lemma, some $p\in G$ forces $\pi\in\tau$.
+Choosing $s\in G$ with $s\le p$ and $s\le q$ contradicts the definition of $F(\sigma,\tau)$.
 The symmetric defect set is excluded in the same way. Hence $G$ contains a condition forcing $\sigma=\tau$.
 This proves (‡) for equality, and the preceding general argument gives (†).
 
@@ -509,7 +525,7 @@ filter. To pass from these explicit tests to the original model-theoretic statem
 and the existence of $M$-generic filters through every condition.
 
 \emph{Conjunction.} If the conjunction is true in $M[G]$, induction gives conditions $p,q\in G$
-forcing its two conjuncts. Choose $r\in G$ with $r\le p,q$. Monotonicity and the conjunction clause
+forcing its two conjuncts. Choose $r\in G$ with $r\le p$ and $r\le q$. Monotonicity and the conjunction clause
 show that $r$ forces the conjunction. Conversely, a condition forcing the conjunction forces each conjunct,
 so induction makes both true in the extension. This proves (‡), and (†) follows by the general argument.
 
@@ -518,7 +534,7 @@ Meet the dense decision set
 $$D:=\{q:q\forces^*\varphi\}\cup\{q:q\forces^*\neg\varphi\}.$$
 If $\varphi$ is false, the first alternative is impossible, so some condition in $G$ forces its negation.
 Conversely, suppose $p\in G$ forces $\neg\varphi$. If $\varphi$ were true, induction would supply
-$q\in G$ forcing $\varphi$. A common strengthening $r\in G$ of $p,q$ would force $\varphi$ by monotonicity,
+$q\in G$ forcing $\varphi$. Choosing $r\in G$ with $r\le p$ and $r\le q$ would make $r$ force $\varphi$ by monotonicity,
 contrary to the negation clause at $p$. This proves (‡), and hence (†), for negation.
 
 \emph{Disjunction.} $\varphi \lor \psi \equiv \neg(\neg\varphi \land \neg\psi)$ reduces this to negation and
@@ -540,7 +556,7 @@ This proves both directions of (‡) for implication.
 
 \emph{Existential.} If $M[G]\models\exists x\,\varphi(x)$, choose a witness.
 By the definition of the extension, it is $\tau^G$ for some $\tau\in M^P$.
-Induction supplies $q\in G$ forcing $\varphi(\tau)$. Every strengthening of $q$ is therefore an existential witness
+Induction supplies $q\in G$ forcing $\varphi(\tau)$. Every $r\le q$ is therefore an existential witness
 condition, so $q$ forces the existential formula.
 Conversely, if $p\in G$ forces the existential formula, its witness conditions are dense below $p$.
 Meet their decision test, just as in the membership case, to obtain $q\in G$ and a name $\tau$ with
@@ -572,7 +588,7 @@ of a condition forcing $\varphi(\tau)$. Thus this universal test is precisely th
 $\bigcup_{\tau\in M^P}C_\tau$, with its two alternatives interchanged.
 
 The entire argument can be run with an explicit countable family of tests.
-There are countably many finite formulas and, when $M$ is countable, countably many finite tuples of names in $M$.
+There are countably many first-order formulas and, when $M$ is countable, countably many finite tuples of names in $M$.
 Take the atomic tests and the implication and universal tests for every such formula and tuple.
 The descending-chain construction meets this whole family through any prescribed condition.
 The verified definitions of the other connectives reduce their truth to the primitive induction.
@@ -582,8 +598,8 @@ For $M$-generic filters, each individual test belongs to $M$ by definability for
 No single internal truth definition for all formula codes is required.
 
 This completes both inductions. (†) is the \termuse{definability} half of the forcing theorem: for each fixed
-$\varphi$, the syntactic relation $\forces^*$ is $M$-definable from $P$, and equals the semantic relation
-$\forces$. (‡) is the
+$\varphi$, the syntactic forcing relation $\forces^*$ is $M$-definable from $\Pair{P}{\le}$ and agrees with
+the semantic forcing relation $\forces$. (‡) is the
 \termuseas{forcing truth lemma}{truth lemma}: every formula true in $M[G]$ is forced by some condition in $G$, and every
 formula forced by a condition in $G$ holds in $M[G]$.
 \end{proof}
@@ -609,6 +625,7 @@ suitable bound.
 \begin{mathmeta}
   \define{ForcingTableEntry}
 \end{mathmeta}
+Throughout this section, let $M$ be a transitive set satisfying Pairing, Union, Power Set, and Separation.
 For the atomic clauses, let $P,R,W,m,e\in M$, where $R$ codes the forcing order, $W$ is transitive,
 and $m\ne e$. The two tags distinguish membership from equality. Put
 $$\begin{aligned}
@@ -618,7 +635,7 @@ B&:=\{m,e\}\times(P\times(W\times W)),\\
 T_b(p,\sigma,\tau)&\;:\Longleftrightarrow\;
  \ForcingTableEntry{b}{p}{\sigma}{\tau}\in T.
 \end{aligned}$$
-Pairing and the product construction give $B\in M$ under the closure axioms used above.
+Pairing and the product construction of §{sec:internal-products-graphs} give $B\in M$.
 Transitivity of $W$ makes it closed under child names: if $\tau\in W$ and
 $\Pair{\sigma}{r}\in\tau$, then $\sigma\in W$.
 The atomic clauses make sense on arbitrary sets, so we use them throughout $W$ and restrict to names at the end.
@@ -631,7 +648,7 @@ A_T(p,\sigma,\tau)\;:\Longleftrightarrow\;
 E_T(p,\sigma,\tau)\;:\Longleftrightarrow\;
 &\forall\pi\in W\;\forall r\in P\;\bigl(\Pair{\pi}{r}\in\sigma\\
 &\longrightarrow\forall q\le p\;\exists s\le q\;
- (s\perp r\lor T_m(s,\pi,\tau))\bigr).
+ (s\ForcingIncompatible r\lor T_m(s,\pi,\tau))\bigr).
 \end{aligned}$$
 Define $\Phi(T)\IncludedIn B$ by the two clauses
 $$\begin{aligned}
@@ -652,15 +669,19 @@ $$\begin{aligned}
 &\qquad\land E_T(p,\tau,\sigma))\bigr].
 \end{aligned}$$
 Expand $q\le p$ as $\Pair{q}{p}\in R$, and expand incompatibility as
-$$s\perp r\quad\Longleftrightarrow\quad
+$$s\ForcingIncompatible r\quad\Longleftrightarrow\quad
  \neg\exists t\in P\,(\Pair{t}{s}\in R\land\Pair{t}{r}\in R).$$
 For each record equality introduce the two intermediate pairs
 $$u=\Pair{\sigma}{\tau},\qquad
 v=\Pair{p}{u},\qquad x=\Pair{b}{v},$$
 and use the previously verified formulas for ordered pairs and pair membership.
 Pairing puts the intermediate pairs in the model. All remaining quantifiers range over $P$, $W$, or the candidate
-table, so transitivity gives exactly the external step predicate. The internal fixed-point theorem therefore
-constructs $C\in M$ with $\Phi(C)=C$, defined by the formula $\lambda_B$ above.
+table, so transitivity gives exactly the external step predicate. The internal fixed-point theorem of
+§{sec:internal-model-fixed-points} therefore constructs $C\in M$ with $\Phi(C)=C$, defined by
+$$\begin{aligned}
+\chi_B(T)&\;:\equiv\;\forall x\in B\,(\varphi(T,x)\longrightarrow x\in T),\\
+\lambda_B(x)&\;:\equiv\;x\in B\land\forall T\,(\chi_B(T)\longrightarrow x\in T).
+\end{aligned}$$
 
 \begin{proposition*}[Agreement with the atomic recursion]
 For $\sigma,\tau\in W$ and $p\in P$, every fixed table $C\IncludedIn B$ satisfies
@@ -706,12 +727,13 @@ $$\begin{aligned}
 M\models\delta_0(P,R,p,\sigma,\tau)&\Longleftrightarrow p\forces^*\sigma\in\tau,\\
 M\models\delta_1(P,R,p,\sigma,\tau)&\Longleftrightarrow p\forces^*\sigma=\tau.
 \end{aligned}$$
-This requires the ground-model axioms used for internal transitive bounds, but no generic filter or Choice axiom.
+This step additionally assumes Infinity and Replacement in $M$ for the distinct tags and internal transitive bounds,
+and still uses no generic filter or Choice axiom.
 
 ### Internal names and formula induction {#sec:internal-forcing-formulas}
 
 The atomic definitions in §{sec:internal-atomic-forcing} extend to every fixed formula once the domain of
-name quantification is defined internally. Throughout this construction, let $M$ be transitive and satisfy
+name quantification is defined internally. Throughout this construction, let $M$ be a transitive set satisfying
 Infinity, Pairing, Union, Power Set, Separation, and Replacement. Let $P,R\in M$, with $R$ coding the forcing order.
 No generic filter is needed for the construction.
 
@@ -839,11 +861,12 @@ and finite tuple of names. Here $A^-:=\{q\in P:\forall s\le q,\;s\notin A\}$.
 \end{proposition*}
 
 \begin{proof}[Proof]
-Use the defining-formula theorem of §{sec:internal-forcing-formulas}. In each test, replace a syntactic
+Use the theorem on defining formulas for syntactic forcing in §{sec:internal-forcing-formulas}.
+In each test, replace a syntactic
 forcing assertion by its defining formula $\rho_\varphi(P,R,q,\vec\tau)$; in atomic assertions use
 $\delta_0$ or $\delta_1$. Expand order and pair membership by their verified first-order definitions.
 Condition quantifiers range over $P$, and quantification over names uses the internal predicate $\eta$.
-Transitivity and the defining-formula theorem identify these parts with the actual forcing clauses.
+Transitivity and the same theorem identify these parts with the actual forcing clauses.
 
 The only additional witnesses in the atomic tests are pairs $\Pair{\pi}{r}$ belonging to a given name.
 The child-coordinate lemma in §{sec:forcing-names-valuation} puts $\pi$ in $M$, and transitivity puts $r\in P$
@@ -895,6 +918,28 @@ a formula $\rho_\varphi(P,R,p,\vec\tau)$ that defines semantic forcing inside th
 The proof separates internal definability, truth for an existing generic filter, and the countability assumption
 that guarantees enough generic filters to characterize semantic forcing.
 
+<!--
+formalization: skip-begin (引用・背景説明・読書案内:
+直後のdense forcingのworking principleを導入し、Polish空間の応用での役割を説明する案内。working
+principleそのものはmodelGeneric_truth_of_dense_semantic_forcingへ接続し、
+この導入だけを対象外とする。)
+--> For applications to Polish spaces, the preceding agreement gives the following principle.<!--
+formalization: skip-end
+-->
+
+*Fix a formula and a tuple of ground-model names, and suppose $M$ is externally countable.
+If every condition has a strengthening that forces the formula, the formula holds in every generic extension.*
+Indeed, the defining formula above and Separation put the set of conditions forcing the formula in $M$.
+This set is dense by hypothesis, so every $M$-generic filter meets it and the truth lemma applies.
+
+<!--
+formalization: skip-begin (引用・背景説明・読書案内:
+直前の、各条件の下にforcing条件を得ればgeneric拡大で真になるという補題をdense-set argumentと呼ぶ一行の説明。
+新しい局所主張ではない。)
+--> This is the forcing form of a dense-set argument.<!--
+formalization: skip-end
+-->
+
 ## The Generic Extension and the ZF Axioms {#sec:generic-extension}
 
 ### Basic Properties and Elementary Axioms {#sec:generic-extension-basic-properties}
@@ -903,8 +948,8 @@ that guarantees enough generic filters to characterize semantic forcing.
   \vars{n,t}{Nat}
 \end{mathmeta}
 
-If $M \models \mathrm{ZFC}$ and $G$ is $M$-generic for $P \in M$, then $M[G]$ is again a transitive model of ZFC,
-contains $M$, and has $G$ as an element. More precisely:
+If $M \models \mathrm{ZFC}$ and $G$ is $M$-generic for a forcing notion $\Pair{P}{\le} \in M$, then $M[G]$ is again a
+transitive model of ZFC, contains $M$, and has $G$ as an element. More precisely:
 
 *   $M \IncludedIn M[G]$ via $x=\check{x}^G$.
 *   $G=\dot G^G \in M[G]$.
@@ -948,7 +993,7 @@ The transitivity of $M[G]$ proved in §{sec:forcing-names-valuation} now gives t
 \end{proof}
 
 \begin{proposition*}[Pairing in the extension]
-Let $M$ be transitive and satisfy Pairing, Union, Power Set, and the bounded Separation instance for products
+Let $M$ be a transitive set satisfying Pairing, Union, Power Set, and the bounded Separation instance for products
 in §{sec:internal-model-closure}. Let $P\in M$ and $\varnothing\ne G\IncludedIn P$.
 Then $M[G]$ satisfies Pairing.
 Genericity is not needed for this assertion.
@@ -973,7 +1018,7 @@ Since the extension uses actual membership, this set witnesses its internal Pair
 \end{proof}
 
 \begin{proposition*}[Union in the extension]
-Let $M$ be transitive and satisfy Pairing, Union, Power Set, and the bounded Separation instances
+Let $M$ be a transitive set satisfying Pairing, Union, Power Set, and the bounded Separation instances
 for products and for the union-name predicate displayed below. Suppose $M$ contains $P$ and the relation
 $$R=\{\Pair{q}{p}\in P\times P:q\le p\}$$
 coding the refinement order. If $G$ is a filter on $P$, then $M[G]$ satisfies Union.
@@ -995,7 +1040,7 @@ $$\begin{aligned}
 &\Pair{\pi}{p}\in\tau\land\Pair{\sigma}{r}\in\pi\\
 &{}\land\Pair{q}{p}\in R\land\Pair{q}{r}\in R\bigr).
 \end{aligned}$$
-Thus $q$ simultaneously strengthens the two labels $p,r$.
+Thus $q\le p$ and $q\le r$.
 Every quantifier is bounded by a set in $M$, and ordered-pair membership has the bounded expansion from
 §{sec:zfc-absoluteness}. The product construction and bounded Separation give $\rho\in M$.
 For a pair in $\rho$, the first coordinate is a name because $\tau$ is a name and the two displayed membership
@@ -1004,14 +1049,14 @@ $P$-name. Its definition does not require a separate test for being a name.
 
 We verify that $\rho^G=\bigcup\tau^G$ in both directions.
 If $x\in\rho^G$, take $\Pair{\sigma}{q}\in\rho$ with $q\in G$ and $x=\sigma^G$,
-and choose $\pi,p,r$ from the defining predicate. Since $q\le p,r$, upward closure puts $p,r$ in $G$.
+and choose $\pi,p,r$ from the defining predicate. Since $q\le p$ and $q\le r$, upward closure puts $p,r$ in $G$.
 Consequently
 $$x=\sigma^G\in\pi^G\in\tau^G,$$
 so $x\in\bigcup\tau^G$.
 
 Conversely, if $x\in\bigcup\tau^G$, the valuation equation applied twice gives
 $\Pair{\pi}{p}\in\tau$ and $\Pair{\sigma}{r}\in\pi$ with $p,r\in G$ and $x=\sigma^G$.
-Choose a common strengthening $q\in G$ with $q\le p,r$, using downward directedness.
+Choose $q\in G$ with $q\le p$ and $q\le r$, using downward directedness.
 The previously verified bounds give $\pi\in A$ and $\sigma\in D$, so $\Pair{\sigma}{q}\in\rho$.
 It follows that $x\in\rho^G$.
 
@@ -1040,7 +1085,9 @@ Apply this characterization to $\tau^G$ and $\beta=\mathrm{rank}(\tau)$.
 \end{proof}
 
 \begin{corollary*}[Internal bounds for sets and forcing tables]
-Under the same axioms, each $x\in M$ satisfies
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, and Replacement.
+With the internal stages $\InternalHierarchy{M}{\alpha}$ of §{sec:internal-model-hierarchy}, each
+$x\in M$ satisfies
 $$\begin{aligned}
 \alpha&:=\mathrm{rank}(x)\in M,\\
 x&\IncludedIn\InternalHierarchy{M}{\alpha}\in M.
@@ -1095,7 +1142,7 @@ formalization: skip-end
 }
 -->
 \begin{proposition*}[Ordinal preservation]
-Let $M$ be transitive and satisfy Infinity, Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, and Replacement.
 Suppose $P\in M$ and $\varnothing\ne G\IncludedIn P$. Then
 $$\mathrm{Ord}^{M[G]}=\mathrm{Ord}^M.$$
 No genericity assumption is needed for this conclusion.
@@ -1131,41 +1178,21 @@ Thus the actual natural-number set witnesses the first-order Infinity sentence i
 
 The preceding arguments establish Extensionality, Foundation, Pairing, Union, and Infinity using transitivity,
 concrete name valuations, and the internal closure constructions.
-The construction in §{sec:generic-separation} proves the full Separation schema using the truth theorem.
+The construction in §{sec:generic-separation} proves the full Separation schema using the theorem
+on truth for every generic filter.
 The bounded supply of subset names in §{sec:generic-power-set} then proves Power Set.
 The Collection argument in §{sec:generic-replacement} bounds output names and proves the full Replacement schema.
 Finally, §{sec:generic-choice} combines the ground-set covers with internal ordinal enumerations and collects
 least-preimage choice graphs inside the extension. This proves preservation of Choice without well-ordering
 the proper class of all names.
 
-<!--
-formalization: skip-begin (引用・背景説明・読書案内:
-直後のdense forcingのworking principleを導入し、Polish空間の応用での役割を説明する案内。working
-principleそのものはmodelGeneric_truth_of_dense_semantic_forcingへ接続し、
-この導入だけを対象外とする。)
---> For Polish-space applications, the most important consequence is not the full model-theoretic construction but the
-following working principle:<!--
-formalization: skip-end
--->
-
-*To show that every generic extension satisfies a statement about a named Polish-space object, it suffices to show that
-every condition has a stronger condition forcing that statement.*
-
-<!--
-formalization: skip-begin (引用・背景説明・読書案内:
-直前の、各条件の下にforcing条件を得ればgeneric拡大で真になるという補題をdense-set argumentと呼ぶ一行の説明。
-新しい局所主張ではない。)
---> This is the forcing form of a dense-set argument.<!--
-formalization: skip-end
--->
-
 ### Separation in the generic extension {#sec:generic-separation}
 
-The defining formulas and the truth theorem now let us build names for definable subsets.
+We now use the defining formulas and the theorem on truth for every generic filter to name definable subsets.
 The construction is uniform in the finite tuple of name parameters and does not depend on the generic filter.
 
 \begin{theorem*}[\termdefine{Separation in generic extensions}]
-Let $M$ be transitive and satisfy Infinity, Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, and Replacement.
 Let $P,R\in M$ code the forcing conditions and their order, and let $G$ be $M$-generic.
 Then $M[G]$ satisfies every instance of the Separation schema, with arbitrary parameters from $M[G]$.
 Neither external countability of the model nor its Choice axiom is required for this conclusion.
@@ -1206,14 +1233,15 @@ We verify the valuation identity
 $$\theta^G=\{z\in\tau^G:M[G]\models\varphi(\vec\nu^G,z)\}.$$
 Suppose $z\in\theta^G$. Choose $\Pair{\sigma}{q}\in\theta$ with $q\in G$ and $z=\sigma^G$, and take
 $r$ from the defining predicate. Since $q\le r$, upward closure puts $r$ in $G$, so $z\in\tau^G$.
-Also $q\forces^*\varphi(\vec\nu,\sigma)$. The truth theorem in §{sec:internal-generic-truth} gives
+Also $q\forces^*\varphi(\vec\nu,\sigma)$. The theorem on truth for every generic filter in
+§{sec:internal-generic-truth} gives
 $M[G]\models\varphi(\vec\nu^G,z)$.
 
 Conversely, let $z\in\tau^G$ satisfy $M[G]\models\varphi(\vec\nu^G,z)$.
 The valuation equation supplies $\Pair{\sigma}{r}\in\tau$ with $r\in G$ and $z=\sigma^G$.
-The child name belongs to the ground model. The truth theorem supplies $p\in G$ with
+The child name belongs to the ground model. The theorem on truth for every generic filter supplies $p\in G$ with
 $p\forces^*\varphi(\vec\nu,\sigma)$.
-Choose a common strengthening $q\in G$ with $q\le p,r$.
+Choose $q\in G$ with $q\le p$ and $q\le r$ by downward directedness.
 Monotonicity gives $q\forces^*\varphi(\vec\nu,\sigma)$, and the child bound gives $\sigma\in A$.
 Thus $\Pair{\sigma}{q}\in\theta$, so $z\in\theta^G$. This proves the reverse inclusion.
 
@@ -1333,10 +1361,10 @@ Suppose $a\in x$ and $M[G]\models\varphi(\vec p,a,b)$.
 The valuation equation gives $\Pair{\sigma}{r}\in\tau$ with $r\in G$ and $\sigma^G=a$;
 the child-name lemma puts $\sigma$ in $A\cap M^P$.
 Choose a name $\nu\in M^P$ for $b$.
-The truth theorem gives $q\in G$ with $q\forces^*\varphi(\vec\xi,\sigma,\nu)$.
+The theorem on truth for every generic filter gives $q\in G$ with $q\forces^*\varphi(\vec\xi,\sigma,\nu)$.
 Since $\Pair{\sigma}{q}\in D$, the property of $W$ supplies $\nu'\in W\cap M^P$ such that the same $q$ forces
 this name to satisfy the same relation.
-The truth theorem now gives $M[G]\models\varphi(\vec p,a,\nu'^G)$.
+Applying the same theorem again gives $M[G]\models\varphi(\vec p,a,\nu'^G)$.
 Uniqueness of the output in $M[G]$ implies $\nu'^G=b$, so $b\in\Pi^G$.
 This is where functionality is used; the collected relation in $M$ was allowed to have many output names.
 
@@ -1377,7 +1405,7 @@ The second identity uses the Kuratowski definition of an ordered pair.
 If $P,\sigma,\tau\in M$, Pairing and product closure put both names in $M$.
 
 \begin{theorem*}[\termdefine{Evaluation graphs in extensions}]
-Let $M$ be transitive and satisfy Infinity, Pairing, Union, Power Set, Separation, and Replacement.
+Let $M$ be a transitive set satisfying Infinity, Pairing, Union, Power Set, Separation, and Replacement.
 Let $P,D\in M$, suppose that every member of $D$ is a $P$-name, and let $\emptyset\ne G\IncludedIn P$.
 Then
 $$\begin{aligned}

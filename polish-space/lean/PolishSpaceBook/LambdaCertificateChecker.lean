@@ -212,8 +212,14 @@ private theorem certificateStepTerm_code {R : AlphaTerm} (hc : R.Closed)
   excerpt: |
     For each certificate $c$, define a closed term $W_c$ recursively by
     $$W_{[]}:=\LambdaAlphaTest,\qquad
-    W_{(A,B)::c}:=H\ChurchNumeral{\NatPair{\LambdaSyntaxCode{A}}{\LambdaSyntaxCode{B}}}W_c.$$
-    The list-recursion theorem gives the reduction of the checker on the certificate code to $W_c$. Induct on $c$, keeping both endpoints arbitrary, to compute the value of $W_c$ at their codes. For the empty list, the alpha-equivalence program gives exactly the acceptance condition. For a nonempty list, the two numerical projections extract the codes of $A,B$. If the source is not alpha-equivalent to $A$, the first test returns zero. Otherwise the second test checks membership of $B$ in the named reduct list of $A$. Failure again returns zero; success leaves $W_c$ applied to the codes of $B,N$, to which the induction hypothesis applies. These are exactly the three acceptance requirements for a nonempty certificate. The coding and decoding identities extend the calculation to all numerical inputs.
+    W_{\Pair{A}{B}::c}:=H\ChurchNumeral{\NatPair{\LambdaSyntaxCode{A}}{\LambdaSyntaxCode{B}}}W_c.$$
+    The list-recursion theorem gives the reduction of the checker on the certificate code to $W_c$. Induct on $c$, keeping
+    both endpoints arbitrary, to compute the value of $W_c$ at their codes. For the empty list, the alpha-equivalence
+    program gives exactly the acceptance condition. For a nonempty list, the two numerical projections extract the codes of
+    $A,B$. If the source is not alpha-equivalent to $A$, the first test returns zero. Otherwise the second test checks
+    membership of $B$ in the named reduct list of $A$. Failure again returns zero; success leaves $W_c$ applied to the codes
+    of $B,N$, to which the induction hypothesis applies. These are exactly the three acceptance requirements for a nonempty
+    certificate. The coding and decoding identities extend the calculation to all numerical inputs.
 -/
 theorem certificateValue_code (cs : List (Term × Term)) (M N : Term) :
     Relation.ReflTransGen Beta (app (app (certificateValue cs) (numeral M.code)) (numeral N.code))
@@ -402,9 +408,16 @@ private theorem boundedBetaStepTerm_code (M N : Term) (k : ℕ) :
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    The stage-zero test is false. The test at stage $k+1$ is the disjunction of the test at stage $k$ and acceptance of the certificate with code $k$. The step program computes precisely this disjunction by the certificate-checking theorem and zero testing. Apply numerical primitive recursion with the numeral of this Boolean value as the state. It gives the asserted finite reduction for every stage, including stage zero. Decode arbitrary endpoint codes to obtain the general input statement.
+    The stage-zero test is false. The test at stage $k+1$ is the disjunction of the test at stage $k$ and acceptance of the
+    certificate with code $k$. The step program computes precisely this disjunction by the certificate-checking theorem and
+    zero testing. Apply numerical primitive recursion with the numeral of this Boolean value as the state. It gives the
+    asserted finite reduction for every stage, including stage zero. Decode arbitrary endpoint codes to obtain the general
+    input statement.
 
-    For the last equivalence, a finite reduction has a certificate, which is detected once the stage exceeds its code. Conversely, if $D_{M,N,s}$ reduces to $\ChurchNumeral{1}$, uniqueness of numeral outputs forces the stage test to be true: a false test would also give a reduction to $\ChurchNumeral{0}$. The finite-certificate criterion then gives the desired reduction of alpha-classes.
+    For the last equivalence, a finite reduction has a certificate, which is detected once the stage exceeds its code.
+    Conversely, if $D_{M,N,s}$ reduces to $\ChurchNumeral{1}$, uniqueness of numeral outputs forces the stage test to be
+    true: a false test would also give a reduction to $\ChurchNumeral{0}$. The certificate criterion then gives the
+    desired reduction of alpha-classes.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-lambda-calculus-computability.md

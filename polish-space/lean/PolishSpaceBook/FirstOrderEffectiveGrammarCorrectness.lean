@@ -277,8 +277,8 @@ private theorem formula_complete_of_tags
   target: proof
   excerpt: |
     Compare tags
-    structurally up to $\alpha$-equivalence. The given symbol programs check arities, including zero, so a structural
-    syntax fold recognizes exactly the term and formula data.
+    structurally up to $\alpha$-equivalence. The given symbol programs check arities, including $0$, so a traversal
+    of the syntax tree recognizes exactly the codes of terms and formulas.
 -/
 /-- No grammar premise remains: the tag test is the proved concrete fold. -/
 theorem state_sound (A : LTerm) : Sound S A :=

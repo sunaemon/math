@@ -34,10 +34,10 @@ universe u
     $K:=\InternalPowerSet{M}{\omega\times E}$ and its union $U$ by $D$.
     Require $f:k\to E$ for some $k\in\omega$, require $U\IncludedIn Y$, and express the union by
     $$x\in U\quad\longleftrightarrow\quad
-    \exists B\in E\;\exists i\in\omega\;(\langle i,B\rangle\in f\ \land\ x\in B)
+    \exists B\in E\;\exists i\in\omega\;(\Pair{i}{B}\in f\ \land\ x\in B)
     \qquad(x\in Y).$$
     For every $B\in E$, choose $W\in D$ and $V\in R$ with
-    $$W=\SetDifference{B}{U},\qquad\langle W,V\rangle\in F,\qquad\langle1,n+1\rangle\notin V.$$
+    $$W=\SetDifference{B}{U},\qquad\Pair{W}{V}\in F,\qquad\Pair{1}{n+1}\notin V.$$
     The last condition is exactly $\nu(W)\le1/(n+1)$ because $V$ is the strict rational cut for $\nu(W)$.
     Successor identifies $n+1$ inside $\omega$, and the difference equation is a bounded membership test.
     All these conditions therefore form one bounded predicate on $n$ and the output pair.

@@ -24,7 +24,7 @@ open scoped unitInterval
     $$\sum_{j=0}^{d}\BernsteinBasis{d}{j}{t}=1,\qquad
      \sum_{j=0}^{d}(t-j/d)^2\BernsteinBasis{d}{j}{t}=\frac{t(1-t)}d.$$
     The weights are nonnegative. Put
-    $$D:=\sum_{j=0}^{d}|t-j/d|\BernsteinBasis{d}{j}{t}.$$
+    $$D:=\sum_{j=0}^{d}\Abs{t-j/d}\BernsteinBasis{d}{j}{t}.$$
     The finite Cauchy--Schwarz inequality gives
     $$\begin{aligned}
      D^2&\le\left(\sum_{j=0}^{d}\BernsteinBasis{d}{j}{t}\right)
@@ -66,8 +66,8 @@ theorem bernstein_mean_deviation (d : ℕ) (hd : d ≠ 0) (t : I) :
   excerpt: |
     Subtract $g(t)$ using the fact that the weights sum to one, and apply the Lipschitz bound:
     $$\begin{aligned}
-     |\BernsteinApproximation{d}{g}{t}-g(t)|
-     &\le\sum_{j=0}^{d}\BernsteinBasis{d}{j}{t}|g(j/d)-g(t)|\\
+     \Abs{\BernsteinApproximation{d}{g}{t}-g(t)}
+     &\le\sum_{j=0}^{d}\BernsteinBasis{d}{j}{t}\Abs{g(j/d)-g(t)}\\
      &\le LD\le\frac{L}{2\sqrt d}.
     \end{aligned}$$
     \end{proof}
@@ -128,11 +128,11 @@ theorem haltingBernsteinDegree_pos {R : ℕ} (hR : 0 < R) (n : ℕ) : 0 < haltin
     $$g_R(t):=f(2Rt-R),\qquad d:=(R2^n)^2.$$
     The Lipschitz constant of $g_R$ is at most $2R$.
     The \termuseas{Quantitative Bernstein approximation}{quantitative Bernstein lemma} therefore gives
-    $$|\BernsteinApproximation{d}{g_R}{t}-g_R(t)|
+    $$\Abs{\BernsteinApproximation{d}{g_R}{t}-g_R(t)}
      \le\frac{2R}{2\sqrt d}=2^{-n}\qquad(0\le t\le1).$$
     Consequently, the rational polynomial
     $$Q_{R,n}(x):=\BernsteinApproximation{d}{g_R}{(x+R)/(2R)}$$
-    approximates $f$ uniformly on $[-R,R]$ with error at most $2^{-n}$.
+    approximates $f$ uniformly on $\ClosedInterval{-R}{R}$ with error at most $2^{-n}$.
 -/
 theorem haltingBernsteinDegree_error {R : ℕ} (hR : 0 < R) (n : ℕ) (t : I) :
     |bernsteinApproximation (haltingBernsteinDegree R n) (haltingRescaled R) t-haltingRescaled R t| ≤ (1/2:ℝ)^n := by

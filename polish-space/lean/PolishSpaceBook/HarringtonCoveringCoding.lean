@@ -26,16 +26,16 @@ open scoped Classical ENNReal
     This family is countable: every clopen set is compact and is therefore a finite union of basic cylinders.
     Fix an injection $c:\mathcal C\to\omega$ and put $C:=c[\mathcal C]$.
     Write $D_k:=c^{-1}(k)$ for $k\in C$, and put $D_k:=\emptyset$ otherwise.
-    Let $T_{\mu,\varepsilon}\IncludedIn\finseq{\omega}$ consist of the finite histories satisfying
+    Let $T_{\mu,\varepsilon}\IncludedIn\finseq{\omega}$ consist of the histories satisfying
     $$
     \begin{aligned}
-    s(2n)&\in2 &&\text{if }2n<|s|,\\
+    s(2n)&\in2 &&\CaseIf{2n<\Length{s}},\\
     s(2n+1)&\in C,\quad
     \mu(D_{s(2n+1)})\le\varepsilon 2^{-2n-2}
-    &&\text{if }2n+1<|s|.
+    &&\CaseIf{2n+1<\Length{s}}.
     \end{aligned}
     $$
-    These conditions are preserved by taking initial segments. Every legal history can be extended:
+    These conditions are preserved by taking prefixes. Every legal history can be extended:
     I can play $0$, and II can play $c(\emptyset)$. Thus $T_{\mu,\varepsilon}$ is pruned, and its branch space
     $P:=\TreeBody{T_{\mu,\varepsilon}}$ is a closed subspace of $\BaireSpace$, hence Polish.
     For a branch $a\in P$, recover I's target and II's responses by
@@ -207,19 +207,19 @@ theorem codePayoff_in_pointclass
   target: prose
   excerpt: |
     \begin{proof}[Proof]
-    Let $\widehat\tau$ be the coded strategy. Retain the complete simulated code history, starting with
+    Let $\widehat{\tau}$ be the coded strategy. Retain the complete simulated code history, starting with
     $q_0:=\emptySeq$. After I plays the current bit $x(n)$, set
     $$
     \begin{aligned}
-    k_n&:=\widehat\tau(q_n\concat(x(n))),& G_n&:=D_{k_n},\\
-    q_{n+1}&:=q_n\concat(x(n),k_n).
+    k_n&:=\widehat{\tau}(q_n\concat\SingletonSeq{x(n)}),& G_n&:=D_{k_n},\\
+    q_{n+1}&:=q_n\concat\SingletonSeq{x(n)}\concat\SingletonSeq{k_n}.
     \end{aligned}
     $$
     Inductively, $q_n$ is legal and has length $2n$. Appending I's bit is legal, and the strategy returns a legal
     code $k_n\in C$ with $\mu(G_n)\le\varepsilon 2^{-2n-2}$. Thus the recurrence defines a budgeted strategy of II;
     its response depends only on the bits played so far, since these determine the earlier simulated history.
-    For every $x$, the resulting code play follows $\widehat\tau$, and its target is $x$. If $x\in B$ avoided
-    every $G_n$, that play would belong to $B_{\mu,\varepsilon}$, contradicting that $\widehat\tau$ wins for II.
+    For every $x$, the resulting code play follows $\widehat{\tau}$, and its target is $x$. If $x\in B$ avoided
+    every $G_n$, that play would belong to $B_{\mu,\varepsilon}$, contradicting that $\widehat{\tau}$ wins for II.
     Thus every $x\in B$ is caught, as required.
     \end{proof}
 -/

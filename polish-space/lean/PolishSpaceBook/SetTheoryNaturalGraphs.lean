@@ -18,7 +18,7 @@ universe u
   target: prose
   excerpt: |
     For a binary numerical operation $F$, encode its graph as
-    $$\Gamma_F:=\{\langle\langle m,n\rangle,F(m,n)\rangle:m,n\in\omega\}.$$
+    $$\Gamma_F:=\{\Pair{\Pair{m}{n}}{F(m,n)}:m,n\in\omega\}.$$
 -/
 def naturalBinaryGraph (f : ℕ → ℕ → ℕ) : ZFSet.{u} :=
   ZFSet.range (fun p : ℕ × ℕ =>
@@ -81,7 +81,7 @@ lemma realize_naturalBinaryGraphFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
     If a first-order formula recognizes $k=F(m,n)$ internally, Separation on
     $$(\omega\times\omega)\times\omega$$
     constructs $\Gamma_F\in M$. To expand the graph-membership formula, quantify $m,n,k\in\omega$, form the ordered
-    pair $r=\langle m,n\rangle$, and require that the candidate pair be $\langle r,k\rangle$ and that the value formula
+    pair $r=\Pair{m}{n}$, and require that the candidate pair be $\Pair{r}{k}$ and that the value formula
     hold. Pairing puts the intermediate set $r$ in $M$, and transitivity identifies all natural-number witnesses.
 -/
 theorem naturalBinaryGraph_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
@@ -160,7 +160,7 @@ lemma eval_naturalSuccessorGraphPredicate (p : ZFSet.{u}) :
   target: proof
   excerpt: |
     Separation on $\omega\times\omega$ constructs the successor graph
-    $$S:=\{\langle n,k\rangle:n,k\in\omega,\ k=n\cup\{n\}\}\in M.$$
+    $$S:=\{\Pair{n}{k}:n,k\in\omega,\ k=n\cup\{n\}\}\in M.$$
 -/
 lemma naturalSuccessorGraph_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)

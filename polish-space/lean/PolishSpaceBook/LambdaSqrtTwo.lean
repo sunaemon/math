@@ -200,13 +200,14 @@ theorem sqrtTwoName_represents : realRepresentation.toFun sqrtTwoNamePoint = Rea
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Start with $I_0=[1,2]$. If $I_j=[a,b]$, compute the rational midpoint $m=(a+b)/2$. Put $I_{j+1}=[m,b]$ when $m^2\le2$,
-    and $I_{j+1}=[a,m]$ otherwise. To implement this bisection with natural-number operations, write
-    $$I_j=\left[\frac{k_j}{2^j},\frac{k_j+1}{2^j}\right],\qquad k_0=1.$$
+    Start with $I_0=\ClosedInterval{1}{2}$. If $I_j=\ClosedInterval{a}{b}$, compute the rational midpoint $m=(a+b)/2$. Put
+    $I_{j+1}=\ClosedInterval{m}{b}$ when $m^2\le2$,
+    and $I_{j+1}=\ClosedInterval{a}{m}$ otherwise. To implement this bisection with natural-number operations, write
+    $$I_j=\ClosedInterval{\frac{k_j}{2^j}}{\frac{k_j+1}{2^j}},\qquad k_0=1.$$
     The midpoint test, after multiplication by the positive denominator squared, gives the recurrence
     $$k_{j+1}=\begin{cases}
-    2k_j+1,&(2k_j+1)^2\le2(2^{j+1})^2,\\
-    2k_j,&(2k_j+1)^2>2(2^{j+1})^2.
+    2k_j+1,&\CaseIf{(2k_j+1)^2\le2(2^{j+1})^2},\\
+    2k_j,&\CaseIf{(2k_j+1)^2>2(2^{j+1})^2}.
     \end{cases}$$
     These are exact integer comparisons, so no test of equality between real numbers is needed.
 
@@ -215,9 +216,9 @@ theorem sqrtTwoName_represents : realRepresentation.toFun sqrtTwoNamePoint = Rea
     The initial case is $1\le\sqrt2\le2$. In the first branch of the recurrence the midpoint is at most $\sqrt2$,
     so the right half of $I_j$ still contains $\sqrt2$; in the second branch the left half does.
     Thus $I_j$ contains $\sqrt2$ and has length $2^{-j}$. Its midpoint at stage $n+2$ is
-    $$q_n:=\frac{2k_{n+2}+1}{2^{n+3}},\qquad |q_n-\sqrt2|\le2^{-(n+3)}.$$
+    $$q_n:=\frac{2k_{n+2}+1}{2^{n+3}},\qquad \Abs{q_n-\sqrt2}\le2^{-(n+3)}.$$
     Thus $q_n\to\sqrt2$, and for $m\ge n$,
-    $$|q_n-q_m|\le2^{-(n+3)}+2^{-(m+3)}\le2^{-(n+2)}\le2^{-n}.$$
+    $$\Abs{q_n-q_m}\le2^{-(n+3)}+2^{-(m+3)}\le2^{-(n+2)}\le2^{-n}.$$
     This verifies the pairwise bounds required of a fast Cauchy name, as well as its limit.
 
     For completeness, the program can be built from the elementary lambda procedures as follows. The closed term

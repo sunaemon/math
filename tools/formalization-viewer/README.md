@@ -91,12 +91,35 @@ Build log WebSocket accept only the configured IP or DNS name and matching
 origins. `BOOKLINK_VIEWER_PORT` selects the preferred port, defaulting to 8765.
 
 The live server starts after compiling the viewer's JavaScript, without waiting
-for book PDFs or source maps. Opening a book reports the restored PDF selection
-and schedules an incremental build of that render and its source map in the
-background. Existing artifacts remain readable while the build runs; missing
+for book PDFs or source maps. Opening a book reports the restored PDF selection,
+pre-warms a resident post-preamble `LuaLaTeX` `fork()` worker for that book, and
+schedules an incremental build of the selected render and its source map in the
+background. Existing artifacts remain readable while builds run; missing
 artifacts appear through live reload. The Japanese book also builds the English
 PDF shown alongside it. Other books are not built just because the server starts.
 `STATIC=1` and `make dist` still build their artifacts before packaging them.
+
+## Fast section live preview (`fork()`-checkpointed LuaLaTeX)
+
+Full-book rebuilds run Pandoc and `book-filter` across tens of thousands of Markdown lines and cold-start `LuaLaTeX` with `unicode-math`, `luatexja`, OpenType/CJK font shaping, and `macros.tex`. Unlike `pdflatex`, `LuaLaTeX` cannot serialize its Lua runtime and `luaotfload` font tables into a `.fmt` dump, so cold engine initialization alone costs 1–2 seconds per run even for a short excerpt.
+
+To provide sub-second feedback while editing without patching TeX Live or sacrificing real TeX typesetting, the Node server runs a direct two-tier preview pipeline (sharing Pandoc flags and manifest rules with `Makefile` via `tools/book-build-config.json`, with no intermediate Python daemon):
+
+1. **Single-section Markdown slicing (`server/fast-preview-slice.ts` + `server/fast-preview-engine.ts` + `BOOK_FILTER_PREVIEW_HEADERS`)**: When a chapter Markdown file is saved, the Node preview engine diffs it against an in-memory snapshot to pinpoint the edited `## Section`. It constructs a minimal Markdown slice containing the book's YAML frontmatter, inherited chapter-level `mathmeta` declarations, and that single section, then invokes Pandoc and `build/book-filter` directly against a cached JSON map of book-wide section IDs in around 65–100 ms instead of 10–15 s.
+2. **Resident post-preamble `LuaLaTeX` `fork()` worker (`tools/warm_latex_daemon.lua`)**: When a book is opened in the viewer, the Node server boots a background `LuaHBTeX` process once through `\begin{document}`, loads cross-reference `\newlabel` entries from `.aux`, pre-warms all standard LaTeX font sizes (`\tiny`–`\Huge`) across serif, sans/gothic, mono, and math scripts in a discarded `\vbox`, and pauses inside `\directlua` using LuaHBTeX's built-in `ffi` over a pair of POSIX FIFOs. On each save, Node sends the section fragment over the request FIFO; the resident `LuaLaTeX` process `fork()`s via OS Copy-on-Write, redirects its open PDF file descriptor to an isolated output file with `dup2()`, optionally applies dark-mode color macros inside the child, typesets only the section fragment, and calls `_exit(0)` from `stop_run` right after `finish_pdffile` writes `%%EOF` (skipping `lua_close()` GC teardown in the short-lived child). The child finishes in roughly 32 ms for English or 78 ms for Japanese with `luatexja` and HaranoAji font subsetting (~98 ms / ~146 ms with Pandoc + `book-filter`), giving ~135–150 ms English and ~180–195 ms Japanese save-to-canvas updates including the 20 ms `watchexec` debounce and ~15–30 ms PDF.js `<canvas>` paint.
+3. **Instant swap with background catch-up (`server/fast-preview.ts`)**: The viewer swaps the section PDF (`<stem>-preview-_fast[-dark].pdf`) into the PDF pane immediately—preserving scroll position across consecutive saves in the same section—while `BookBuilder` (400 ms debounce, coalescing rapid saves into a single follow-up batch) asynchronously rebuilds the full chapter or debug PDF and sourcemap in the background. Once the background build settles, the pane transitions back to the canonical PDF anchored at the edited section's `\label{sec:...}` destination.
+
+Measured timings on Apple Silicon macOS across the repository's ~230–250-page (`operational-probability*`) and ~1,300–1,490-page (`polish-space*`) books:
+
+| Tier / selected mode                                      | File watch / debounce | Pandoc + `book-filter` (+ sourcemap) |     `LuaLaTeX` (+ indexer) | PDF.js `<canvas>` paint |          End-to-end total |
+| --------------------------------------------------------- | --------------------: | -----------------------------------: | -------------------------: | ----------------------: | ------------------------: |
+| **Fast section tier** (English, 1–2p)                     |                ~20 ms |                               ~65 ms |                     ~32 ms |               ~15–30 ms | **~135–150 ms** (instant) |
+| **Fast section tier** (Japanese `luatexja`, 1–2p)         |                ~20 ms |                               ~66 ms |                     ~78 ms |               ~15–30 ms | **~180–195 ms** (instant) |
+| **Background · Chapter preview** (`\includeonly`)         |               ~420 ms |                             ~1.7–5 s |      ~2–4 s EN / ~4–7 s JA |               ~20–40 ms |               **~4–12 s** |
+| **Background · Full book · Annotated** (1-pass converged) |               ~420 ms |                             ~1.7–5 s |   ~8–28 s EN / ~15–68 s JA |              ~90–120 ms |              **~10–75 s** |
+| **Background · Full book · Annotated** (2–3 pass reindex) |               ~420 ms |                             ~1.7–5 s | ~20–75 s EN / ~40–160 s JA |              ~90–120 ms |           **~22 s–3 min** |
+
+Set `BOOKLINK_FAST_PREVIEW=0` to disable the fast section path and use only the full background `make` rebuilds.
 
 The PDF selector names chapter previews using their Markdown chapter headings,
 including Japanese titles in the translated book. Whole-book PDFs are labelled
@@ -659,3 +682,12 @@ Source reads accept only the book's exposed file choices.
 
 References: [WebMCP draft](https://webmachinelearning.github.io/webmcp/) and
 [AI Catalog specification](https://ai-catalog.io/spec/).
+
+## References and related work
+
+- **Formalization blueprints and prose–proof linking**: Patrick Massot, _Lean Blueprint_ (`leanblueprint`, <https://github.com/PatrickMassot/leanblueprint>), connects mathematical exposition and dependency graphs to Lean declarations across collaborative formalization projects. The viewer here extends that blueprint workflow by synchronizing the print-typeset `LuaLaTeX` PDF directly with Markdown source, parallel translated PDFs, Lean 4 modules, and sub-formula semantic AST correspondence in one workspace.
+- **Precomputed interactive proof states**: Clément Pit-Claudel, _"Untangling Mechanized Proofs"_ (_Alectryon_, ACM SIGPLAN SLE 2020, <https://github.com/cpitclaudel/alectryon>), precomputes intermediate prover goal states so readers can inspect mechanized proofs in static web pages without running a prover backend. `formalization-viewer` applies the same principle to Lean 4 by packaging a precomputed LSP goal, term-goal, and hover cache (`server/lsp-cache.ts`) for static deployments alongside a live `lake env lean --server` bridge for local authoring.
+- **Lean 4 LSP, Infoview, and `InfoTree` elaboration**: Leonardo de Moura and Sebastian Ullrich, _"The Lean 4 Theorem Prover and Programming Language"_ (CADE-28, 2021, <https://github.com/leanprover/lean4>), together with the Lean 4 VS Code and Infoview architecture (<https://github.com/leanprover/vscode-lean4>), provide the interactive LSP goal/hover protocol and elaborated `InfoTree` data consumed by the Infoview pane and formula-correspondence exporter.
+- **PDF-to-source synchronization and marked-content geometry**: Where Jérôme Laurens's _SyncTeX_ (_TUGboat_ 29(3), 2008) maps TeX source lines to PDF coordinates heuristically at the engine level, this repository emits explicit PDF named destinations for statement, proof, and skip spans and tags individual math glyph and rule nodes at `LuaTeX` `pre_shipout_filter` time with PDF marked-content (`BMC`/`EMC`) operators (`polish-space/tex/formula-overlays.lua`), allowing PDF.js to draw exact expression-level overlays across wrapped lines and page breaks without altering TeX boxes or glue.
+- **Incremental `LuaLaTeX` live preview**: Akiyo Kawaguchi (`KKTeX`), _"リアルタイム TeX プレビュー" (Real-Time TeX Preview)_ (TeXConf 2026, <https://github.com/KKTeX/TeXConf2026-talk>), introduces `fork()`-based process checkpointing for incremental TeX previewing, and Clemens Lode, _"Real-time LuaTeX: Recompiling large documents in 1ms"_ (`texlode`, TUG 2026, <https://texlode.com/>), keeps an unmodified TeX Live `LuaTeX` instance warm in memory past preamble and font initialization with asynchronous full-document reconciliation. Unlike custom page-builder and canvas-renderer editors, our pipeline retains standard `LuaLaTeX` PDF page output via per-child `dup2()` redirection so inline TikZ figures, `luatexja` CJK layout, and marked-content overlays work unchanged.
+- **Bundled engines and web specifications**: Mozilla [PDF.js](https://github.com/mozilla/pdf.js) for cropped canvas rendering and marked-content extraction, [KaTeX](https://github.com/KaTeX/KaTeX) for macro-synchronized UI math, [Tree-sitter](https://github.com/tree-sitter/tree-sitter) (`web-tree-sitter`, [`tree-sitter-lean`](https://github.com/Julian/tree-sitter-lean), [`tree-sitter-markdown`](https://github.com/tree-sitter-grammars/tree-sitter-markdown)) for precomputed syntax highlighting, [Pagefind](https://github.com/CloudCannon/pagefind) for client-side English/Japanese full-text search, [DOMPurify](https://github.com/cure53/DOMPurify) with W3C Trusted Types, and the [W3C WebMCP draft](https://webmachinelearning.github.io/webmcp/) and [AI Catalog specification](https://ai-catalog.io/spec/) for structured in-page agent tools; see [`vendor/THIRD-PARTY-NOTICES.md`](vendor/THIRD-PARTY-NOTICES.md) and [`vendor/manifest.json`](vendor/manifest.json) for pinned versions and licenses.

@@ -26,6 +26,8 @@ universe u
     \begin{proof}[Proof]
     By recursion on $<_W$, define
     $$f(x):=\{f(y):y<_W x\}\qquad(x\in W).$$
+    This is the well-order case of the Mostowski collapse for well-founded extensional relations in
+    §{sec:internal-model-closure}.
     This recursion does not presuppose the representation theorem: the construction in §{sec:ordinals-induction}
     works on predecessor segments of any well-order, using agreement on overlaps and Replacement to collect
     the earlier partial solutions. In particular,

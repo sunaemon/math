@@ -22,7 +22,8 @@ attribute [local instance] Classical.propDecidable
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Fix a recursive well-order presentation $W=(D,R)$, with pure numerical decision terms for membership and comparison.
+    Fix a recursive well-order presentation $W=\Pair{D}{R}$, with pure numerical decision terms for membership and
+    comparison.
     We use $D,R$ for these terms as well. The constant-zero input parameter can be eliminated by the preceding lemma.
     The following finite procedure is defined for every numerical $a,n$, even if $a$ is outside the domain.
     Start with $\KleenePredMax{a}{0}=0$. At stage $k$, let $r$ be the current state. If $k$ is not in the domain or $kRa$
@@ -40,7 +41,8 @@ noncomputable def predecessorStep (W : WellOrderPresentation ε) (a k r : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Fix a recursive well-order presentation $W=(D,R)$, with pure numerical decision terms for membership and comparison.
+    Fix a recursive well-order presentation $W=\Pair{D}{R}$, with pure numerical decision terms for membership and
+    comparison.
     We use $D,R$ for these terms as well. The constant-zero input parameter can be eliminated by the preceding lemma.
     The following finite procedure is defined for every numerical $a,n$, even if $a$ is outside the domain.
     Start with $\KleenePredMax{a}{0}=0$. At stage $k$, let $r$ be the current state. If $k$ is not in the domain or $kRa$
@@ -89,18 +91,20 @@ private theorem transitive (W : WellOrderPresentation ε) {b c d : ℕ}
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: prose
   excerpt: |
-    Fix a recursive well-order presentation $W=(D,R)$. For each natural number $a$ and bound $n$, inspect the numbers
+    Fix a recursive well-order presentation $W=\Pair{D}{R}$. For each natural number $a$ and bound $n$, inspect the numbers
     $k<n$ with $k\in D$ and $kRa$. Let $\KleenePredMax{a}{n}$ be zero if there are none, and $b+1$ if $b$ is their
     $R$-greatest member. The extra one distinguishes a selected zero from an empty set. The finite scan is computable,
     its selected member can only stay unchanged or increase, and every predecessor of $a$ is eventually at or below the
-    selected member. §{sec:lambda-recursive-order-programs} constructs the scan from the membership and comparison terms.
+    selected member. §{sec:lambda-recursive-order-programs} constructs the scan from the membership and
+    comparison terms.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Fix a recursive well-order presentation $W=(D,R)$, with pure numerical decision terms for membership and comparison.
+    Fix a recursive well-order presentation $W=\Pair{D}{R}$, with pure numerical decision terms for membership and
+    comparison.
     We use $D,R$ for these terms as well. The constant-zero input parameter can be eliminated by the preceding lemma.
     The following finite procedure is defined for every numerical $a,n$, even if $a$ is outside the domain.
     Start with $\KleenePredMax{a}{0}=0$. At stage $k$, let $r$ be the current state. If $k$ is not in the domain or $kRa$
@@ -305,8 +309,8 @@ theorem predecessorMaximumProgram_computes (W : WellOrderPresentation ε)
 theorem exists_pure_predecessorMaximum (W : WellOrderPresentation (fun _ => 0)) :
     ∃ C : AlphaTerm, NumericalComputes C
       (fun z => W.predecessorMaximum z.unpair.1 z.unpair.2) := by
-  obtain ⟨D,hD⟩ := W.domain_decidable
-  obtain ⟨R,hR⟩ := W.relation_decidable
+  obtain ⟨D,hD⟩ := decidablePredicate_iff_bits.mp W.domain_decidable
+  obtain ⟨R,hR⟩ := decidablePredicate_iff_bits.mp W.relation_decidable
   have hd := hD.toPure (numericalConstant_computes 0)
   have hr := hR.toPure (numericalConstant_computes 0)
   have hdc : NumericalComputes (app D (numericalConstant 0))

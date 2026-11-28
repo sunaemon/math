@@ -118,8 +118,8 @@ theorem hkl_embedding_stays_in_closed {F : Set FusionReal} (hF : IsClosed F) (E 
     This proves both directions of the reduction on Baire space. For a general Polish $X$, take a closed
     $F\IncludedIn\BaireSpace$ and a continuous Borel isomorphism from $F$ onto $X$, as constructed in
     §{sec:closed-presentation-baire}. Pull $E$ back to $F$ and extend it to Baire space by putting all points outside
-    $F$ into one new class. This extension is Borel and nonsmooth: a complete Borel invariant for it would restrict
-    to one for $E$. Apply the Baire-space result. The inverse image of $F$ under the resulting embedding is closed
+    $F$ into one new class. This extension is Borel and nonsmooth: a Borel complete invariant for it would restrict
+    to one for $E$. Apply the Baire-space result. The preimage of $F$ under the resulting embedding is closed
     and $\EventualEqualityER$-invariant. It is nonempty, since otherwise all images would be equivalent. Every nonempty
     closed $\EventualEqualityER$-invariant subset of Cantor space is the whole space: changing increasingly long
     prefixes of one member approximates any prescribed binary sequence. Hence the embedding takes values in $F$.

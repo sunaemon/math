@@ -162,11 +162,12 @@ theorem WitnessClosed.nonempty [Nonempty M] {S : L.Substructure M} (hS : Witness
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    **Elementary substructure.** A structure $\mathcal B$ is an \termdefine{elementary substructure} of $\mathcal A$,
-    written
-    $\mathcal B \prec \mathcal A$, if $B \IncludedIn A$, the interpretations of relation and function symbols on $B$ are the
-    restrictions of those on $A$, and for every formula $\varphi(\vec x)$ and every $\vec b \in B$,
+    **Elementary substructure.** Let $\mathcal B$ be a substructure of $\mathcal A$. Thus $B\IncludedIn A$,
+    and the interpretations of the relation and function symbols on $B$ are the restrictions of those on $A$.
+    We call $\mathcal B$ an \termdefine{elementary substructure} of $\mathcal A$ and write $\mathcal B\prec\mathcal A$
+    if, for every formula $\varphi(\vec x)$ with $n$ displayed variables and every tuple $\vec b\in\seqPower{B}{n}$,
     $$\mathcal B \models \varphi(\vec b) \iff \mathcal A \models \varphi(\vec b).$$
+    We allow $n=0$, in which case the tuple is empty and the formula is a sentence.
 -/
 theorem Formula.realize_elementarySubstructure (S : L.ElementarySubstructure M)
     (φ : Formula L) (s : ℕ → S) : φ.Realize (Subtype.val ∘ s) ↔ φ.Realize s :=

@@ -88,12 +88,12 @@ is chosen separately for the numerical input. -/
     $$A:=\{x\in\BaireSpace:x(0)\in B\}.$$
     Choose recursive pair trees $T,S$ whose projections are $A,A^{\complement}$. Form their rooted joint
     tree $J$ as in §{sec:edst-recursive-borel-completeness}. Its Kleene--Brouwer order has a recursive
-    presentation $W=(D,R)$; let $a\in D$ be the code of its empty root.
+    presentation $W=\Pair{D}{R}$; let $a\in D$ be the code of its empty root.
 
     For $n\in\NN$, put $x_n(k)=n$ for every $k$ and let $S_n$ be the rooted section of $S$ at $x_n$.
-    If $n\in B$, choose a witness $p$ with $(x_n,p)\in[T]$. The map
-    $$t\longmapsto\WordPair{\restrict{x_n}{|t|}}{\WordPair{\restrict{p}{|t|}}{t}}$$
-    sends $S_n$ into $J$ and preserves strict extension. Every strict extension precedes its prefix in the
+    If $n\in B$, choose a witness $p$ with $\Pair{x_n}{p}\in[T]$. The map
+    $$t\longmapsto\WordPair{\restrict{x_n}{\Length{t}}}{\WordPair{\restrict{p}{\Length{t}}}{t}}$$
+    sends $S_n$ into $J$ and preserves proper extension. Every proper extension precedes its prefix in the
     Kleene--Brouwer order, so this map proves that $S_n$ is well founded and its root rank is at most
     $\rho_W(a)$. The bound and its presentation do not depend on $n$ or on the chosen witness.
     If $n\notin B$, then $x_n\in A^{\complement}$, so $S_n$ has an infinite branch.
@@ -102,7 +102,7 @@ is chosen separately for the numerical input. -/
     $$\begin{aligned}
      E(\NatPair{m}{j},\NatPair{n}{k})\quad\Longleftrightarrow\quad
      &m=n,\quad u_j,u_k\in S_n,\\
-     &u_k\preceq u_j,\quad |u_k|<|u_j|.
+     &u_k\preceq u_j,\quad \Length{u_k}<\Length{u_j}.
     \end{aligned}$$
     §{sec:lambda-projection-programs} constructs a single total lambda decider for this
     relation. Its components do not interact. Coding a section therefore preserves well-foundedness below each node and

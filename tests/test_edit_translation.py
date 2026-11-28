@@ -105,7 +105,7 @@ class EditTranslationTest(unittest.TestCase):
             text=True,
             check=True,
         )
-        self.assertIn("--no-translations", result.stdout)
+        self.assertIn("tools/update_po4a_catalogs.py", result.stdout)
         self.assertNotIn("check_translation_workflow.py", result.stdout)
         self.assertNotIn("prepare_part1_edition.py", result.stdout)
         self.assertNotIn("tools/books_mk.py", result.stdout)

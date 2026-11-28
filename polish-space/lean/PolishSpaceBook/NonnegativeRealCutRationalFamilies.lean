@@ -141,7 +141,7 @@ lemma eval_fractionCutSequencePredicate (m d : ℕ → ℕ) (hd : ∀ n, 0 < d n
   target: prose
   excerpt: |
     For fixed $m,d\in\omega$ with $d>0$, the membership test is
-    $$\langle a,b\rangle\in\NonnegativeRealCut{m/d}
+    $$\Pair{a}{b}\in\NonnegativeRealCut{m/d}
     \quad\longleftrightarrow\quad 0<b\ \land\ ad<mb.$$
     The multiplication graph expresses this condition by bounded quantifiers. Shared bounded interpretation
     and Separation on $\omega\times\omega$ therefore construct the whole cut inside $M$.

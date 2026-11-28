@@ -16,7 +16,7 @@ whether there is a uniform procedure selecting those zeros. -/
   excerpt: |
     The intermediate value theorem guarantees existence, but does not supply one procedure for selecting an exact zero
     from every named function. We prove this distinction with one explicit family. The input functions below are defined
-    on $\R$, so their names provide even more information than their restrictions to $[0,1]$.
+    on $\R$, so their names provide even more information than their restrictions to $\ClosedInterval{0}{1}$.
 -/
 theorem continuous_sign_change_has_zero {f : ℝ → ℝ} (hf : Continuous f)
     (h0 : f 0 < 0) (h1 : 0 < f 1) : ∃ x ∈ Icc (0 : ℝ) 1, f x = 0 := by

@@ -36,8 +36,8 @@ variable (F : ℕ → Bool → Baire → Baire)
     For each binary sequence $z\in\CantorSpace$, play all games
     $$G^z_n :=
     \begin{cases}
-    G_W(A_n,A_{n+1}), & z(n)=0,\\
-    G_W(A_n,\SetDifference{\BaireSpace}{A_{n+1}}), & z(n)=1
+    G_W(A_n,A_{n+1}), & \CaseIf{z(n)=0},\\
+    G_W(A_n,\SetDifference{\BaireSpace}{A_{n+1}}), & \CaseIf{z(n)=1}
     \end{cases}
     \qquad (n\in\omega)
     $$
@@ -48,8 +48,8 @@ variable (F : ℕ → Bool → Baire → Baire)
     \begin{aligned}
     y^z_{n,t}(k)&=
     \begin{cases}
-    x^z_{n+1}(k),&k<t,\\
-    0,&k\ge t,
+    x^z_{n+1}(k),&\CaseIf{k<t},\\
+    0,&\CaseIf{k\ge t},
     \end{cases}\\
     x^z_n(t)&=g^{z(n)}_n(y^z_{n,t})(t).
     \end{aligned}
@@ -138,8 +138,8 @@ include hrel
     $$
     \varepsilon_n(z)=
     \begin{cases}
-    1-\varepsilon_{n+1}(z), & z(n)=0,\\
-    \varepsilon_{n+1}(z), & z(n)=1.
+    1-\varepsilon_{n+1}(z), & \CaseIf{z(n)=0},\\
+    \varepsilon_{n+1}(z), & \CaseIf{z(n)=1}.
     \end{cases}
     $$
 -/
@@ -184,7 +184,7 @@ lemma diagonal_flip : IsFlipSet (diagonal F A) := by
   excerpt: |
     Set
     $$D:=\{z\in\CantorSpace:\varepsilon_0(z)=1\}.$$
-    Since $D$ is the inverse image of the Borel set $A_0$ under the continuous map $z\mapsto x^z_0$,
+    Since $D$ is the preimage of the Borel set $A_0$ under the continuous map $z\mapsto x^z_0$,
     it is Borel and therefore has the \termuse{Baire property}.
 -/
 omit hrel in

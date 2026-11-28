@@ -65,7 +65,7 @@ theorem powerset_tendsto_iff_membership (u : ℕ → powersetOmega) (E : powerse
   excerpt: |
     Give $C$ the subspace topology inherited from $\R$. For $z_j,z\in C$, convergence $z_j\to z$ means ordinary
     convergence of real numbers:
-    $$\forall\varepsilon>0\;\exists J\in\omega\;\forall j\ge J,\quad |z_j-z|<\varepsilon.$$
+    $$\forall\varepsilon>0\;\exists J\in\omega\;\forall j\ge J,\quad \Abs{z_j-z}<\varepsilon.$$
 -/
 theorem middleThirds_tendsto_iff_real (u : ℕ → middleThirdsCantorSet) (z : middleThirdsCantorSet) :
     Tendsto u atTop (𝓝 z) ↔ ∀ ε > 0, ∃ J, ∀ j ≥ J, |(u j : ℝ) - z| < ε := by
@@ -86,28 +86,81 @@ theorem middleThirds_tendsto_iff_digits (u : ℕ → cantor_space) (x : cantor_s
   exact middleThirdsCantorHomeomorph.isEmbedding.tendsto_nhds_iff.symm.trans
     (cantor_tendsto_iff_coordinates u x)
 
-/-- The canonical perfect-set definition is exactly closedness together with
-accumulation in every neighborhood. -/
+/-- A point of a subspace is isolated in the induced topology iff an ambient
+neighborhood meets the subset only at that point. -/
+theorem isolatedPoint_subspace_iff_nhds {X : Type*} [TopologicalSpace X] {A : Set X} (x : A) :
+    IsIsolatedPointByOpenSingleton x ↔ ∃ V ∈ 𝓝 (x : X), V ∩ A = {(x : X)} := by
+  rw [IsIsolatedPointByOpenSingleton, isOpen_induced_iff]
+  constructor
+  · rintro ⟨U, hU_open, hpre⟩
+    have hxU : (x : X) ∈ U := by
+      have hx_mem : x ∈ (Subtype.val ⁻¹' U : Set A) := by simp [hpre]
+      exact hx_mem
+    refine ⟨U, hU_open.mem_nhds hxU, Set.Subset.antisymm ?_ ?_⟩
+    · rintro y ⟨hyU, hyA⟩
+      have hy_pre : (⟨y, hyA⟩ : A) ∈ (Subtype.val ⁻¹' U : Set A) := hyU
+      rw [hpre, mem_singleton_iff] at hy_pre
+      exact mem_singleton_iff.mpr (congrArg Subtype.val hy_pre)
+    · rintro y hy
+      rw [mem_singleton_iff.mp hy]
+      exact ⟨hxU, x.2⟩
+  · rintro ⟨V, hV_nhds, hVA⟩
+    obtain ⟨U, hUV, hU_open, hxU⟩ := mem_nhds_iff.mp hV_nhds
+    refine ⟨U, hU_open, Set.Subset.antisymm ?_ ?_⟩
+    · intro z hzU
+      have hzVA : (z : X) ∈ V ∩ A := ⟨hUV hzU, z.2⟩
+      rw [hVA, mem_singleton_iff] at hzVA
+      exact mem_singleton_iff.mpr (Subtype.ext hzVA)
+    · intro z hz
+      rw [mem_singleton_iff.mp hz]
+      exact hxU
+
+/-- The canonical perfect-set definition is closedness together with being a
+perfect space in the subspace topology, equivalently accumulation in every
+ambient neighborhood or equality with the derived set. -/
 /-@ booklink:
   source: polish-space-book/perfect-sets-standard-borel-coding.md
   target: prose
   excerpt: |
-    A point $x$ is a \termdefine{limit point} (or *accumulation point*) of $A$ if every neighborhood of $x$ meets
-    $\SetDifference{A}{\{x\}}$, and a point $x \in A$ is an \termuse{isolated point} of $A$ if some neighborhood of $x$
-    meets $A$
-    only at $x$. A subset $A$ of a topological space is \termdefineas{perfect set}{perfect} if it is closed and has no
-    isolated points — equivalently, $A$ equals its set of limit points. A space is *\termuseas{perfect space}{perfect}* if
-    it is perfect as a subset of itself.
+    A point $x$ is a \termdefine{limit point}, or *accumulation point*, of a subset $A$ of a topological space $X$ if every
+    neighborhood of $x$ in $X$ meets $\SetDifference{A}{\{x\}}$. In the subspace topology on $A$, a point $x \in A$ is an
+    \termuse{isolated point} in the sense of §{sec:sequence-spaces} precisely when some neighborhood of $x$ in $X$ meets $A$
+    only at $x$, that is, when $x$ is not a limit point of $A$. A subset $A \IncludedIn X$ is a \termdefine{perfect set}, or
+    simply *perfect*, if $A$ is closed in $X$ and is a \termuse{perfect space} in the subspace topology — equivalently, $A$
+    equals its set of limit points in $X$. In particular, $X$ is a perfect subset of itself if and only if $X$ is a perfect
+    space.
 -/
 theorem perfect_iff_neighborhoods {X : Type*} [TopologicalSpace X] (A : Set X) :
     Perfect A ↔ IsClosed A ∧ ∀ x ∈ A, ∀ U ∈ 𝓝 x, ∃ y ∈ U ∩ A, y ≠ x := by
   rw [perfect_def, preperfect_iff_nhds]
+
+theorem perfect_iff_isClosed_and_isPerfectSpace {X : Type*} [TopologicalSpace X] (A : Set X) :
+    Perfect A ↔ IsClosed A ∧ IsPerfectSpaceByNoIsolatedPoint A := by
+  rw [perfect_iff_neighborhoods]
+  refine and_congr_right' ⟨fun h ⟨x, hxA⟩ hx_iso => ?_, fun h x hxA U hU => ?_⟩
+  · obtain ⟨V, hV_nhds, hVA⟩ := (isolatedPoint_subspace_iff_nhds ⟨x, hxA⟩).mp hx_iso
+    obtain ⟨y, hyVA, hyx⟩ := h x hxA V hV_nhds
+    rw [hVA, mem_singleton_iff] at hyVA
+    exact hyx hyVA
+  · by_contra hno
+    push Not at hno
+    refine h ⟨x, hxA⟩ ((isolatedPoint_subspace_iff_nhds ⟨x, hxA⟩).mpr ⟨U, hU, ?_⟩)
+    refine Set.Subset.antisymm (fun y hy => mem_singleton_iff.mpr (hno y hy)) ?_
+    rintro y hy
+    rw [mem_singleton_iff.mp hy]
+    exact ⟨mem_of_mem_nhds hU, hxA⟩
+
+theorem perfect_univ_iff_isPerfectSpace (X : Type*) [TopologicalSpace X] :
+    Perfect (Set.univ : Set X) ↔ IsPerfectSpaceByNoIsolatedPoint X := by
+  rw [perfect_def, isPerfectSpaceByNoIsolatedPoint_iff_perfectSpace, perfectSpace_def]
+  simp [isClosed_univ]
 
 /-- Borel isomorphisms are bijections measurable in both directions. -/
 /-@ booklink:
   source: polish-space-book/perfect-sets-standard-borel-coding.md
   target: prose
   excerpt: |
+    Recall the definitions of measurable space and measurable map in §{sec:borel-structure}.
     A bijection between measurable spaces is a \termdefine{Borel isomorphism} if both it and its inverse are
     measurable. For topological spaces, we equip each space with its Borel $\sigma$-algebra.
 -/
@@ -162,7 +215,7 @@ theorem paddedTernary_value (y : cantor_space) (k : ℕ) (bit : Bool) :
   target: prose
   excerpt: |
     For a word $s$ of length $k$, put
-    $$t_s:=\sum_{i<k}\frac{2s_i}{3^{i+1}},\qquad I_s:=[t_s,t_s+3^{-k}].$$
+    $$t_s:=\sum_{i<k}\frac{2s_i}{3^{i+1}},\qquad I_s:=\ClosedInterval{t_s}{t_s+3^{-k}}.$$
 -/
 /-@ booklink:
   source: polish-space-book/concrete-cantor-baire-models.md
@@ -240,8 +293,8 @@ theorem cantor_tendsto_iff_cylinders (u : ℕ → cantor_space) (x : cantor_spac
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    The inverse image $\chi^{-1}(\cyl{s})$ is $[F_s;G_s]$, where
-    $F_s=\{n<|s|:s(n)=1\}$ and $G_s=\{n<|s|:s(n)=0\}$.
+    The preimage $\chi^{-1}(\cyl{s})$ is $[F_s;G_s]$, where
+    $F_s=\{n<\Length{s}:s(n)=1\}$ and $G_s=\{n<\Length{s}:s(n)=0\}$.
 -/
 theorem characteristic_cylinder_eq_decisions (s : finseq Bool) :
     subsetCharacteristic ⁻¹' (cyl s : Set cantor_space) =
@@ -281,7 +334,7 @@ theorem characteristic_cylinder_eq_decisions (s : finseq Bool) :
     each
     coordinate eventually agrees with that of $x$:
     $$\forall n\in\omega\;\exists J\in\omega\;\forall j\ge J,\quad x_j(n)=x(n).$$
-    The index $J$ may depend on $n$. Equivalently, any fixed finite initial segment eventually agrees with that of the
+    The index $J$ may depend on $n$. Equivalently, any fixed finite prefix eventually agrees with that of the
     limit; the whole infinite sequence need not agree at any one stage.
 -/
 theorem cantor_convergence_criteria (u : ℕ → cantor_space) (x : cantor_space) :
@@ -296,7 +349,8 @@ theorem cantor_convergence_criteria (u : ℕ → cantor_space) (x : cantor_space
   target: prose
   excerpt: |
     The model example is the Borel equivalence of Cantor space and Baire space. They cannot be homeomorphic: Cantor space is
-    compact, while Baire space is nowhere locally compact. But they have the same \termdefine{Borel structure}.
+    compact, while Baire space is nowhere locally compact. Equipped with their respective \termuseas{Borel structure}{Borel
+    structures}, the two spaces are Borel isomorphic.
 -/
 theorem cantor_baire_borel_not_homeomorphic :
     Nonempty (cantor_space ≃ᵐ baire_space) ∧ ¬ Nonempty (cantor_space ≃ₜ baire_space) :=

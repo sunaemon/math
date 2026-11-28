@@ -31,7 +31,7 @@ abbrev Cantor := WadgeOpenDegrees.Cantor
     $$
     \mathsf S_2
     :=
-    \{p\in\CantorSpace:\exists n\;\forall k\; p(\langle n,k\rangle)=0\}.
+    \{p\in\CantorSpace:\exists n\;\forall k\; p(\NatPair{n}{k})=0\}.
     $$
     Equivalently, some row of the binary matrix coded by $p$ is constantly zero. This is an $\Fsigma$ set, since
     $$
@@ -39,7 +39,7 @@ abbrev Cantor := WadgeOpenDegrees.Cantor
     =
     \bigcup_{n\in\omega}
     \bigcap_{k\in\omega}
-    \{p:p(\langle n,k\rangle)=0\},
+    \{p:p(\NatPair{n}{k})=0\},
     $$
     a countable union of closed sets.
 -/
@@ -72,7 +72,7 @@ theorem pi2_mem : pi2 ∈ borelPi (2 : Ordinal) := by
     :=
     \SetDifference{\CantorSpace}{\mathsf S_2}
     =
-    \{p:\forall n\;\exists k\;p(\langle n,k\rangle)=1\}.
+    \{p:\forall n\;\exists k\;p(\NatPair{n}{k})=1\}.
     $$
 -/
 theorem pi2_eq : pi2 = {p : Cantor | ∀ n, ∃ k, p (Nat.pair n k) = 1} := by
@@ -148,16 +148,16 @@ theorem closed_eq_iInter_clopen (hzero : IsZeroDimensional X) {F : Set X} (hF : 
   excerpt: |
     Define $f:X\to\CantorSpace$ by
     $$
-    f(x)(\langle n,k\rangle)=
+    f(x)(\NatPair{n}{k})=
     \begin{cases}
-    0, & x\in V_{n,k},\\
-    1, & x\notin V_{n,k}.
+    0, & \CaseIf{x\in V_{n,k}},\\
+    1, & \CaseIf{x\notin V_{n,k}}.
     \end{cases}
     $$
     The pairing is a bijection, so this prescribes exactly one value at every coordinate. Each coordinate is continuous
     because $V_{n,k}$ is clopen, so $f$ is continuous. For fixed $n$,
     $$
-    \forall k\; f(x)(\langle n,k\rangle)=0
+    \forall k\; f(x)(\NatPair{n}{k})=0
     \quad\Longleftrightarrow\quad
     x\in\bigcap_kV_{n,k}
     \quad\Longleftrightarrow\quad
@@ -167,7 +167,7 @@ theorem closed_eq_iInter_clopen (hzero : IsZeroDimensional X) {F : Set X} (hF : 
     $$
     x\in A
     \quad\Longleftrightarrow\quad
-    \exists n\;\forall k\;f(x)(\langle n,k\rangle)=0
+    \exists n\;\forall k\;f(x)(\NatPair{n}{k})=0
     \quad\Longleftrightarrow\quad
     f(x)\in\mathsf S_2.
     $$

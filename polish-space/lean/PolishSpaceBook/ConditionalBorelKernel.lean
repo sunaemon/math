@@ -193,8 +193,8 @@ theorem exists_concentrated_probability (hπ : Measurable π) (hj : Measurable j
     Make a second null-set modification by setting
     $$\lambda_y=
     \begin{cases}
-    \tilde\mu_y,&y\in H_X,\\
-    \delta_{x_0},&y\notin H_X.
+    \tilde\mu_y,&\CaseIf{y\in H_X},\\
+    \delta_{x_0},&\CaseIf{y\notin H_X}.
     \end{cases}$$
     This remains a Borel probability family on the ambient space, and now $\lambda_y(X)=1$ for every $y$.
     Every Borel subset $A$ of $X$ is also Borel in the ambient space, since $X$ is Borel. Define
@@ -207,41 +207,43 @@ theorem exists_concentrated_probability (hπ : Measurable π) (hj : Measurable j
 -/
 /-- Pull the everywhere concentrated ambient measures back along the Borel
 embedding. The result is a measurable probability family on the original space,
-with the full conditional integral identity. Fiber concentration is a separate
-step. -/
-theorem exists_original_probability (hπ : Measurable π) (hj : MeasurableEmbedding j) (x₀ : X) :
-    ∃ r : Y → ProbabilityMeasure X, Measurable r ∧
-      ∀ (A : Set X) (D : Set Y), MeasurableSet A → MeasurableSet D →
-        (∫⁻ y in D, (r y : Measure X) A ∂μ.map π = μ (A ∩ π ⁻¹' D)) ∧
-        (∫ y in D, (r y : Measure X).real A ∂μ.map π = μ.real (A ∩ π ⁻¹' D)) := by
+with the conditional integral identity for a measurable target map. Taking
+this map to be the identity recovers the law of the entire sample. -/
+theorem exists_original_probability {T : Type*} [MeasurableSpace T]
+    (f : X → T) (j : T → Z) (hπ : Measurable π) (hf : Measurable f)
+    (hj : MeasurableEmbedding j) (x₀ : X) :
+    ∃ r : Y → ProbabilityMeasure T, Measurable r ∧
+      ∀ (A : Set T) (D : Set Y), MeasurableSet A → MeasurableSet D →
+        (∫⁻ y in D, (r y : Measure T) A ∂μ.map π = μ (f ⁻¹' A ∩ π ⁻¹' D)) ∧
+        (∫ y in D, (r y : Measure T).real A ∂μ.map π = μ.real (f ⁻¹' A ∩ π ⁻¹' D)) := by
   obtain ⟨q, _, heval, hmass, hid⟩ :=
-    exists_concentrated_probability μ π j hπ hj.measurable hj.measurableSet_range
-      (fun x => mem_range_self x) x₀
+    exists_concentrated_probability μ π (j ∘ f) hπ (hj.measurable.comp hf) hj.measurableSet_range
+      (fun x => ⟨f x, rfl⟩) x₀
   have hprob y : IsProbabilityMeasure ((q y : Measure Z).comap j) := by
     constructor
     rw [Measure.comap_apply j hj.injective (fun _ hA => hj.measurableSet_image' hA)
       _ MeasurableSet.univ, image_univ]
     exact hmass y
-  let r (y : Y) : ProbabilityMeasure X := ⟨(q y : Measure Z).comap j, hprob y⟩
-  have hr (A : Set X) (hA : MeasurableSet A) (y : Y) :
-      (r y : Measure X) A = (q y : Measure Z) (j '' A) :=
+  let r (y : Y) : ProbabilityMeasure T := ⟨(q y : Measure Z).comap j, hprob y⟩
+  have hr (A : Set T) (hA : MeasurableSet A) (y : Y) :
+      (r y : Measure T) A = (q y : Measure Z) (j '' A) :=
     Measure.comap_apply j hj.injective (fun _ hB => hj.measurableSet_image' hB) _ hA
-  have hrm : Measurable (fun y => (r y : Measure X)) := by
+  have hrm : Measurable (fun y => (r y : Measure T)) := by
     apply Measure.measurable_of_measurable_coe
     intro A hA
     simp_rw [hr A hA]
     exact heval (j '' A) (hj.measurableSet_image' hA)
   refine ⟨r, hrm.subtype_mk, ?_⟩
   intro A D hA hD
-  have hlin : (∫⁻ y in D, (r y : Measure X) A ∂μ.map π) = μ (A ∩ π ⁻¹' D) := by
+  have hlin : (∫⁻ y in D, (r y : Measure T) A ∂μ.map π) = μ (f ⁻¹' A ∩ π ⁻¹' D) := by
     simp_rw [hr A hA]
-    simpa only [preimage_image_eq _ hj.injective] using
+    simpa only [preimage_comp, preimage_image_eq _ hj.injective] using
       hid (j '' A) D (hj.measurableSet_image' hA) hD
   refine ⟨hlin, ?_⟩
-  change (∫ y in D, ((r y : Measure X) A).toReal ∂μ.map π) = _
-  have he : Measurable (fun y => (r y : Measure X) A) := (Measure.measurable_coe hA).comp hrm
+  change (∫ y in D, ((r y : Measure T) A).toReal ∂μ.map π) = _
+  have he : Measurable (fun y => (r y : Measure T) A) := (Measure.measurable_coe hA).comp hrm
   rw [integral_toReal he.aemeasurable
-    (Eventually.of_forall fun y => measure_lt_top (r y : Measure X) A), hlin]
+    (Eventually.of_forall fun y => measure_lt_top (r y : Measure T) A), hlin]
   rfl
 
 end PolishSpaceBook.ConditionalBorelKernel

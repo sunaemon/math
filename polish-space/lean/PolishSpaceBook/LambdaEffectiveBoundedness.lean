@@ -28,7 +28,7 @@ local instance : Encodable (List ℕ × List ℕ) := wordPairEncodable
   excerpt: |
     Let $\WellFoundedTrees\IncludedIn\BaireSpace$ be the set of codes for well-founded rooted trees on the natural
     numbers. For $p\in\BaireSpace$, define
-    $$T_p:=\{t:\forall j\ (0<j\le|t|\ \Longrightarrow\ p(\LambdaListCode{\restrict{t}{j}})\ne0)\}.$$
+    $$T_p:=\{t:\forall j\ (0<j\le\Length{t}\ \Longrightarrow\ p(\LambdaListCode{\restrict{t}{j}})\ne0)\}.$$
     This is a prefix tree containing the empty word. Every rooted prefix tree has such a code: assign digit one
     to the codes of its nodes and zero to all other word codes.
 -/
@@ -89,7 +89,7 @@ def delayedBranchTest (z : List ℕ × List ℕ) : Prop :=
     since list lookup then returns zero. The bounded product runs the $\Length{t}+1$ trials, including zero, and returns
     one exactly when they all succeed. The finite-test construction checks all common prefixes and equal lengths,
     so its accepted pairs are downward closed. Every composition and bounded iteration retains the original
-    parameter, and the component computations are finite beta reductions.
+    parameter, and the component computations are finite beta-reductions.
     \end{proof}
 -/
 /-@ booklink:
@@ -133,13 +133,15 @@ theorem delayedBranchTest_decidable (ε : ℕ → ℕ) :
     The input is $w=\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}$.
     The following abbreviations build the test from total numerical programs:
     $$\begin{aligned}
-    \LambdaTermName{treeWord}(w)&:= \LambdaNumericProjection{1}w,& \LambdaTermName{branchWord}(w)&:=
+    &\LambdaTermName{treeWord}(w):= \LambdaNumericProjection{1}w,\\
+    &\LambdaTermName{branchWord}(w):=
     \LambdaNumericProjection{2}w,\\
-    \LambdaTermName{trialData}(v)&:= \LambdaNumericProjection{1}v,& \LambdaTermName{trialLength}(v)&:=
+    &\LambdaTermName{trialData}(v):= \LambdaNumericProjection{1}v,\\
+    &\LambdaTermName{trialLength}(v):=
     \LambdaNumericProjection{2}v,\\
-    \LambdaTermName{prefixCode}(v)&:= \LambdaListTake( \LambdaNumericPair\, \LambdaTermName{branchWord}(
+    &\LambdaTermName{prefixCode}(v):= \LambdaListTake( \LambdaNumericPair\, \LambdaTermName{branchWord}(
     \LambdaTermName{trialData}(v))\, \LambdaTermName{trialLength}(v)),\\
-    \LambdaTermName{treeDigit}(v)&:= \LambdaListGet( \LambdaNumericPair\, \LambdaTermName{treeWord}(
+    &\LambdaTermName{treeDigit}(v):= \LambdaListGet( \LambdaNumericPair\, \LambdaTermName{treeWord}(
     \LambdaTermName{trialData}(v))\, \LambdaTermName{prefixCode}(v)).
     \end{aligned}$$
     Here the list-take program returns the code of the prefix, so its result is also the address of the digit to inspect.
@@ -155,12 +157,15 @@ theorem delayedBranchTest_decidable (ε : ℕ → ℕ) :
     \end{aligned}$$
     On decision bits, the last term is implication. Define
     $$\begin{aligned}
-    \LambdaTermName{availableDigit}(v)&:= \LambdaMul\, \LambdaTermName{less}( \ChurchNumeral{0},
+    &\LambdaTermName{availableDigit}(v):=\\
+    &\quad \LambdaMul\, \LambdaTermName{less}( \ChurchNumeral{0},
     \LambdaTermName{trialLength}(v))\, \LambdaTermName{less}( \LambdaTermName{prefixCode}(v), \LambdaListLength\,
-    \LambdaTermName{treeWord}( \LambdaTermName{trialData}(v))),\\
-    \LambdaTermName{branchTrial}&:= \lambdaab{o}{ \lambdaab{v}{ \LambdaTermName{implies}(
+    \LambdaTermName{treeWord}(\\
+    &\quad \LambdaTermName{trialData}(v))),\\
+    &\LambdaTermName{branchTrial}:= \lambdaab{o}{ \lambdaab{v}{ \LambdaTermName{implies}(
     \LambdaTermName{availableDigit}(v), \LambdaTermName{nonzero}( \LambdaTermName{treeDigit}(v)))}},\\
-    \LambdaTermName{branchTest}&:=\lambdaab{o}{\lambdaab{w}{\LambdaRelativeProduct{\LambdaTermName{branchTrial}}\,o\,
+    &\LambdaTermName{branchTest}:=\\
+    &\quad \lambdaab{o}{\lambdaab{w}{\LambdaRelativeProduct{\LambdaTermName{branchTrial}}\,o\,
      (\LambdaNumericPair\,w\,(\LambdaSucc(\LambdaListLength\,\LambdaTermName{branchWord}(w))))}}.
     \end{aligned}$$
     Expand the abbreviations and choose distinct fresh binders. The argument $o$ is retained for the relative-program
@@ -210,7 +215,7 @@ theorem delayedBranchTest_iff (p q : ℕ → ℕ) :
     $T_p \IncludedIn \mathcal U_p$, since each
     node passes
     every available test at all its prefixes. This inclusion
-    preserves the root and strict extension, giving the rank comparison used in the boundedness proof.
+    preserves the root and proper extension, giving the rank comparison used in the boundedness proof.
 -/
 theorem delayedBranchTree_body (ε : ℕ → ℕ) (p q : ℕ → ℕ) :
     (p,q) ∈ pairTreeBody (delayedBranchTree ε).tree ↔ q ∈ treeBody (treeFromCode p).tree := by
@@ -254,7 +259,7 @@ theorem treeFromCode_subset_section (ε p : ℕ → ℕ) :
     relative to the same $\varepsilon$. Retain the empty root in each section $T_x,S_x$.
     For a word $w$, let $w_1,w_2$ denote its coordinatewise numerical projections, and write $w_{21},w_{22}$
     for the projections of $w_2$. Define the rooted tree
-    $$J:=\{\emptySeq\}\cup\{w:(w_1,w_{21})\in T\text{ and }(w_1,w_{22})\in S\}.$$
+    $$J:=\{\emptySeq\}\cup\{w:\Pair{w_1}{w_{21}}\in T\text{ and }\Pair{w_1}{w_{22}}\in S\}.$$
     Its three coordinates describe a common point and one witness on each side. Membership in $J$ is
     again decidable relative to $\varepsilon$.
 -/
@@ -290,29 +295,29 @@ theorem uniform_section_ordinal_bound {ε : ℕ → ℕ} (T S : PairTree ε)
     $U$. A second pair tree will detect branches in the coded trees. For finite words $s,t$, put
     $$\begin{aligned}
     R(s,t)\quad\Longleftrightarrow\quad
-    &\forall j\ (0<j\le|t|\ \Longrightarrow\\
-    &\quad[\LambdaListCode{\restrict{t}{j}}<|s|\ \Longrightarrow\ s(\LambdaListCode{\restrict{t}{j}})\ne0]).
+    &\forall j\ (0<j\le\Length{t}\ \Longrightarrow\\
+    &\quad[\LambdaListCode{\restrict{t}{j}}<\Length{s}\ \Longrightarrow\ s(\LambdaListCode{\restrict{t}{j}})\ne0]).
     \end{aligned}$$
-    Only digits already present in $s$ are tested. Let $S$ consist of the equal-length pairs $(s,t)$ for which
-    $R(\restrict{s}{n},\restrict{t}{n})$ holds for every $n\le|s|$. This is a recursive pair tree;
+    Only digits already present in $s$ are tested. Let $S$ consist of the equal-length pairs $\Pair{s}{t}$ for which
+    $R(\restrict{s}{n},\restrict{t}{n})$ holds for every $n\le\Length{s}$. This is a recursive pair tree;
     §{sec:lambda-kleene-brouwer} gives its finite decision program.
 
     For all $p,q\in\BaireSpace$,
-    $$(p,q)\in[S]\quad\Longleftrightarrow\quad q\in[T_p].$$
+    $$\Pair{p}{q}\in[S]\quad\Longleftrightarrow\quad q\in[T_p].$$
     Indeed, a branch of the coded tree passes every available digit test. Conversely, fix $j>0$ and take
     $n\ge j$ with $n>\LambdaListCode{\restrict{q}{j}}$. The length-$n$ test then checks the required digit.
-    Moreover, $T_p\IncludedIn S_p$, where $S_p:=\{t:(\restrict{p}{|t|},t)\in S\}$.
+    Moreover, $T_p\IncludedIn S_p$, where $S_p:=\{t:\Pair{\restrict{p}{\Length{t}}}{t}\in S\}$.
     For every node of the coded tree, all the tests at its prefixes succeed. Both trees contain the empty root.
     Thus the projections of $U$ and $S$ are disjoint, and $\rho(T_p)\le\rho(S_p)$ for $p\in A$.
 
     For a word $w$, write $w_1,w_2$ for its coordinatewise numerical projections and $w_{21},w_{22}$ for
     those of $w_2$. Form the single rooted tree
-    $$J:=\{\emptySeq\}\cup\{w:(w_1,w_{21})\in U\text{ and }(w_1,w_{22})\in S\}.$$
+    $$J:=\{\emptySeq\}\cup\{w:\Pair{w_1}{w_{21}}\in U\text{ and }\Pair{w_1}{w_{22}}\in S\}.$$
     Its membership program extracts the three coordinates and runs the two finite decision programs at the original
     parameter. An infinite branch would give a point in both projections, so $J$ is well founded.
-    For $p\in A$, choose a witness $u$ with $(p,u)\in[U]$. The map
-    $$t\longmapsto\WordPair{\restrict{p}{|t|}}{\WordPair{\restrict{u}{|t|}}{t}}$$
-    sends $S_p$ into $J$, preserves the root and strict extension, and hence gives $\rho(S_p)\le\rho(J)$.
+    For $p\in A$, choose a witness $u$ with $\Pair{p}{u}\in[U]$. The map
+    $$t\longmapsto\WordPair{\restrict{p}{\Length{t}}}{\WordPair{\restrict{u}{\Length{t}}}{t}}$$
+    sends $S_p$ into $J$, preserves the root and proper extension, and hence gives $\rho(S_p)\le\rho(J)$.
     The witness is used only to compare ranks; the program deciding membership in the common tree does not choose it.
 
     By §{sec:edst-recursive-tree-ranks}, the Kleene--Brouwer order of $J$ has an $\varepsilon$-recursive

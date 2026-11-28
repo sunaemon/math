@@ -270,7 +270,7 @@ theorem delayedFamilyCode_spec (L S : Term) (hL : mk L = limitCodeProgram)
     This term computes $z\mapsto3\cdot5^{\LambdaSpecializationCode{u}{z}}$ on every input.
     Apply the uniform self-indexed-family constructor of §{sec:lambda-index-recursion} to its code.
     Composition computes the resulting $q(u)$ from $u$. The family identity gives the displayed value at every $a$.
-    These assertions concern numerical codes; validity of a resulting ordinal notation still requires the
+    These assertions concern natural-number codes; validity of a resulting ordinal notation still requires the
     validity and strict-increase hypotheses for the sequence it codes.
 -/
 theorem uniform_delayed_limit_families :

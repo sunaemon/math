@@ -39,6 +39,7 @@ theorem recursiveBorel_present_decidable {ε : ℕ → ℕ} (c : Code) {P : Alph
     (hP : LambdaRelative.Computes ε P c.val) :
     LambdaRelative.DecidablePredicate ε (fun s : List ℕ => c.val s ≠ 0) := by
   have hz : LambdaRelative.DecidablePredicate ε (fun s : List ℕ => c.val s = 0) := by
+    apply LambdaRelative.decidablePredicate_iff_bits.mpr
     refine ⟨mapOutputProgram reverseZeroTerm P, mapOutputProgram_closed reverseZero_computes.1 hP.1,
       fun s => ?_⟩
     have hr := mapOutputProgram_runs reverseZero_computes.1 hP.1 (hP.2 s)

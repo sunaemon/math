@@ -78,14 +78,14 @@ def evaluation (A B : Assembly.{u}) : Hom (prod (exponential A B) A) B where
   source: polish-space-book/inside-effective-topos.md
   target: proof
   excerpt: |
-    Let $h:C\times A\to B$ have tracker $d$. For a realizer $a$ of $z\in|C|$, construct
+    Let $h:C\times A\to B$ have tracker $d$. For a realizer $a$ of $z\in\UnderlyingSet{C}$, construct
     $$c(d,a):=\LambdaSyntaxCode{\lambdaab{b}{U\ChurchNumeral{d}(\LambdaNumericPair\,\ChurchNumeral{a}\,b)}}.$$
-    The code factory in §{sec:effective-topos-construction} computes this number on every input $a$, without evaluating
+    The code generator in §{sec:effective-topos-construction} computes this number on every input $a$, without evaluating
     $h$. On an argument realizer $b\in E_A(x)$, the resulting program has exactly the outputs of
     $d\cdot\NatPair{a}{b}$, so it returns a member of $E_B(h(z,x))$. Hence each section $x\mapsto h(z,x)$ is an
-    assembly morphism, and the total code factory tracks
+    assembly morphism, and the total code generator tracks
     $$\widehat h:C\longrightarrow\funcspace{A}{B},\qquad \widehat h(z)(x)=h(z,x).$$
-    The chosen underlying point $z$ is never an input to this factory; only its numerical realizer $a$ is supplied.
+    The chosen underlying point $z$ is never an input to this generator; only its numerical realizer $a$ is supplied.
 -/
 theorem curry_indices {C A B : Assembly.{u}} (f : Hom (prod C A) B) :
     ∃ t : ℕ → ℕ, (∃ k, ∀ a, App k a (t a)) ∧
@@ -124,7 +124,7 @@ def uncurry {C A B : Assembly.{u}} (f : Hom C (exponential A B)) : Hom (prod C A
   target: proof
   excerpt: |
     Conversely, evaluate a morphism $k:C\to\funcspace{A}{B}$ after pairing it with the argument projection.
-    This gives $(z,x)\mapsto k(z)(x)$. Evaluation after currying returns $h$, and currying after evaluation returns
+    This gives $\Pair{z}{x}\mapsto k(z)(x)$. Evaluation after currying returns $h$, and currying after evaluation returns
     $k$, since assembly morphisms are determined by their underlying functions. Replacing the parameter by
     $\ell:D\to C$ gives
     $$\widehat{h\circ(\ell\times\mathrm{id}_A)}=\widehat h\circ\ell,$$
@@ -146,7 +146,7 @@ theorem curry_natural {W C A B : Assembly.{u}} (k : Hom W C) (f : Hom (prod C A)
   source: polish-space-book/inside-effective-topos.md
   target: proof
   excerpt: |
-    Finally, suppose $B$ is modest and $e$ realizes both $f$ and $g$. For each $x\in|A|$, choose
+    Finally, suppose $B$ is modest and $e$ realizes both $f$ and $g$. For each $x\in\UnderlyingSet{A}$, choose
     $a\in E_A(x)$. Numerical output uniqueness makes the outputs of $e\cdot a$ used for $f$ and $g$ equal.
     This common output realizes both $f(x)$ and $g(x)$, so modesty gives $f(x)=g(x)$. Extensionality gives $f=g$.
     \end{proof}
@@ -308,7 +308,7 @@ theorem computableFunctionRestriction_indices : ∃ t : ℕ → ℕ, (∃ k, ∀
     For real analysis, we may now take $A:=A_{\rho_{\R}}$ and use $\funcspace{A}{A}$ as a specified function assembly.
     Its embedding is a specified object of $\EffCat$, with evaluation induced by the assembly embedding and its product
     calculation. The proposition supplies a comparison from computably named external functions to this object.
-    It does not assert an inverse comparison, nor convert an arbitrary tracker into a Type-Two program on names.
+    It does not assert an inverse comparison, nor convert an arbitrary tracker into a Type-2 program on names.
     The finite-query argument in §{sec:effective-topos-zero-selection} concerns function names; the self-reference
     argument in §{sec:effective-topos-index-zero-selection} separately rules out zero selection on function trackers.
 -/

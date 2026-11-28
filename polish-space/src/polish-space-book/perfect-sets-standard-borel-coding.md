@@ -23,17 +23,20 @@ to Cauchy names.
 
 ## Perfect Sets {#sec:perfect-sets}
 
-A point $x$ is a \termdefine{limit point} (or *accumulation point*) of $A$ if every neighborhood of $x$ meets
-$\SetDifference{A}{\{x\}}$, and a point $x \in A$ is an \termuse{isolated point} of $A$ if some neighborhood of $x$
-meets $A$
-only at $x$. A subset $A$ of a topological space is \termdefineas{perfect set}{perfect} if it is closed and has no
-isolated points — equivalently, $A$ equals its set of limit points. A space is *\termuseas{perfect space}{perfect}* if
-it is perfect as a subset of itself.
+A point $x$ is a \termdefine{limit point}, or *accumulation point*, of a subset $A$ of a topological space $X$ if every
+neighborhood of $x$ in $X$ meets $\SetDifference{A}{\{x\}}$. In the subspace topology on $A$, a point $x \in A$ is an
+\termuse{isolated point} in the sense of §{sec:sequence-spaces} precisely when some neighborhood of $x$ in $X$ meets $A$
+only at $x$, that is, when $x$ is not a limit point of $A$. A subset $A \IncludedIn X$ is a \termdefine{perfect set}, or
+simply *perfect*, if $A$ is closed in $X$ and is a \termuse{perfect space} in the subspace topology — equivalently, $A$
+equals its set of limit points in $X$. In particular, $X$ is a perfect subset of itself if and only if $X$ is a perfect
+space.
 
 <!-- formalization: skip-begin (standard perfect-space examples) -->
 Examples and non-examples:
 
-*   $\R$, the closed interval $\ClosedInterval{0}{1}$, and the Cantor space $\CantorSpace$ are perfect.
+*   By §{sec:sequence-spaces}, the sequence spaces $\CantorSpace$, $\BaireSpace$, $\HilbertCube$, and
+    $\RealSequenceSpace$ are perfect spaces; in $\R$, the whole line $\R$, the closed interval $\ClosedInterval{0}{1}$,
+    and the middle-thirds Cantor set of §{sec:concrete-cantor-models} are perfect sets.
 
 <!-- formalization: skip-end -->
 
@@ -45,8 +48,8 @@ Examples and non-examples:
 Two classical theorems govern the perfect subsets of Polish spaces.
 
 ## The Cantor–Bendixson Theorem {#sec:cantor-bendixson}
-\index{Cantor--Bendixson theorem}
-\index{Cantor--Bendixson derivative}
+\termref{Cantor--Bendixson theorem}
+\termref{Cantor--Bendixson derivative}
 
 \begin{theorem*}[\termdefineas{Cantor--Bendixson theorem}{Cantor–Bendixson theorem}]
 Every closed subset $F$ of a Polish space admits a decomposition
@@ -65,8 +68,8 @@ This decomposition is unique.
 points $x\in A$ such that every open neighborhood of $x$ meets $\SetDifference{A}{\{x\}}$. Thus it is $A$ with
 its isolated points removed. Some authors instead define $\cbderivative{A}$ as the set of \emph{all}
 limit points of $A$, including those outside $A$; the two definitions coincide when $A$ is closed, which is the only
-case used here. In a $T_1$ space, if $A$ is closed then so is $\cbderivative{A}$, and $A$ is perfect precisely when $A =
-\cbderivative{A}$.
+case used here. In a $T_1$ space the derivative of a closed set $A$ is closed. For such a set,
+$A$ is perfect precisely when $A = \cbderivative{A}$.
 
 Iterate by transfinite recursion on ordinals, using intersections at nonzero limit ordinals $\lambda$:
 $$\cbderivative[0]{F} = F, \qquad \cbderivative[\alpha+1]{F} = \cbderivative{(\cbderivative[\alpha]{F})}, \qquad
@@ -93,7 +96,8 @@ on all $\alpha<\alpha_0$: if $n(\alpha) = n(\beta)$ with $\alpha < \beta$, then 
 \cbderivative[\beta]{F} \IncludedIn B_{n(\alpha)} \cap \cbderivative[\alpha+1]{F} = \emptyset$, contradicting the choice
 at $\beta$. Thus $\alpha_0$ has only countably many predecessors, giving $\alpha_0 < \omegaOneOrd$. Set
 $$P \;=\; \cbderivative[\alpha_0]{F}, \qquad S \;=\; \SetDifference{F}{P}.$$
-Then $P = \cbderivative{P}$, so $P$ is closed and has no isolated points — it is perfect (possibly empty).
+Since each stage is closed, $P$ is closed. The equality $P = \cbderivative{P}$ says that it has no isolated points.
+Thus it is perfect and may be empty.
 
 \emph{$S$ is countable.} Reusing the countable base $\{B_n\}$ above, observe that for each $x \in S$, since $x \in
 \cbderivative[0]{F}$ but $x \notin \cbderivative[\alpha_0]{F}$, there is a smallest ordinal at which $x$ is removed.
@@ -151,7 +155,7 @@ the Cantor space $\CantorSpace$.
 Start with an open ball $U_\emptyset$ of radius $1/2$ around any point of $X$.
 Its closure has diameter at most $1$. Suppose $U_s$ has been chosen.
 Since $U_s$ is nonempty open and $X$ has no isolated points, choose distinct points $x_0,x_1 \in U_s$.
-Choose $r_0,r_1>0$ with $\Ball{x_i}{r_i}\IncludedIn U_s$ for $i=0,1$, and set
+Choose $r_0>0$ and $r_1>0$ with $\Ball{x_i}{r_i}\IncludedIn U_s$ for $i=0,1$, and set
 $$\epsilon:=\min\left\{\frac{r_0}{2},\frac{r_1}{2},\frac{d(x_0,x_1)}{3},2^{-(\Length{s}+2)}\right\}>0.$$
 The closures of the open balls
 $$\Closure{\Ball{x_0}{\epsilon}},\qquad \Closure{\Ball{x_1}{\epsilon}}$$
@@ -164,7 +168,7 @@ For each $a \in \CantorSpace$, the closed sets
 $$\Closure{U_{\restrict{a}{0}}} \supseteq \Closure{U_{\restrict{a}{1}}} \supseteq \Closure{U_{\restrict{a}{2}}}
 \supseteq \cdots$$
 are nested, nonempty, and have diameters tending to $0$. Choose $x_n \in \Closure{U_{\restrict{a}{n}}}$.
-For $m,n\ge N$, both points belong to $\Closure{U_{\restrict{a}{N}}}$, so
+For $m\ge N$ and $n\ge N$, both points belong to $\Closure{U_{\restrict{a}{N}}}$, so
 $$d(x_m,x_n)\le 2^{-N}.$$
 Thus $\Sequence{x_n}{n\in\omega}$ is Cauchy and converges to some point $h(a) \in X$ by completeness.
 Since each $\Closure{U_{\restrict{a}{n}}}$ is closed and eventually contains the tail of the sequence,
@@ -235,12 +239,13 @@ would put $D$ in the same class, a contradiction. Thus the two classes on $X$ ar
 \end{proof}
 
 ## Standard Borel Spaces {#sec:standard-borel-spaces}
-\index{standard Borel space}
+\termref{standard Borel space}
 
 <!-- formalization: skip (motivation for forgetting the topology and retaining the Borel structure) -->
 If we forget the topology and retain only Borel sets, Polish spaces become even more uniform: every uncountable Polish
 space has the same measurable structure as the Cantor space.
 
+Recall the definitions of measurable space and measurable map in §{sec:borel-structure}.
 A bijection between measurable spaces is a \termdefine{Borel isomorphism} if both it and its inverse are
 measurable. For topological spaces, we equip each space with its Borel $\sigma$-algebra.
 
@@ -266,7 +271,8 @@ construction in §{sec:polish-topology-refinement} shows how to choose such topo
 \index{Borel isomorphism!Cantor--Baire}
 
 The model example is the Borel equivalence of Cantor space and Baire space. They cannot be homeomorphic: Cantor space is
-compact, while Baire space is nowhere locally compact. But they have the same \termdefine{Borel structure}.
+compact, while Baire space is nowhere locally compact. Equipped with their respective \termuseas{Borel structure}{Borel
+structures}, the two spaces are Borel isomorphic.
 
 Under the identification $\PowerSet{\omega}\cong\CantorSpace$, the \termuse{gap map} from
 §{sec:infinite-subsets-omega} identifies the infinite-subset part of Cantor space with Baire space:
@@ -303,16 +309,16 @@ Define
 $$
 \Phi(A)=
 \begin{cases}
-e(A), & A\in \mathrm{Fin}\internalDisjointUnion E,\\
-\mathrm{gap}(A), & A\in \SetDifference{\infiniteSubsets{\omega}}{E}.
+e(A), & \CaseIf{A\in \mathrm{Fin}\internalDisjointUnion E},\\
+\mathrm{gap}(A), & \CaseIf{A\in \SetDifference{\infiniteSubsets{\omega}}{E}}.
 \end{cases}
 $$
 Then $\Phi:\CantorSpace\to\BaireSpace$ is bijective, with inverse
 $$
 \Phi^{-1}(p)=
 \begin{cases}
-e^{-1}(p), & p\in R,\\
-\mathrm{gap}^{-1}(p), & p\notin R.
+e^{-1}(p), & \CaseIf{p\in R},\\
+\mathrm{gap}^{-1}(p), & \CaseIf{p\notin R}.
 \end{cases}
 $$
 The formulas are inverse on each pair of pieces. Both maps are Borel: on the countable pieces every map is Borel,
@@ -348,7 +354,8 @@ $$
 The first term is a subset of the countable set $\mathrm{Fin}\internalDisjointUnion E$, hence Borel in
 $\CantorSpace$. The second term is Borel because $\SetDifference{B}{R}$ is Borel and the gap map is continuous on
 $\infiniteSubsets{\omega}$, with
-$\infiniteSubsets{\omega}$ itself Borel in $\CantorSpace$.
+$\infiniteSubsets{\omega}$ itself Borel in $\CantorSpace$. Indeed, the Borel subsets of a subspace are the
+intersections of that subspace with ambient Borel sets.
 
 Conversely, if $A\IncludedIn\CantorSpace$ is Borel, then
 $$
@@ -361,7 +368,9 @@ $$
 The first term is countable, hence Borel in $\BaireSpace$. The second term is Borel because
 $A\cap(\SetDifference{\infiniteSubsets{\omega}}{E})$ is Borel in the Polish space $\infiniteSubsets{\omega}$, and the
 gap map is
-a homeomorphism $\infiniteSubsets{\omega}\cong\BaireSpace$. Thus $\Phi$ is an isomorphism of Borel $\sigma$-algebras.
+a homeomorphism $\infiniteSubsets{\omega}\cong\BaireSpace$. Thus $\Phi$ is a Borel isomorphism of the point spaces.
+Taking preimages $B\mapsto\Phi^{-1}(B)$ gives an isomorphism of their Borel $\sigma$-algebras.
+Its inverse takes direct images, and preimages commute with complements and countable unions.
 
 <!-- formalization: skip-begin (contextual warning about topology versus Borel structure) -->
 What is preserved here is the generated $\sigma$-algebra, not the topology. Open cylinders in Baire space need not

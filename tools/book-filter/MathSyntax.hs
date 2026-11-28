@@ -3,7 +3,7 @@
 -- | Lossless mathematical syntax shared by rendering and correspondence.
 module MathSyntax where
 
-import Data.Char (isLetter, isSpace)
+import Data.Char (GeneralCategory (DecimalNumber), generalCategory, isAlpha, isLetter, isSpace)
 import Data.Text (Text)
 import qualified Data.Text as T
 
@@ -61,13 +61,41 @@ parseMathSeq stop = go []
   go acc toks@(tok : rest)
     | Just tok == stop = (reverse acc, rest)
     | otherwise =
-        let (expr, rest') = parseMathTerm toks
-         in go (expr : acc) rest'
+        let (exprs, rest') = parseMathTerm toks
+         in go (reverse exprs ++ acc) rest'
 
-parseMathTerm :: [MathToken] -> (MathExpr, [MathToken])
+parseMathTerm :: [MathToken] -> ([MathExpr], [MathToken])
+parseMathTerm (TokText txt : rest@(marker : _))
+  | marker == TokSub || marker == TokSup
+  , let (prefix, baseText) = splitScriptBase marker txt
+  , not (T.null baseText) =
+      let (scripted, rest') = parseScripts (MathText baseText) rest
+       in ([MathText prefix | not (T.null prefix)] ++ [scripted], rest')
 parseMathTerm toks =
   let (base, rest) = parseMathAtom toks
-   in parseScripts base rest
+      (expr, rest') = parseScripts base rest
+   in ([expr], rest')
+
+splitScriptBase :: MathToken -> Text -> (Text, Text)
+splitScriptBase marker txt
+  | marker == TokSup
+  , let digits = T.takeWhileEnd isDecimalChar txt
+  , not (T.null digits) =
+      (T.dropEnd (T.length digits) txt, digits)
+  | let primes = T.takeWhileEnd (== '\'') txt
+  , not (T.null primes) =
+      let beforePrimes = T.dropEnd (T.length primes) txt
+       in if T.null beforePrimes
+            then ("", primes)
+            else case T.unsnoc beforePrimes of
+              Just (prefix, ch) | isAlpha ch -> (prefix, T.singleton ch <> primes)
+              _ -> splitLastChar txt
+  | otherwise = splitLastChar txt
+ where
+  isDecimalChar c = generalCategory c == DecimalNumber
+  splitLastChar t = case T.unsnoc t of
+    Just (prefix, lastChar) -> (prefix, T.singleton lastChar)
+    Nothing -> ("", "")
 
 parseMathAtom :: [MathToken] -> (MathExpr, [MathToken])
 parseMathAtom [] = (MathSeq [], [])
@@ -105,8 +133,8 @@ parseBracketedMathArg = go []
   go _ [] = Nothing
   go acc (TokRBracket : rest) = Just (reverse acc, rest)
   go acc toks =
-    let (expr, rest') = parseMathTerm toks
-     in go (expr : acc) rest'
+    let (exprs, rest') = parseMathTerm toks
+     in go (reverse exprs ++ acc) rest'
 
 parseBracedMathArgs :: [MathToken] -> ([MathExpr], [MathToken])
 parseBracedMathArgs (TokLBrace : rest) =

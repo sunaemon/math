@@ -26,6 +26,9 @@ test("a missing build directory is covered by its existing parent at cold startu
     watcher.ensure();
     const watched = args.flatMap((arg, i) => (arg === "--watch" ? [args[i + 1]] : []));
     assert.deepEqual(watched, [path.join(root, "book")]);
+    const debounceIdx = args.indexOf("--debounce");
+    assert.ok(debounceIdx >= 0, "passes explicit --debounce to watchexec");
+    assert.equal(args[debounceIdx + 1], "20ms");
   } finally {
     await watcher.shutdown();
     fs.rmSync(root, { recursive: true, force: true });

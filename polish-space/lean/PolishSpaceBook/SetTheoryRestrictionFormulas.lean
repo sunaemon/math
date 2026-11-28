@@ -17,8 +17,8 @@ universe u
   target: prose
   excerpt: |
     The restriction predicate can be written without an extra parameter bounding its values. Set
-    $$\chi(x,q)\;:\equiv\;\exists a\in x\,\exists u\in q\,\exists b\in u\,(q=\langle a,b\rangle).$$
-    The extra bound $u\in q$ loses no pair: for $q=\langle a,b\rangle$, use $u=\{a,b\}$.
+    $$\chi(x,q)\;:\equiv\;\exists a\in x\,\exists u\in q\,\exists b\in u\,(q=\Pair{a}{b}).$$
+    The extra bound $u\in q$ loses no pair: for $q=\Pair{a}{b}$, use $u=\{a,b\}$.
     Conversely, any witnesses to this formula exhibit a pair whose first coordinate lies in $x$.
     Thus define
     $$\begin{aligned}

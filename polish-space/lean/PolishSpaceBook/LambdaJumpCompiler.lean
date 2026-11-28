@@ -140,8 +140,8 @@ private theorem closedProgram_of_mk_closed (T : Term) {P : AlphaTerm}
 theorem existential_jump_index_transform :
     ∃ (F : AlphaTerm) (f : ℕ → ℕ), NumericalComputes F f ∧
       ∀ (e : ℕ) (ε : ℕ → ℕ) (R : ℕ → ℕ → Prop),
-        Decides ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2) →
-        Decides (jumpName ε) (Term.closedProgram (f e)) (fun n => ∃ k, R n k) := by
+        ComputesDecisionBit ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2) →
+        ComputesDecisionBit (jumpName ε) (Term.closedProgram (f e)) (fun n => ∃ k, R n k) := by
   classical
   obtain ⟨S,hS⟩ := Quotient.exists_rep resultSearchTerm
   obtain ⟨Z,hZ⟩ := Quotient.exists_rep reverseZeroTerm
@@ -211,8 +211,8 @@ private theorem negateSyntax_computable (Z : Term) :
 
 theorem negation_index_transform :
     ∃ (N : AlphaTerm) (ν : ℕ → ℕ), NumericalComputes N ν ∧
-      ∀ (e : ℕ) (ε : ℕ → ℕ) (R : ℕ → Prop), Decides ε (Term.closedProgram e) R →
-        Decides ε (Term.closedProgram (ν e)) (fun n => ¬ R n) := by
+      ∀ (e : ℕ) (ε : ℕ → ℕ) (R : ℕ → Prop), ComputesDecisionBit ε (Term.closedProgram e) R →
+        ComputesDecisionBit ε (Term.closedProgram (ν e)) (fun n => ¬ R n) := by
   obtain ⟨Z,hZ⟩ := Quotient.exists_rep reverseZeroTerm
   change mk Z = reverseZeroTerm at hZ
   obtain ⟨N,hN⟩ := negateSyntax_computable Z
@@ -226,8 +226,8 @@ theorem negation_index_transform :
 theorem universal_jump_index_transform :
     ∃ (F : AlphaTerm) (f : ℕ → ℕ), NumericalComputes F f ∧
       ∀ (e : ℕ) (ε : ℕ → ℕ) (R : ℕ → ℕ → Prop),
-        Decides ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2) →
-        Decides (jumpName ε) (Term.closedProgram (f e)) (fun n => ∀ k, R n k) := by
+        ComputesDecisionBit ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2) →
+        ComputesDecisionBit (jumpName ε) (Term.closedProgram (f e)) (fun n => ∀ k, R n k) := by
   obtain ⟨X,ξ,hX,hx⟩ := existential_jump_index_transform
   obtain ⟨N,ν,hN,hn⟩ := negation_index_transform
   refine ⟨numericalCompose N (numericalCompose X N),(fun e => ν (ξ (ν e))),hN.comp (hX.comp hN),?_⟩
@@ -239,9 +239,9 @@ theorem universal_jump_index_transform :
 theorem forall_exists_jump_index_transform :
     ∃ (F : AlphaTerm) (f : ℕ → ℕ), NumericalComputes F f ∧
       ∀ (e : ℕ) (ε : ℕ → ℕ) (R : ℕ → ℕ → ℕ → Prop),
-        Decides ε (Term.closedProgram e)
+        ComputesDecisionBit ε (Term.closedProgram e)
           (fun z : ℕ => R z.unpair.1.unpair.1 z.unpair.1.unpair.2 z.unpair.2) →
-        Decides (jumpName (jumpName ε)) (Term.closedProgram (f e)) (fun n => ∀ t, ∃ b, R n t b) := by
+        ComputesDecisionBit (jumpName (jumpName ε)) (Term.closedProgram (f e)) (fun n => ∀ t, ∃ b, R n t b) := by
   obtain ⟨X,ξ,hX,hx⟩ := existential_jump_index_transform
   obtain ⟨U,υ,hU,hu⟩ := universal_jump_index_transform
   refine ⟨numericalCompose U X,(fun e => υ (ξ e)),hU.comp hX,?_⟩
@@ -275,8 +275,8 @@ theorem forall_exists_jump_index_transform :
       \exists m\;\LambdaInputSteps{\varepsilon}{P_eo\ChurchNumeral{n}}{\ChurchNumeral{m}}.$$
     A query to $\varepsilon'$ therefore decides this halting question.
 
-    Next construct a program that searches $k=0,1,\ldots$ for an accepting computation of $P_e$ on
-    $\NatPair{n}{k}$. Since $P_e$ is a decider, every trial terminates. Exact search returns one when a
+    Next search $k=0,1,\ldots$ for a value one of the characteristic function computed by $P_e$ on
+    $\NatPair{n}{k}$. Each trial terminates. Exact search returns one when a
     witness exists and has no numerical output otherwise. Apply the halting query to this search program.
     The search template and its halting-query wrapper have syntax codes computable from $e$; this gives
     $\xi$. Reversing a decision bit gives $\nu$. Applying this reversal before and after the existential
@@ -304,7 +304,7 @@ theorem forall_exists_jump_index_transform :
     The halting reduction shows that $Q_e$ with parameter $\varepsilon'$ returns the characteristic bit
     of this existential statement. The term $N_e$ reverses zero and one, proving the negation assertion.
     Negate the original predicate, apply the existential construction, and negate the answer to obtain
-    the universal assertion. These finite code constructions precede every use of the input parameter.
+    the universal assertion. These code constructions precede every use of the input parameter.
     Applying $\xi$ to a decider on $\NatPair{\NatPair{n}{t}}{b}$ and then $\upsilon$ gives a decider for
     $\forall t\,\exists b\,R(n,t,b)$ at $(\varepsilon')'$.
 -/
@@ -334,24 +334,24 @@ theorem quantifier_index_transforms :
       NumericalComputes X ξ ∧ NumericalComputes N ν ∧ NumericalComputes U υ ∧
       (∀ e, υ e = ν (ξ (ν e))) ∧ ∀ ε : ℕ → ℕ,
       (∀ (e : ℕ) (R : ℕ → ℕ → Prop),
-        Decides ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2) →
-        Decides (jumpName ε) (Term.closedProgram (ξ e)) (fun n => ∃ k, R n k)) ∧
-      (∀ (e : ℕ) (S : ℕ → Prop), Decides ε (Term.closedProgram e) S →
-        Decides ε (Term.closedProgram (ν e)) (fun n => ¬ S n)) ∧
+        ComputesDecisionBit ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2) →
+        ComputesDecisionBit (jumpName ε) (Term.closedProgram (ξ e)) (fun n => ∃ k, R n k)) ∧
+      (∀ (e : ℕ) (S : ℕ → Prop), ComputesDecisionBit ε (Term.closedProgram e) S →
+        ComputesDecisionBit ε (Term.closedProgram (ν e)) (fun n => ¬ S n)) ∧
       (∀ (e : ℕ) (R : ℕ → ℕ → Prop),
-        Decides ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2) →
-        Decides (jumpName ε) (Term.closedProgram (υ e)) (fun n => ∀ k, R n k)) ∧
+        ComputesDecisionBit ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2) →
+        ComputesDecisionBit (jumpName ε) (Term.closedProgram (υ e)) (fun n => ∀ k, R n k)) ∧
       (∀ (e : ℕ) (R : ℕ → ℕ → ℕ → Prop),
-        Decides ε (Term.closedProgram e)
+        ComputesDecisionBit ε (Term.closedProgram e)
           (fun z : ℕ => R z.unpair.1.unpair.1 z.unpair.1.unpair.2 z.unpair.2) →
-        Decides (jumpName (jumpName ε)) (Term.closedProgram (υ (ξ e)))
+        ComputesDecisionBit (jumpName (jumpName ε)) (Term.closedProgram (υ (ξ e)))
           (fun n => ∀ t, ∃ b, R n t b)) := by
   obtain ⟨X,ξ,hX,hx⟩ := existential_jump_index_transform
   obtain ⟨N,ν,hN,hn⟩ := negation_index_transform
   let υ := fun e => ν (ξ (ν e))
   have hu (e : ℕ) (ε : ℕ → ℕ) (R : ℕ → ℕ → Prop)
-      (hd : Decides ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2)) :
-      Decides (jumpName ε) (Term.closedProgram (υ e)) (fun n => ∀ k, R n k) := by
+      (hd : ComputesDecisionBit ε (Term.closedProgram e) (fun z : ℕ => R z.unpair.1 z.unpair.2)) :
+      ComputesDecisionBit (jumpName ε) (Term.closedProgram (υ e)) (fun n => ∀ k, R n k) := by
     have h := hn (ξ (ν e)) (jumpName ε) (fun n => ∃ k, ¬ R n k)
       (hx (ν e) ε (fun n k => ¬ R n k) (hn e ε _ hd))
     simpa only [not_exists,not_not] using h

@@ -20,7 +20,7 @@ universe u
     $$
     \begin{aligned}
     f : x \to y \;:\equiv\;&
-    (\forall p \in f\, \exists a \in x\, \exists b \in y\, p = \langle a,b\rangle)\\
+    (\forall p \in f\, \exists a \in x\, \exists b \in y\, p = \Pair{a}{b})\\
     &{}\land
     \forall a \in x\, \exists b \in y\,
     \bigl(f(a)=b \land \forall c \in y\,(f(a)=c \to c=b)\bigr).
@@ -91,7 +91,7 @@ lemma realize_uniqueValueFormula (C : ZFClass.{u}) (hC : ∀ a, C a → ∀ b �
     For a transitive domain containing $f,x,y$, the first clause says exactly that $f\IncludedIn x\times y$:
     each actual member of $f$ lies in the domain, and the bounded pair clause recognizes its actual coordinates.
     The second clause gives a value for each actual $a\in x$ and uniqueness among values in $y$.
-    Any pair $\langle a,c\rangle\in f$ already has $c\in y$ by the first clause, so this bounded uniqueness
+    Any pair $\Pair{a}{c}\in f$ already has $c\in y$ by the first clause, so this bounded uniqueness
     is uniqueness among all actual possible values. Conversely, an actual function supplies the same bounded
     witnesses, all of which lie in the domain by transitivity. Thus the internal predicate and the actual
     set-function condition agree; no closure under all external functions is used.

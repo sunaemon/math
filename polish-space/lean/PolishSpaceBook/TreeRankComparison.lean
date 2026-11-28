@@ -126,10 +126,10 @@ map preserving every strict extension, with no injectivity requirement. -/
   target: proof
   excerpt: |
     For (2), send the root of $T$ to the root of $S$ and recurse down $T$. Maintain
-    $\rho_T(t)\leq\rho_S(f(t))$. If $u$ is an immediate successor of $t$, then
-    $\rho_T(u)<\rho_S(f(t))$. The definition of the rank at $f(t)$ therefore supplies a strict extension $v$ of $f(t)$
-    with $\rho_T(u)\leq\rho_S(v)$. Put $f(u)=v$. Choices for different successors may coincide, which is harmless because
-    only strict-extension preservation is required.
+    $\rho_T(t)\leq\rho_S(f(t))$. If $u$ is a child of $t$, then
+    $\rho_T(u)<\rho_S(f(t))$. The definition of the rank at $f(t)$ therefore supplies a proper extension $v$ of $f(t)$
+    with $\rho_T(u)\leq\rho_S(v)$. Put $f(u)=v$. Choices for different children may coincide, which is harmless because
+    only preservation of proper extensions is required.
 -/
 /-@ booklink:
   source: polish-space-book/effective-dst-ranks-effective-refinements.md

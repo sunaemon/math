@@ -43,7 +43,7 @@ def unionOpenProgram (P R : AlphaTerm) : AlphaTerm := numericalIfZero (numerical
   excerpt: |
     Let $P,R$ compute $p,\rho$, respectively, and let $\pi_i:=\LambdaNumericProjection{i}$.
     A name of the union is given by
-    $$v(\NatPair{i}{m}):=\begin{cases}p(m),&i=0,\\r(m),&i>0,\end{cases}
+    $$v(\NatPair{i}{m}):=\begin{cases}p(m),&\CaseIf{i=0},\\\rho(m),&\CaseIf{i>0},\end{cases}
     \qquad V:=\lambdaab{z}{\LambdaZeroTest\,(\pi_1z)\,(P(\pi_2z))\,(R(\pi_2z))}.$$
     Rows $0$ and $1$ include both names, and the repeated rows add no new points.
 -/
@@ -53,13 +53,13 @@ def unionOpenProgram (P R : AlphaTerm) : AlphaTerm := numericalIfZero (numerical
   excerpt: |
     Use the finite-approximation lemma to compute stages $a(k),b(k)$ for the two names.
     At precision $k$, form the finite list
-    $$L_k:=(p(0),\ldots,p(a(k+1)-1))\concat(r(0),\ldots,r(b(k+1)-1)).$$
-    A list with stage $0$ is empty. Put $F_k:=U_{L_k}$. Then $F_k\IncludedIn U_p\cup U_r$, and
+    $$L_k:=\Tuple{p(0),\ldots,p(a(k+1)-1)}\concat\Tuple{\rho(0),\ldots,\rho(b(k+1)-1)}.$$
+    A list with stage $0$ is empty. Put $F_k:=U_{L_k}$. Then $F_k\IncludedIn U_p\cup U_\rho$, and
     $$\begin{aligned}
-    \SetDifference{(U_p\cup U_r)}{F_k}
-    &\IncludedIn\bigl(\SetDifference{U_p}{U_{(p(0),\ldots,p(a(k+1)-1))}}\bigr)\\
-    &\qquad\cup\bigl(\SetDifference{U_r}{U_{(r(0),\ldots,r(b(k+1)-1))}}\bigr),\\
-    0\le\mu(U_p\cup U_r)-\mu(F_k)&<2^{-(k+2)}+2^{-(k+2)}=2^{-(k+1)}.
+    \SetDifference{(U_p\cup U_\rho)}{F_k}
+    &\IncludedIn\bigl(\SetDifference{U_p}{U_{\Tuple{p(0),\ldots,p(a(k+1)-1)}}}\bigr)\\
+    &\qquad\cup\bigl(\SetDifference{U_\rho}{U_{\Tuple{\rho(0),\ldots,\rho(b(k+1)-1)}}}\bigr),\\
+    0\le\mu(U_p\cup U_\rho)-\mu(F_k)&<2^{-(k+2)}+2^{-(k+2)}=2^{-(k+1)}.
     \end{aligned}$$
     The rational values $\mu(F_k)$ therefore form a fast Cauchy name of the union's measure.
     The finite-union algorithm accounts for overlaps between the two lists.
@@ -247,12 +247,12 @@ theorem namedOpen_finiteOpenName (L : List ℕ) : namedOpen (finiteOpenName L) =
   target: prose
   excerpt: |
     For a finite list $L$ of valid entries, enumerate its entries in order and then return $0$ forever.
-    Writing $\ell:=\LambdaListCode{L}$, the open-name and measure-name terms are
-    $$P_L:=\lambdaab{s}{\LambdaListGet(\LambdaNumericPair\,\ChurchNumeral{\ell}\,s)},
-    \qquad Q_L:=\lambdaab{k}{M\ChurchNumeral{\ell}}.$$
-    The list-access term returns $0$ beyond the end of the list, and $M\ChurchNumeral{\ell}$ reduces to a code
+    The open-name and measure-name terms are
+    $$P_L:=\lambdaab{m}{\LambdaListGet(\LambdaNumericPair\,\ChurchNumeral{\LambdaListCode{L}}\,m)},
+    \qquad Q_L:=\lambdaab{k}{M\ChurchNumeral{\LambdaListCode{L}}}.$$
+    The list-access term returns $0$ beyond the end of the list, and $M\ChurchNumeral{\LambdaListCode{L}}$ reduces to a code
     of the exact rational $\mu(U_L)$. The constant rational sequence is a fast Cauchy name.
-    For the complement of $\cyl{w}$, take the finite list of entries for all binary words $t$ of length $|w|$
+    For the complement of $\cyl{w}$, take the finite list of entries for all binary words $t$ of length $\Length{w}$
     with $t\ne w$, in any fixed order. Each entry is $1+\LambdaListCode{t}$. The cylinders in this list have union
     $\SetDifference{\CantorSpace}{\cyl{w}}$, since each point has exactly one prefix of that length.
     If $w$ is empty, the list is empty and represents the empty set.

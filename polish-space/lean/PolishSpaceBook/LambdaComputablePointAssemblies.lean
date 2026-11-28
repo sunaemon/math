@@ -23,10 +23,9 @@ universe u v
   target: prose
   excerpt: |
     A point $p\in\BaireSpace$ is \termdefineas{computable point}{computable} if some index $e$ computes its digits, so
-    $\varphi_e(n)=p(n)$ for every $n$. A partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is a
-    \termdefine{computable map on Baire space} if it has a Type-Two lambda realizer in the preceding definition. Thus the
-    same closed term computes every output coordinate at every point of the specified domain. It may also produce outputs
-    outside that domain.
+    $\varphi_e(n)=p(n)$ for every $n$. For a partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ we use
+    the definition of a \termuse{computable map on Baire space} in §{sec:lambda-input-realizers}. One closed term
+    computes all output coordinates throughout the specified domain. Outputs elsewhere are allowed.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-category-theory-realizability.md
@@ -90,17 +89,17 @@ theorem application_indices (P : AlphaTerm) (hP : P.Closed) :
   excerpt: |
     \begin{proof}[Proof]
     Put $U:=\LambdaOutputSearch$, the universal evaluator from §{sec:lambda-output-search}, and choose
-    fixed named representatives of $P,U$. The term $U\ChurchNumeral{e}$ computes the same numerical partial function
+    fixed named representatives of $P,U$. The term $U\ChurchNumeral{e}$ computes the same partial numerical function
     as index $e$. Define
     $$t(e):=\LambdaSyntaxCode{P(U\ChurchNumeral{e})}.$$
-    This is a computation of finite syntax. More explicitly, put $c(a,b):=3\NatPair{a}{b}+1$, the application-code
+    This computation acts on syntax codes. More explicitly, put $c(a,b):=3\NatPair{a}{b}+1$, the application-code
     constructor. Then
     $$t(e)=c\bigl(\LambdaSyntaxCode{P},c(\LambdaSyntaxCode{U},\LambdaSyntaxCode{\ChurchNumeral{e}})\bigr).$$
     The closed programs $\LambdaNumeralCodeProgram$ and $\LambdaTaggedCode{1}$, together with constant programs and
     composition, compute this formula on every input $e$. No name is executed during this code construction.
 
     Suppose now that $\varphi_e=p\in D$. Substitute the closed numerical program $U\ChurchNumeral{e}$ for the oracle
-    in the computation of $P$ on $p$. Each oracle query at $n$ is replaced by its finite beta reduction to
+    in the computation of $P$ on $p$. Each oracle query at $n$ is replaced by its finite beta-reduction to
     $\ChurchNumeral{p(n)}$. The substitution argument in §{sec:lambda-input-composition} gives
     $$P(U\ChurchNumeral{e})\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{F(p)(n)}.$$
     The term whose code is $t(e)$ is closed. Decoding that code therefore gives precisely this program, proving the
@@ -113,7 +112,7 @@ theorem application_indices (P : AlphaTerm) (hP : P.Closed) :
   excerpt: |
     In particular, this embeds \termforwardas{modest set}{modest} assemblies, in which each realizer realizes at most
     one element. We next construct the assembly associated with a represented space and the numerical tracker induced
-    by a Type-Two realizer.
+    by a Type-2 realizer.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-type-two-computation.md
@@ -167,7 +166,7 @@ def HasComputableName {X : Type u} (δ : Representation X) (x : X) : Prop :=
   target: prose
   excerpt: |
     For a representation $\delta$ of $X$, let $A_\delta$ have underlying set
-    $$|A_\delta|:=\{x\in X:\exists p\in\DomainOf\delta\ \exists e\in\NN\ (\delta(p)=x\ \land\ \varphi_e=p)\}$$
+    $$\UnderlyingSet{A_\delta}:=\{x\in X:\exists p\in\DomainOf\delta\ \exists e\in\NN\ (\delta(p)=x\ \land\ \varphi_e=p)\}$$
     and realization relation
     $$e\Vdash_{A_\delta}x\quad\Longleftrightarrow\quad
       \exists p\in\DomainOf\delta\ (\delta(p)=x\ \land\ \varphi_e=p).$$
@@ -194,6 +193,15 @@ def HasComputableName {X : Type u} (δ : Representation X) (x : X) : Prop :=
     The $K_1$ construction above instead retains only computable
     points.
 -/
+/-@ booklink:
+  source: polish-space-book/inside-effective-topos.md
+  target: prose
+  excerpt: |
+    Here $e$ is a numerical program index, $p$ is a total natural-number-valued name, and $x$ is a point of $X$.
+    The equality $\varphi_e=p$ requires the partial function $\varphi_e$ to be defined at every natural number and
+    agree with $p$ there. The representation $\delta$ is partial; the condition $p\in\DomainOf\delta$ makes
+    $\delta(p)$ defined.
+-/
 def computablePointAssembly {X : Type u} (δ : Representation X) : Assembly.{u} where
   Carrier := {x : X // HasComputableName δ x}
   realizes x := {e | ∃ p : δ.domain, δ.toFun p = x.val ∧ ComputesName e p.val}
@@ -213,13 +221,7 @@ def computablePointAssembly {X : Type u} (δ : Representation X) : Assembly.{u} 
   excerpt: |
     \begin{proof}[Proof]
     If an index realizes both $x$ and $y$, uniqueness of numerical outputs makes the two names equal coordinatewise.
-    Applying $\delta$ gives $x=y$, proving modesty. Let $F$ realize $f$, and let $t$ be the index transformer in the
-    preceding lemma. If $e$ realizes $x$ via a name $p$, then $t(e)$ computes the valid name $F(p)$, and
-    $$\delta_Y(F(p))=f(\delta_X(p))=f(x).$$
-    Thus $f(x)$ is a computable point, and one index computing $t$ tracks the restricted function for every input
-    realizer. The underlying functions of the induced identity and composite are the identity and composite of the
-    restricted functions. Assembly morphisms are determined by these functions, so the two functor laws follow.
-    \end{proof}
+    Applying $\delta$ gives $x=y$, proving modesty.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-category-theory-realizability.md
@@ -260,6 +262,16 @@ theorem hasComputableName_map {X : Type u} {Y : Type v}
     between computable-point assemblies as in §{sec:inside-effective-topos}. This translation does not
     identify arbitrary external names with natural-number indices.
 -/
+/-@ booklink:
+  source: polish-space-book/inside-effective-topos.md
+  target: proof
+  excerpt: |
+    Let $F$ realize $f$, and let $t$ be the index transformer in the
+    preceding lemma. If $e$ realizes $x$ via a name $p$, then $t(e)$ computes the valid name $F(p)$, and
+    $$\delta_Y(F(p))=f(\delta_X(p))=f(x).$$
+    Thus $f(x)$ is a computable point, and one index computing $t$ tracks the restricted function for every input
+    realizer.
+-/
 def computablePointMap {X Y : Type u}
     {δX : Representation X} {δY : Representation Y} {f : X → Y}
     (hf : HasComputableRealizer δX δY f) :
@@ -273,12 +285,28 @@ def computablePointMap {X Y : Type u}
     obtain ⟨p,hp,he⟩ := he
     exact ⟨t e,hk e,F p,(hF p).trans (congrArg f hp),ht p e he⟩
 
+/-@ booklink:
+  source: polish-space-book/inside-effective-topos.md
+  target: proof
+  excerpt: |
+    The underlying functions of the induced identity and composite are the identity and composite of the
+    restricted functions. Assembly morphisms are determined by these functions, so the two functor laws follow.
+    \end{proof}
+-/
 theorem computablePointMap_id {X : Type u} (δ : Representation X) :
     computablePointMap (hasComputableRealizer_id δ) = Assembly.Hom.id _ := by
   apply Assembly.Hom.ext
   intro x
   exact Subtype.ext rfl
 
+/-@ booklink:
+  source: polish-space-book/inside-effective-topos.md
+  target: proof
+  excerpt: |
+    The underlying functions of the induced identity and composite are the identity and composite of the
+    restricted functions. Assembly morphisms are determined by these functions, so the two functor laws follow.
+    \end{proof}
+-/
 theorem computablePointMap_comp {X Y Z : Type u}
     {δX : Representation X} {δY : Representation Y} {δZ : Representation Z}
     {f : X → Y} {g : Y → Z} (hf : HasComputableRealizer δX δY f)

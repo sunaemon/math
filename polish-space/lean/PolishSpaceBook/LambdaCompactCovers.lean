@@ -17,10 +17,10 @@ variable {X : Type u} [MetricSpace X]
   excerpt: |
     Compactness also has an effective strengthening. A compact space $K$ with a computable metric presentation is
     \termdefine{computably compact} if one closed numerical lambda program, on input $n$, returns a finite list
-    $$E_n=(e_{n,0},\ldots,e_{n,\ell_n-1})$$
+    $$E_n=\Tuple{e_{n,0},\ldots,e_{n,\ell_n-1}}$$
     of basic-point indices such that
     $$K=\bigcup_{k<\ell_n}\Ball{q_{e_{n,k}}}{2^{-n}}.$$
-    The program returns the numerical list code from §{sec:lambda-finite-lists}. It is uniform in $n$.
+    The program returns the list code from §{sec:lambda-finite-lists}. It is uniform in $n$.
 -/
 structure LambdaFiniteNets (q : ℕ → X) where
   centers : ℕ → List ℕ

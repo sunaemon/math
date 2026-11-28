@@ -20,8 +20,7 @@ namespace RankBound
   excerpt: |
     Let $\RankLayer{a}{s}$ be the set of $x$ for which the restriction of $E_x$ to nodes reachable from $s$
     by finitely many downward steps is well founded, and the rank at $s$ is at most $r(a)$. The rank at $s$ is used only
-    when that part is well founded; no ordinal
-    rank is assigned to a node above an infinite descending chain.
+    when that part is well founded; we assign no rank to a node from which an infinite descending chain starts.
 -/
 def Holds {α β : Type} (R : β → β → Prop) (hR : WellFounded R)
     (E : α → α → Prop) (a : β) (s : α) : Prop :=

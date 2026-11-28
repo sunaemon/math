@@ -58,17 +58,17 @@ lemma wordGraph_ext {s t : List ℕ}
   excerpt: |
     We apply the principle to finite words. Continue to write $F$ for the internal set of finite word graphs and
     $e(s)$ for the graph of $s$. For a word $s$ and $i\in\omega$, define
-    $$r(s,i):=\begin{cases}s(i),&i<|s|,\\0,&|s|\le i.\end{cases}$$
-    For any $n\in\omega$, the word $\restrict{s}{n}$ consists of the first $\min(n,|s|)$ entries.
-    For $s,t\in F$ and $i,v,n,a\in\omega$, use the following predicate descriptions:
+    $$r(s,i):=\begin{cases}s(i),&\CaseIf{i<\Length{s}},\\0,&\CaseIf{\Length{s}\le i}.\end{cases}$$
+    For any $n\in\omega$, the word $\restrict{s}{n}$ consists of the first $\min(n,\Length{s})$ entries.
+    For $s,t\in F$ and $i,v,n,j\in\omega$, use the following predicate descriptions:
     $$\begin{aligned}
     L(s,n)&:\equiv s:n\to\omega,\\
-    R(s,i,v)&:\equiv\langle i,v\rangle\in s\\
-     &\qquad{}\lor(v=0\land\forall w\in\omega\;\langle i,w\rangle\notin s),\\
-    T(s,n,t)&:\equiv\forall i,v\in\omega\;[\langle i,v\rangle\in t\\
-     &\qquad\longleftrightarrow(i\in n\land\langle i,v\rangle\in s)],\\
-    J(s,a,t)&:\equiv\exists n,m\in\omega\;[L(s,n)\land L(t,m)\\
-     &\qquad{}\land m=n\cup\{n\}\land s\IncludedIn t\land\langle n,a\rangle\in t].
+    R(s,i,v)&:\equiv\Pair{i}{v}\in s\\
+     &\qquad{}\lor(v=0\land\forall w\in\omega\;\Pair{i}{w}\notin s),\\
+    T(s,n,t)&:\equiv\forall i,v\in\omega\;[\Pair{i}{v}\in t\\
+     &\qquad\longleftrightarrow(i\in n\land\Pair{i}{v}\in s)],\\
+    J(s,j,t)&:\equiv\exists n,m\in\omega\;[L(s,n)\land L(t,m)\\
+     &\qquad{}\land m=n\cup\{n\}\land s\IncludedIn t\land\Pair{n}{j}\in t].
     \end{aligned}$$
 -/
 lemma wordLength_iff (s : List ℕ) (n : ℕ) :
@@ -87,17 +87,17 @@ lemma wordLength_iff (s : List ℕ) (n : ℕ) :
   excerpt: |
     We apply the principle to finite words. Continue to write $F$ for the internal set of finite word graphs and
     $e(s)$ for the graph of $s$. For a word $s$ and $i\in\omega$, define
-    $$r(s,i):=\begin{cases}s(i),&i<|s|,\\0,&|s|\le i.\end{cases}$$
-    For any $n\in\omega$, the word $\restrict{s}{n}$ consists of the first $\min(n,|s|)$ entries.
-    For $s,t\in F$ and $i,v,n,a\in\omega$, use the following predicate descriptions:
+    $$r(s,i):=\begin{cases}s(i),&\CaseIf{i<\Length{s}},\\0,&\CaseIf{\Length{s}\le i}.\end{cases}$$
+    For any $n\in\omega$, the word $\restrict{s}{n}$ consists of the first $\min(n,\Length{s})$ entries.
+    For $s,t\in F$ and $i,v,n,j\in\omega$, use the following predicate descriptions:
     $$\begin{aligned}
     L(s,n)&:\equiv s:n\to\omega,\\
-    R(s,i,v)&:\equiv\langle i,v\rangle\in s\\
-     &\qquad{}\lor(v=0\land\forall w\in\omega\;\langle i,w\rangle\notin s),\\
-    T(s,n,t)&:\equiv\forall i,v\in\omega\;[\langle i,v\rangle\in t\\
-     &\qquad\longleftrightarrow(i\in n\land\langle i,v\rangle\in s)],\\
-    J(s,a,t)&:\equiv\exists n,m\in\omega\;[L(s,n)\land L(t,m)\\
-     &\qquad{}\land m=n\cup\{n\}\land s\IncludedIn t\land\langle n,a\rangle\in t].
+    R(s,i,v)&:\equiv\Pair{i}{v}\in s\\
+     &\qquad{}\lor(v=0\land\forall w\in\omega\;\Pair{i}{w}\notin s),\\
+    T(s,n,t)&:\equiv\forall i,v\in\omega\;[\Pair{i}{v}\in t\\
+     &\qquad\longleftrightarrow(i\in n\land\Pair{i}{v}\in s)],\\
+    J(s,j,t)&:\equiv\exists n,m\in\omega\;[L(s,n)\land L(t,m)\\
+     &\qquad{}\land m=n\cup\{n\}\land s\IncludedIn t\land\Pair{n}{j}\in t].
     \end{aligned}$$
 -/
 def SetWordLookup (Ω z s i v : ZFSet.{u}) : Prop :=
@@ -152,17 +152,17 @@ lemma setWordLookup_iff (s : List ℕ) (i v : ℕ) :
   excerpt: |
     We apply the principle to finite words. Continue to write $F$ for the internal set of finite word graphs and
     $e(s)$ for the graph of $s$. For a word $s$ and $i\in\omega$, define
-    $$r(s,i):=\begin{cases}s(i),&i<|s|,\\0,&|s|\le i.\end{cases}$$
-    For any $n\in\omega$, the word $\restrict{s}{n}$ consists of the first $\min(n,|s|)$ entries.
-    For $s,t\in F$ and $i,v,n,a\in\omega$, use the following predicate descriptions:
+    $$r(s,i):=\begin{cases}s(i),&\CaseIf{i<\Length{s}},\\0,&\CaseIf{\Length{s}\le i}.\end{cases}$$
+    For any $n\in\omega$, the word $\restrict{s}{n}$ consists of the first $\min(n,\Length{s})$ entries.
+    For $s,t\in F$ and $i,v,n,j\in\omega$, use the following predicate descriptions:
     $$\begin{aligned}
     L(s,n)&:\equiv s:n\to\omega,\\
-    R(s,i,v)&:\equiv\langle i,v\rangle\in s\\
-     &\qquad{}\lor(v=0\land\forall w\in\omega\;\langle i,w\rangle\notin s),\\
-    T(s,n,t)&:\equiv\forall i,v\in\omega\;[\langle i,v\rangle\in t\\
-     &\qquad\longleftrightarrow(i\in n\land\langle i,v\rangle\in s)],\\
-    J(s,a,t)&:\equiv\exists n,m\in\omega\;[L(s,n)\land L(t,m)\\
-     &\qquad{}\land m=n\cup\{n\}\land s\IncludedIn t\land\langle n,a\rangle\in t].
+    R(s,i,v)&:\equiv\Pair{i}{v}\in s\\
+     &\qquad{}\lor(v=0\land\forall w\in\omega\;\Pair{i}{w}\notin s),\\
+    T(s,n,t)&:\equiv\forall i,v\in\omega\;[\Pair{i}{v}\in t\\
+     &\qquad\longleftrightarrow(i\in n\land\Pair{i}{v}\in s)],\\
+    J(s,j,t)&:\equiv\exists n,m\in\omega\;[L(s,n)\land L(t,m)\\
+     &\qquad{}\land m=n\cup\{n\}\land s\IncludedIn t\land\Pair{n}{j}\in t].
     \end{aligned}$$
 -/
 def SetWordTake (Ω s n t : ZFSet.{u}) : Prop :=
@@ -219,17 +219,17 @@ lemma setWordTake_iff (s t : List ℕ) (n : ℕ) :
   excerpt: |
     We apply the principle to finite words. Continue to write $F$ for the internal set of finite word graphs and
     $e(s)$ for the graph of $s$. For a word $s$ and $i\in\omega$, define
-    $$r(s,i):=\begin{cases}s(i),&i<|s|,\\0,&|s|\le i.\end{cases}$$
-    For any $n\in\omega$, the word $\restrict{s}{n}$ consists of the first $\min(n,|s|)$ entries.
-    For $s,t\in F$ and $i,v,n,a\in\omega$, use the following predicate descriptions:
+    $$r(s,i):=\begin{cases}s(i),&\CaseIf{i<\Length{s}},\\0,&\CaseIf{\Length{s}\le i}.\end{cases}$$
+    For any $n\in\omega$, the word $\restrict{s}{n}$ consists of the first $\min(n,\Length{s})$ entries.
+    For $s,t\in F$ and $i,v,n,j\in\omega$, use the following predicate descriptions:
     $$\begin{aligned}
     L(s,n)&:\equiv s:n\to\omega,\\
-    R(s,i,v)&:\equiv\langle i,v\rangle\in s\\
-     &\qquad{}\lor(v=0\land\forall w\in\omega\;\langle i,w\rangle\notin s),\\
-    T(s,n,t)&:\equiv\forall i,v\in\omega\;[\langle i,v\rangle\in t\\
-     &\qquad\longleftrightarrow(i\in n\land\langle i,v\rangle\in s)],\\
-    J(s,a,t)&:\equiv\exists n,m\in\omega\;[L(s,n)\land L(t,m)\\
-     &\qquad{}\land m=n\cup\{n\}\land s\IncludedIn t\land\langle n,a\rangle\in t].
+    R(s,i,v)&:\equiv\Pair{i}{v}\in s\\
+     &\qquad{}\lor(v=0\land\forall w\in\omega\;\Pair{i}{w}\notin s),\\
+    T(s,n,t)&:\equiv\forall i,v\in\omega\;[\Pair{i}{v}\in t\\
+     &\qquad\longleftrightarrow(i\in n\land\Pair{i}{v}\in s)],\\
+    J(s,j,t)&:\equiv\exists n,m\in\omega\;[L(s,n)\land L(t,m)\\
+     &\qquad{}\land m=n\cup\{n\}\land s\IncludedIn t\land\Pair{n}{j}\in t].
     \end{aligned}$$
 -/
 def SetWordSnoc (Ω s a t : ZFSet.{u}) : Prop :=

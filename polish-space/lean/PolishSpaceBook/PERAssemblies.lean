@@ -44,7 +44,7 @@ def supportSetoid (R : PER K) : Setoid R.Support where
     $$\PERSupport{R}:=\{a\in A:a\mathrel{R}a\}.$$
     If $a\mathrel{R}b$, symmetry and transitivity put both names in the support. The restriction of $R$ to
     its support is therefore an equivalence relation. Define the assembly
-    $$|\PERAssembly{R}|:=\SetQuotient{\PERSupport{R}}{R},\qquad
+    $$\UnderlyingSet{\PERAssembly{R}}:=\SetQuotient{\PERSupport{R}}{R},\qquad
      a\Vdash_{\PERAssembly{R}}\EquivalenceClass{R}{b}\quad\Longleftrightarrow\quad a\mathrel{R}b.$$
     Thus a class is realized by exactly its members.
 -/
@@ -68,7 +68,7 @@ def modest (R : PER K) : ModestAssembly.{u,u} K := ⟨R.assembly,R.modest_assemb
     \end{mathmeta}
     For the reverse construction, let $X$ be modest and define
     $$a\mathrel{\ModestPER{X}}b\quad\Longleftrightarrow\quad
-    \exists x\in|X|\,(a\Vdash_X x\land b\Vdash_X x).$$
+    \exists x\in\UnderlyingSet{X}\,(a\Vdash_X x\land b\Vdash_X x).$$
     Symmetry is immediate. For transitivity, the common middle name forces the two witnessed elements to
     coincide by modesty, so the outer names realize that same element. Hence this is a PER. Its support
     consists exactly of the names realizing elements of $X$.

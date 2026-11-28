@@ -55,7 +55,7 @@ def LeastOrdinalChoice (γ e F y x : ZFSet.{u}) : Prop :=
     For the fixed parameters $\gamma,e,F$, define the first-order formulas
     $$\begin{aligned}
     \theta(\alpha,x)&:\equiv\exists d\,
-     (\langle\alpha,d\rangle\in e\land\langle d,x\rangle\in F),\\
+     (\Pair{\alpha}{d}\in e\land\Pair{d}{x}\in F),\\
     C(y,\alpha)&:\equiv\exists x\in y\;\theta(\alpha,x),\\
     \psi(y,x)&:\equiv\exists\alpha\in\gamma\,\bigl[
      x\in y\land\theta(\alpha,x)\\

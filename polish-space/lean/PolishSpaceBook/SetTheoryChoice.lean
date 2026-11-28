@@ -44,8 +44,8 @@ def choiceMemberFormula {n : ℕ} (A f : Fin n) : ForcingFormulas.Formula n :=
   excerpt: |
     *   **Choice.** For any family of nonempty sets a choice function exists: $\forall x\,(\emptyset \notin x \to \exists
         f\,(\mathrm{FunGraph}(f) \land \mathrm{dom}\, f = x \land \forall a \in x\,\, f(a) \in a))$, where
-        $\mathrm{FunGraph}(f)$ abbreviates "every element of $f$ is an ordered pair, and $\langle a,b\rangle,\langle
-        a,b'\rangle\in f$ implies $b=b'$."
+        $\mathrm{FunGraph}(f)$ abbreviates "every element of $f$ is an ordered pair, and $\Pair{a}{b},\Pair{
+        a}{b'}\in f$ implies $b=b'$."
 -/
 def choiceSentence : membershipLanguage.Sentence :=
   ((familyNonemptyFormula (0 : Fin 1)).imp

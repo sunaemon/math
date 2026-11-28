@@ -237,7 +237,7 @@ noncomputable def graphEquiv : GraphCode ≃ SimpleGraph ℕ where
     \qquad(i\ne j),
     $$
     which is precisely that $\sigma^{-1}$ is an isomorphism from $H$ to $G$, equivalently that $\sigma$ is an isomorphism
-    from $G$ to $H$. Thus the orbit relation is graph isomorphism.
+    from $G$ to $H$. Thus the orbit equivalence relation is graph isomorphism.
 -/
 /-- A canonical graph isomorphism supplies precisely the required permutation. -/
 /-@ booklink:
@@ -283,11 +283,11 @@ theorem isClosed_witnessSet : IsClosed witnessSet :=
   target: prose
   excerpt: |
     To verify analyticity, in $(\mathrm{Graphs}_\NN\times\mathrm{Graphs}_\NN)\times\InfiniteSymmetricGroup$ put
-    $$C:=\{((G,H),\sigma):H=\sigma\cdot G\}.$$
+    $$C:=\{\Pair{\Pair{G}{H}}{\sigma}:H=\sigma\cdot G\}.$$
     Each edge coordinate imposes equality of two continuous Boolean-valued functions, so $C$ is an intersection of
     closed sets. Hence $C$ is a closed subspace of a Polish space and is itself Polish. The continuous projection
-    $$\pi:C\to\mathrm{Graphs}_\NN\times\mathrm{Graphs}_\NN,\qquad\pi((G,H),\sigma):=(G,H)$$
-    has image exactly $\{(G,H):G\cong_{\mathrm{Graph}}H\}$. This continuous image of a Polish space is analytic by
+    $$\pi:C\to\mathrm{Graphs}_\NN\times\mathrm{Graphs}_\NN,\qquad\pi(\Pair{G}{H},\sigma):=\Pair{G}{H}$$
+    has image exactly $\{\Pair{G}{H}:G\cong_{\mathrm{Graph}}H\}$. This continuous image of a Polish space is analytic by
     §{sec:analytic-sets}.
 -/
 /-- Closedness of the witness space and projection give analyticity. -/

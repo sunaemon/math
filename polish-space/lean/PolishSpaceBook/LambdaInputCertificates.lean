@@ -18,7 +18,10 @@ namespace Term
   source: polish-space-book/appendix-type-two-computation.md
   target: prose
   excerpt: |
-    Finite-use statements describe how an existing computation depends on its input. To search for computations, we also need finite objects that certify them. An \termdefine{input answer table} is a finite list $t$ of pairs $(i,v)$ of natural numbers. It agrees with a name $p$ if $p(i)=v$ for every pair in the list. Repeated pairs are allowed, and the table need not be minimal. Agreement rules out conflicting answers at the same address.
+    Finite-use statements describe how an existing computation depends on its input. To search for computations, we also
+    need finite records. An \termdefine{input answer table} is a finite list $t$ of pairs $\Pair{i}{v}$ giving a
+    query address and its answer. It agrees with a name $p$ if $p(i)=v$ for each listed pair. Pairs may repeat, and the
+    table need not be minimal. Agreement rules out conflicting answers at the same address.
 -/
 abbrev AnswerTable := List (ℕ × ℕ)
 
@@ -36,12 +39,19 @@ inductive QueryStep (t : AnswerTable) : Term → Term → Prop where
   source: polish-space-book/appendix-type-two-computation.md
   target: prose
   excerpt: |
-    Work first with named terms and the fixed named representatives of Church numerals from §{sec:lambda-program-input-codes}. Form the finite list $\LambdaQuerySuccessors{t}{M}$ recursively. At an application $AB$, first scan $t$: a pair $(i,v)$ contributes $\ChurchNumeral{v}$ exactly when $A$ is literally $o$ and $B$ is literally the fixed representative of $\ChurchNumeral{i}$. Then append the lists obtained by taking a query step in the left and right subterms, restoring the other subterm in each case. At an abstraction with binder different from $o$, restore that binder around each query reduct of the body. At an abstraction binding $o$, and at a variable, the list is empty. Equality in the root test is syntactic equality of finite named terms.
+    Work first with named terms and the fixed named representatives of Church numerals from
+    §{sec:lambda-program-input-codes}. Form the finite list $\LambdaQuerySuccessors{t}{M}$ recursively. At an application
+    $AB$, first scan $t$: a pair $\Pair{i}{v}$ contributes $\ChurchNumeral{v}$ exactly when $A$ is literally $o$ and $B$ is
+    literally the fixed representative of $\ChurchNumeral{i}$. Then append the lists obtained by taking a query step in the
+    left and right subterms, restoring the other subterm in each case. At an abstraction with binder different from $o$,
+    restore that binder around each query reduct of the body. At an abstraction binding $o$, and at a variable, the list is
+    empty. Equality in the root test is syntactic equality of named terms.
 
-    Combine this list with the ordinary beta reducts:
+    Combine this list with the ordinary beta reducts using list concatenation from §{sec:lambda-finite-lists}:
     $$\LambdaInputSuccessors{t}{M}:=
-    \LambdaBetaSuccessors{M}\mathbin{+\!+}\LambdaQuerySuccessors{t}{M}.$$
-    Here $+\!+$ denotes list concatenation. Beta steps are still allowed under every binder; only queries are blocked by a binder equal to $o$. Every list is finite. The chosen traversal order and repeated entries do not affect membership.
+    \ListConcat{\LambdaBetaSuccessors{M}}{\LambdaQuerySuccessors{t}{M}}.$$
+    Beta steps are still allowed under every binder; only queries are blocked by a
+    binder equal to $o$. Every list is finite. The chosen traversal order and repeated entries do not affect membership.
 -/
 def querySuccessors (t : AnswerTable) : Term → List Term
   | .var _ => []
@@ -210,7 +220,14 @@ namespace Term
   source: polish-space-book/appendix-type-two-computation.md
   target: prose
   excerpt: |
-    For a table $t$, define the Boolean certificate check $\LambdaInputCertificate{t}{M}{N}{c}$ just as in §{sec:lambda-reduction-certificates}, using $\LambdaInputSuccessors{t}{A}$ for each listed step. The empty certificate is accepted exactly when $M$ and $N$ are alpha-equivalent. A certificate beginning with $(A,B)$ is accepted exactly when $M$ is alpha-equivalent to $A$, the term $B$ belongs to $\LambdaInputSuccessors{t}{A}$, and the remaining certificate is accepted from $B$ to $N$. All checks on terms and lists are finite. Changes of representative are checked at the joins, so the use of fixed numeral representatives in root queries loses no reductions.
+    A separate list $c$ records the source and target terms of each reduction step as a pair.
+    For a table $t$, define the Boolean certificate check $\LambdaInputCertificate{t}{M}{N}{c}$ just as in
+    §{sec:lambda-reduction-certificates}, using $\LambdaInputSuccessors{t}{A}$ for each listed step. The empty certificate
+    is accepted exactly when $M$ and $N$ are alpha-equivalent. A certificate beginning with $\Pair{A}{B}$ is accepted
+    exactly when
+    $M$ is alpha-equivalent to $A$, the term $B$ belongs to $\LambdaInputSuccessors{t}{A}$, and the remaining certificate is
+    accepted from $B$ to $N$. All checks on terms and lists are finite. Changes of representative are checked at the joins,
+    so the use of fixed numeral representatives in root queries loses no reductions.
 -/
 def checkInputCertificate (t : AnswerTable) (M N : Term) : List (Term × Term) → Bool
   | [] => decide (M.Alpha N)
@@ -311,10 +328,14 @@ theorem answersAgreeTest_spec (p : ℕ → ℕ) (t : AnswerTable) :
   excerpt: |
     Encode an answer table by the existing numerical list and pairing codes:
     $$\begin{aligned}
-    &\LambdaAnswerTableCode{[(i_0,v_0),\ldots,(i_{r-1},v_{r-1})]}\\
+    &\LambdaAnswerTableCode{[\Pair{i_0}{v_0},\ldots,\Pair{i_{r-1}}{v_{r-1}}]}\\
     &\qquad :=\LambdaListCode{[\NatPair{i_0}{v_0},\ldots,\NatPair{i_{r-1}}{v_{r-1}}]}.
     \end{aligned}$$
-    Decode a number as a list and unpair each entry. The list and pairing identities show that encoding and decoding are mutual inverses. A candidate code $e$ is a pair of an answer-table code and a certificate code; write $t_e,c_e$ for the decoded objects. Check the finitely many equations $p(i)=v$ in $t_e$ and the finite test $\LambdaInputCertificate{t_e}{M}{N}{c_e}$. Define $\LambdaInputTest{p}{s}{M}{N}$ to be true exactly when at least one candidate code $e<s$ passes both checks.
+    Decode a number as a list and unpair each entry. The list and pairing identities show that encoding and decoding are
+    mutual inverses. A candidate code $e$ is a pair of an answer-table code and a certificate code; write $t_e,c_e$ for the
+    decoded objects. Check the finitely many equations $p(i)=v$ in $t_e$ and the finite test
+    $\LambdaInputCertificate{t_e}{M}{N}{c_e}$. Define $\LambdaInputTest{p}{s}{M}{N}$ to be true exactly when at least one
+    candidate code $e<s$ passes both checks.
 -/
 def answerTableCode (t : AnswerTable) : ℕ :=
   NatListCode.encode (t.map (fun a => Nat.pair a.1 a.2))

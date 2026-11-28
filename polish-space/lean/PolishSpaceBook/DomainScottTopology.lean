@@ -48,6 +48,14 @@ theorem domain_scott_principal_down_closed (a : D) : IsClosed (Iic a) := by
   exact hb.2 hS
 
 /-- The order convention is `b ≤ a` iff `a` specializes to `b`. -/
+/-@ booklink:
+  source: polish-space-book/domain-theory-quasi-polish-spaces.md
+  target: prose
+  excerpt: |
+    The characterization by open neighborhoods in the preceding proof shows that the specialization order of the
+    Scott topology is the original order. Its antisymmetry gives $T_0$. In a nontrivial dcpo with a least element,
+    $\bot$ lies in the closure of every nonempty subset. Such a space is not $T_1$, and hence is not Hausdorff.
+-/
 theorem domain_scott_specializes_iff (a b : D) : a ⤳ b ↔ b ≤ a := by
   rw [specializes_iff_forall_open]
   constructor
@@ -70,7 +78,7 @@ theorem domain_scott_specializes_iff (a b : D) : a ⤳ b ↔ b ≤ a := by
     \forall U,\quad a\in U\Longrightarrow b\in U.
     $$
     The forward implication uses upward closure; for the converse, if $a\not\sqsubseteq b$, the complement of
-    $\mathord{\downarrow}b$ is an open set containing $a$ but not $b$. Applying this characterization to inverse images
+    $\mathord{\downarrow}b$ is an open set containing $a$ but not $b$. Applying this characterization to preimages
     of opens shows that $f$ is monotone.
 -/
 theorem domain_monotone_of_continuous {f : D → E} (hf : Continuous f) : Monotone f := by
@@ -135,8 +143,9 @@ theorem domain_scottContinuous_iff_continuous (f : D → E) :
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    Scott topologies are $T_0$. For a nontrivial dcpo with a least element, $\bot$ lies in the closure of every nonempty
-    subset. Such a space is not $T_1$, and hence is not Hausdorff.
+    The characterization by open neighborhoods in the preceding proof shows that the specialization order of the
+    Scott topology is the original order. Its antisymmetry gives $T_0$. In a nontrivial dcpo with a least element,
+    $\bot$ lies in the closure of every nonempty subset. Such a space is not $T_1$, and hence is not Hausdorff.
 -/
 theorem domain_bot_mem_closure [OrderBot D] {S : Set D} (hS : S.Nonempty) : (⊥ : D) ∈ closure S := by
   obtain ⟨a,ha⟩ := hS
@@ -156,7 +165,7 @@ end Scott
     a\ll b
     \quad\Longleftrightarrow\quad
     \text{for every directed }S,\; b\sqsubseteq\DirectedSup S
-    \text{ implies }(\exists s\in S)\; a\sqsubseteq s.
+    \text{ implies }\exists s\in S\; a\sqsubseteq s.
     $$
     Thus $a\ll b$ means that whenever a directed computation eventually reaches enough information to cover $b$, it must
     already reach enough information to cover $a$ at some finite stage.
@@ -194,6 +203,18 @@ theorem domainWayBelow_bot_iff {D : Type*} [PartialOrder D] [OrderBot D] (a : D)
   · rintro rfl; exact domainWayBelow_bot ⊥
 
 /-- The book's basis condition, stated with least upper bounds rather than a chosen supremum. -/
+/-@ booklink:
+  source: polish-space-book/domain-theory-quasi-polish-spaces.md
+  target: prose
+  excerpt: |
+    A dcpo $D$ is \termdefineas{continuous dcpo}{continuous} if, for every $b\in D$, the set
+    $$\{a\in D:a\ll b\}$$
+    is directed and has supremum $b$. A subset $B\IncludedIn D$ is a \termdefineas{domain-theoretic basis}{basis}
+    if for every $x\in D$ the set $\{b\in B:b\ll x\}$ is directed with supremum $x$.
+    A dcpo is \termdefineas{omega-continuous}{$\omega$-continuous} if it has a countable basis.
+    In this chapter a \termdefineas{domain-theoretic domain}{domain} is a continuous dcpo, and an
+    \termdefineas{omega-continuous domain}{$\omega$-continuous domain} is a continuous dcpo with a countable basis.
+-/
 def IsDomainBasis {D : Type*} [PartialOrder D] (B : Set D) : Prop :=
   ∀ x, (B ∩ {a | DomainWayBelow a x}).Nonempty ∧
     DirectedOn (· ≤ ·) (B ∩ {a | DomainWayBelow a x}) ∧

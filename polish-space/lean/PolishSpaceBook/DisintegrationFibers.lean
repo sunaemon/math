@@ -49,7 +49,7 @@ theorem observed_event (hπ : Measurable π)
   source: polish-space-book/borel-measures-polish-spaces.md
   target: proof
   excerpt: |
-    Choose a countable family $\Sequence{G_n}{n\in\omega}$ generating $\mathcal B(Y)$ and separating points.
+    Choose a family $\Sequence{G_n}{n\in\omega}$ generating $\mathcal B(Y)$ and separating points.
     For each $n$ and every Borel $D\IncludedIn Y$, the extended identity gives
     $$\begin{aligned}
     \int_D\mu_y(\pi^{-1}(G_n))\,d\nu(y)
@@ -61,8 +61,8 @@ theorem observed_event (hπ : Measurable π)
     so that these identities hold for all $n$ simultaneously. For any remaining $y$, put
     $$V_n(y)=
     \begin{cases}
-    \pi^{-1}(G_n),&y\in G_n,\\
-    \SetDifference{X}{\pi^{-1}(G_n)},&y\notin G_n.
+    \pi^{-1}(G_n),&\CaseIf{y\in G_n},\\
+    \SetDifference{X}{\pi^{-1}(G_n)},&\CaseIf{y\notin G_n}.
     \end{cases}$$
     Each $V_n(y)$ has $\mu_y$-measure $1$, including the second case because the excluded set has measure zero.
     Their countable intersection also has measure $1$. Moreover,
@@ -142,7 +142,7 @@ include hp
   source: polish-space-book/borel-measures-polish-spaces.md
   target: proof
   excerpt: |
-    Let $(\mu_y)$ and $(\rho_y)$ be two such families. Choose a countable generating family
+    Let $(\mu_y)$ and $(\rho_y)$ be two such families. Choose a generating family
     $\Sequence{A_n}{n\in\omega}$ for $\mathcal B(X)$. For every finite $F\IncludedIn\omega$, set
     $$A_F=\bigcap_{n\in F}A_n,\qquad A_\emptyset=X.$$
     These sets form a countable $\pi$-system generating $\mathcal B(X)$: intersections correspond to unions of
@@ -251,7 +251,9 @@ omit hp
   target: prose
   excerpt: |
     Use the classification theorem in §{sec:standard-borel-classification} to realize $X$ as a Borel subset of
-    $\CantorSpace$. Let $\mathcal C$ be the countable Boolean algebra of clopen subsets of $\CantorSpace$.
+    $\CantorSpace$. Let $\mathcal C$ be the countable Boolean algebra of clopen subsets of $\CantorSpace$. A
+    Boolean algebra of sets contains the empty set and is closed under complements and finite unions, hence also
+    under finite intersections.
     Since $\mu$ is a probability measure, $X$ is nonempty; fix $x_0\in X$ for the null-set modifications below.
 -/
 /-- Existence for arbitrary standard Borel spaces, assembled from the
@@ -262,7 +264,7 @@ null-set modifications, and countable fiber tests. -/
   target: prose
   excerpt: |
     The most consequential measure-theoretic fact about Polish/standard Borel spaces is that conditional measures can always
-    be chosen Borel-measurably:
+    be chosen Borel measurably:
 -/
 theorem exists_disintegration [StandardBorelSpace X] [StandardBorelSpace Y]
     (hπ : Measurable π) :
@@ -273,7 +275,7 @@ theorem exists_disintegration [StandardBorelSpace X] [StandardBorelSpace Y]
   obtain ⟨U, _, hj⟩ := exists_basisCode_measurableEmbedding (X := X)
   let x₀ := Classical.choice (nonempty_of_isProbabilityMeasure μ)
   obtain ⟨p, hp, hid⟩ := ConditionalBorelKernel.exists_original_probability
-    μ π (basisCode U) hπ hj x₀
+    μ π id (basisCode U) hπ measurable_id hj x₀
   have hid' A D hA hD := (hid A D hA hD).1
   refine ⟨p, hp, ae_fiber μ π p hp hπ hid', ?_⟩
   intro A hA

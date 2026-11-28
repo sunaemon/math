@@ -14,6 +14,7 @@ export const VIEWER_DIR = "/tools/formalization-viewer";
 
 export interface Manifest {
   mount: string;
+  legacyMounts?: string[];
   dir: string;
   lspDir?: string;
   name?: string;
@@ -193,6 +194,7 @@ export class Projects {
   readonly defaultProject: Manifest;
   readonly byMount: Manifest[];
   readonly mounts: Set<string>;
+  readonly legacyRedirects: Map<string, string>;
   readonly defaultMount: string;
   readonly lspRoots: Map<string, string>;
   readonly defaultLspRoot: string;
@@ -228,6 +230,16 @@ export class Projects {
     // another (e.g. /polish-space and /polish-space-ch1).
     this.byMount = [...this.projects].sort((a, b) => b.mount.length - a.mount.length);
     this.mounts = new Set(this.projects.map((meta) => meta.mount));
+    this.legacyRedirects = new Map();
+    for (const meta of this.projects) {
+      for (const raw of meta.legacyMounts ?? []) {
+        const legacy = `/${raw.replace(/^\/+|\/+$/g, "")}`;
+        if (legacy === "/" || this.mounts.has(legacy) || this.legacyRedirects.has(legacy)) {
+          throw new Error(`invalid or conflicting legacyMount ${raw} in ${meta.dir}`);
+        }
+        this.legacyRedirects.set(legacy, meta.mount);
+      }
+    }
     this.defaultMount = this.defaultProject.mount;
 
     this.lspRoots = new Map(this.projects.map((meta) => [meta.dir, path.join(root, meta.lspDir ?? meta.dir)]));

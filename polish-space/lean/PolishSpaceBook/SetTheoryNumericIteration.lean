@@ -26,11 +26,11 @@ def numericIterationPredicate : BoundedSetPredicate 5 :=
   excerpt: |
     For a function graph $d:\omega\to\omega$, define the first-order formulas
     $$\begin{aligned}
-    I(d,a,g)\;:\equiv\;&g:\omega\to\omega\land\langle0,a\rangle\in g\\
+    I(d,a,g)\;:\equiv\;&g:\omega\to\omega\land\Pair{0}{a}\in g\\
      &{}\land\forall n,k,x,y\in\omega\;\bigl[\bigl(k=n\cup\{n\}\\
-     &\qquad{}\land\langle n,x\rangle\in g\land\langle k,y\rangle\in g\bigr)
-     \longrightarrow\langle x,y\rangle\in d\bigr],\\
-    V(d,a,n,y)\;:\equiv\;&\exists g\;\bigl(I(d,a,g)\land\langle n,y\rangle\in g\bigr).
+     &\qquad{}\land\Pair{n}{x}\in g\land\Pair{k}{y}\in g\bigr)
+     \longrightarrow\Pair{x}{y}\in d\bigr],\\
+    V(d,a,n,y)\;:\equiv\;&\exists g\;\bigl(I(d,a,g)\land\Pair{n}{y}\in g\bigr).
     \end{aligned}$$
     The parameter $\omega$ denotes the actual set constructed inside the model. Expand the function, pair-membership,
     and successor predicates by their earlier definitions. In particular, the existential quantifier over $g$ in
@@ -115,11 +115,11 @@ lemma numericIterationGraph_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
   excerpt: |
     For a function graph $d:\omega\to\omega$, define the first-order formulas
     $$\begin{aligned}
-    I(d,a,g)\;:\equiv\;&g:\omega\to\omega\land\langle0,a\rangle\in g\\
+    I(d,a,g)\;:\equiv\;&g:\omega\to\omega\land\Pair{0}{a}\in g\\
      &{}\land\forall n,k,x,y\in\omega\;\bigl[\bigl(k=n\cup\{n\}\\
-     &\qquad{}\land\langle n,x\rangle\in g\land\langle k,y\rangle\in g\bigr)
-     \longrightarrow\langle x,y\rangle\in d\bigr],\\
-    V(d,a,n,y)\;:\equiv\;&\exists g\;\bigl(I(d,a,g)\land\langle n,y\rangle\in g\bigr).
+     &\qquad{}\land\Pair{n}{x}\in g\land\Pair{k}{y}\in g\bigr)
+     \longrightarrow\Pair{x}{y}\in d\bigr],\\
+    V(d,a,n,y)\;:\equiv\;&\exists g\;\bigl(I(d,a,g)\land\Pair{n}{y}\in g\bigr).
     \end{aligned}$$
     The parameter $\omega$ denotes the actual set constructed inside the model. Expand the function, pair-membership,
     and successor predicates by their earlier definitions. In particular, the existential quantifier over $g$ in
@@ -151,9 +151,9 @@ lemma realize_numericIterationValueFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: proof
   excerpt: |
     If an internal graph $g$ witnesses the left side, transitivity makes it an actual function on $\omega$ satisfying
-    $I(d,a,g)$. Induction gives $\langle n,f^n(a)\rangle\in g$: the initial clause gives the base case, and totality of
+    $I(d,a,g)$. Induction gives $\Pair{n}{f^n(a)}\in g$: the initial clause gives the base case, and totality of
     $g$ together with the successor clause and uniqueness of the value of $d$ gives the next value. Since $g$ also
-    contains $\langle n,y\rangle$, functionality gives $y=f^n(a)$.
+    contains $\Pair{n}{y}$, functionality gives $y=f^n(a)$.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-borel-absoluteness.md

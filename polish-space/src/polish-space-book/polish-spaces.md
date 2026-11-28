@@ -104,8 +104,10 @@ distinct complete compatible metrics; no particular metric is specified by the d
     higher-dimensional cases use the Euclidean metric and the countable dense set $\QQ^n$.
 *   The \termdefineas{irrational}{irrationals} $\SetDifference{\R}{\QQ}$ with the subspace topology from $\R$.
     See §{sec:alexandrov-theorem} for the proof.
-*   Every \termdefine{separable Banach space} with its norm topology, for example the real sequence spaces $\ell^p$ for
-    $1\le p<\infty$ and the space $C(\ClosedInterval{0}{1})$ of real-valued continuous functions.
+*   Every \termdefine{separable Banach space} with its norm topology. A Banach space is a normed vector space
+    complete for the distance given by the norm of the difference. For $1\le p<\infty$, the space $\ell^p$
+    consists of real sequences whose absolute values raised to the power $p$ have finite sum. Another example
+    is the space $C(\ClosedInterval{0}{1})$ of real-valued continuous functions with the supremum norm.
 
 The irrationals also illustrate that subspaces need not preserve completeness of the inherited metric: the Euclidean
 metric inherited from $\R$ is not complete on $\SetDifference{\R}{\QQ}$, since Cauchy sequences of irrationals can
@@ -136,7 +138,8 @@ Alexandrov's theorem
     Polish. This follows from Alexandrov's theorem and the proposition on rationals and irrationals in
     §{sec:alexandrov-theorem}.
 
-*   The Banach space $\ell^\infty$ with the sup norm is complete but not separable, hence not Polish. Indeed, the binary
+*   The Banach space $\ell^\infty$ of bounded real sequences with the supremum norm is complete but not
+    separable, hence not Polish. Indeed, the binary
     sequences in $\seqPower{\{0,1\}}{\omega}$ are pairwise distance $1$ apart, so the balls of radius $1/3$ around them
     are pairwise disjoint. A countable dense set would have to meet each of these uncountably many disjoint balls,
     which is impossible.
@@ -315,7 +318,7 @@ is also a complete metric inducing the same topology, and $\hat d(x,y)\le 1$ for
 
 \begin{proof}[Proof]
 Write $\phi(t):=t/(1+t)$ for $t\ge 0$, so that $\hat d=\phi\circ d$. The map $\phi$ is strictly increasing, vanishes
-only at $0$, and is subadditive: for $a,b\ge 0$,
+only at $0$, and is subadditive: for $a\ge 0$ and $b\ge 0$,
 $$
 \phi(a+b)=\frac{a+b}{1+a+b}=\frac{a}{1+a+b}+\frac{b}{1+a+b}\le\frac{a}{1+a}+\frac{b}{1+b}=\phi(a)+\phi(b).
 $$
@@ -517,6 +520,8 @@ The class of Polish spaces is closed under the following operations; these are t
 built from old ones. The proofs all have the same
 shape: construct a complete compatible metric, then check separability using the subspace fact above or an explicit
 countable dense set.
+
+#### Closed and Open Subspaces {#sec:polish-closed-open-subspaces}
 
 \begin{proposition*}[Closed subspaces]
 Closed subspaces of Polish spaces are Polish.
@@ -833,6 +838,8 @@ The subspace $U$ is separable.
 
 <!-- chapter-correspondence-end: open-subspace-proof -->
 
+#### Countable Disjoint Unions {#sec:polish-disjoint-unions}
+
 \begin{proposition*}[Countable disjoint unions]
 Countable disjoint unions of Polish spaces are Polish.
 \end{proposition*}
@@ -941,8 +948,8 @@ On the
 topological sum $\ExternalDisjointUnion_{n \in \omega} X_n$, define
 $$d(\Pair{n}{x}, \Pair{m}{y}) \;=\;
 \begin{cases}
-d_n(x, y), & n = m, \\
-1, & n \ne m.
+d_n(x, y), & \CaseIf{n = m}, \\
+1, & \CaseIf{n \ne m}.
 \end{cases}$$
 
 <!-- chapter-correspondence-end: disjoint-union-metric-definition -->
@@ -1356,6 +1363,8 @@ union of countable dense subsets is countable and dense.
 
 <!-- chapter-correspondence-end: disjoint-union-proof -->
 
+#### Countable Products {#sec:polish-countable-products}
+
 \begin{proposition*}[Countable products]
 Countable products of Polish spaces are Polish.
 \end{proposition*}
@@ -1586,7 +1595,7 @@ is a product-open neighborhood of $x$, since the finite sum is a continuous func
 For $y\in V$,
 $$d(x,y)\le\sum_{n<M}2^{-n}d_n(x_n,y_n)+\sum_{n\ge M}2^{-n}<\varepsilon.$$
 Thus every $d$-ball about $x$ contains a product-open neighborhood of $x$, proving continuity of the identity in
-the other direction. The two topologies agree. In particular, convergence for $d$ is exactly coordinate-wise
+the other direction. The two topologies agree. In particular, convergence for $d$ is exactly coordinatewise
 convergence.
 
 <!-- chapter-correspondence-end: product-topology-neighborhood -->
@@ -2189,7 +2198,10 @@ although the inherited Euclidean metric on $\SetDifference{\R}{\QQ}$ is incomple
 
 \begin{proof}[Proof]
 
-\textbf{From $\Gdelta$ to Polish.} <!-- chapter-correspondence
+<!-- formalization: skip-begin (heading for the forward implication) -->
+\textbf{From $\Gdelta$ to Polish.}
+<!-- formalization: skip-end -->
+<!-- chapter-correspondence
 {
   "scope": "alexandrov-forward",
   "context": {
@@ -2223,7 +2235,8 @@ although the inherited Euclidean metric on $\SetDifference{\R}{\QQ}$ is incomple
     }
   }
 }
---> Write
+-->
+Write
 $$A = \bigcap_{n \in \omega} U_n$$
 with each $U_n \IncludedIn X$ open. By the open-subspace result above, each $U_n$ is Polish.
 
@@ -2754,7 +2767,10 @@ For the general theory, see [@Engelking1995].
 
 
 A point $x$ of a topological space is an \termdefine{isolated point} if $\{x\}$ is open. A space is
-\termdefineas{perfect space}{perfect} if it has no isolated points.
+\termdefineas{perfect space}{perfect} if it has no isolated points. A compact neighborhood of a point is a compact set
+containing an open neighborhood of that point; a topological space is
+\termdefineas{locally compact space}{locally compact} if every point has a compact neighborhood, and
+\termdefine{nowhere locally compact} if no point has a compact neighborhood.
 
 
 Here $\TwoPointSpace$ and $\omega$ are countable discrete spaces, hence Polish because their discrete
@@ -2763,33 +2779,47 @@ spaces are countable. Also $\ClosedInterval{0}{1}$ is a closed subspace of $\R$,
 Hence the countable-products
 proposition gives the following standard Polish product spaces, each with the product topology:
 
-*   The \termdefine{Cantor space} $\CantorSpace$.
+*   The \termdefine{Cantor space} $\CantorSpace$. Cantor space is a zero-dimensional compact
+    \termuse{perfect space}, and by
     \termforwardas{Brouwer's Cantor-space characterization}{Brouwer's characterization} in
-    \BookSectionLink{sec:clopen-scheme-characterizations}{the next chapter} identifies it as the compact
-    zero-dimensional \termuseas{perfect space}{perfect} model.
-*   The \termdefine{Baire space} $\BaireSpace$. The
+    \BookSectionLink{sec:clopen-scheme-characterizations}{the next chapter}, every nonempty zero-dimensional compact
+    perfect metric space is homeomorphic to Cantor space.
+*   The \termdefine{Baire space} $\BaireSpace$. Baire space is a zero-dimensional
+    \termuse{nowhere locally compact} Polish space, and by the
     \termforwardas{Alexandrov--Urysohn theorem}{Alexandrov--Urysohn characterization} in
-    \BookSectionLink{sec:clopen-scheme-characterizations}{the next chapter} identifies it as the nowhere
-    locally compact analogue of Cantor space.
+    \BookSectionLink{sec:clopen-scheme-characterizations}{the next chapter}, every nonempty zero-dimensional
+    nowhere locally compact Polish space is homeomorphic to Baire space.
 *   The \termdefine{Hilbert cube} $\HilbertCube$. The Hilbert cube is compact by Tychonoff, and it is the
     universal compact target for Polish spaces: the
     \termforwardas{Hilbert-cube embedding}{Hilbert-cube embedding theorem} in
     \BookSectionLink{sec:hilbert-cube-embedding}{The Hilbert Cube and Universal Compact Embedding} shows that every
     Polish space is
     homeomorphic to a subspace of $\HilbertCube$.
-*   The \termdefine{space of real sequences} $\RealSequenceSpace$. Anderson's theorem gives a homeomorphism
-    $\Homeomorphic{\RealSequenceSpace}{\ell^2}$, and
-    Anderson--Kadec says that every infinite-dimensional separable Fréchet
-    space, hence every infinite-dimensional separable Banach space, is homeomorphic to $\ell^2$; see
-    [@BessagaPelczynski1975] for the infinite-dimensional topology behind these statements. Thus every
-    infinite-dimensional separable Banach space from §{sec:polish-examples} is homeomorphic to
+*   The \termdefine{space of real sequences} $\RealSequenceSpace$.
+    <!-- formalization: skip-begin (external Anderson and Anderson--Kadec theorems) -->
+    Anderson's theorem gives a homeomorphism $\Homeomorphic{\RealSequenceSpace}{\ell^2}$. By Anderson--Kadec,
+    every infinite-dimensional separable Fréchet space, in particular every infinite-dimensional separable Banach
+    space with its norm topology, is homeomorphic to $\ell^2$ [@BessagaPelczynski1975].
+    <!-- formalization: skip-end -->
+    Thus every
+    infinite-dimensional separable Banach space in its norm topology, as in §{sec:polish-examples}, is homeomorphic to
     $\RealSequenceSpace$.
+
+In the discrete factors $\TwoPointSpace$ and $\omega$, every singleton is open, so every point is an
+\termuse{isolated point} and neither space is \termuseas{perfect space}{perfect}. By contrast, all four sequence
+spaces $\CantorSpace$, $\BaireSpace$, $\HilbertCube$, and $\RealSequenceSpace$ are
+\termuseas{perfect space}{perfect}: every basic product neighborhood of a sequence restricts only finitely many
+coordinates, and each factor has at least two points, so changing one unrestricted coordinate yields a distinct
+sequence in that neighborhood.
 
 The following quick invariants separate the four examples up to homeomorphism. Tychonoff's theorem makes $\CantorSpace$
 and $\HilbertCube$ compact, because $\TwoPointSpace$ and $\ClosedInterval{0}{1}$ are compact.
 The spaces $\BaireSpace$ and
 $\RealSequenceSpace$ are not compact: if either product were compact, then each coordinate projection would have
-compact image, forcing $\omega$ or $\R$ to be compact. The spaces $\CantorSpace$ and $\BaireSpace$ have clopen
+compact image, forcing $\omega$ or $\R$ to be compact. In fact, both noncompact products are
+\termuse{nowhere locally compact}: every basic product open set leaves infinitely many coordinates unrestricted, so
+projecting a compact neighborhood onto an unrestricted coordinate would make the factor compact, whereas both compact
+products are \termuseas{locally compact space}{locally compact}. The spaces $\CantorSpace$ and $\BaireSpace$ have clopen
 \termforward{cylinder} bases, so they are zero-dimensional. Products of connected spaces are connected, so
 $\HilbertCube$ and $\RealSequenceSpace$ are connected. Since both products are Hausdorff and have more than one point,
 neither can be zero-dimensional: a clopen basic neighborhood of one point inside the complement of another would
@@ -2826,12 +2856,12 @@ is nonempty, proper, and clopen, so both spaces are disconnected.
 
 <!-- formalization: skip (comparison-table markup; the entries restate the facts proved just above) -->
 
-| space | compact? | zero-dimensional? | connected? |
-|:---:|:---:|:---:|:---:|
-| $\CantorSpace$ | yes | yes | no |
-| $\BaireSpace$ | no | yes | no |
-| $\HilbertCube$ | yes | no | yes |
-| $\RealSequenceSpace$ | no | no | yes |
+| space | compact? | zero-dimensional? | connected? | perfect? |
+|:------:|:----------:|:--------------------:|:------------:|:---------:|
+| $\CantorSpace$ | yes | yes | no | yes |
+| $\BaireSpace$ | no | yes | no | yes |
+| $\HilbertCube$ | yes | no | yes | yes |
+| $\RealSequenceSpace$ | no | no | yes | yes |
 
 <!-- formalization: skip (concluding outlook paragraph; motivational, not a proof obligation) -->
 These sequence spaces recur throughout the book. We use Cantor space to study compact zero-dimensional spaces and

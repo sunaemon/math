@@ -20,7 +20,11 @@ module SemanticAST (
   SetOperator (..),
   Binder (..),
   BinderNotation (..),
-  UpperRayKind (..),
+  ApplicationRule (..),
+  CallParameter (..),
+  RayRule (..),
+  AlphabetRule (..),
+  SequenceSpaceRule (..),
   CoordinateKind (..),
   FamilyBinding (..),
   FamilyNotation (..),
@@ -90,26 +94,26 @@ data Expr
   | SubtypeApplication SourceSpan SourceSpan BindingIdentity Expr Expr
   | UniversalSet SourceSpan Expr
   | SetExpression SourceSpan SourceSpan SetOperator Expr Expr
+  | RegisteredCall SourceSpan SourceSpan ApplicationRule [Expr]
   | SourceConstant SourceSpan Text
   | RationalImage SourceSpan
   | EmbeddedRationalComplement SourceSpan SourceSpan Expr Expr
-  | BinaryAlphabet SourceSpan
   | Lambda SourceSpan SourceSpan Binder Expr
   | DefiningEquality SourceSpan SourceSpan Expr Expr
   | EmptySet SourceSpan Expr
-  | UpperRay SourceSpan SourceSpan UpperRayKind Expr SourceSpan
+  | UpperRay SourceSpan SourceSpan RayRule Expr SourceSpan
   | IntegerCast SourceSpan Expr
   | IntegerNegate SourceSpan SourceSpan Expr
   | RealIntegerPower SourceSpan SourceSpan Expr Expr
   | ExtendedTop SourceSpan
-  | RealSequenceSpace SourceSpan SourceSpan SourceSpan Expr
+  | SequenceSpace SourceSpan SourceSpan SourceSpan SequenceSpaceRule Expr
   | FunctionType SourceSpan SourceSpan Text Expr Expr
   | TypeDeclaration SourceSpan SourceSpan Expr Expr
   | HomeomorphismType SourceSpan SourceSpan Expr Expr
   | NonemptyType SourceSpan SourceSpan Expr
   | FiniteIndex SourceSpan Expr
   | CoordinateSpace SourceSpan SourceSpan CoordinateKind Expr Expr
-  | BinarySequenceAlphabet SourceSpan SourceSpan (Maybe Text)
+  | Alphabet SourceSpan SourceSpan AlphabetRule
   | SubtypeType SourceSpan SourceSpan SubspaceNotation Expr
   | TypedMapForall SourceSpan SourceSpan BindingIdentity Expr Expr
   | MultipleCalls Expr
@@ -343,7 +347,34 @@ data MetricDomain = SourceMetricCarrier Text | AppliedMetricCarrier
 data SetOperator = Member | Included | Intersection | Union | Product | DifferenceSet | EqualSet | UnequalSet
   deriving (Eq, Show, Data)
 
-data UpperRayKind = OpenUpperRay | ClosedUpperRay
+-- Registered applications have fixed arity and an independent telescope.
+-- An implicit parameter can be recovered from a designated source operand.
+data CallParameter = OperandType Text Text | OperandInstance Text Text Text
+  deriving (Eq, Show, Data)
+
+data ApplicationRule = ApplicationRule
+  { callName :: Text
+  , callHead :: Text
+  , callArity :: Int
+  , callParameters :: [CallParameter]
+  }
+  deriving (Eq, Show, Data)
+
+data RayRule = RayRule {rayHead :: Text, rayDomain :: Text, rayTerm :: Text, rayTrace :: Text}
+  deriving (Eq, Show, Data)
+
+data AlphabetRule = AlphabetRule {alphabetCarrier :: Text, alphabetZero :: Text, alphabetOne :: Text, alphabetEmbedding :: Maybe Text}
+  deriving (Eq, Show, Data)
+
+data SequenceSpaceRule = SequenceSpaceRule
+  { spaceHead :: Text
+  , spaceIndex :: Text
+  , spaceScalar :: Text
+  , indexTerm :: Text
+  , scalarTerm :: Text
+  , spaceClass :: Text
+  , spaceTrace :: Text
+  }
   deriving (Eq, Show, Data)
 
 data CoordinateKind = FiniteCoordinates | IndexedCoordinates

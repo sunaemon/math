@@ -41,7 +41,7 @@ Conversely, if $C\IncludedIn X\times\BaireSpace$ is closed, then $C$ is Polish b
 
 Complements of analytic sets are \termdefineas{coanalytic set}{coanalytic} ($\bPi^1_1$).
 
-The following \termforward{Suslin's theorem} identifies the first projective ambiguity class with the Borel sets.
+By \termforward{Suslin's theorem}, the sets that are both analytic and coanalytic are exactly the Borel sets.
 
 \begin{theorem*}[\termdefineas{Suslin's theorem}{Suslin}] For a subset $A$ of a Polish space $X$, the following are
 equivalent:
@@ -56,7 +56,8 @@ equivalent:
 
 Equivalently,
 $$\bDelta^1_1(X) \;:=\; \bSigma^1_1(X) \cap \bPi^1_1(X) \;=\; \mathcal B(X).$$
-Thus the first projective ambiguity class is not a new class at all: it is exactly the Borel $\sigma$-algebra.
+This class is the Borel $\sigma$-algebra. Its place in the projective hierarchy is explained in
+§{sec:projective-hierarchy}.
 
 \begin{proof}[Proof] The equivalence of (2) and (3) is just the definition of coanalytic: $A$ is coanalytic exactly when
 $\SetDifference{X}{A}$ is analytic.
@@ -101,7 +102,7 @@ Choose a countable base $\Sequence{V_n}{n\in\omega}$ of $X$ and apply \termuse{K
 family
 $$E_0:=D,\qquad E_{n+1}:=f^{-1}(V_n)\quad(n\in\omega).$$
 Every $E_n$ is Borel. In the resulting Borel-preserving Polish topology on $Y$, all the $E_n$ are clopen.
-Thus $D$ is Polish, and $f$ is continuous because the inverse image of every basic open set is open.
+Thus $D$ is Polish, and $f$ is continuous because the preimage of every basic open set is open.
 The restriction $f|_D$ is continuous and has image $A$, so $A$ is analytic.
 \end{proof}
 
@@ -114,7 +115,7 @@ Applying the Borel-image characterization to the Borel domain $\BaireSpace$ prov
 The inclusion of Borel sets into $\bSigma^1_1$ can be strict: there are analytic sets that are not Borel. To
 describe a tree example, let $\mathcal T$ be the space of trees on $\omega$,
 including the empty tree, viewed through their indicator functions as a closed subspace of $2^{\finseq{\omega}}$.
-Each violation of closure under initial segments is detected by two indicator coordinates, so the tree
+Each violation of closure under taking prefixes is detected by two indicator coordinates, so the tree
 condition is closed and $\mathcal T$ is Polish.
 The branch relation is
 $$R:=\{\Pair{T}{p}\in\mathcal T\times\BaireSpace:\forall n\in\omega,\ \restrict{p}{n}\in T\}.$$
@@ -242,7 +243,7 @@ so that:
 \end{enumerate}
 
 Suppose $P_s$ is given, and put $\epsilon:=2^{-(\Length{s}+1)}$. For each $u\in P_s$, continuity of $f$ and the relative
-clopen basis of $P$ give a relatively clopen neighborhood $V$ of $u$ such that
+clopen base of $P$ give a relatively clopen neighborhood $V$ of $u$ such that
 $$
 V\IncludedIn P_s\cap\MetricBall{\SeqMetricName}{u}{\epsilon/2}
 \cap f^{-1}(\MetricBall{d}{f(u)}{\epsilon/2}).
@@ -268,7 +269,8 @@ so $x\in\mathcal A(F_s)$.
 
 Conversely, suppose $x\in\mathcal A(F_s)$, witnessed by $p$. For each $n$, choose $u_n\in P_{\restrict{p}{n}}$ with
 $$d(f(u_n),x)\le 2^{-n};$$
-this is possible because $x\in\Closure{f(P_{\restrict{p}{n}})}$. For $m,\ell\ge n\ge1$, nesting and the diameter bound
+this is possible because $x\in\Closure{f(P_{\restrict{p}{n}})}$. For $m\ge n\ge1$ and $\ell\ge n\ge1$, nesting and
+the diameter bound
 give
 $$\SeqMetric{u_m}{u_\ell}\le2^{-n}.$$
 Thus $\Sequence{u_n}{n\in\omega}$ is Cauchy in the complete space $P$. Let $u$ be its limit. For each $n$, all
@@ -281,14 +283,15 @@ the approximation estimate gives $f(u_n)\to x$. Uniqueness of limits yields $f(u
 
 <!-- formalization: skip-begin (interpretive summary, warnings, and pointer to a later application) -->
 This theorem is the tree version of the projection definition. A point lies in an analytic set exactly when there is an
-infinite branch through a scheme of closed approximations whose intersection converges to that point.
+branch along which the closed sets have that point as their unique common element.
 
 Two warnings are useful.
 
-*   The Suslin operation applied to closed sets need not produce a Borel set; in fact it produces exactly the analytic
-    sets. This is the first place where the Borel hierarchy is no longer closed under a natural operation.
-*   The operation is not complement-stable. Complementing analytic sets gives coanalytic sets, and the equality
-    $\bSigma^1_1\cap\bPi^1_1=\text{Borel}$ is precisely Suslin's theorem.
+*   Applying the Suslin operation to closed sets gives exactly the analytic sets. As with the closed-set
+    projection in §{sec:analytic-sets}, the result need not be Borel.
+*   On every uncountable Polish space this class fails to be closed under complements. Take the analytic
+    non-Borel set of §{sec:analytic-nonborel-transfer}. If its complement were analytic too, Suslin's theorem
+    $\bSigma^1_1\cap\bPi^1_1=\text{Borel}$ would make the set Borel.
 
 The Lusin--Suslin argument in §{sec:lusin-souslin-proof} is a controlled version of the same idea. There Lusin
 separation builds Borel tests for the finite prefixes of the unique source point; shrinking image-neighborhoods then
@@ -333,7 +336,8 @@ $$D := \{\Pair{c}{x} : c \in \BorelCodes,\, x \in A_c\}.$$
 The following uniform descriptions distinguish evaluation on valid codes from a statement about all real parameters.
 
 \begin{proposition*}[\termdefineas{uniform evaluation of Borel codes}{Uniform evaluation of Borel codes}]
-There are analytic sets $V,F\IncludedIn\BaireSpace\times X$ such that, for every valid code $c$ and every $x\in X$,
+There are analytic sets $V\IncludedIn\BaireSpace\times X$ and $F\IncludedIn\BaireSpace\times X$ such that, for
+every valid code $c$ and every $x\in X$,
 $$x\in A_c\quad\Longleftrightarrow\quad\Pair{c}{x}\in V
 \quad\Longleftrightarrow\quad\Pair{c}{x}\notin F.$$
 Thus evaluation is relatively $\bDelta^1_1$ on $\BorelCodes\times X$.

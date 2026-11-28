@@ -256,9 +256,15 @@ theorem distanceIntervalStage_success (z k : ℕ) :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    First suppose that $A$ is given. On input $(i,j,a,b)$, put $\varepsilon_k=2^{-k}$ and test, for $k=0,1,\ldots$,
+    First suppose that $A$ is given. On input $\Tuple{i,j,a,b}$, put $\varepsilon_k=2^{-k}$ and test, for $k=0,1,\ldots$,
     $$a+\varepsilon_k<A(i,j,k)\quad\text{and}\quad A(i,j,k)+\varepsilon_k<b.$$
-    These rational tests terminate. A successful test implies $a<d(q_i,q_j)<b$ by the error bound. Conversely, if the distance lies strictly between $a$ and $b$, choose $k$ so that $2\varepsilon_k$ is smaller than both gaps to the endpoints. Since $A(i,j,k)$ differs from the distance by at most $\varepsilon_k$, both inequalities then hold. Search through these total tests therefore semidecides the joint relation. Concretely, encode the input by $\NatPair{\NatPair{i}{j}}{\NatPair{c_a}{c_b}}$, where $c_a,c_b$ code the endpoints. Numerical projections, the approximation program, rational arithmetic and multiplication of zero-or-one answers give a total closed stage term. Result search returns the least successful precision and has no numeral output if every stage fails.
+    These rational tests terminate. A successful test implies $a<d(q_i,q_j)<b$ by the error bound. Conversely, if the
+    distance lies strictly between $a$ and $b$, choose $k$ so that $2\varepsilon_k$ is smaller than both gaps to the
+    endpoints. Since $A(i,j,k)$ differs from the distance by at most $\varepsilon_k$, both inequalities then hold. Search
+    through these total tests therefore semidecides the joint relation. Concretely, encode the input by
+    $\NatPair{\NatPair{i}{j}}{\NatPair{c_a}{c_b}}$, where $c_a,c_b$ code the endpoints. Numerical projections, the
+    approximation program, rational arithmetic and multiplication of zero-or-one answers give a total closed stage term.
+    Result search returns the least successful precision and has no numeral output if every stage fails.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -358,7 +364,8 @@ theorem exists_stage (e : ℕ)
     tester supplies a candidate $t$ which it accepts, so the triple $u=\NatPair{a}{\NatPair{b}{t}}$ passes both tests. Every
     stage terminates; hence parameterized search reaches the least successful stage. Soundness of its accepted candidate
     gives the interval inequalities, and the width test gives $\RationalValue{b}<\RationalValue{a}+\varepsilon$. Therefore
-    $|\RationalValue{a}-d|<\varepsilon$. Finally, the first numerical projection extracts exactly the lower-endpoint code
+    $\Abs{\RationalValue{a}-d}<\varepsilon$. Finally, the first numerical projection extracts exactly the lower-endpoint
+    code
     from the successful triple. This proves termination and the stated error bound. Different codes for the same rational
     cause no difficulty, since the tests and estimate use their values.
 -/
@@ -366,8 +373,10 @@ theorem exists_stage (e : ℕ)
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    Conversely, fix one closed semideciding term $P_e$ for the joint relation. On input $(i,j,k)$, enumerate all triples
-    $(c_a,c_b,t)$ of natural numbers, where $c_a,c_b$ are rational codes and $t=\NatPair{m}{s}$ is a proposed numeral output
+    Conversely, fix one closed semideciding term $P_e$ for the joint relation. On input $\Tuple{i,j,k}$, enumerate all
+    triples
+    $\Tuple{c_a,c_b,t}$ of natural numbers, where $c_a,c_b$ are rational codes and $t=\NatPair{m}{s}$ is a proposed numeral
+    output
     together with a finite certificate-search bound. Check $b<a+2^{-k}$ and apply the total numerical-output candidate
     tester to $e$, the encoded interval input, and $t$. If both tests succeed, output $c_a$. Each trial is finite.
     Enumerating certificate bounds together with the intervals ensures that a computation without an output cannot block the
@@ -379,7 +388,7 @@ theorem exists_stage (e : ℕ)
   excerpt: |
     To prove termination, put $\delta=d(q_i,q_j)$ and $\varepsilon=2^{-k}$. By density of the rationals choose
     $$\delta-\varepsilon<a<\delta<b<a+\varepsilon.$$
-    The semidecider returns a numeral on this interval. Its finite beta reduction has a certificate, so some pair
+    The semidecider returns a numeral on this interval. Its finite beta-reduction has a certificate, so some pair
     $t=\NatPair{m}{s}$ is accepted by the candidate tester. The corresponding triple occurs in the enumeration. Every
     accepted interval satisfies $a<\delta<b<a+\varepsilon$, hence $\Abs{a-\delta}<\varepsilon$.
     Thus the search defines the required total computable approximation, uniformly in $i,j,k$.

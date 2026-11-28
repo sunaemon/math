@@ -33,7 +33,7 @@ def pullStrategy {f : X → Y} (hf : IsOpenEmbedding f) (σ : Strategy Y) : Stra
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Fix a winning strategy on $Y$. Send each move $(x,U)$ in $X$ to $(f(x),f[U])$ in $Y$;
+    Fix a winning strategy on $Y$. Send each move $\Pair{x}{U}$ in $X$ to $\Pair{f(x)}{f[U]}$ in $Y$;
     the image is open because $f$ is an open embedding. Apply the fixed strategy to this image history.
     If it returns $V$, respond in $X$ with $f^{-1}[V]$. Continuity makes this response open, and
     injectivity together with $V\IncludedIn f[U]$ gives $f^{-1}[V]\IncludedIn U$. The response contains $x$.

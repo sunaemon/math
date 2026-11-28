@@ -475,30 +475,32 @@ theorem complexPolynomial_coefficient_error (N R n : â„•) (hN : 0 < N) (a b : â„
     Suppose the endpoint codes are $\RationalCode{p_a}{q_a}{d_a}$ and $\RationalCode{p_b}{q_b}{d_b}$. Set
     $$S:=p_a+q_a+p_b+q_b+1,\qquad
      \FourierCoefficientSensitivity{j}{S}:=4j10^jS^{j+1}.$$
-    Then $S\ge1$ and $|a|,|b|\le S$. Put $k:=m+\FourierCoefficientSensitivity{j}{S}$, and compute a rational
+    Then $S\ge1$ and $\Abs{a}\le S$ and $\Abs{b}\le S$. Put $k:=m+\FourierCoefficientSensitivity{j}{S}$, and compute a
+    rational
     approximation $q$ to $\pi$ by the construction in Â§{sec:tte-real-examples}, so that
-    $$|q-\pi|\le2^{-(k+3)}.$$
+    $$\Abs{q-\pi}\le2^{-(k+3)}.$$
     Define
     $$\widetilde c_j:=\mathrm i^j\frac{(-2q)^j(b^{j+1}-a^{j+1})}{(j+1)!}.$$
     This is rational complex, including at degree zero.
 
-    First check the error. Since $|q-\pi|\le1$ and $\pi\le4$, we have $|q|\le5$, and hence $|-2q|,|-2\pi|\le10$.
+    First check the error. Since $\Abs{q-\pi}\le1$ and $\pi\le4$, we have $\Abs{q}\le5$, and hence
+    $\Abs{-2q}\le10$ and $\Abs{-2\pi}\le10$.
     Induction using
-    $$u^{j+1}-v^{j+1}=u^j(u-v)+v(u^j-v^j)$$
-    shows that, for $|u|,|v|\le10$,
-    $$|u^j-v^j|\le j10^j|u-v|.$$
-    Also $|b^{j+1}-a^{j+1}|\le2S^{j+1}$, $|\mathrm i^j|=1$, and $(j+1)!\ge1$. Therefore
-    $$|\widetilde c_j-\IntervalFourierCoefficient{a}{b}{j}|
-     \le\FourierCoefficientSensitivity{j}{S}|q-\pi|.$$
+    $$\zeta^{j+1}-\theta^{j+1}=\zeta^j(\zeta-\theta)+\theta(\zeta^j-\theta^j)$$
+    shows that, for $\Abs{\zeta}\le10$ and $\Abs{\theta}\le10$,
+    $$\Abs{\zeta^j-\theta^j}\le j10^j\Abs{\zeta-\theta}.$$
+    Also $\Abs{b^{j+1}-a^{j+1}}\le2S^{j+1}$, $\Abs{\mathrm i^j}=1$, and $(j+1)!\ge1$. Therefore
+    $$\Abs{\widetilde c_j-\IntervalFourierCoefficient{a}{b}{j}}
+     \le\FourierCoefficientSensitivity{j}{S}\Abs{q-\pi}.$$
     Writing $H=\FourierCoefficientSensitivity{j}{S}$ and using $H\le2^H$ gives
-    $$|\widetilde c_j-\IntervalFourierCoefficient{a}{b}{j}|
+    $$\Abs{\widetilde c_j-\IntervalFourierCoefficient{a}{b}{j}}
      \le H2^{-(m+H+3)}\le2^{-(m+3)}.$$
     There is no exception at $j=0$: both coefficients equal $b-a$ and $H=0$.
 
     It remains to describe the closed term producing this rational complex number. Multiplication of two rational codes
     is implemented by
     $$\begin{aligned}
-    &\bigl(\RationalCode{p}{q}{d},\RationalCode{u}{v}{e}\bigr)\\
+    &\Pair{\RationalCode{p}{q}{d}}{\RationalCode{u}{v}{e}}\\
      &\longmapsto\RationalCode{pu+qv}{pv+qu}{(d+1)(e+1)-1}.
     \end{aligned}$$
     The denominator is positive, so the displayed subtraction is ordinary subtraction. The projections, natural addition
@@ -508,8 +510,9 @@ theorem complexPolynomial_coefficient_error (N R n : â„•) (hN : 0 < N) (a b : â„
     in $H$. Factorial recursion followed by pairing produces $\RationalCode{1}{0}{(j+1)!-1}$, the reciprocal of the positive
     factorial. These operations compute the real scalar in the formula for $\widetilde c_j$ exactly.
 
-    Represent a rational complex number by the pair of its real and imaginary rational codes. Starting from the pair
-    representing $(1,0)$ and iterating $(u,v)\mapsto(-v,u)$ computes $\mathrm i^j$. Multiply its two components by the
+    Represent a rational complex number by the pair of its real and imaginary rational codes. On rational values,
+    iterate $\Pair{\alpha}{\beta}\mapsto\Pair{-\beta}{\alpha}$ starting at $\Pair{1}{0}$.
+    The corresponding code operations compute $\mathrm i^j$. Multiply its two components by the
     real scalar just computed. All recursions have a numerical iteration count and retain the endpoint and precision
     parameters. If $c_a,c_b$ are the input endpoint codes, put
     $$z:=\NatPair{c_a}{\NatPair{c_b}{\NatPair{j}{m}}}.$$

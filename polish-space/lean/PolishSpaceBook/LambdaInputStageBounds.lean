@@ -17,7 +17,7 @@ namespace Term
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The empty table has bound and code zero. If its first entry is $(i,v)$ and its tail has code $d$,
+    The empty table has bound and code zero. If its first entry is $\Pair{i}{v}$ and its tail has code $d$,
     its code is $\NatPair{\NatPair{i}{v}}{d}+1$. Each numerical projection is at most the paired number.
     Thus $i+1$ is at most this code, and the induction hypothesis bounds the tail's addresses by $d$,
     which is smaller than the whole code. Taking the maximum proves the table inequality.
@@ -46,7 +46,7 @@ theorem answerBound_le_code (t : AnswerTable) : answerBound t ≤ answerTableCod
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The empty table has bound and code zero. If its first entry is $(i,v)$ and its tail has code $d$,
+    The empty table has bound and code zero. If its first entry is $\Pair{i}{v}$ and its tail has code $d$,
     its code is $\NatPair{\NatPair{i}{v}}{d}+1$. Each numerical projection is at most the paired number.
     Thus $i+1$ is at most this code, and the induction hypothesis bounds the tail's addresses by $d$,
     which is smaller than the whole code. Taking the maximum proves the table inequality.
@@ -73,7 +73,7 @@ theorem inputTestBound_le (s : ℕ) : inputTestBound s ≤ s := by
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The empty table has bound and code zero. If its first entry is $(i,v)$ and its tail has code $d$,
+    The empty table has bound and code zero. If its first entry is $\Pair{i}{v}$ and its tail has code $d$,
     its code is $\NatPair{\NatPair{i}{v}}{d}+1$. Each numerical projection is at most the paired number.
     Thus $i+1$ is at most this code, and the induction hypothesis bounds the tail's addresses by $d$,
     which is smaller than the whole code. Taking the maximum proves the table inequality.

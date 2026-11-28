@@ -77,7 +77,7 @@ def LevyClass : LevyPolarity → ℕ → {n : ℕ} → ForcingFormulas.Formula n
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $\Delta_0 = \Sigma_0 = \Pi_0$: only bounded quantifiers $(\forall x \in y)$ and $(\exists x \in y)$.
+    *   $\Delta_0 = \Sigma_0 = \Pi_0$: only bounded quantifiers $\forall x \in y$ and $\exists x \in y$.
     *   $\Sigma_{n+1}$: $\exists x_1\cdots\exists x_k\, \varphi$ with $\varphi \in \Pi_n$.
     *   $\Pi_{n+1}$: $\forall x_1\cdots\forall x_k\, \varphi$ with $\varphi \in \Sigma_n$.
     *   $\Delta_{n+1}$: provably equivalent to both a $\Sigma_{n+1}$ and a $\Pi_{n+1}$ formula in ZFC.

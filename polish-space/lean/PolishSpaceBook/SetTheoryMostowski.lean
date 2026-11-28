@@ -129,7 +129,7 @@ theorem mostowskiCollapse_unique (r : A → A → Prop) (hw : WellFounded r) (f 
   source: polish-space-book/appendix-internal-models.md
   target: proof
   excerpt: |
-    For uniqueness, let $\rho:(A,E)\cong(N,\in)$ be any isomorphism onto a transitive set.
+    For uniqueness, let $\rho:\Pair{A}{E}\cong\Pair{N}{\in}$ be any isomorphism onto a transitive set.
     Every element of $\rho(a)$ belongs to $N$ by transitivity, so surjectivity and preservation of the relation give
     $$\rho(a)=\{\rho(b):b\,E\,a\}.$$
     Well-founded induction in the two recursive equations gives $\rho(a)=\pi(a)$ for every $a\in A$.

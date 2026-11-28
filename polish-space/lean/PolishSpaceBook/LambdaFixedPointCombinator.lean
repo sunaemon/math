@@ -26,8 +26,9 @@ theorem selfApplicationBody_rename (F : AlphaTerm) (x y : ℕ)
   excerpt: |
     Lambda terms also admit a fixed-point combinator
         $$\mathsf Y := \lambdaab{f}{(\lambdaab{x}{f(xx)})(\lambdaab{x}{f(xx)})}.$$
-        It satisfies $\BetaConvertible{\mathsf Y F}{F(\mathsf Y F)}$. This is not a one-step reduction identity: with
-        $A=\lambdaab{x}{F(xx)}$, both sides reduce to $F(AA)$.
+        It satisfies $\BetaConvertible{\mathsf Y F}{F(\mathsf Y F)}$. To see this, rename the inner binder
+        $x$ so that it differs from $f$ and does not occur free in $F$. With $A=\lambdaab{x}{F(xx)}$,
+        both sides reduce to $F(AA)$, usually in several steps.
 -/
 def yCombinator : AlphaTerm :=
   lam 0 (app (selfApplicationBody 1 (var 0)) (selfApplicationBody 1 (var 0)))
@@ -63,8 +64,9 @@ theorem selfApplicationBody_contract (F : AlphaTerm) (x : ℕ) (hx : x ∉ F.fv)
   excerpt: |
     Lambda terms also admit a fixed-point combinator
         $$\mathsf Y := \lambdaab{f}{(\lambdaab{x}{f(xx)})(\lambdaab{x}{f(xx)})}.$$
-        It satisfies $\BetaConvertible{\mathsf Y F}{F(\mathsf Y F)}$. This is not a one-step reduction identity: with
-        $A=\lambdaab{x}{F(xx)}$, both sides reduce to $F(AA)$.
+        It satisfies $\BetaConvertible{\mathsf Y F}{F(\mathsf Y F)}$. To see this, rename the inner binder
+        $x$ so that it differs from $f$ and does not occur free in $F$. With $A=\lambdaab{x}{F(xx)}$,
+        both sides reduce to $F(AA)$, usually in several steps.
 -/
 theorem yCombinator_convertible (F : AlphaTerm) :
     Relation.EqvGen Beta (app yCombinator F) (app F (app yCombinator F)) := by

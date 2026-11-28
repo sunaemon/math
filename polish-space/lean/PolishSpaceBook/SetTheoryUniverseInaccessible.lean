@@ -50,8 +50,8 @@ lemma cof_height_ord : (height U).cof.ord = height U := by
   target: proof
   excerpt: |
     If $\lambda<\kappa$ is a cardinal, then $\lambda\in U$ and $\PowerSet{\lambda}\in U$, so the size bound gives
-    $2^\lambda=|\PowerSet{\lambda}|<\kappa$. Thus $\kappa$ is a strong limit.
-    It is also regular. A cofinal sequence $\langle\alpha_i:i<\mu\rangle$ of length $\mu<\kappa$ would have
+    $2^\lambda=\Card{\PowerSet{\lambda}}<\kappa$. Thus $\kappa$ is a strong limit.
+    It is also regular. A cofinal sequence $\Sequence{\alpha_i}{i<\mu}$ of length $\mu<\kappa$ would have
     $\mu\in U$, so indexed-union closure would put its supremum $\kappa$ in $U$, again a contradiction.
     Together with $\omega<\kappa$, this proves that $\kappa$ is inaccessible.
     \end{proof}

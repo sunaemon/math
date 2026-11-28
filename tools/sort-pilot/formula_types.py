@@ -107,8 +107,20 @@ def classify(manifest, selected, source, export, trusted=True):
     }
 
 
-def self_test(manifest, selected, source, export):
+def self_test(manifest, selected, source, export, checked):
     import copy
+
+    assert checked["total"] == checked["typechecked"] == 14
+    by_formula = {row["book"]: row for row in checked["formulas"]}
+    for book, free_names in [
+        (r"\alpha\le\mathrm{rank}(\tau).", {"α", "τ"}),
+        (r"\beta:=\mathrm{rank}(\tau)\in M", {"τ", "M"}),
+        (r"\alpha=\beta", {"α", "τ"}),
+        (r"\alpha\in\beta", {"α", "τ"}),
+    ]:
+        row = by_formula[book]
+        assert row["inferredType"] == "Prop", book
+        assert {b["name"] for b in row["checkedBinders"]} == free_names, book
 
     missing = copy.deepcopy(manifest)
     missing["expressions"] = []
@@ -122,6 +134,7 @@ def self_test(manifest, selected, source, export):
     assert result["total"] == 14 and result["unresolved"] == 14
     assert "diagnostic" in result["formulas"][0]
     return {
+        "ordinal_comparison_and_local_definition": "Prop with the expected free variables in each occurrence",
         "missing_interpretation": "all 14 retained as unresolved",
         "stale_evidence": "no checked status granted",
         "invalid_lean_expression": "Lean rejection retained in inventory",

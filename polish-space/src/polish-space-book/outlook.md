@@ -17,7 +17,7 @@ probability measure on a \termuse{Polish space}, a \termuse{forcing} notion buil
 and an orbit equivalence relation of a \termuseas{Polish group}{Polish-group} action all rely on the same
 standard-Borel and analytic machinery.
 
-This is why \termuseas{Polish space}{Polish spaces} serve as the base category for so many different theories. Their
+This is why \termuseas{Polish space}{Polish spaces} provide a common setting for so many different theories. Their
 topology is rich enough for analysis, their Borel structure is rigid enough for classification, and their definable
 sets are stable enough to support games, \termuse{absoluteness}, and effective coding.
 
@@ -49,7 +49,7 @@ where $E$ is an equivalence relation such as isomorphism, conjugacy, unitary equ
 Kechris's "new directions" survey frames this as the study of *singular spaces* $X/E$ and Borel reducibility
 [@Kechris1999]. A classification theorem is no longer just a list of invariants; it is a statement that the equivalence
 relation sits below some benchmark in the Borel-reducibility hierarchy. Conversely, a non-classification theorem says
-that no invariant of a prescribed type can separate the classes.
+that no Borel map assigns complete invariants of the prescribed type.
 
 ## Modern Research Programs {#sec:fr-modern-dst}
 
@@ -101,16 +101,18 @@ reduction: one must also specify the coding and equivalence relation for the inv
 assignment is Borel. The obstruction methods of §{sec:polish-groups-turbulence} and §{sec:borel-reducibility}
 address these definability requirements.
 
-**Hjorth turbulence on $\mathrm{II}_1$ factors.** Isomorphism of $\mathrm{II}_1$ factors is not classifiable
-by countable
-structures [@SasykTornquist2009]: turbulent benchmark actions in the sense of §{sec:polish-groups-turbulence}
-Borel-reduce into the isomorphism relation. Isomorphism of separable Banach spaces is likewise not classifiable by
-countable structures; more strongly, every analytic equivalence relation Borel-reduces to it
+**Hjorth turbulence and $\mathrm{II}_1$ factors.** Sasyk and Törnquist [@SasykTornquist2009] study orbit equivalence
+on a specific family of actions of the free group on three generators. In Lemma 6 they use the inclusion of the
+orbits of a turbulent conjugation action, in the sense of §{sec:polish-groups-turbulence}, in the equivalence
+classes to rule out classification by countable structures. In Theorem 7 they Borel-reduce orbit equivalence on
+that family to isomorphism of $\mathrm{II}_1$ factors. Isomorphism of separable Banach spaces also admits no
+classification by countable structures. In fact, every analytic equivalence relation Borel-reduces to it
 [@FerencziLouveauRosendal2009].
 
 **Historical lineage.** The \termuse{Glimm--Effros dichotomy} of §{sec:e0-glimm-effros} and the
 \termuseas{Effros's orbit theorem}{Effros theorem} on orbit topology from §{sec:polish-group-orbit-er} were both
-developed for operator algebras. Glimm and Effros studied the orbit relation of $U(\mathcal H)$ acting on irreducible
+developed for operator algebras. Glimm and Effros studied the orbit equivalence relation of $U(\mathcal H)$
+acting on irreducible
 representations of a separable C\*-algebra, using all finite Hilbert dimensions as well as the countably infinite
 dimension. The dichotomy characterizes the type-I algebras as exactly those with smooth
 dual; otherwise $\EventualEqualityER$ embeds. The descriptive-set-theoretic generalization to all Borel equivalence
@@ -166,7 +168,7 @@ compare different forms of computational evidence. The chapter entry guides spec
 +---------------------------+--------------------------------------+-------------------------------------------------+
 
 Read this table from left to right as the book's thesis. Polish spaces provide the common arena. Standard Borel coding
-makes that arena portable. Analytic and Borel hierarchies measure definability inside it. Games and Wadge ranks organize
+makes that arena portable. The Borel and projective hierarchies measure definability. Games and Wadge ranks organize
 the resulting complexity. Measures and category say which definable objects are regular enough for analysis. Borel
 reducibility and Polish-group actions then turn this machinery toward classification problems outside descriptive set
 theory itself. Forcing tests which conclusions depend on the universe of sets. Computability, domains, and realizability

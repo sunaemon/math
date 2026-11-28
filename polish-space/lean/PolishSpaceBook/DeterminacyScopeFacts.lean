@@ -60,9 +60,7 @@ Lusin--Suslin makes it a Borel embedding with Borel range. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The standard Borel classification transfers the finite-measure statement
-    from Cantor space to arbitrary standard Borel spaces: use a Borel embedding and extend the transported measure
-    by zero outside its image.
+    In these three cases take a Borel embedding of the standard Borel space into Cantor space with Borel range.
 -/
 theorem exists_standardBorel_cantor_embedding
     (X : Type u) [MeasurableSpace X] [StandardBorelSpace X] :
@@ -77,9 +75,7 @@ extended by zero outside the Borel image. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The standard Borel classification transfers the finite-measure statement
-    from Cantor space to arbitrary standard Borel spaces: use a Borel embedding and extend the transported measure
-    by zero outside its image.
+    Push the finite measure forward, giving the complement of the range measure zero.
 -/
 theorem embedding_pushforward_zero_outside
     {X : Type u} {Y : Type v} [MeasurableSpace X] [MeasurableSpace Y]
@@ -95,9 +91,7 @@ No measurability of the original set is assumed. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The standard Borel classification transfers the finite-measure statement
-    from Cantor space to arbitrary standard Borel spaces: use a Borel embedding and extend the transported measure
-    by zero outside its image.
+    Taking its preimage gives measurability in the original completion.
 -/
 theorem nullMeasurable_of_embedding_image
     {X : Type u} {Y : Type v} [MeasurableSpace X] [MeasurableSpace Y]
@@ -113,9 +107,9 @@ finite-measure assertion on the original standard Borel space. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The standard Borel classification transfers the finite-measure statement
-    from Cantor space to arbitrary standard Borel spaces: use a Borel embedding and extend the transported measure
-    by zero outside its image.
+    The image of the set under consideration is respectively Borel, projective, or an arbitrary subset of Cantor
+    space. Thus it is measurable in the completion for every finite Borel measure there, in particular for the
+    pushforward.
 -/
 theorem finite_completion_transfer_of_cantor_embedding
     {X : Type u} [MeasurableSpace X] {e : X → (ℕ → Bool)}

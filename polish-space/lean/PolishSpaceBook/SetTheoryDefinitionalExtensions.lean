@@ -105,10 +105,10 @@ proved completeness theorem, rather than assumed unique-existence specs. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   **Definitional extensions** introducing a new function or constant symbol, such as $\emptyset$, $\{a,b\}$, $\bigcup
-        x$, $x\cap y$, and $\mathrm{dom}\,f$: the relevant \termuse{ZFC} axiom proves a $\forall \vec{x}\, \exists! y\,
-        \varphi(\vec{x}, y)$ statement (existence), Extensionality supplies uniqueness, and adjoining a new function or
-        constant symbol with defining property $\varphi$ gives a conservative extension.
+    *   **Definitional extensions** introduce new function or constant symbols such as $\emptyset$, $\{a,b\}$, $\bigcup
+        x$, $x\cap y$, and $\mathrm{dom}\,f$. The relevant \termuse{ZFC} axioms give existence and Extensionality gives
+        uniqueness. Together they prove $\forall \vec{x}\, \exists! y\, \varphi(\vec{x}, y)$. Adjoining the symbol with
+        defining property $\varphi$ therefore gives a conservative extension.
 -/
 theorem basicSetDefinitions_proves_unique {n : ℕ} (f : BasicSetSymbol n) :
     ProvesFrom namedFullZFCTheory (basicSetDefinitions.uniqueExistence f) := by
@@ -152,8 +152,8 @@ def basicSetRelations : RelationDefinitions membershipLanguage BasicSetRelation 
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   **Relation abbreviations** (pure formula abbreviations), such as $\IncludedIn$ and $\exists!$: a new relation symbol
-        is defined by an $L_\in$-formula. Always eliminable by inlining.
+    *   **Relation abbreviations** such as $\IncludedIn$ and $\exists!$ stand for formulas. A defining $L_\in$-formula
+        can always be substituted for the new relation symbol.
 -/
 theorem basicSetRelations_conservative {T : Set (AlphaFormula membershipLanguage)}
     {φ : AlphaFormula membershipLanguage}

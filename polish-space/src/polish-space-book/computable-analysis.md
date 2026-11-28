@@ -15,12 +15,12 @@ The distinction between stronger and weaker input representations is part of eac
 
 <!-- formalization: skip-begin (chapter prerequisites and learning goals) -->
 
-This chapter uses computable metric presentations and effective open sets from
+This chapter uses computable metric presentations and effectively open sets from
 §{sec:computable-metric-presentations} and §{sec:tte-effective-open-closed}, together with the realizer
 composition rule in §{sec:lambda-input-composition}. For the measure and integration sections, recall finite
 Borel measures and Lebesgue integration; the regularity results in §{sec:borel-measures-radon} provide the
 classical context. The effective-DST rank and dichotomy proofs are not prerequisites. We develop finite-net
-cover tests, computable measure values, and integration and Fourier realizers. The final counterexample
+cover semidecisions, computable measure values, and integration and Fourier realizers. The final counterexample
 identifies the tail information missing from a locally uniform name. On a first pass, follow the input,
 output, and error guarantees of these constructions; return to the displayed lambda programs to verify their
 implementation.
@@ -40,7 +40,7 @@ Compactness also has an effective strengthening. A compact space $K$ with a comp
 $$E_n=\Tuple{e_{n,0},\ldots,e_{n,\ell_n-1}}$$
 of basic-point indices such that
 $$K=\bigcup_{k<\ell_n}\Ball{q_{e_{n,k}}}{2^{-n}}.$$
-The program returns the numerical list code from §{sec:lambda-finite-lists}. It is uniform in $n$.
+The program returns the list code from §{sec:lambda-finite-lists}. It is uniform in $n$.
 
 \begin{mathmeta}
   \forward{LambdaBoundedProduct}
@@ -130,7 +130,7 @@ $$B_{n,m}:=(\Pair{i}{2^{-n}})_{i<m}.$$
 No effective choice of the finite subcover or of this bound is used here: this argument only proves that a
 successful prefix exists.
 
-Let $b(n,m)$ be the numerical code of $B_{n,m}$. It is computable by finite tabulation. Explicitly, put
+Let $b(n,m)$ be the natural-number code of $B_{n,m}$. It is computable by finite tabulation. Explicitly, put
 $$\begin{aligned}
 H&:=\lambdaab{z}{\LambdaNumericPair\,(\LambdaNumericProjection{2}z)\,
   (\LambdaDyadic(\LambdaNumericProjection{1}z))},\\
@@ -162,7 +162,7 @@ Search returns the least successful paired candidate, and $R$ tabulates the indi
 Consequently, $F_e\ChurchNumeral{n}$ returns the code of a finite list whose $2^{-n}$-balls cover $K$.
 Expanding the parameterized abbreviation $G_{e,n}$ in $F_e$ binds every variable; $e$ is inserted as a numeral.
 Thus $F_e$ is a closed term built by fixed compositions. Finite tabulation and the exact search theorem prove
-the stated beta reductions. The syntax construction
+the stated beta-reductions. The syntax construction
 retains the given semidecider index and requires no extra oracle. This proves the converse and the equivalence.
 \end{proof}
 
@@ -184,7 +184,7 @@ $$K=\bigcup_{i<m}V_i.$$
 This proves existence of a covering prefix. To find one, we will search pairs of prefix lengths and net precisions.
 
 Turn enumeration entries into raw ball codes by
-$$d(v):=\begin{cases}0,&v=0,\\v-1,&v>0.\end{cases}$$
+$$d(v):=\begin{cases}0,&\CaseIf{v=0},\\v-1,&\CaseIf{v>0}.\end{cases}$$
 The raw code $0$ denotes the ball of radius zero at $q_0$, which is empty. Thus this conversion preserves every
 stage's set. Let $b_p(m)$ code the list $(d(p(i)))_{i<m}$. The predecessor term computes $d$, and the following
 recursion computes this list from the supplied name:
@@ -195,7 +195,7 @@ H&:=\lambdaab{o}{\lambdaab{k}{\lambdaab{r}{
 L&:=\LambdaParamRec{B}{H}.
 \end{aligned}$$
 The initial value is the empty-list code. Each update queries $p(k)$ and appends its converted code.
-Induction on $m$ gives $Lo\ChurchNumeral{m}\to^*\ChurchNumeral{b_p(m)}$ by beta reductions and input queries.
+Induction on $m$ gives $Lo\ChurchNumeral{m}\to^*\ChurchNumeral{b_p(m)}$ by beta-reductions and input queries.
 Only the first $m$ enumeration entries are read.
 
 Let $T$ be the total finite-net test constructed above. On input $\NatPair{b}{n}$ it returns a nonzero numeral
@@ -250,11 +250,11 @@ contains $f[K]$.
 \end{proposition*}
 
 \begin{proof}[Proof]
-The effective inverse-image criterion in §{sec:tte-polish-as-represented} supplies a closed numerical term $F$
+The effective preimage criterion in §{sec:tte-polish-as-represented} supplies a closed numerical term $F$
 computing $e(c,k)$, an enumeration of the preimage of the target ball coded by $c$. For an input list
 $C=(c_j)_{j<\ell}$ with code $b$, merge these enumerations by pairing the ball position and its enumeration stage:
 $$\widehat e(b,\NatPair{j}{k}):=
-\begin{cases}e(c_j,k),&j<\ell,\\0,&j\ge\ell.\end{cases}$$
+\begin{cases}e(c_j,k),&\CaseIf{j<\ell},\\0,&\CaseIf{j\ge\ell}.\end{cases}$$
 Write $V(v)$ for the source ball represented by enumeration value $v$, with $V(0)=\varnothing$, and $W(c)$ for
 the target ball coded by $c$. Then
 $$\bigcup_t V(\widehat e(b,t))
@@ -296,8 +296,8 @@ $$\begin{aligned}
 H&:=\lambdaab{i}{\lambdaab{k}{Q\,(\lambdaab{u}{i})\,k}},\\
 T&:=\lambdaab{z}{H\,(\pi_1z)\,(\pi_2z)}.
 \end{aligned}$$
-Substituting the closed constant-name term for each input oracle turns its queries into ordinary beta
-reductions, as in §{sec:tte-effective-dense-changes}. Thus $T\ChurchNumeral{\NatPair{i}{k}}$ reduces to
+Substituting the closed constant-name term for each input oracle turns its queries into ordinary
+beta-reductions, as in §{sec:tte-effective-dense-changes}. Thus $T\ChurchNumeral{\NatPair{i}{k}}$ reduces to
 $\ChurchNumeral{t(i,k)}$ for all $i,k$. The same closed term works uniformly for the entire image sequence.
 
 Let $A(a,b,k)$ be the rational distance approximation for $Y$, computed in coded form by a closed term $M$.
@@ -318,7 +318,7 @@ V&:=\lambdaab{z}{T(\LambdaNumericPair\,(\pi_1(\pi_2z))\,(Lz))},\\
 D&:=\lambdaab{z}{M(\LambdaNumericPair\,(Uz)\,
  (\LambdaNumericPair\,(Vz)\,(Lz)))}.
 \end{aligned}$$
-Beta reduction of the projections, successors, applications of $T$, and finally $M$ shows that $D$ returns
+Beta-reduction of the projections, successors, applications of $T$, and finally $M$ shows that $D$ returns
 the rational code of $B(i,j,n)$. These terms are closed after expanding the displayed definitions.
 
 Finally, $f$ is continuous by the continuity theorem for computably realizable maps. Any nonempty relatively
@@ -462,7 +462,7 @@ P&:=\lambdaab{n}{C(\LambdaSucc(\LambdaSucc n))}.
 The term $B$ returns the seed code. At step $j$, $L$ reads the net index, $W$ approximates that image point,
 and $H$ takes the rational maximum with the accumulator. Induction on the finite recursion shows that $C$
 returns a code $c(k)$ for $b_k$. All component computations terminate. Thus $P$ computes
-$p(n):=c(n+2)$ by ordinary beta reduction. Expanding the auxiliary terms leaves a closed term, and the
+$p(n):=c(n+2)$ by ordinary beta-reduction. Expanding the auxiliary terms leaves a closed term, and the
 preceding error estimate proves that its output sequence is a valid name of $M$.
 \end{proof}
 
@@ -474,7 +474,7 @@ therefore track not only the underlying space, but also the quality of its prese
 
 ## Computing Measures {#sec:tte-computable-measures}
 
-### Cantor Open Sets {#sec:tte-cantor-open-measure}
+### Measures of Open Sets in Cantor Space {#sec:tte-cantor-open-measure}
 
 \begin{mathmeta}
   \forward{LambdaListFold,LambdaListPrefix,LambdaInputPrefix,LambdaRelativeSearch}
@@ -485,8 +485,10 @@ therefore track not only the underlying space, but also the quality of its prese
 \end{mathmeta}
 
 Let $\mu$ be the fair-coin probability measure on $\CantorSpace$. The cylinder calculation in
-§{sec:random-forcing-detail} gives $\mu(\cyl{s})=2^{-\Length{s}}$. We now turn this finite formula into a uniform
-calculation for enumerated open sets. Encode binary words as numerical lists. An enumeration entry $a=0$
+§{sec:random-forcing-detail} gives $\mu(\cyl{s})=2^{-\Length{s}}$. We can compute the measure of a finite union
+of cylinders exactly. For an open set given by an enumeration we can therefore compute, uniformly, a nondecreasing
+sequence of rationals converging to its measure from below.
+Encode binary words as numerical lists. An enumeration entry $a=0$
 denotes the empty set; an entry $a>0$ denotes the cylinder of the word $\LambdaListDecode{a-1}$.
 A valid entry has only binary digits in that decoded word. Write $V_a$ for the set denoted by an entry and put
 $$U_L:=\bigcup_{a\in L}V_a,\qquad U_p:=\bigcup_n V_{p(n)}$$
@@ -505,9 +507,9 @@ $$G_L(s):=\mu\bigl(\SetDifference{\cyl{s}}{U_L}\bigr).$$
 The empty list gives $G_{[]}(s)=2^{-\Length{s}}$. A padding entry changes nothing:
 $G_{0::L}(s)=G_L(s)$. For $a>0$, put $t:=\LambdaListDecode{a-1}$. Then
 $$G_{a::L}(s)=\begin{cases}
-0,&t\prefixOf s,\\
-G_L(s)-G_L(t),&s\prefixOf t\text{ and }t\notPrefixOf s,\\
-G_L(s),&\text{otherwise}.
+0,&\CaseIf{t\prefixOf s},\\
+G_L(s)-G_L(t),&\CaseIf{s\prefixOf t\text{ and }t\notPrefixOf s},\\
+G_L(s),&\CaseOtherwise.
 \end{cases}$$
 In the first case the new cylinder covers all of $\cyl{s}$. In the second case,
 $\SetDifference{\cyl{t}}{U_L}\IncludedIn\SetDifference{\cyl{s}}{U_L}$, and removing that measurable subset
@@ -540,7 +542,7 @@ and subtracting from one proves the claim about $M$.
 \end{proof}
 
 \begin{theorem*}[\termdefineas{lower computation of Cantor open measure}{Computing open measure from below}]
-One closed Type-Two lambda program, from every valid open name $p$, computes rational codes $b_p(n)$ such that
+One closed Type-2 lambda program, from every valid open name $p$, computes rational codes $b_p(n)$ such that
 $$0\le q_{b_p(n)}\le q_{b_p(n+1)}\le\mu(U_p),\qquad
 \lim_n q_{b_p(n)}=\mu(U_p).$$
 A second closed program, on input $p$ and a rational code $r$, returns $1$ exactly when $q_r<\mu(U_p)$;
@@ -548,15 +550,15 @@ otherwise it has no numerical output. Both programs preserve the supplied name a
 \end{theorem*}
 
 \begin{proof}[Proof]
-Read the first $n$ enumeration entries into the list $L_n=\Tuple{p(0),\ldots,p(n-1)}$, with $L_0=[]$, and apply $M$.
+Read the first $n$ entries into the list $L_n=\Tuple{p(0),\ldots,p(n-1)}$, with $L_0=[]$, and apply $M$.
 Only these finitely many input queries are used. The closed term
 $$B:=\lambdaab{o}{\lambdaab{n}{M(\LambdaInputPrefix\,o\,n)}}$$
 returns the code $b_p(n)$ with $q_{b_p(n)}=\mu(U_{L_n})$. The finite unions increase and have union $U_p$.
 Monotonicity and continuity from below of the finite measure give the asserted bounds and limit.
 If a closed numerical term computes $p$, substituting it for the input function turns the same calculation into
-ordinary beta reductions. Thus a computable open name gives a computable increasing rational approximation.
+ordinary beta-reductions. Thus a computable open name gives a computable increasing rational approximation.
 
-For the strict comparison, search stages $n$ using the total test
+To semidecide the strict inequality, search over stages $n$ using the following total test at each stage:
 $$T:=\lambdaab{o}{\lambdaab{z}{\LambdaRationalLess\bigl(\LambdaNumericPair\,
  (\LambdaNumericProjection{1}z)\,(Bo(\LambdaNumericProjection{2}z))\bigr)}}.$$
 On input $\NatPair{r}{n}$ it returns $1$ exactly when $q_r<q_{b_p(n)}$. Apply $\LambdaRelativeSearch{T}$.
@@ -625,7 +627,8 @@ The word and precision both remain inputs, and the stage search is independent o
 \end{proof}
 
 \begin{proposition*}[\termdefineas{computable measure of finite open unions}{Computable measure of finite unions}]
-Let $U_p,U_\rho\IncludedIn\CantorSpace$ have computable valid open names and computable measures.
+Let $U_p\IncludedIn\CantorSpace$ and $U_\rho\IncludedIn\CantorSpace$ have computable valid open names and
+computable measures.
 Then $U_p\cup U_\rho$ has a computable valid open name and computable measure, uniformly from the four programs.
 The same holds for any finite family, by iteration.
 \end{proposition*}
@@ -633,7 +636,7 @@ The same holds for any finite family, by iteration.
 \begin{proof}[Proof]
 Let $P,R$ compute $p,\rho$, respectively, and let $\pi_i:=\LambdaNumericProjection{i}$.
 A name of the union is given by
-$$v(\NatPair{i}{m}):=\begin{cases}p(m),&i=0,\\r(m),&i>0,\end{cases}
+$$v(\NatPair{i}{m}):=\begin{cases}p(m),&\CaseIf{i=0},\\\rho(m),&\CaseIf{i>0},\end{cases}
 \qquad V:=\lambdaab{z}{\LambdaZeroTest\,(\pi_1z)\,(P(\pi_2z))\,(R(\pi_2z))}.$$
 Rows $0$ and $1$ include both names, and the repeated rows add no new points.
 
@@ -688,7 +691,7 @@ Thus intersecting the closed set with a fixed cylinder preserves the required ef
 \end{proof}
 
 \begin{proposition*}[\termdefineas{no uniform exact open measure}{No uniform exact open measure}]
-No closed Type-Two lambda program converts every computable valid open name $p$ into a fast Cauchy name
+No closed Type-2 lambda program converts every computable valid open name $p$ into a fast Cauchy name
 of $\mu(U_p)$. This fails even for names whose denoted sets are either empty or the whole Cantor space.
 \end{proposition*}
 
@@ -696,7 +699,7 @@ of $\mu(U_p)$. This fails even for names whose denoted sets are either empty or 
 Suppose that $P$ is such a program. On the constant-zero enumeration it names measure zero. Its output at
 coordinate $2$ returns a code $c$ after finitely many queries. Choose $N$ larger than all queried coordinates.
 The computable enumeration
-$$p_N(n):=\begin{cases}0,&n<N,\\1,&n\ge N\end{cases}$$
+$$p_N(n):=\begin{cases}0,&\CaseIf{n<N},\\1,&\CaseIf{n\ge N}\end{cases}$$
 agrees with that input below $N$, but denotes the whole space. A numerical comparison with the fixed $N$ and
 a zero test compute this enumeration, so it is among the promised inputs. Finite use and output uniqueness
 force the same code $c$ at coordinate $2$ of its output. The two Cauchy error bounds would give
@@ -705,18 +708,18 @@ This is impossible.
 \end{proof}
 
 This proposition separates uniform lower computation from uniform Cauchy-name computation. It does not by
-itself exhibit a single computably enumerated open set of noncomputable measure: the two sets in its proof
+itself exhibit a single effectively open set of noncomputable measure: the two sets in its proof
 have rational measures. For randomness tests, a uniform algorithm for their measures is additional information;
 it cannot be obtained uniformly from their open enumerations.
 
 \begin{example*}[\termdefineas{noncomputable open measure}{An effectively open set of noncomputable measure}]
-There is a computably enumerated open set $U\IncludedIn\CantorSpace$ whose fair-coin measure is the real
+There is an effectively open set $U\IncludedIn\CantorSpace$ whose fair-coin measure is the real
 $\HaltingReal$ from §{sec:tte-real-examples}. In particular, $\mu(U)$ is noncomputable and irrational.
 \end{example*}
 
 \begin{proof}[Proof]
 Let $K$ be the diagonal halting set used there. For each $e\in\NN$, take the binary word
-$$s_e:=\wordRepeat{0}{2e}\concat\Pair{1}{0},\qquad U:=\bigcup_{e\in K}\cyl{s_e}.$$
+$$s_e:=\wordRepeat{0}{2e}\concat[1,0],\qquad U:=\bigcup_{e\in K}\cyl{s_e}.$$
 These cylinders are pairwise disjoint. Indeed, if $e<f$, their members have different bits at coordinate $2e$:
 a member of $\cyl{s_e}$ has bit $1$, whereas a member of $\cyl{s_f}$ has bit $0$.
 Their lengths and measures are
@@ -737,8 +740,8 @@ This calculation terminates for every $e$ and uses only numerical list construct
 Let $c_e(k)\in\{0,1\}$ be the finite certificate test for the numerical halting of $\varphi_e(e)$ at candidate $k$.
 The certificate theorem says that $e\in K$ exactly when some $k$ satisfies $c_e(k)=1$. Define an enumeration by
 $$p(\NatPair{e}{k}):=\begin{cases}
-\LambdaListCode{s_e}+1,&c_e(k)=1,\\
-0,&c_e(k)=0.
+\LambdaListCode{s_e}+1,&\CaseIf{c_e(k)=1},\\
+0,&\CaseIf{c_e(k)=0}.
 \end{cases}$$
 A closed term computing this total function is
 $$\begin{aligned}
@@ -808,7 +811,7 @@ $$\begin{aligned}
 The test includes $j=i$, so evaluating $\LambdaTermName{lowerBound}$ on a successful candidate returns a lower
 bound for the correct
 family member. Since $1-u_{i,s}-v_{i,s}\to0$, an accepted candidate exists for every requested precision.
-The result-search theorem gives the beta reduction to its output code.
+The result-search theorem gives the beta-reduction to its output code.
 
 For the returned lower bound $u_{i,s}$,
 $$0\le x_i-u_{i,s}\le 1-v_{i,s}-u_{i,s}<2^{-(n+1)}.$$
@@ -978,9 +981,8 @@ step function vanishes outside a bounded interval. An input name supplies such f
 $\LpNorm{1}{f-s_n}\le2^{-n}$. Define
 $$\FourierTransform{f}(\xi):=\int_{\R}f(x)e^{-2\pi\mathrm i x\xi}\,dx.$$
 For the output in $C(\R,\C)$, a name supplies, for each positive integer $R$ and precision $n$, a polynomial with
-rational complex coefficients approximating the function uniformly on $\ClosedInterval{-R}{R}$ within $2^{-n}$. This is
-the locally
-uniform representation.
+rational complex coefficients approximating the function uniformly on $\ClosedInterval{-R}{R}$ within $2^{-n}$. This
+representation corresponds to locally uniform convergence, that is, uniform convergence on each compact interval.
 
 <!-- formalization: skip (conceptual link to the representation-classification example) -->
 The frequency $\xi$ is also the real parameter classifying irreducible representations of $C_0(\R)$ in
@@ -1016,8 +1018,8 @@ Choose an integer $N\ge1$ with $2R/N<\delta$, and set
 $$a_i:=-R+\frac{2Ri}{N}\qquad(0\le i\le N).$$
 For each $i<N$, choose $\nu_i\in\QQ+\mathrm i\QQ$ with $\Abs{g(a_i)-\nu_i}<\eta$. Define
 $$s(x):=\begin{cases}
-\nu_i,&a_i<x\le a_{i+1}\text{ for some }i<N,\\
-0,&x\notin\RightClosedInterval{-R}{R}.
+\nu_i,&\CaseIf{i<N\text{ and }a_i<x\le a_{i+1}},\\
+0,&\CaseIf{x\notin\RightClosedInterval{-R}{R}}.
 \end{cases}$$
 The intervals are disjoint and cover $\RightClosedInterval{-R}{R}$, so this defines a rational interval step function.
 On its $i$th
@@ -1028,7 +1030,7 @@ $$\LpNorm{1}{g-s}\le2R\cdot2\eta=\varepsilon/2,\qquad
 \LpNorm{1}{f-s}\le\LpNorm{1}{f-g}+\LpNorm{1}{g-s}\le\varepsilon.$$
 
 Applying this construction with $\varepsilon=2^{-n}$ for each $n$ gives the required name. The rational endpoints and
-rational complex values have finite numerical codes, so each approximant has the list code used by the name
+rational complex values have natural-number codes, so each approximant has the list code used by the name
 transformer below. This proves that every $L^1$ element has a name; it does not supply a computable choice of a name
 from an element given without any representation.
 \end{proof}
@@ -1131,7 +1133,8 @@ $$\Abs{\widetilde c_j-\IntervalFourierCoefficient{a}{b}{j}}\le2^{-(m+3)}.$$
 Suppose the endpoint codes are $\RationalCode{p_a}{q_a}{d_a}$ and $\RationalCode{p_b}{q_b}{d_b}$. Set
 $$S:=p_a+q_a+p_b+q_b+1,\qquad
  \FourierCoefficientSensitivity{j}{S}:=4j10^jS^{j+1}.$$
-Then $S\ge1$ and $\Abs{a},\Abs{b}\le S$. Put $k:=m+\FourierCoefficientSensitivity{j}{S}$, and compute a rational
+Then $S\ge1$ and $\Abs{a}\le S$ and $\Abs{b}\le S$. Put $k:=m+\FourierCoefficientSensitivity{j}{S}$, and compute a
+rational
 approximation $q$ to $\pi$ by the construction in §{sec:tte-real-examples}, so that
 $$\Abs{q-\pi}\le2^{-(k+3)}.$$
 Define
@@ -1139,10 +1142,10 @@ $$\widetilde c_j:=\mathrm i^j\frac{(-2q)^j(b^{j+1}-a^{j+1})}{(j+1)!}.$$
 This is rational complex, including at degree zero.
 
 First check the error. Since $\Abs{q-\pi}\le1$ and $\pi\le4$, we have $\Abs{q}\le5$, and hence
-$\Abs{-2q},\Abs{-2\pi}\le10$.
+$\Abs{-2q}\le10$ and $\Abs{-2\pi}\le10$.
 Induction using
 $$\zeta^{j+1}-\theta^{j+1}=\zeta^j(\zeta-\theta)+\theta(\zeta^j-\theta^j)$$
-shows that, for $\Abs{\zeta},\Abs{\theta}\le10$,
+shows that, for $\Abs{\zeta}\le10$ and $\Abs{\theta}\le10$,
 $$\Abs{\zeta^j-\theta^j}\le j10^j\Abs{\zeta-\theta}.$$
 Also $\Abs{b^{j+1}-a^{j+1}}\le2S^{j+1}$, $\Abs{\mathrm i^j}=1$, and $(j+1)!\ge1$. Therefore
 $$\Abs{\widetilde c_j-\IntervalFourierCoefficient{a}{b}{j}}
@@ -1270,8 +1273,8 @@ $$\sup_{\Abs{\xi}\le R}\Abs{\FourierTransform{f}(\xi)-P(\xi)}\le3\cdot2^{-(n+2)}
 To obtain a single term acting on names, let $p(t)$ be the code of $s_t$ and encode the output request by
 $z=\NatPair{R}{n}$. Let $U$ compute $z\mapsto n+2$. First lift $U$ to a program that ignores its name argument,
 then query the input at the returned index. Pair this answer with the unchanged output request and apply $K$.
-The query, pairing, and output-composition constructions give a closed term $\Phi$. After the elementary beta
-reductions that expose these compositions, its computation is
+The query, pairing, and output-composition constructions give a closed term $\Phi$. After the elementary
+beta-reductions that expose these compositions, its computation is
 $$\Phi\,o\,\ChurchNumeral{z}\to_\beta^*
  K\bigl(\LambdaNumericPair\,(o\,(U\ChurchNumeral{z}))\,\ChurchNumeral{z}\bigr).$$
 The numerical computation of $U$ returns $n+2$, one query returns $p(n+2)$, and pairing followed by $K$ gives

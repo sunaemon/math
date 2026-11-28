@@ -1,0 +1,33 @@
+{
+  "paths": {
+    "pandocDataDir": "build/pandoc",
+    "pandocTemplateStamp": "build/pandoc/.templates-stamp",
+    "bookFilterBin": "build/book-filter",
+    "fastPreviewCacheDir": "build/fast-preview",
+    "texmfVarDir": "build/texmf-var",
+    "warmLatexDaemonLua": "tools/warm_latex_daemon.lua"
+  },
+  "manifest": {
+    "glob": "*/src/*.json",
+    "stemPattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+    "sourceTemplate": "{dir}/src/{stem}.md",
+    "debugPdfSuffix": "-debug.pdf",
+    "debugTexSuffix": "-debug.tex",
+    "fastPreviewPdfTemplate": "{dir}/build/{stem}-preview-_fast{suffix}"
+  },
+  "pandoc": {
+    "chapterDivisionFlag": "--top-level-division=chapter",
+    "chapterDivisionDocumentClasses": ["ltjsbook"],
+    "chapterDivisionStemSuffixes": ["-ja"],
+    "boxlinks": true,
+    "hyperrefBorderOptions": [
+      "pdfborder={0 0 1}",
+      "linkbordercolor={1 0 0}",
+      "citebordercolor={1 0 0}",
+      "urlbordercolor={1 0 0}",
+      "filebordercolor={1 0 0}",
+      "runbordercolor={1 0 0}",
+      "menubordercolor={1 0 0}"
+    ]
+  }
+}

@@ -56,7 +56,7 @@ private theorem selected_valid {ε : ℕ → ℕ} (W : WellOrderPresentation ε)
 
     To prove the two additional assertions at $a$, first use stage $n=k$ for the successors of $1$. If its base is $1$,
     one successor step and the limit step suffice; otherwise use the induction hypothesis at the selected predecessor,
-    then append the successor and limit steps. For $bRa$, choose $n$ larger than both the numerical code $b$ and $k$.
+    then append the successor and limit steps. For $bRa$, choose $n$ larger than both the natural-number code $b$ and $k$.
     The selected predecessor $c$ is then either $b$ or above it. In the first case the stage supplies more than $k$
     successors of $g(b)$; in the second use the induction hypothesis at $c$. Appending the limit step proves the desired
     comparison. This completes the simultaneous induction. Since the targets are now valid, these comparisons also hold

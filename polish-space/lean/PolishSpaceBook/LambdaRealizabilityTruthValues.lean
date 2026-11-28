@@ -40,7 +40,7 @@ def truthImp (S T : Set ℕ) : Set ℕ := {e | ∀ a, a ∈ S → ∃ b, App e a
   excerpt: |
     In $\EffCat$, $\SubobjectClassifier$ is the PER object of
     propositions with equality witnessed by implications in both directions, as described in
-    §{sec:effective-topos-construction}.
+    §{sec:effective-topos-subobjects-truth-values}.
 -/
 def truthValues : RealizerPER.{u} where
   Carrier := ULift.{u} (Set ℕ)
@@ -98,7 +98,7 @@ def genericTruthPredicate : StrictPredicate truthValues.{u} where
   excerpt: |
     In $\EffCat$, $\SubobjectClassifier$ is the PER object of
     propositions with equality witnessed by implications in both directions, as described in
-    §{sec:effective-topos-construction}.
+    §{sec:effective-topos-subobjects-truth-values}.
 -/
 def characteristicMap {X : RealizerPER.{u}} (P : StrictPredicate X) : Map X truthValues.{u} where
   toFun x := ⟨P.val x⟩

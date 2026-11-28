@@ -108,17 +108,18 @@ theorem fv_permute (φ : Formula L) (e : Equiv.Perm ℕ) :
   excerpt: |
     For a permutation $e$ of the variable set, extend $e$ to terms and formulas by changing every variable name,
     including bound names, and leaving function symbols, relation symbols, and logical operations unchanged.
-    For a finite context, put $e(\Gamma):=\{e(\psi):\psi\in\Gamma\}$.
+    For a context, put $e(\Gamma):=\{e(\psi):\psi\in\Gamma\}$.
     This operation respects $\alpha$-equivalence. Moreover,
     $$\begin{aligned}
     \FreeVars{e(\varphi)}&=e[\FreeVars{\varphi}],\\
     e(\varphi\subst{x}{t})&=e(\varphi)\subst{e(x)}{e(t)}.
     \end{aligned}$$
-    These are identities of $\alpha$-classes. To verify them, compare each free name $a$ with $e(a)$ using
-    \termuse{comparison of named first-order formulas}. At a binder, injectivity preserves the distinction between
-    its bound name and the other names. The free-variable identity follows in both directions from this comparison;
-    the substitution identity follows from the substitution compatibility lemma. In particular, if $e$ fixes all
-    free variables of a formula, it fixes its $\alpha$-class. No equivariance of the least-fresh-name choice is required.
+    Since $e$ is injective, each bound occurrence retains its quantifier, and each free occurrence of $a$ becomes
+    a free occurrence of $e(a)$. This proves invariance under $\alpha$-equivalence and the free-variable identity.
+    Both sides of the substitution identity insert $e(t)$ at precisely the free occurrences of $e(x)$ in $e(\varphi)$.
+    No inserted variable becomes bound. The resulting trees thus agree up to bound names, even if the two
+    substitutions choose different fresh names. In particular, if $e$ fixes all free variables, it fixes the
+    $\alpha$-class of the formula.
 -/
 theorem permute_subst (φ : Formula L) (e : Equiv.Perm ℕ) (x : ℕ) (t : L.Term ℕ) :
     Alpha ((φ.subst x t).permute e) ((φ.permute e).subst (e x) (t.relabel e)) := by

@@ -15,12 +15,13 @@ variable {A : Type u} {K : PartialCombinatoryAlgebra A}
   source: polish-space-book/appendix-category-theory-realizability.md
   target: proof
   excerpt: |
-    For the binary coproduct, use the disjoint union $|X|\disjointUnion|Y|$ with injections $i,j$ and prescribe
+    For the binary coproduct, use the disjoint union $\UnderlyingSet{X}\disjointUnion\UnderlyingSet{Y}$ with injections
+    $i,j$ and prescribe
     $$\begin{aligned}
     \PCAPair{\mathsf k}{a}&\Vdash_{X+Y}i(x)
-    &&\text{when }a\Vdash_X x,\\
+    &&\CaseIf{a\Vdash_X x},\\
     \PCAPair{\mathsf q}{b}&\Vdash_{X+Y}j(y)
-    &&\text{when }b\Vdash_Y y.
+    &&\CaseIf{b\Vdash_Y y}.
     \end{aligned}$$
     These are exactly the realizers of the indicated elements. Each realizer set is nonempty, and the injections
     are tracked by $\mathsf p\mathsf k$ and $\mathsf p\mathsf q$ respectively.

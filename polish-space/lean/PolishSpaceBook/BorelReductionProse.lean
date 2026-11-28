@@ -114,7 +114,7 @@ def CountableBorelEquivalenceRelation {X : Type*} [MeasurableSpace X] (E : Setoi
   source: polish-space-book/borel-reducibility-synthesis.md
   target: prose
   excerpt: |
-    In the latter case $|X/E| = 2^{\alephNull}$, so the cardinality of $X/E$ never lands strictly between $\alephNull$
+    In the latter case $\Card{X/E} = 2^{\alephNull}$, so the cardinality of $X/E$ never lands strictly between $\alephNull$
     and $2^{\alephNull}$ — even when CH fails.
 -/
 /-- A Cantor antichain gives the lower bound and the quotient map from a

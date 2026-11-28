@@ -45,7 +45,8 @@ set_option maxHeartbeats 600000
     \varphi_e(n)=m\quad\Longleftrightarrow\quad P_e\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{m}.$$
     Here $P_e$ is the closed lambda program with index $e$ from §{sec:lambda-indices}. Uniqueness of numerical outputs
     makes this a partial function. This is the algebra underlying $\EffCat$. We construct its combinators using the
-    lambda programs for syntax codes and finite reduction certificates from §{sec:lambda-input-universal-evaluation}.
+    lambda programs for syntax codes and reduction certificates from §{sec:lambda-syntax-programs} and
+    §{sec:lambda-indices}.
 -/
 def App (e n m : ℕ) : Prop :=
   Relation.ReflTransGen Beta (app (Term.closedProgram e) (numeral n)) (numeral m)
@@ -95,21 +96,21 @@ def sTrialProgram : AlphaTerm :=
   target: prose
   excerpt: |
     For $\mathsf s$, the final computation must have a numerical output precisely when all three applications
-    $a\cdot c$, $b\cdot c$, and $(a\cdot c)\cdot(b\cdot c)$ have values. Let $C(e,n,t)\in\{0,1\}$ be the numerical
-    answer of $\LambdaOutputCandidate$ on these inputs. Thus if $t=\NatPair{m}{r}$, success certifies a finite reduction
+    $a\cdot c$, $b\cdot c$, and $(a\cdot c)\cdot(b\cdot c)$ have values. Let $C(e,n,k)\in\{0,1\}$ be the numerical
+    answer of $\LambdaOutputCandidate$ on these inputs. Thus if $k=\NatPair{m}{r}$, success certifies a finite reduction
     of $P_e\ChurchNumeral{n}$ to $\ChurchNumeral{m}$, and every such reduction is accepted at some bound $r$.
     Encode an input and a trial by
     $$
     \begin{aligned}
     z&=\NatPair{a}{\NatPair{b}{c}},&
-    t&=\NatPair{v_1}{\NatPair{v_2}{v_3}},\\
-    v_1&=\NatPair{x}{r_1},&v_2&=\NatPair{y}{r_2},\qquad v_3=\NatPair{m}{r_3}.
+    k&=\NatPair{d_1}{\NatPair{d_2}{d_3}},\\
+    d_1&=\NatPair{x}{r_1},&d_2&=\NatPair{y}{r_2},\qquad d_3=\NatPair{m}{r_3}.
     \end{aligned}
     $$
     The total trial function is
-    $$T(z,t):=C(a,c,v_1)\,C(b,c,v_2)\,C(x,y,v_3).$$
+    $$T(z,k):=C(a,c,d_1)\,C(b,c,d_2)\,C(x,y,d_3).$$
     Numerical projections, three applications of the candidate tester, and multiplication give a closed lambda program
-    $\mathcal T$ computing $T$ on the paired input $\NatPair{z}{t}$. A successful trial certifies exactly
+    $\mathcal T$ computing $T$ on the paired input $\NatPair{z}{k}$. A successful trial certifies exactly
     $$a\cdot c=x,\qquad b\cdot c=y,\qquad x\cdot y=m.$$
 -/
 theorem sTrialProgram_computes : NumericalComputes sTrialProgram sTrial := by
@@ -167,15 +168,15 @@ theorem sSearchProgram_closed : sSearchProgram.Closed :=
     Let $F$ extract $m$ from the trial code and search for a successful trial:
     $$
     \begin{aligned}
-    F&:=\lambdaab{t}{\LambdaNumericProjection{1}
-      (\LambdaNumericProjection{2}(\LambdaNumericProjection{2}\,t))},\\
+    F&:=\lambdaab{k}{\LambdaNumericProjection{1}
+      (\LambdaNumericProjection{2}(\LambdaNumericProjection{2}\,k))},\\
     Q&:=\lambdaab{z}{\LambdaResultSearch
-      \bigl(\lambdaab{t}{\LambdaZeroTest\,(\mathcal T(\LambdaNumericPair\,z\,t))
+      \bigl(\lambdaab{k}{\LambdaZeroTest\,(\mathcal T(\LambdaNumericPair\,z\,k))
         \,\ChurchNumeral{1}\,\ChurchNumeral{0}}\bigr)\,F}.
     \end{aligned}
     $$
     All these terms are closed. The zero test reverses the trial answer because result search stops at zero.
-    If the three applications have values, their finite certificates give a successful trial. Every successful trial has
+    If the three applications have values, their certificates give a successful trial. Every successful trial has
     the same output, by uniqueness of the two intermediate values and the final value. Result search therefore returns
     that value. If any required application lacks a value, every trial fails; the no-output part of the result-search
     lemma excludes every numerical output, regardless of reduction order. Consequently
@@ -321,7 +322,7 @@ its third argument starts the search for the three application certificates. -/
     to $Q\ChurchNumeral{\NatPair{a}{\NatPair{b}{c}}}$. The exact-output equivalence above therefore proves
     $$\mathsf s\cdot a\cdot b\cdot c\simeq(a\cdot c)\cdot(b\cdot c),$$
     including the case where either side is undefined. This completes the construction using only lambda terms and
-    beta reduction.
+    beta-reduction.
 -/
 theorem exists_s_index :
     ∃ (s : ℕ) (first : ℕ → ℕ) (body : ℕ → ℕ → ℕ),

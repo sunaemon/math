@@ -59,14 +59,16 @@ theorem chooseLeBody_apply (a b x y : ℕ) :
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    We use one and zero as the numerical answers to a predicate. Define equality testing by
+    A predicate returns a Church boolean. To use its answer $b$ in arithmetic, take
+    $b\,\ChurchNumeral{1}\,\ChurchNumeral{0}$. Conversely, a numerical bit $v$ gives the truth value
+    $\LambdaZeroTest\,v\,\LambdaFalse\,\LambdaTrue$. The following term computes the numerical bit for equality:
     $$\begin{aligned}
     E(u,v)&:=\LambdaLeCase{v}{u}{\ChurchNumeral{1}}{\ChurchNumeral{0}},\\
     \LambdaEqual&:=\lambdaab{u}{\lambdaab{v}{\LambdaLeCase{u}{v}{E(u,v)}{\ChurchNumeral{0}}}}.
     \end{aligned}$$
     Expand $E$ inside the abstractions. The two comparisons give
     $$\LambdaEqual\,\ChurchNumeral{i}\,\ChurchNumeral{j}\to_\beta^*
-    \begin{cases}\ChurchNumeral{1},&i=j,\\\ChurchNumeral{0},&i\ne j.\end{cases}$$
+    \begin{cases}\ChurchNumeral{1},&\CaseIf{i=j},\\\ChurchNumeral{0},&\CaseIf{i\ne j}.\end{cases}$$
 -/
 def equalityBody (X Y : AlphaTerm) : AlphaTerm :=
   chooseLeBody X Y (chooseLeBody Y X (numeral 1) (numeral 0)) (numeral 0)

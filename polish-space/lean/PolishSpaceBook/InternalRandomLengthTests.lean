@@ -56,8 +56,8 @@ include hM hpair hunion hpower hsep hrep in
     For $p\in P$, membership in the lower cone has the bounded description
     $$\begin{aligned}
     p\in\InternalMeasureCone{X}\quad\longleftrightarrow\quad
-    &\exists A\in D\ \exists U\in D\ \bigl(\langle A,p\rangle\in q\\
-    &\qquad{}\land U=\SetDifference{A}{X}\land\langle U,\emptyset\rangle\in F\bigr).
+    &\exists A\in D\ \exists U\in D\ \bigl(\Pair{A}{p}\in q\\
+    &\qquad{}\land U=\SetDifference{A}{X}\land\Pair{U}{\emptyset}\in F\bigr).
     \end{aligned}$$
     The last clause says that the difference has value zero, since the empty cut code represents zero.
     Closure of the measure domain under differences supplies the intermediate set.
@@ -71,8 +71,8 @@ include hM hpair hunion hpower hsep hrep in
   excerpt: |
     For the order relation, use the bounded description
     $$\begin{aligned}
-    \langle p,r\rangle\in\mathcal O\quad\longleftrightarrow\quad
-    &p,r\in P\ \land\ \exists X\in D\ \bigl(\langle X,r\rangle\in q\\
+    \Pair{p}{r}\in\mathcal O\quad\longleftrightarrow\quad
+    &p,r\in P\ \land\ \exists X\in D\ \bigl(\Pair{X}{r}\in q\\
     &\qquad{}\land p\in\InternalMeasureCone{X}\bigr).
     \end{aligned}$$
     Substitute the preceding bounded description for the last membership test and apply Separation

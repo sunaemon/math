@@ -13,7 +13,7 @@ import chapter_config
 import check as chapter
 import notation_rules
 import suggest
-from lean_export import cache_active, cached_probes, export
+from lean_export import cache_active, cached_probes, export, export_many, parallel_exports
 from lean_probe_cache import Environment, ProbeCache
 
 
@@ -21,7 +21,7 @@ class DependencyCacheTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
         self.addCleanup(self.directory.cleanup)
-        self.root = Path(self.directory.name)
+        self.root = Path(self.directory.name).resolve()
         self.lib = self.root / "book/.lake/build/lib/lean"
         self.lib.mkdir(parents=True)
         for name, imports in (("A", ["B"]), ("B", []), ("Other", [])):
@@ -129,6 +129,23 @@ class DependencyCacheTests(unittest.TestCase):
             raise ValueError("aborted")
         self.assertFalse(cache_active())
 
+    def test_export_many_reuses_hits_and_stores_misses_without_caching_errors(self):
+        cache = self.cache()
+        cache.store("import A\nhit", {"probe": {"value": 1}})
+        pool = Mock()
+        pool.export_many.return_value = [{"probe": {"value": 2}}, ValueError("rejected")]
+        with cached_probes(cache), parallel_exports(pool):
+            outcomes = export_many(["import A\nhit", "import A\nmiss_ok", "import A\nmiss_err"])
+        pool.export_many.assert_called_once_with(["import A\nmiss_ok", "import A\nmiss_err"])
+        self.assertEqual(outcomes[0][0], {"probe": {"value": 1}})
+        self.assertEqual(outcomes[0][1]["mode"], "reused")
+        self.assertEqual(outcomes[1][0], {"probe": {"value": 2}})
+        self.assertEqual(outcomes[1][1]["mode"], "executed")
+        self.assertIsInstance(outcomes[2][0], ValueError)
+        self.assertIsNone(outcomes[2][1])
+        self.assertEqual(cache.statistics()["reusedProbes"], 1)
+        self.assertEqual(cache.statistics()["executedProbes"], 2)
+
 
 class LiveProbeCacheTests(unittest.TestCase):
     def test_actual_lean_reuses_unchanged_input_and_executes_changed_input(self):
@@ -177,6 +194,42 @@ class SharedRulesAndCandidateTests(unittest.TestCase):
                 self.assertEqual(chapter.MACROS["frac"][1](["x", "y"]), "((x) / (y))")
         finally:
             chapter.configure(original)
+
+    def test_chapter_config_accepts_any_in_repo_lake_project_and_rejects_invalid_projects(self):
+        import lean_export
+
+        base = json.loads((chapter_config.REGISTRY / "polish-spaces.json").read_text())
+        base.update(
+            chapter="op-fixture",
+            source="operational-probability/src/operational-probability-book/binary-experiments.md",
+            leanProject="operational-probability",
+            leanModules=["OperationalProbability.Trials"],
+            notationProfiles=["core"],
+        )
+        with tempfile.TemporaryDirectory() as directory, patch.object(chapter_config, "REGISTRY", Path(directory)):
+            reg = Path(directory)
+            (reg / "op-fixture.json").write_text(json.dumps(base))
+            loaded = chapter_config.load_chapter("op-fixture")
+            self.assertEqual(loaded.project, "operational-probability")
+
+            for bad_project in ("tools", "../polish-space", str(ROOT / "polish-space"), "missing-project"):
+                bad = dict(base, leanProject=bad_project)
+                (reg / "op-fixture.json").write_text(json.dumps(bad))
+                with self.subTest(bad_project=bad_project), self.assertRaises(ValueError):
+                    chapter_config.load_chapter("op-fixture")
+
+        # parallel_exports routes matching project to pool and falls back for a different project
+        pool = Mock()
+        pool.project = "operational-probability"
+        pool.export_one.return_value = {"probe": {"value": 1}}
+        with (
+            patch.object(lean_export, "export_uncached", return_value={"probe": {"value": 2}}) as fallback,
+            parallel_exports(pool),
+        ):
+            self.assertEqual(export("import A\nx", project="operational-probability"), {"probe": {"value": 1}})
+            self.assertEqual(export("import A\ny", project="polish-space"), {"probe": {"value": 2}})
+        pool.export_one.assert_called_once_with("import A\nx")
+        fallback.assert_called_once_with("import A\ny", project="polish-space")
 
     def test_unknown_duplicate_and_conflicting_profiles_fail(self):
         for profiles in (["unknown"], ["core", "core"]):

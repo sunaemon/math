@@ -186,9 +186,11 @@ genericity meets it and the truth lemma applies. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    For Polish-space applications, the main working principle is: to show that every generic extension satisfies a statement
-    about a named Polish-space object, it suffices to show that every condition has a stronger condition forcing that
-    statement. This is the forcing form of a dense-set argument.
+    Fix a formula and a tuple of names in $M$. By §{sec:internal-forcing-formulas} and §{sec:internal-generic-truth},
+    the set of conditions forcing this instance by the recursive definition belongs to $M$. External countability
+    of $M$ gives a generic filter through each condition, identifying recursive and semantic forcing.
+    Thus if every condition has a strengthening forcing the statement, every generic filter meets this dense set
+    and the statement holds in every generic extension.
 -/
 theorem modelGeneric_truth_of_dense_forcing (G : Order.PFilter (Condition P.val))
     (hG : ModelGeneric P.val M G) {n : ℕ} (φ : ForcingFormulas.Formula n)
@@ -212,8 +214,20 @@ identify semantic forcing with the recursively defined forcing set. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *To show that every generic extension satisfies a statement about a named Polish-space object, it suffices to show that
-    every condition has a stronger condition forcing that statement.*
+    *Fix a formula and a tuple of ground-model names, and suppose $M$ is externally countable.
+    If every condition has a strengthening that forces the formula, the formula holds in every generic extension.*
+    Indeed, the defining formula above and Separation put the set of conditions forcing the formula in $M$.
+    This set is dense by hypothesis, so every $M$-generic filter meets it and the truth lemma applies.
+-/
+/-@ booklink:
+  source: polish-space-book/forcing-polish-spaces.md
+  target: prose
+  excerpt: |
+    Fix a formula and a tuple of names in $M$. By §{sec:internal-forcing-formulas} and §{sec:internal-generic-truth},
+    the set of conditions forcing this instance by the recursive definition belongs to $M$. External countability
+    of $M$ gives a generic filter through each condition, identifying recursive and semantic forcing.
+    Thus if every condition has a strengthening forcing the statement, every generic filter meets this dense set
+    and the statement holds in every generic extension.
 -/
 theorem modelGeneric_truth_of_dense_semantic_forcing (hc : M.toSet.Countable)
     (G : Order.PFilter (Condition P.val)) (hG : ModelGeneric P.val M G) {n : ℕ}
@@ -247,13 +261,13 @@ theorem modelGeneric_truth_of_dense_semantic_forcing (hc : M.toSet.Countable)
   target: prose
   excerpt: |
     Distinguish the \emph{semantic} forcing relation $p \forces \varphi$, defined externally by
-    quantifying over $M$-generic filters, from the \emph{syntactic} relation $p \forces^* \varphi$ given by the
+    quantifying over $M$-generic filters, from the \emph{syntactic} forcing relation $p \forces^* \varphi$ given by the
     atomic recursion and formula clauses below. The construction in §{sec:internal-atomic-forcing} defines the
     atomic relations inside $M$. The construction in §{sec:internal-forcing-formulas} defines the names internally
     and extends the definition through each fixed formula. Thus $\forces^*$ is $M$-definable.
     The internal test sets constructed in §{sec:internal-generic-truth} allow the truth proof below to apply to
     every $M$-generic filter. The equivalence
-    $p \forces^* \varphi \Leftrightarrow p \forces \varphi$ transfers this definition to the semantic relation,
+    $p \forces^* \varphi \Leftrightarrow p \forces \varphi$ transfers this definition to the semantic forcing relation,
     and the same induction gives the truth lemma.
 -/
 /-@ booklink:
@@ -302,8 +316,8 @@ theorem modelGeneric_semantic_truth (hc : M.toSet.Countable)
   target: proof
   excerpt: |
     This completes both inductions. (†) is the \termuse{definability} half of the forcing theorem: for each fixed
-    $\varphi$, the syntactic relation $\forces^*$ is $M$-definable from $P$, and equals the semantic relation
-    $\forces$.
+    $\varphi$, the syntactic forcing relation $\forces^*$ is $M$-definable from $\Pair{P}{\le}$ and agrees with
+    the semantic forcing relation $\forces$.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md

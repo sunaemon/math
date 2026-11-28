@@ -75,11 +75,11 @@ lemma ordinalIsoComparisonFormula_deltaZero : IsDeltaZero ordinalIsoComparisonFo
     $$\begin{aligned}
     \iota(W,R,\alpha,f)\;:\equiv\;&\mathrm{Ord}(\alpha)\land(f:W\to\alpha)\\
      &{}\land\forall b\in\alpha\,\exists x\in W\,
-       \langle x,b\rangle\in f\\
+       \Pair{x}{b}\in f\\
      &{}\land\forall x,y\in W\,\forall b,c\in\alpha\\
-     &\quad\bigl[(\langle x,b\rangle\in f\land\langle y,c\rangle\in f)\\
+     &\quad\bigl[(\Pair{x}{b}\in f\land\Pair{y}{c}\in f)\\
      &\qquad\longrightarrow\bigl((x=y\leftrightarrow b=c)\\
-     &\hspace{7em}{}\land(\langle x,y\rangle\in R\leftrightarrow b\in c)\bigr)\bigr].
+     &\hspace{7em}{}\land(\Pair{x}{y}\in R\leftrightarrow b\in c)\bigr)\bigr].
     \end{aligned}$$
     The ordinal, function, and pair predicates are the bounded formulas spelled out in §{sec:zfc-absoluteness}.
     Thus $\iota$ is a $\Delta_0$ formula; it does not quantify over arbitrary subsets to test well-ordering.

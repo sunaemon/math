@@ -157,14 +157,14 @@ def earlier (a : Stage) (h : ∀ b, b < a → Baire × Baire) : Set Baire :=
   target: prose
   excerpt: |
     To justify every choice, both earlier sets are images of the ordinal $\alpha$, so
-    $$|P_\alpha|,|N_\alpha|\le|\alpha|.$$
-    Because $\kappa$ is the initial ordinal of cardinality continuum, $|\alpha|<2^{\alephNull}$.
+    $$\Card{P_\alpha}\le\Card{\alpha}\;\land\;\Card{N_\alpha}\le\Card{\alpha}.$$
+    Because $\kappa$ is the initial ordinal of cardinality continuum, $\Card{\alpha}<2^{\alephNull}$.
     Cardinal arithmetic for the infinite cardinal $2^{\alephNull}$ gives
     $$
     \begin{aligned}
-    |P_\alpha\cup N_\alpha|
-    &\le |P_\alpha\cup N_\alpha\cup\{x_\alpha\}|\\
-    &\le 2|\alpha|+1<2^{\alephNull}.
+    \Card{P_\alpha\cup N_\alpha}
+    &\le \Card{P_\alpha\cup N_\alpha\cup\{x_\alpha\}}\\
+    &\le 2\Card{\alpha}+1<2^{\alephNull}.
     \end{aligned}
     $$
     A compatible-play set has cardinality $2^{\alephNull}$, so it cannot be contained in either forbidden set.

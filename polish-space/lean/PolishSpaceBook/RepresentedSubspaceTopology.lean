@@ -79,12 +79,14 @@ theorem restrictedRepresentation_isOpen_iff (δ : Representation X)
     For the topology assertion, apply the convergent-sequence argument for topology recovery in
     §{sec:kreitz-weihrauch-admissibility}; that argument uses metrizability and admissibility, but not completeness. More
     explicitly, suppose $\delta_A^{-1}(U)$ is open and $U$ is not. Metrizability gives $x\in U$ and a sequence
-    $\Sequence{x_n}{n\in\omega}$ in $\SetDifference{A}{U}$ converging to $x$. Let $e_\infty$ be the zero name and let $e_n$
-    have a single one at coordinate $n$. On $E=\{e_\infty\}\cup\{e_n:n\in\NN\}$, the map sending $e_\infty$ to $x$ and $e_n$
-    to $x_n$ is continuous. Admissibility lifts it continuously to the restricted name domain. Pulling back the open set
-    $\delta_A^{-1}(U)$ along this lift makes $\{e_\infty\}$ open in $E$, contradicting $e_n\to e_\infty$. The other
-    implication follows from continuity. The empty subspace satisfies the assertion trivially, and every subspace of a
-    metrizable space is metrizable.
+    $\Sequence{x_n}{n\in\omega}$ in
+    $\SetDifference{A}{U}$ converging in $A$ to $x$. Let $e_\infty$ be the constant zero sequence and let $e_n$
+    be zero except for a one at coordinate
+    $n$. On $E=\{e_\infty\}\cup\{e_n:n\in\NN\}$, the map sending $e_\infty$ to $x$ and $e_n$ to $x_n$ is continuous.
+    Admissibility lifts it continuously to the restricted name domain. Pulling back the open set $\delta_A^{-1}(U)$ along
+    this lift makes $\{e_\infty\}$ open in $E$, contradicting $e_n\to e_\infty$. The other implication follows from
+    continuity. The empty subspace satisfies the assertion trivially, and every subspace of a metrizable space is
+    metrizable.
 -/
 theorem restrictedRepresentation_isOpen_iff_metrizable_subspace
     (δ : Representation X) (hδ : δ.IsAdmissible) (A : Set X)

@@ -272,7 +272,7 @@ theorem stageMatrixProgram_subst (P C D I V : AlphaTerm) (hD : D.Closed) (hV : V
   excerpt: |
     Replace the initial-tree program, predecessor test, and reader-index program in the composite template by three
     fresh free variables. Keep the derivative compiler fixed and choose one named representative of this open template.
-    Successive capture-avoiding substitutions of the three decoded inputs compute $m(p,c,i)$. For closed inserted
+    Successive capture-free substitutions of the three decoded inputs compute $m(p,c,i)$. For closed inserted
     terms, substitution commutes with the displayed composition, input-substitution, and conditional constructors;
     their fresh binders cannot capture the inserted terms. Thus the result is precisely the composite stage program.
     The closure lemmas for these constructors show that it is closed under the stated hypotheses.
@@ -338,10 +338,10 @@ theorem uniform_stage_index_families (D : AlphaTerm) (hD : D.Closed) :
       ∀ p c i, (Term.decode p).fv = ∅ → (Term.decode c).fv = ∅ → (Term.decode i).fv = ∅ →
         ∀ k l, NumericalComputes (Term.closedProgram c) k → NumericalComputes (Term.closedProgram i) l →
           ∀ (a : ℕ) (ε : ℕ → ℕ) (M : ℕ → ℕ → Prop),
-            Decides ε (specializePairProgram (specializePairProgram
+            ComputesDecisionBit ε (specializePairProgram (specializePairProgram
               (stageMatrixProgram (Term.closedProgram p) (Term.closedProgram c) D (Term.closedProgram i))
               (q (Nat.pair (Nat.pair p c) i))) a) (fun z : ℕ => M z.unpair.1 z.unpair.2) →
-            Decides (jumpName ε) (Term.closedProgram (r (Nat.pair (Nat.pair (Nat.pair p c) i) a)))
+            ComputesDecisionBit (jumpName ε) (Term.closedProgram (r (Nat.pair (Nat.pair (Nat.pair p c) i) a)))
               (fun n => ∀ b, M n b) := by
   obtain ⟨F,f,hF,hf⟩ := uniform_stage_matrix_indices D hD
   obtain ⟨Q₀,R₀,q₀,r₀,hQ₀,hR₀,hself,h⟩ := uniform_universally_quantified_self_families
@@ -390,7 +390,7 @@ theorem stageMatrixProgram_decides {P C D I : AlphaTerm} {c : ℕ → ℕ → Pr
     (hp : ∀ s b, OracleRuns ε (initialRunProgram P I) (rankInput q a 0 s b) (if T s then 1 else 0))
     (hl : ∀ s b, c b a → OracleRuns ε (derivativeRunProgram D I)
       (rankInput q a 0 s b) (if L b s then 1 else 0)) :
-    Decides ε (specializePairProgram (specializePairProgram (stageMatrixProgram P C D I) q) a)
+    ComputesDecisionBit ε (specializePairProgram (specializePairProgram (stageMatrixProgram P C D I) q) a)
       (fun z : ℕ => T z.unpair.1 ∧ (c z.unpair.2 a → L z.unpair.2 z.unpair.1)) := by
   have hG := stageGuardProgram_closed hC hD hI
   have hN := initialRunProgram_closed hP hI

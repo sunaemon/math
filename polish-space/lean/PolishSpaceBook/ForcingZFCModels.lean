@@ -22,8 +22,8 @@ universe u
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    If $M \models \mathrm{ZFC}$ and $G$ is $M$-generic for $P \in M$, then $M[G]$ is again a transitive model of ZFC,
-    contains $M$, and has $G$ as an element. More precisely:
+    If $M \models \mathrm{ZFC}$ and $G$ is $M$-generic for a forcing notion $\Pair{P}{\le} \in M$, then $M[G]$ is again a
+    transitive model of ZFC, contains $M$, and has $G$ as an element. More precisely:
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md

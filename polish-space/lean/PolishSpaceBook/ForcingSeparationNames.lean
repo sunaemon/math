@@ -21,8 +21,8 @@ variable (P M : ZFSet.{u}) [Preorder (Condition P)]
   excerpt: |
     Define a subset of this product by
     $$\begin{aligned}
-    \theta:=\{\langle\sigma,q\rangle\in A\times P:{}&\exists r\in P\,
-     (\langle\sigma,r\rangle\in\tau\land q\le r\\
+    \theta:=\{\Pair{\sigma}{q}\in A\times P:{}&\exists r\in P\,
+     (\Pair{\sigma}{r}\in\tau\land q\le r\\
      &{}\land q\forces^*\varphi(\vec\nu,\sigma))\}.
     \end{aligned}$$
     The stronger label is essential: it must preserve the old membership witness and force the selecting formula.
@@ -91,18 +91,19 @@ lemma mem_value_separationName_witnesses {n : ℕ} (τ : Name P M) (φ : Forcing
   source: polish-space-book/appendix-forcing.md
   target: proof
   excerpt: |
-    Suppose $z\in\theta^G$. Choose $\langle\sigma,q\rangle\in\theta$ with $q\in G$ and $z=\sigma^G$, and take
+    Suppose $z\in\theta^G$. Choose $\Pair{\sigma}{q}\in\theta$ with $q\in G$ and $z=\sigma^G$, and take
     $r$ from the defining predicate. Since $q\le r$, upward closure puts $r$ in $G$, so $z\in\tau^G$.
-    Also $q\forces^*\varphi(\vec\nu,\sigma)$. The truth theorem in §{sec:internal-generic-truth} gives
+    Also $q\forces^*\varphi(\vec\nu,\sigma)$. The theorem on truth for every generic filter in
+    §{sec:internal-generic-truth} gives
     $M[G]\models\varphi(\vec\nu^G,z)$.
 
     Conversely, let $z\in\tau^G$ satisfy $M[G]\models\varphi(\vec\nu^G,z)$.
-    The valuation equation supplies $\langle\sigma,r\rangle\in\tau$ with $r\in G$ and $z=\sigma^G$.
-    The child name belongs to the ground model. The truth theorem supplies $p\in G$ with
+    The valuation equation supplies $\Pair{\sigma}{r}\in\tau$ with $r\in G$ and $z=\sigma^G$.
+    The child name belongs to the ground model. The theorem on truth for every generic filter supplies $p\in G$ with
     $p\forces^*\varphi(\vec\nu,\sigma)$.
-    Choose a common strengthening $q\in G$ with $q\le p,r$.
+    Choose $q\in G$ with $q\le p$ and $q\le r$ by downward directedness.
     Monotonicity gives $q\forces^*\varphi(\vec\nu,\sigma)$, and the child bound gives $\sigma\in A$.
-    Thus $\langle\sigma,q\rangle\in\theta$, so $z\in\theta^G$. This proves the reverse inclusion.
+    Thus $\Pair{\sigma}{q}\in\theta$, so $z\in\theta^G$. This proves the reverse inclusion.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-random-forcing.md

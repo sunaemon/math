@@ -13,7 +13,7 @@ namespace PolishSpaceBook.NamedLambda.Term
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    For a named term $M$, form the finite list $\LambdaBetaSuccessors{M}$ of its one-step reducts as follows. A variable has no reducts. At an application $AB$, include the root contraction when $A$ is an abstraction, then include the reducts obtained by reducing the left side and those obtained by reducing the right side. Under an abstraction, put the binder around each reduct of the body. Root contraction uses the capture-avoiding substitution already constructed. Induction on a term shows that every listed term is a one-step reduct; induction on a beta-step derivation shows that every reduct is listed.
+    For a named term $M$, form the finite list $\LambdaBetaSuccessors{M}$ of its one-step reducts as follows. A variable has no reducts. At an application $AB$, include the root contraction when $A$ is an abstraction, then include the reducts obtained by reducing the left side and those obtained by reducing the right side. Under an abstraction, put the binder around each reduct of the body. Root contraction uses the capture-free substitution already constructed. Induction on a term shows that every listed term is a one-step reduct; induction on a beta-step derivation shows that every reduct is listed.
 -/
 def betaSuccessors : Term → List Term
   | .var _ => []
@@ -61,7 +61,13 @@ theorem mem_betaSuccessors_iff (M N : Term) : N ∈ betaSuccessors M ↔ Beta M 
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    A \termdefine{lambda reduction certificate} from $M$ to $N$ is a finite list of pairs of named terms. The empty list is accepted exactly when $M$ and $N$ are alpha-equivalent. A nonempty list beginning with $(A,B)$ is accepted exactly when $M$ is alpha-equivalent to $A$, the term $B$ belongs to $\LambdaBetaSuccessors{A}$, and the remaining list is accepted from $B$ to $N$. Each test terminates: lists are finite, the reduct list is finite, and alpha-equivalence is decidable by comparison of the named terms. The checks at the joins account for changes of representative when passing between named reductions and reductions of alpha-classes.
+    A \termdefine{lambda reduction certificate} from $M$ to $N$ is a finite list of pairs of named terms. The empty list is
+    accepted exactly when $M$ and $N$ are alpha-equivalent. A nonempty list beginning with $\Pair{A}{B}$ is accepted exactly
+    when
+    $M$ is alpha-equivalent to $A$, the term $B$ belongs to $\LambdaBetaSuccessors{A}$, and the remaining list is accepted
+    from $B$ to $N$. Each test terminates: lists are finite, the reduct list is finite, and alpha-equivalence is decidable
+    by comparison of the named terms. The checks at the joins account for changes of representative when passing between
+    named reductions and reductions of alpha-classes.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-lambda-calculus-computability.md
@@ -69,7 +75,7 @@ theorem mem_betaSuccessors_iff (M N : Term) : N ∈ betaSuccessors M ↔ Beta M 
   target: prose
   excerpt: |
     For the finite syntactic checks here and in §{sec:lambda-reduction-certificates}, apply the beta rules to named terms
-    using the prescribed capture-avoiding substitution. Keep variable names in these checks. Changes of representative under
+    using the prescribed capture-free substitution. Keep variable names in these checks. Changes of representative under
     alpha-equivalence will be handled separately when joining the steps of a certificate.
 -/
 def checkBetaCertificate (M N : Term) : List (Term × Term) → Bool
@@ -119,7 +125,7 @@ theorem checkBetaCertificate_complete {P Q : AlphaTerm}
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: statement
   kind: proposition
-  title: Finite certificates for beta-reduction
+  title: Certificates for beta-reduction
 -/
 theorem beta_steps_iff_certificate (M N : Term) :
     Relation.ReflTransGen AlphaTerm.Beta (AlphaTerm.mk M) (AlphaTerm.mk N) ↔
@@ -138,10 +144,14 @@ theorem beta_steps_iff_certificate (M N : Term) :
     Encode certificate lists by
     $$\begin{aligned}
     \LambdaCertificateCode{[]}&:=0,\\
-    \LambdaCertificateCode{(A,B)::c}&:=
+    \LambdaCertificateCode{\Pair{A}{B}::c}&:=
     \NatPair{\NatPair{\LambdaSyntaxCode{A}}{\LambdaSyntaxCode{B}}}{\LambdaCertificateCode{c}}+1.
     \end{aligned}$$
-    Decode zero as the empty list. For a positive code $e$, unpair $e-1$, decode the first component as a pair of term codes, and recursively decode the second as the tail. The tail code is at most $e-1$, hence smaller than $e$, so this recursion terminates. Induction on lists shows that decoding their codes returns the original lists. For $s\in\NN$, let $\LambdaBetaTest{s}{M}{N}$ be true when at least one certificate with code less than $s$ is accepted from $M$ to $N$, and false otherwise.
+    Decode zero as the empty list. For a positive code $e$, unpair $e-1$, decode the first component as a pair of term
+    codes, and recursively decode the second as the tail. The tail code is at most $e-1$, hence smaller than $e$, so this
+    recursion terminates. Induction on lists shows that decoding their codes returns the original lists. For $s\in\NN$, let
+    $\LambdaBetaTest{s}{M}{N}$ be true when at least one certificate with code less than $s$ is accepted from $M$ to $N$,
+    and false otherwise.
 -/
 def certificateCode : List (Term × Term) → ℕ
   | [] => 0
@@ -171,10 +181,14 @@ decreasing_by have := Nat.unpair_right_le e; omega
     Encode certificate lists by
     $$\begin{aligned}
     \LambdaCertificateCode{[]}&:=0,\\
-    \LambdaCertificateCode{(A,B)::c}&:=
+    \LambdaCertificateCode{\Pair{A}{B}::c}&:=
     \NatPair{\NatPair{\LambdaSyntaxCode{A}}{\LambdaSyntaxCode{B}}}{\LambdaCertificateCode{c}}+1.
     \end{aligned}$$
-    Decode zero as the empty list. For a positive code $e$, unpair $e-1$, decode the first component as a pair of term codes, and recursively decode the second as the tail. The tail code is at most $e-1$, hence smaller than $e$, so this recursion terminates. Induction on lists shows that decoding their codes returns the original lists. For $s\in\NN$, let $\LambdaBetaTest{s}{M}{N}$ be true when at least one certificate with code less than $s$ is accepted from $M$ to $N$, and false otherwise.
+    Decode zero as the empty list. For a positive code $e$, unpair $e-1$, decode the first component as a pair of term
+    codes, and recursively decode the second as the tail. The tail code is at most $e-1$, hence smaller than $e$, so this
+    recursion terminates. Induction on lists shows that decoding their codes returns the original lists. For $s\in\NN$, let
+    $\LambdaBetaTest{s}{M}{N}$ be true when at least one certificate with code less than $s$ is accepted from $M$ to $N$,
+    and false otherwise.
 -/
 theorem certificateCode_eq_listCode (cs : List (Term × Term)) :
     certificateCode cs = NatListCode.encode (cs.map (fun c => Nat.pair c.1.code c.2.code)) := by
@@ -189,10 +203,14 @@ theorem certificateCode_eq_listCode (cs : List (Term × Term)) :
     Encode certificate lists by
     $$\begin{aligned}
     \LambdaCertificateCode{[]}&:=0,\\
-    \LambdaCertificateCode{(A,B)::c}&:=
+    \LambdaCertificateCode{\Pair{A}{B}::c}&:=
     \NatPair{\NatPair{\LambdaSyntaxCode{A}}{\LambdaSyntaxCode{B}}}{\LambdaCertificateCode{c}}+1.
     \end{aligned}$$
-    Decode zero as the empty list. For a positive code $e$, unpair $e-1$, decode the first component as a pair of term codes, and recursively decode the second as the tail. The tail code is at most $e-1$, hence smaller than $e$, so this recursion terminates. Induction on lists shows that decoding their codes returns the original lists. For $s\in\NN$, let $\LambdaBetaTest{s}{M}{N}$ be true when at least one certificate with code less than $s$ is accepted from $M$ to $N$, and false otherwise.
+    Decode zero as the empty list. For a positive code $e$, unpair $e-1$, decode the first component as a pair of term
+    codes, and recursively decode the second as the tail. The tail code is at most $e-1$, hence smaller than $e$, so this
+    recursion terminates. Induction on lists shows that decoding their codes returns the original lists. For $s\in\NN$, let
+    $\LambdaBetaTest{s}{M}{N}$ be true when at least one certificate with code less than $s$ is accepted from $M$ to $N$,
+    and false otherwise.
 -/
 theorem decodeCertificate_eq_listDecode (e : ℕ) :
     decodeCertificate e = (NatListCode.decode e).map
@@ -229,7 +247,11 @@ theorem boundedBetaTest_mono {M N : Term} {s t : ℕ} (hst : s ≤ t)
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    At a fixed stage only finitely many finite certificates are checked. Increasing the stage retains every code already checked. If a stage accepts, its successful certificate yields the reduction by the proposition. Conversely, take an accepted certificate for the reduction and choose a stage greater than its code. At that stage the certificate is decoded and accepted. Thus every finite successful reduction is eventually detected, even if some other reduction paths are infinite.
+    At a fixed stage only finitely many certificates are checked. Increasing the stage retains every code already
+    checked. If a stage accepts, its successful certificate yields the reduction by the proposition. Conversely, take an
+    accepted certificate for the reduction and choose a stage greater than its code. At that stage the certificate is
+    decoded and accepted. Thus every finite successful reduction is eventually detected, even if some other reduction paths
+    are infinite.
 -/
 theorem beta_steps_iff_bounded_test (M N : Term) :
     Relation.ReflTransGen AlphaTerm.Beta (AlphaTerm.mk M) (AlphaTerm.mk N) ↔

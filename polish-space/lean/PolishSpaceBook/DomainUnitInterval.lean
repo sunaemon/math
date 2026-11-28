@@ -60,7 +60,8 @@ theorem unitIntervalRationalBasis_isBasis : IsDomainBasis unitIntervalRationalBa
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    For example, the chain $[0,1]$ with its Scott topology is an uncountable $\omega$-continuous dcpo, but it has no
+    For example, the chain $\ClosedInterval{0}{1}$ with its Scott topology is an uncountable $\omega$-continuous dcpo, but
+    it has no
 -/
 theorem unitInterval_omegaContinuousDomain : IsOmegaContinuousDomain unitInterval :=
   ⟨isDomainDcpo_of_completePartialOrder _, unitIntervalRationalBasis,
@@ -70,7 +71,8 @@ theorem unitInterval_omegaContinuousDomain : IsOmegaContinuousDomain unitInterva
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    For example, the chain $[0,1]$ with its Scott topology is an uncountable $\omega$-continuous dcpo, but it has no
+    For example, the chain $\ClosedInterval{0}{1}$ with its Scott topology is an uncountable $\omega$-continuous dcpo, but
+    it has no
 -/
 theorem unitInterval_uncountable : ¬ (unitInterval : Set ℝ).Countable := by
   rw [unitInterval, Cardinal.Real.Icc_countable_iff]

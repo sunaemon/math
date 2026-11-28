@@ -120,6 +120,12 @@ class NativeCorrespondenceTests(unittest.TestCase):
         for branch, value, condition in zip(grouped["branches"], ["x", "y"], ["x=0", r"x\ne 0"], strict=True):
             self.assertEqual(source[branch["body"]["start"] : branch["body"]["end"]], value)
             self.assertEqual(source[branch["condition"]["start"] : branch["condition"]["end"]], condition)
+        wrapped = r"f=\begin{cases}x & \CaseIf{x=0},\\y & \CaseIf{x\ne 0}.\end{cases}"
+        result = native.structural("casesNode", {"tree": syntax([wrapped])[0]["tree"]})
+        branches = next(t for t in result["items"] if t["kind"] == "real-cases")["branches"]
+        self.assertEqual(
+            [wrapped[b["condition"]["start"] : b["condition"]["end"]] for b in branches], ["x=0", r"x\ne 0"]
+        )
         self.assertIsNone(native.structural("casesNode", {"tree": syntax(["x+y"])[0]["tree"]}))
         for bad, message in (
             (r"\begin{cases}x & x=0\end{cases}", "two complementary"),
@@ -199,6 +205,53 @@ class NativeCorrespondenceTests(unittest.TestCase):
         self.assertEqual(len(guard), 1)
         self.assertEqual(guard[0]["command"], "unreviewed-set-builder")
         self.assertNotIn("binder", guard[0])
+
+    def test_cross_chunk_script_attachment_preserves_command_primes(self):
+        for source, expected in (
+            (r"\phi'+x_1", [(r"\phi'", 0, 5, False), ("x", 6, 7, True)]),
+            (r"\phi''+x_1", [(r"\phi''", 0, 6, False), ("x", 7, 8, True)]),
+            (r"\phi'(x_1)", [(r"\phi'", 0, 5, False), ("x", 6, 7, True)]),
+            (r"\phi'_n", [(r"\phi'", 0, 5, True), ("n", 6, 7, False)]),
+            (r"\phi''_n", [(r"\phi''", 0, 6, True), ("n", 7, 8, False)]),
+            (r"\phi_1'+x_2", [(r"\phi", 0, 4, True), ("x", 8, 9, True)]),
+            (r"a+x'_n", [("a", 0, 1, False), ("x'", 2, 4, True), ("n", 5, 6, False)]),
+        ):
+            with self.subTest(source=source):
+                row = syntax([source])[0]
+                self.assertTrue(row["roundtrip"])
+                variables = native.structural("lexicalWalk", row["tree"])["variables"]
+                self.assertEqual(
+                    [(v["symbol"], v["start"], v["end"], bool(v.get("subscriptBase"))) for v in variables],
+                    expected,
+                )
+                self.assertEqual([source[v["start"] : v["end"]] for v in variables], [e[0] for e in expected])
+        # Verify end-to-end semantic translation of \phi'+x_1 with explicit bindings
+        source = r"\phi'+x_1"
+        tree = syntax([source])[0]["tree"]
+        variables = native.structural("lexicalWalk", tree)["variables"]
+        variables[0].update(
+            id="s/phiPrime",
+            declaration="D",
+            leanName="phiPrime",
+            leanType="Real",
+            status="resolved",
+            formulaOffset=variables[0]["start"],
+        )
+        variables[1].update(
+            id="s/x_1",
+            symbol="x_1",
+            declaration="D",
+            leanName="x1",
+            leanType="Real",
+            status="resolved",
+            formulaOffset=variables[1]["start"],
+            start=variables[1]["start"],
+            end=len(source),
+            namedSubscript=True,
+        )
+        result = native.semantic_translation(tree, variables, [])
+        self.assertTrue(result["supported"], result)
+        self.assertEqual(result["rendering"]["ordinary"], "((«phiPrime») + («x1»))")
 
     def test_native_binding_registration_preserves_scope_and_exact_domain(self):
         source = r"\sum_{n<k}x_n+y_n"

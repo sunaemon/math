@@ -106,9 +106,9 @@ def uncurryRelation {Z X Y : RealizerPER.{u}} (F : FunctionalRelation Z (functio
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    First, a realizer of $\UncurriedRelation{\CurriedRelation{H}}((z,x),y)$ supplies some $R$, a realizer of
+    First, a realizer of $\UncurriedRelation{\CurriedRelation{H}}(\Pair{z}{x},y)$ supplies some $R$, a realizer of
     $R_z\sim R$, and a realizer of $R(x,y)$. Applying the reverse conversion gives a realizer of
-    $R_z(x,y)=H((z,x),y)$. The two relations are functional, so this inclusion proves
+    $R_z(x,y)=H(\Pair{z}{x},y)$. The two relations are functional, so this inclusion proves
     $$\UncurriedRelation{\CurriedRelation{H}}\equiv H.$$
 -/
 theorem uncurry_curry {Z X Y : RealizerPER.{u}} (H : FunctionalRelation (product Z X) Y) :
@@ -138,7 +138,7 @@ theorem uncurry_mono {Z X Y : RealizerPER.{u}} {F G : FunctionalRelation Z (func
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: proof
   excerpt: |
-    Conversely, fix $a\in F(z,R)$ and put $S_z(x,y):=\UncurriedRelation{F}((z,x),y)$.
+    Conversely, fix $a\in F(z,R)$ and put $S_z(x,y):=\UncurriedRelation{F}(\Pair{z}{x},y)$.
     Strictness of $F$ gives data for $R$ and an extent for $z$; uniform currying applied to
     $\UncurriedRelation{F}$ gives data for $S_z$.
     The program $b\mapsto\NatPair{a}{b}$ sends every $R(x,y)$ into $S_z(x,y)$.
@@ -239,7 +239,7 @@ theorem curry_congr {Z X Y : RealizerPER.{u}}
   target: proof
   excerpt: |
     To compare with evaluation, the same $a,b$ and strictness outputs give a realizer of
-    $F\times\mathrm{id}_X$ at $((z,x),(R,x))$ and a realizer of evaluation at $((R,x),y)$.
+    $F\times\mathrm{id}_X$ at $\Pair{\Pair{z}{x}}{\Pair{R}{x}}$ and a realizer of evaluation at $\Pair{\Pair{R}{x}}{y}$.
     Pairing them proves one uniform inclusion into the composite. Both relations are functional, so
     §{sec:effective-topos-subobjects-truth-values} gives their uniform equivalence.
     Finally, a fixed conversion $F(z,R)\to G(z,R)$ acts on the first entry of $\NatPair{a}{b}$ and leaves the

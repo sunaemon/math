@@ -59,7 +59,7 @@ theorem fresh_instances {M N D U V : LTerm} (x : ℕ)
   exclude-books: polish-space-ch1
   target: proof
   excerpt: |
-    For $(=\mathrm E)$ with compound terms, let $a$ be the code of the first displayed instance and put $z=a+1$.
+    For $(=\mathrm E)$ with arbitrary terms, let $a$ be the code of the first displayed instance and put $z=a+1$.
     If an unknown formula and distinguished variable give the two required instances, rename that distinguished free
     name to $z$ in its encoding. Every other free name survives in the first instance, so this renaming is fresh for
     the other free names. The resulting template has at most $2a+1$ nodes and free names at most $a+1$.

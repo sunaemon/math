@@ -179,7 +179,7 @@ theorem jointWord_mem {ε : ℕ → ℕ} (T S : PairTree ε) (x p : ℕ → ℕ)
     For $x\in A$, fix a witness $p$ with $\Pair{x}{p}\in[T]$. Map a word $v\in S_x$ to
     $$\WordPair{\restrict{x}{\Length{v}}}{\WordPair{\restrict{p}{\Length{v}}}{v}}.$$
     This word belongs to $J$, has length $\Length{v}$, and the map sends the root to the root and preserves
-    strict extension. The tree-rank comparison lemma proves the assertion. The witness $p$ is used only
+    proper extension. The tree-rank comparison lemma proves the assertion. The witness $p$ is used only
     in this rank comparison; the membership program for $J$ does not select such a witness.
 -/
 theorem jointTree_rank_bound {ε : ℕ → ℕ} (T S : PairTree ε)

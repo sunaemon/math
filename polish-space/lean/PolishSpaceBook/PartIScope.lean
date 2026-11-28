@@ -19,8 +19,9 @@ theorem countable_discrete_alphabet {A : Type*} [TopologicalSpace A] [DiscreteTo
   source: polish-space-book/cantor-baire-space.md
   target: prose
   excerpt: |
-    This chapter focuses on Polish sequence spaces $A^\omega$ whose alphabet $A$ is discrete. To be Polish, the discrete
-    alphabet must be \termuse{countable}: if $A$ were uncountable, then the
+    In the sequence space $A^\omega$, we call the set $A$ the alphabet and its elements letters.
+    We give the alphabet the discrete topology. For the sequence space to be Polish,
+    the alphabet must be \termuse{countable}: if $A$ were uncountable, then the
     first-coordinate projection $\pi_0 : A^\omega \to A$ would split the space as
     $A^\omega = \InternalDisjointUnion_{a \in A} \pi_0^{-1}(\{a\})$ into uncountably many pairwise disjoint nonempty open
     sets, so $A^\omega$ would not be separable. Thus $A^\omega$ is Polish exactly when the alphabet $A$ is countable.
@@ -53,18 +54,18 @@ def prefixDownsetEquiv {A : Type*} (t : List A) : {s : List A // s.IsPrefix t} �
   excerpt: |
     A \termdefine{tree} is a partially ordered set in which, for each element $t$, the set $\{s:s\le t\}$ is well-ordered
     by the inherited order.
-    For $A=2$ or $A=\omega$, the full prefix \termuse{tree} is $(\finseq{A},\prefixOf)$.
-    For $t\in\finseq{A}$, the non-strict down-set of $t$ in the full prefix \termuse{tree} is exactly the set of initial
-    segments of $t$:
+    For $A=2$ or $A=\omega$, the full prefix \termuse{tree} is $\Pair{\finseq{A}}{\prefixOf}$.
+    For $t\in\finseq{A}$, the non-strict down-set of $t$ in the full prefix \termuse{tree} is exactly the set of
+    prefixes of $t$:
     $$
     \RestrictedSet{\finseq{A}}{\prefixOf t}
     =
-    \{\restrict{t}{n}:n\le |t|\}
-    \cong |t|+1
+    \{\restrict{t}{n}:n\le \Length{t}\}
+    \cong \Length{t}+1
     \quad\text{as posets},
     $$
     so it is well-ordered.
-    Thus $(\finseq{A},\prefixOf)$ is a tree.
+    Thus $\Pair{\finseq{A}}{\prefixOf}$ is a tree.
 -/
 theorem prefixDownset_order {A : Type*} (t : List A)
     (s u : {s : List A // s.IsPrefix t}) :
@@ -210,7 +211,8 @@ theorem irrational_zeroDimensional_via_rational_intervals :
   excerpt: |
     The Alexandrov–Urysohn theorem yields a non-arithmetic proof that the irrationals in $\R$ are homeomorphic to
     $\BaireSpace$. The irrationals form a nonempty Polish space by \termuse{Alexandrov's theorem} in
-    §{sec:alexandrov-theorem}. The relative intervals $(q,r)\cap\SetDifference{\R}{\QQ}$, where $q<r$ are rational, form a
+    §{sec:alexandrov-theorem}. The relative intervals $\OpenInterval{q}{r}\cap\SetDifference{\R}{\QQ}$, where $q<r$ are
+    rational, form a
     clopen base, verifying zero-dimensionality. It remains to show that no point has a compact neighborhood. If a compact
     set $K\IncludedIn\SetDifference{\R}{\QQ}$ contained a relative
     open neighborhood of an

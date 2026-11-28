@@ -26,15 +26,20 @@ variable {L : Language.{u,v}} {M : Type w} [L.Structure M]
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    **Languages.** A first-order language is a tuple
-    $$L=(\mathrm{Rel}_L,\mathrm{Fun}_L,\mathrm{ar}_L),$$
-    where $\mathrm{Rel}_L$ is a set of relation symbols, $\mathrm{Fun}_L$ is a set of function symbols, disjoint
-    from the relation symbols and from the logical symbols and variables, and
+    **Languages.** The \termdefineas{logical symbol}{logical symbols} are common to all the first-order languages
+    considered here. They are equality $=$, falsum $\bot$, the connectives $\land$, $\lor$, $\to$, and the quantifiers
+    $\forall$, $\exists$. We use the parentheses $($ and $)$ to group expressions and the comma $,$ to separate
+    arguments. We call them \termdefineas{auxiliary symbol}{auxiliary symbols}. Variables form a separate class.
+
+    Each language specifies its own relation symbols and function symbols. Together these are its
+    \termdefineas{non-logical symbol}{non-logical symbols}. A first-order language is a tuple
+    $$L=\Tuple{\mathrm{Rel}_L,\mathrm{Fun}_L,\mathrm{ar}_L},$$
+    where $\mathrm{Rel}_L$ is a set of relation symbols and $\mathrm{Fun}_L$ is a set of function symbols.
+    These sets are disjoint from each other and contain no logical symbols, auxiliary symbols, or variables. The map
     $$\mathrm{ar}_L : \mathrm{Rel}_L \cup \mathrm{Fun}_L \to \omega$$
-    assigns each symbol its \termdefine{arity}. Syntactically, an $n$-ary symbol is one that expects $n$ input terms. A
-    constant symbol is just a $0$-ary function symbol. Equality $=$ is logical, not part of $L$. The language of set theory
-    is the special case $L_\in=(\{\in\},\emptyset,\mathrm{ar})$, where $\mathrm{ar}(\in)=2$. The definitional extensions
-    used to add symbols such as $\emptyset$, $\cup$, and $\mathrm{dom}$ are formalized in §{sec:definitional-extensions}.
+    assigns each symbol its \termdefine{arity}. An $n$-ary symbol takes $n$ terms as arguments.
+    A $0$-ary function symbol is called a *constant symbol*. The cardinality of $L$ is
+    $\Card{L}:=\Card{\mathrm{Rel}_L\cup\mathrm{Fun}_L}$.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
@@ -44,7 +49,7 @@ variable {L : Language.{u,v}} {M : Type w} [L.Structure M]
     **Syntax.** Fix a countably infinite set of \termdefineas{variable}{variables} $\mathrm{Var}=\{x_0,x_1,x_2,\ldots\}$,
     indexed by $\omega$ and well-ordered by the index — so phrases like "the first variable not in a given finite set $S
     \IncludedIn \mathrm{Var}$" pick out a unique $x_n$, namely the one with smallest index. We usually write elements as
-    $x,y,z,\ldots$. The \termdefineas{term}{terms} of a language $L$ are defined recursively:
+    $x,y,z,\ldots$. The \termdefineas{term}{terms} of a language $L$ are defined inductively:
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
@@ -60,24 +65,12 @@ variable {L : Language.{u,v}} {M : Type w} [L.Structure M]
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Equivalently, in EBNF summary form,
-    $$
-    \textit{Term} ::= \textit{Var} \mid f(\textit{Term},\ldots,\textit{Term}),
-    $$
-    where $f$ ranges over function symbols and the number of displayed arguments is the arity of $f$. The case of arity $0$
-    gives a constant symbol.
--/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  exclude-books: polish-space-ch1
-  target: prose
-  excerpt: |
     **Substitution.** Fix a variable $x$ and a term $t$. The \termdefine{substitution} $t_0\subst{x}{t}$ of $t$ for $x$ in a
-    term $t_0$ is defined by induction on $t_0$:
+    term $t_0$ is defined by structural recursion on $t_0$:
     $$\begin{aligned}
     y\subst{x}{t} &:= \begin{cases}
-    t & \text{if } y = x, \\
-    y & \text{if } y \ne x,
+    t & \CaseIf{y = x}, \\
+    y & \CaseIf{y \ne x},
     \end{cases}\\
     f(t_1,\ldots,t_n)\subst{x}{t} &:= f(t_1\subst{x}{t},\ldots,t_n\subst{x}{t}),
     \end{aligned}$$
@@ -92,9 +85,9 @@ def termSubst (t : L.Term ℕ) (x : ℕ) (r : L.Term ℕ) : L.Term ℕ :=
   target: proof
   excerpt: |
     The term statement follows by induction on terms: interpreting $t_0\subst{x}{t}$ under $s$ gives the same element as
-    interpreting $t_0$ under $s[x\mapsto t^{\mathcal M,s}]$. Use strong induction on the number of formula constructors
+    interpreting $t_0$ under $s[x\mapsto t^{\mathcal M,s}]$. Use induction on formula length
     for the formula statement. This applies to each renamed body as well as to each literal subformula, since renaming
-    does not change that number. The atomic and Boolean cases follow from the term statement and the semantic clauses.
+    preserves length. The atomic and Boolean cases follow from the term statement and the semantic clauses.
 -/
 theorem termSubst_realize (t : L.Term ℕ) (x : ℕ) (r : L.Term ℕ) (s : ℕ → M) :
     (termSubst t x r).realize s = t.realize (Function.update s x (r.realize s)) := by
@@ -120,29 +113,38 @@ theorem term_is_variable [L.IsRelational] (t : L.Term ℕ) : ∃ x, t = .var x :
   | var x => exact ⟨x, rfl⟩
   | func f _ => exact isEmptyElim f
 
+/-- A variable occurs at a leaf of the term tree. -/
+def OccursInTerm (x : ℕ) : L.Term ℕ → Prop
+  | .var y => x = y
+  | .func _ ts => ∃ i, OccursInTerm x (ts i)
+
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    Write $\FreeVars{t}$ for the set of all variables that occur freely in the term $t$.
+    Since terms contain no quantifiers, every variable occurrence in a term is free.
+    A variable occurs in a function application exactly when it occurs in at least one argument.
+    Thus we can compute this set by structural recursion on $t$.
+    $$\begin{aligned}
+    \FreeVars{x} &= \{x\}, \\
+    \FreeVars{f(t_1,\ldots,t_n)} &= \bigcup_i \FreeVars{t_i},
+    \end{aligned}$$
+    where $x$ is a variable and $f$ is an $n$-ary function symbol.
+-/
+theorem mem_varFinset_iff_occursInTerm (t : L.Term ℕ) (x : ℕ) :
+    x ∈ t.varFinset ↔ OccursInTerm x t := by
+  induction t with
+  | var y => simp [OccursInTerm]
+  | func f ts ih => simp [OccursInTerm, ih]
+
 /-- Term interpretation depends only on the variables occurring in the term. -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
   target: statement
   kind: lemma
   title: Assignments and free variables
--/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  exclude-books: polish-space-ch1
-  target: prose
-  excerpt: |
-    An occurrence of a variable $x$ inside the scope of a binding $\forall x$ or $\exists x$ is
-    \termdefineas{bound variable occurrence}{bound}; an occurrence not so bound is
-    \termdefineas{free variable occurrence}{free}. A variable is
-    \termdefineas{free variable}{free in} a term or formula when it has at least one free occurrence there. The set
-    $\FreeVars{t}$ of free variables of a term $t$ is defined by induction on $t$:
-    $$\begin{aligned}
-    \FreeVars{x} &= \{x\}, \\
-    \FreeVars{f(t_1,\ldots,t_n)} &= \bigcup_i \FreeVars{t_i},
-    \end{aligned}$$
-    where $x$ is a variable and $f$ is an $n$-ary function symbol; the $n=0$ case covers constants, for which the empty
-    union gives $\emptyset$.
 -/
 theorem term_realize_congr (t : L.Term ℕ) (s s' : ℕ → M)
     (h : ∀ x ∈ t.varFinset, s x = s' x) : t.realize s = t.realize s' := by
@@ -193,7 +195,7 @@ theorem Quantifier.eval_congr (q : Quantifier) {P Q : M → Prop}
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $\bot$, called \termdefine{falsum}, satisfied in no interpretation.
+    *   $\bot$, called \termdefine{falsum}.
     *   $t_0=t_1$, where $t_0,t_1$ are terms.
     *   $R(t_1,\ldots,t_n)$, where $R$ is an $n$-ary relation symbol and $t_1,\ldots,t_n$ are terms.
 -/
@@ -202,7 +204,10 @@ theorem Quantifier.eval_congr (q : Quantifier) {P Q : M → Prop}
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The \termdefineas{formula}{formulas} are defined recursively:
+    Throughout this section, $\star\in\{\land,\lor,\to\}$ denotes a binary connective and $Q\in\{\forall,\exists\}$
+    a quantifier.
+    Within a rule, all occurrences of $\star$ denote the same connective and all occurrences of $Q$ the same quantifier.
+    We define \termdefineas{formula}{formulas} inductively by the following rules.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
@@ -210,32 +215,9 @@ theorem Quantifier.eval_congr (q : Quantifier) {P Q : M → Prop}
   target: prose
   excerpt: |
     *   Every atomic formula is a formula.
-    *   If $\varphi$ and $\psi$ are formulas, then $(\varphi \land \psi)$, $(\varphi \lor \psi)$, and $(\varphi \to \psi)$
-        are formulas.
-    *   If $\varphi$ is a formula and $x$ is a variable, then $(\forallbind{x}{\varphi})$ and $(\existsbind{x}{\varphi})$
-        are formulas.
+    *   If $\varphi$ and $\psi$ are formulas, then $(\varphi\star\psi)$ is a formula.
+    *   If $\varphi$ is a formula and $x$ is a variable, then $(\Qbind{x}{\varphi})$ is a formula.
     *   Nothing else is a formula.
--/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  exclude-books: polish-space-ch1
-  target: prose
-  excerpt: |
-    Equivalently, in EBNF summary form,
-    $$
-    \begin{aligned}
-    \textit{Atom} &::= \bot\\
-    &\mid \textit{Term}=\textit{Term}\\
-    &\mid R(\textit{Term},\ldots,\textit{Term}),\\
-    \textit{Formula} &::= \textit{Atom}\\
-    &\mid (\textit{Formula}\land\textit{Formula})\\
-    &\mid (\textit{Formula}\lor\textit{Formula})\\
-    &\mid (\textit{Formula}\to\textit{Formula})\\
-    &\mid (\forallbind{\textit{Var}}{\textit{Formula}})\\
-    &\mid (\existsbind{\textit{Var}}{\textit{Formula}}).
-    \end{aligned}
-    $$
-    Here $R$ ranges over relation symbols, again with the arity determining the number of arguments.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
@@ -291,20 +273,15 @@ def biconditional (φ ψ : Formula L) : Formula L :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The set $\FreeVars{\varphi}$ of free variables of a formula $\varphi$ is then defined by induction on $\varphi$:
+    Likewise, $\FreeVars{\varphi}$ denotes the set of all variables that occur freely in the formula $\varphi$.
+    The definition by free occurrences gives the following recursive equations.
     $$\begin{aligned}
     \FreeVars{\bot} &= \emptyset, \\
     \FreeVars{R(t_1,\ldots,t_n)} &= \bigcup_i \FreeVars{t_i}, \\
     \FreeVars{t_0=t_1} &= \FreeVars{t_0} \cup \FreeVars{t_1}, \\
-    \FreeVars{\varphi \land \psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
-    \FreeVars{\varphi \lor \psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
-    \FreeVars{\varphi \to \psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
-    \FreeVars{\forallbind{x}{\varphi}} &= \SetDifference{\FreeVars{\varphi}}{\{x\}}, \\
-    \FreeVars{\existsbind{x}{\varphi}} &= \SetDifference{\FreeVars{\varphi}}{\{x\}}.
+    \FreeVars{\varphi\star\psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
+    \FreeVars{\Qbind{x}{\varphi}} &= \SetDifference{\FreeVars{\varphi}}{\{x\}}.
     \end{aligned}$$
-    A \termdefine{sentence}, also called a \termdefineas{logical proposition}{proposition}, is a formula with
-    $\FreeVars{\varphi} = \emptyset$ — its truth value depends only on the interpretation of the non-logical symbols of $L$,
-    not on a variable assignment. For $L_\in$, the only such symbol is $\in$.
 -/
 def fv : Formula L → Finset ℕ
   | .falsum => ∅
@@ -313,7 +290,66 @@ def fv : Formula L → Finset ℕ
   | .binary _ φ ψ => φ.fv ∪ ψ.fv
   | .quant _ x φ => φ.fv.erase x
 
-/-- Count formula constructors, ignoring the sizes of the terms in atomic formulas. -/
+/-- Follow each occurrence down to a term, recording the quantifiers whose
+scopes contain it. A binder's name is not itself a term occurrence. -/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    In the formula $(\Qbind{x}{\varphi})$, we call $\varphi$ the \termdefineas{scope of a quantifier}{scope} of $Qx$.
+    We count only occurrences of variables as terms. The $x$ in $Qx$ specifies which variable the quantifier binds.
+    An occurrence of $x$ in the scope of some $\forall x$ or $\exists x$ is
+    \termdefineas{bound variable occurrence}{bound}. All other occurrences of $x$ are
+    \termdefineas{free variable occurrence}{free}. A variable is
+    \termdefineas{free variable}{free in} a term or formula if it has at least one free occurrence there.
+-/
+def HasFreeOccurrence (x : ℕ) : Formula L → List ℕ → Prop
+  | .falsum, _ => False
+  | .equal t r, bound => (OccursInTerm x t ∨ OccursInTerm x r) ∧ x ∉ bound
+  | .rel _ ts, bound => (∃ i, OccursInTerm x (ts i)) ∧ x ∉ bound
+  | .binary _ φ ψ, bound => HasFreeOccurrence x φ bound ∨ HasFreeOccurrence x ψ bound
+  | .quant _ y φ, bound => HasFreeOccurrence x φ (y :: bound)
+
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    Indeed, $\bot$ contains no variables. In a relation or an equality, all variable occurrences come from its terms.
+    A variable occurs freely in a binary combination of formulas exactly when it occurs freely on at least one side.
+    In $\Qbind{x}{\varphi}$, the quantifier binds exactly the occurrences of $x$ that were free in $\varphi$.
+    Thus $y$ occurs freely in $\Qbind{x}{\varphi}$ if and only if $y$ occurs freely in $\varphi$ and $y\ne x$.
+-/
+theorem mem_fv_iff_hasFreeOccurrence (φ : Formula L) (x : ℕ) :
+    x ∈ φ.fv ↔ HasFreeOccurrence x φ [] := by
+  suffices h : ∀ bound : List ℕ, HasFreeOccurrence x φ bound ↔ x ∈ φ.fv ∧ x ∉ bound by
+    simpa using (h []).symm
+  induction φ with
+  | falsum => simp [HasFreeOccurrence, fv]
+  | equal | rel => simp [HasFreeOccurrence, fv, mem_varFinset_iff_occursInTerm]
+  | binary c φ ψ ihφ ihψ => simp [HasFreeOccurrence, fv, ihφ, ihψ, or_and_right]
+  | quant q y φ ih =>
+    intro bound
+    simp only [HasFreeOccurrence, ih, List.mem_cons, fv, Finset.mem_erase]
+    tauto
+
+/-- Formula length counts each atomic formula as one. -/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: prose
+  excerpt: |
+    How large must $n$ be for the substitution to finish? Define the \termdefine{length of a formula}
+    $\FormulaLength{\varphi}$ as follows.
+    $$\begin{aligned}
+    \FormulaLength{\bot}&:=1,\\
+    \FormulaLength{R(t_1,\ldots,t_k)}&:=1,\\
+    \FormulaLength{t_0=t_1}&:=1,\\
+    \FormulaLength{\varphi\star\psi}&:=\FormulaLength{\varphi}+\FormulaLength{\psi}+1,\\
+    \FormulaLength{\Qbind{x}{\varphi}}&:=\FormulaLength{\varphi}+1.
+    \end{aligned}$$
+    The terms inside an atomic formula do not contribute to its length.
+-/
 def nodes : Formula L → ℕ
   | .falsum | .equal .. | .rel .. => 1
   | .binary _ φ ψ => φ.nodes + ψ.nodes + 1
@@ -328,27 +364,33 @@ theorem nodes_pos (φ : Formula L) : 0 < φ.nodes := by cases φ <;> simp [nodes
   excerpt: |
     A \termdefine{variable assignment} is a function $s : \mathrm{Var} \to M$; write $s[x \mapsto a]$ for the assignment
     defined by
-    $$s[x \mapsto a](y) = \begin{cases} a & \text{if } y = x, \\ s(y) & \text{if } y \ne x. \end{cases}$$ Terms are
-    interpreted recursively:
+    $$s[x \mapsto a](y) = \begin{cases} a & \CaseIf{y = x}, \\ s(y) & \CaseIf{y \ne x}. \end{cases}$$ We define the
+    value of a term by structural recursion:
     $$\begin{aligned}
     x^{\mathcal M,s} &= s(x),\\
     f(t_1,\ldots,t_n)^{\mathcal M,s} &= f^{\mathcal M}(t_1^{\mathcal M,s},\ldots,t_n^{\mathcal M,s}),
     \end{aligned}$$
     where $x$ is a variable and $f$ is an $n$-ary function symbol; the $n=0$ case covers constants, giving $c^{\mathcal
     M,s}=c^{\mathcal M}$.
-    In pure $L_\in$, every term is a variable, so $t^{\mathcal M,s}=s(t)$. Satisfaction $\mathcal M,s \models \varphi$ is
-    defined by induction on formulas:
+    In pure $L_\in$, every term is a variable, so $t^{\mathcal M,s}=s(t)$.
+
+    We evaluate a formula $\varphi$ in a structure $\mathcal M$ under an assignment $s$.
+    Each free occurrence of $x$ takes the value $s(x)$. For example,
+    $$\mathcal M,s\models x=y\quad\Longleftrightarrow\quad s(x)=s(y).$$
+    The free variables are not implicitly universally quantified.
+    We first define satisfaction $\mathcal M,s \models \varphi$ by structural recursion on formulas with named variables.
     $$\begin{aligned}
     \mathcal M,s &\nvDash \bot,\\
     \mathcal M,s \models t = u &\iff t^{\mathcal M,s} = u^{\mathcal M,s},\\
-    \mathcal M,s \models R(t_1,\ldots,t_n) &\iff (t_1^{\mathcal M,s},\ldots,t_n^{\mathcal M,s}) \in R^{\mathcal M},\\
+    \mathcal M,s \models R(t_1,\ldots,t_n) &\iff \Tuple{t_1^{\mathcal M,s},\ldots,t_n^{\mathcal M,s}} \in R^{\mathcal M},\\
     \mathcal M,s \models \varphi \land \psi &\iff \mathcal M,s \models \varphi \text{ and } \mathcal M,s \models \psi,\\
     \mathcal M,s \models \varphi \lor \psi &\iff \mathcal M,s \models \varphi \text{ or } \mathcal M,s \models \psi,\\
     \mathcal M,s \models \varphi \to \psi &\iff \mathcal M,s \nvDash \varphi \text{ or } \mathcal M,s \models \psi,\\
     \mathcal M,s \models \forall x\,\varphi &\iff \mathcal M,s[x \mapsto a] \models \varphi \text{ for every } a \in M,\\
     \mathcal M,s \models \exists x\,\varphi &\iff \mathcal M,s[x \mapsto a] \models \varphi \text{ for some } a \in M.
     \end{aligned}$$
-    For $L_\in$, the relation clause says $\mathcal M,s \models t \in u$ iff $(t^{\mathcal M,s},u^{\mathcal M,s})\in E$.
+    For $L_\in$, the relation clause says $\mathcal M,s \models t \in u$ iff $\Pair{t^{\mathcal M,s}}{u^{\mathcal M,s}}\in
+    E$.
 -/
 def Realize : Formula L → (ℕ → M) → Prop
   | .falsum, _ => False
@@ -406,35 +448,50 @@ theorem realize_congr (φ : Formula L) (s s' : ℕ → M)
     · simp only [Function.update_of_ne hxy]
       exact h y (Finset.mem_erase.mpr ⟨hxy, hy⟩)
 
+/-- When `x₁, ..., xₙ` cover the free variables of `φ`, its truth depends only on the parameter values `s (xᵢ) = aᵢ`. -/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    When distinct variables $x_1,\ldots,x_n$ include $\FreeVars{\varphi}$, written $\varphi(x_1,\ldots,x_n)$, and
+    $a_1,\ldots,a_n \in M$, \termuseas{assignment locality lemma}{assignment locality} makes the truth value of
+    $\mathcal M,s \models \varphi$ independent of the assignment $s$ provided $s(x_i)=a_i$ for each $i$. We write
+    $\mathcal M \models \varphi(a_1,\ldots,a_n)$, or $\mathcal M \models \varphi(\vec a)$ for the tuple $\vec a$, and call
+    $a_1,\ldots,a_n$ *parameters* in $M$. In particular, if $\varphi$ is a sentence, its truth does not depend on $s$, and
+    we write $\mathcal M \models \varphi$. A structure $\mathcal M$ satisfies a theory $T$, written $\mathcal M \models T$,
+    if $\mathcal M \models \sigma$ for every sentence $\sigma \in T$.
+-/
+theorem realize_of_parameters {n : ℕ} (φ : Formula L) (xs : Fin n → ℕ)
+    (hφ : ∀ v ∈ φ.fv, ∃ i, xs i = v) (a : Fin n → M) (s s' : ℕ → M)
+    (hs : ∀ i, s (xs i) = a i) (hs' : ∀ i, s' (xs i) = a i) :
+    φ.Realize s ↔ φ.Realize s' := by
+  apply φ.realize_congr
+  intro v hv
+  obtain ⟨i, rfl⟩ := hφ v hv
+  exact (hs i).trans (hs' i).symm
+
 /-- A sentence has the same truth value under every assignment. -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The set $\FreeVars{\varphi}$ of free variables of a formula $\varphi$ is then defined by induction on $\varphi$:
-    $$\begin{aligned}
-    \FreeVars{\bot} &= \emptyset, \\
-    \FreeVars{R(t_1,\ldots,t_n)} &= \bigcup_i \FreeVars{t_i}, \\
-    \FreeVars{t_0=t_1} &= \FreeVars{t_0} \cup \FreeVars{t_1}, \\
-    \FreeVars{\varphi \land \psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
-    \FreeVars{\varphi \lor \psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
-    \FreeVars{\varphi \to \psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
-    \FreeVars{\forallbind{x}{\varphi}} &= \SetDifference{\FreeVars{\varphi}}{\{x\}}, \\
-    \FreeVars{\existsbind{x}{\varphi}} &= \SetDifference{\FreeVars{\varphi}}{\{x\}}.
-    \end{aligned}$$
-    A \termdefine{sentence}, also called a \termdefineas{logical proposition}{proposition}, is a formula with
-    $\FreeVars{\varphi} = \emptyset$ — its truth value depends only on the interpretation of the non-logical symbols of $L$,
-    not on a variable assignment. For $L_\in$, the only such symbol is $\in$.
+    A formula with no free variables, that is, with $\FreeVars{\varphi} = \emptyset$, is called a
+    \termdefine{sentence} or a \termdefine{closed formula}.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    If $\varphi$ is a sentence, its truth does not depend on $s$, and we write $\mathcal M \models \varphi$. A model
-    $\mathcal M$ satisfies a theory $T$, written $\mathcal M \models T$, if $\mathcal M \models \sigma$ for every sentence
-    $\sigma \in T$.
+    When distinct variables $x_1,\ldots,x_n$ include $\FreeVars{\varphi}$, written $\varphi(x_1,\ldots,x_n)$, and
+    $a_1,\ldots,a_n \in M$, \termuseas{assignment locality lemma}{assignment locality} makes the truth value of
+    $\mathcal M,s \models \varphi$ independent of the assignment $s$ provided $s(x_i)=a_i$ for each $i$. We write
+    $\mathcal M \models \varphi(a_1,\ldots,a_n)$, or $\mathcal M \models \varphi(\vec a)$ for the tuple $\vec a$, and call
+    $a_1,\ldots,a_n$ *parameters* in $M$. In particular, if $\varphi$ is a sentence, its truth does not depend on $s$, and
+    we write $\mathcal M \models \varphi$. A structure $\mathcal M$ satisfies a theory $T$, written $\mathcal M \models T$,
+    if $\mathcal M \models \sigma$ for every sentence $\sigma \in T$.
 -/
 theorem realize_sentence (φ : Formula L) (hφ : φ.fv = ∅) (s s' : ℕ → M) :
     φ.Realize s ↔ φ.Realize s' :=

@@ -61,7 +61,7 @@ Tonelli's theorem for nonnegative sums makes this valid for infinite dimension. 
   target: prose
   excerpt: |
     Parseval's identity and interchange of nonnegative sums give
-    $$\kappa(A)=\sum_{j\in J}\|P_Ae_j\|^2.$$
+    $$\kappa(A)=\sum_{j\in J}\Norm{P_Ae_j}^2.$$
     Indeed, expanding each $P_Ae_j$ in an orthonormal basis of the kernel and interchanging the sums makes
     each kernel basis vector contribute $1$. This is a sum of nonnegative extended real numbers, so an
     infinite-dimensional kernel gives $\infty$.

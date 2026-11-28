@@ -25,7 +25,7 @@ variable {X : Type*} [MetricSpace X]
   excerpt: |
     Let $X$ be Polish, let $A \IncludedIn X$, and let $W \IncludedIn X$ be nonempty and open. The
     \termdefineas{Banach--Mazur game}{Banach–Mazur game}
-    $G^{**}(A; W)$ is played as follows. Fix a compatible complete metric on $X$. Players alternate choosing nonempty open
+    $G^{**}(A; W)$ is played as follows. Fix a complete compatible metric on $X$. Players alternate choosing nonempty open
     subsets
     $$W \supseteq U_0 \supseteq V_0 \supseteq U_1 \supseteq V_1 \supseteq \cdots,$$
     with I playing the $U_n$ and II playing the $V_n$, subject to the additional rules
@@ -130,7 +130,7 @@ theorem exists_unique_nested_closures [CompleteSpace X] (V : ℕ → Move X)
     K_{n+1}\IncludedIn U_{n+1}\IncludedIn V_n\IncludedIn K_n,\qquad
     \Diameter{K_n}=\Diameter{V_n}\le 2^{-n}.
     $$
-    For $m,k\ge n$, both $y_m$ and $y_k$ lie in $K_n$, so $d(y_m,y_k)\le 2^{-n}$.
+    For $m\ge n$ and $k\ge n$, both $y_m$ and $y_k$ lie in $K_n$, so $d(y_m,y_k)\le 2^{-n}$.
     Thus $\Sequence{y_n}{n\in\omega}$ is Cauchy and converges to some $x$ by completeness. Each closed set $K_n$ contains
     all sufficiently late terms, hence contains $x$. If $z$ also belongs to every $K_n$, then
     $d(x,z)\le 2^{-n}$ for every $n$, so $x=z$. Finally, $x\in K_{n+1}\IncludedIn V_n$, and the remaining
@@ -177,7 +177,7 @@ lemma exists_next_move (n : ℕ) (U : Move X) (V : Response n U) :
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    A strategy for II assigns a legal response to the current open move and the finite history of I's earlier moves;
+    A strategy for II assigns a legal response to the current open move and the history of I's earlier moves;
     its own earlier responses are recovered from that history. Such a strategy always admits a legal infinite play.
     Start with $U_0=W$. After each response $V_n$, choose a nonempty open ball $U_{n+1}$ with
     $\Closure{U_{n+1}}\IncludedIn V_n$. The same small-ball construction used for the
@@ -285,7 +285,7 @@ lemma exists_nowhereDense_cover {A : Set X} (hA : IsMeagre A) :
     Regarded as subsets of $X$, they are still nowhere dense: a nonempty ambient open set contained in
     $\Closure{N_n}$ would meet $W$ and yield a nonempty relatively open subset of the closure of $N_n$ in $W$.
     All closures below are taken in $X$.
-    
+
     At round $n$, the set $O_n:=\SetDifference{U_n}{\Closure{N_n}}$ is nonempty and open.
     Choose $a_n\in O_n$ and $\varepsilon_n>0$ with $\Ball{a_n}{\varepsilon_n}\IncludedIn O_n$, and set
     $$
@@ -297,7 +297,7 @@ lemma exists_nowhereDense_cover {A : Set X} (hA : IsMeagre A) :
     \Diameter{V_n}\le 2r_n\le 2^{-n},\qquad
     \Closure{V_n}\cap N_n=\emptyset.
     $$
-    Fixing these choices for each round and each possible current open set defines II's strategy on all finite
+    Fixing these choices for each round and each possible current open set defines II's strategy on all
     histories. The outcome $x$ belongs to $W$ and to every $\Closure{V_n}$, hence avoids every $N_n$.
     Since the $N_n$ cover $A\cap W$, we have $x\notin A$, so II wins.
 -/

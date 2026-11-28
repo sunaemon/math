@@ -44,8 +44,13 @@ import type { Sink } from "./lean-bridge.ts";
 import { FileWatcher } from "./file-watcher.ts";
 import { BuildLogSockets } from "./build-log-socket.ts";
 import { BookBuilder } from "./book-builder.ts";
-import { chapterTitles } from "./chapter-titles.ts";
+import type { BuildStatus } from "./book-builder.ts";
+import { FastPreviewService } from "./fast-preview.ts";
+import type { FastPreviewEvent } from "./fast-preview.ts";
+import { bookTitles } from "./chapter-titles.ts";
 import { isTrustedRequest } from "./request-trust.ts";
+import type { TailscaleServeTrust } from "./request-trust.ts";
+import { configureLocalTailscaleServe } from "./tailscale.ts";
 import { isIP } from "node:net";
 import { lookup } from "node:dns/promises";
 import { createGzip, gzipSync } from "node:zlib";
@@ -74,22 +79,29 @@ const sessions = new SessionRegistry(projects.defaultLspRoot);
 
 // Build-status fan-out: book-builder reports {dir,state} on build start/finish;
 // relay it on the "build" SSE channel so the viewer can show a "Building…"
-// indicator. `buildingDirs` is the live set, replayed to each new subscriber so
-// a tab opened mid-build still shows the indicator.
+// indicator. Replay each project's latest state so a reconnect also learns
+// whether a build finished while the stream was disconnected.
 const buildClients = new Set<Sink>();
-const buildingDirs = new Set<string>();
-function broadcastBuild(status: { dir: string; state: string }): void {
-  if (status.state === "building") buildingDirs.add(status.dir);
-  else buildingDirs.delete(status.dir);
+const latestBuildStatus = new Map<string, string>();
+function broadcastBuild(status: BuildStatus | FastPreviewEvent): void {
   const payload = JSON.stringify(status);
+  if (status.state !== "fast-preview") latestBuildStatus.set(status.dir, payload);
   const sinks = [...buildClients];
   for (const sink of sinks) sink.put(payload);
 }
 
 // Rebuild a book's debug PDF + viewer source map when its Markdown or Lean
 // source changes; the regenerated build/ files reload the panes through the
-// watcher.
+// watcher. FastPreviewService delivers an immediate single-section PDF while
+// BookBuilder updates the full chapter/book artifacts in the background.
 const buildLogs = new BuildLogSockets(HOST);
+let tailscaleTrust: TailscaleServeTrust | null = null;
+const fastPreview = new FastPreviewService(
+  ROOT,
+  projects.projects,
+  (m) => process.stderr.write(`${m}\n`),
+  (event) => broadcastBuild(event),
+);
 const builder = new BookBuilder(
   ROOT,
   projects.projects,
@@ -97,10 +109,16 @@ const builder = new BookBuilder(
   (status) => broadcastBuild(status),
   (dir, text, reset) => buildLogs.publish(dir, text, reset),
 );
-const watcher = new FileWatcher(ROOT, projects.watchDirs, projects.watchAliases, (rel) => {
-  correspondenceService.invalidate(rel);
-  builder.notify(rel);
-});
+const watcher = new FileWatcher(
+  ROOT,
+  [...projects.watchDirs, ...builder.recoveryWatchDirs],
+  projects.watchAliases,
+  (rel) => {
+    correspondenceService.invalidate(rel);
+    fastPreview.notify(rel);
+    builder.notify(rel);
+  },
+);
 
 const MIME: Record<string, string> = {
   ".html": "text/html",
@@ -417,13 +435,13 @@ function streamCombined(req: IncomingMessage, res: ServerResponse, sessionId: st
     sessions.unsubscribe(sessionId, lspSink);
     watcher.unsubscribe(watchSink);
     buildClients.delete(buildSink);
+    fastPreview.clearSelection(sessionId);
     builder.clearSelection(sessionId);
   });
   sessions.subscribe(sessionId, lspSink);
   watcher.subscribe(watchSink);
   buildClients.add(buildSink);
-  // Replay in-flight builds so a tab opened mid-build shows the indicator.
-  for (const dir of buildingDirs) buildSink.put(JSON.stringify({ dir, state: "building" }));
+  for (const payload of latestBuildStatus.values()) buildSink.put(payload);
 }
 
 function streamLspLegacy(res: ServerResponse, sessionId: string): void {
@@ -451,7 +469,7 @@ function sendManifest(res: ServerResponse, meta: Manifest): void {
     return sendError(res, 404, "Not Found");
   }
   data.pdfs = projects.projectPdfList(meta);
-  data.chapterTitles = chapterTitles(ROOT, meta);
+  Object.assign(data, bookTitles(ROOT, meta));
   data.version = repoVersion(ROOT);
   if (data.license) {
     appendVendorComponents(ROOT, data.license);
@@ -537,7 +555,11 @@ async function handlePost(req: IncomingMessage, res: ServerResponse, route: stri
           return "";
         }
       })();
-      if (pdf) builder.setSelection(sessionIdOf(url), pdf);
+      if (pdf) {
+        const session = sessionIdOf(url);
+        fastPreview.setSelection(session, pdf);
+        builder.setSelection(session, pdf);
+      }
       sendJson(res, { ok: true });
       return;
     }
@@ -591,6 +613,14 @@ function handleGet(req: IncomingMessage, res: ServerResponse, route: string, url
     if (route === "/lsp/events") return streamLspLegacy(res, sessionIdOf(url));
     if (route === "/watch/events") return streamWatchLegacy(res);
     return sendError(res, 404, "Not Found");
+  }
+  const legacyTarget = projects.legacyRedirects.get(route.replace(/\/+$/, ""));
+  if (legacyTarget && (route === route.replace(/\/+$/, "") || route === `${route.replace(/\/+$/, "")}/`)) {
+    res.writeHead(302, {
+      Location: `${legacyTarget}/${url.search}`,
+      "Content-Length": "0",
+    });
+    return void res.end();
   }
   if (route === "/" || projects.mounts.has(route)) {
     res.writeHead(302, {
@@ -657,7 +687,7 @@ function handle(req: IncomingMessage, res: ServerResponse): void {
   try {
     const host = req.headers.host;
     const origin = Array.isArray(req.headers.origin) ? req.headers.origin[0] : req.headers.origin;
-    if (!isTrustedRequest(host, origin, HOST)) return sendError(res, 403, "Forbidden");
+    if (!isTrustedRequest(host, origin, HOST, req.headers, tailscaleTrust)) return sendError(res, 403, "Forbidden");
 
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const route = (req.url ?? "/").split("?", 1)[0].split("#", 1)[0];
@@ -741,8 +771,14 @@ function main(): void {
   server.listen(PORT, BIND_ADDRESS, () => {
     const address = server.address();
     const port = typeof address === "object" && address !== null ? address.port : PORT;
+    const tsSetup = configureLocalTailscaleServe(HOST, PORT, port, (m) => process.stderr.write(`${m}\n`));
+    tailscaleTrust = tsSetup;
+    buildLogs.setTailscaleTrust(tsSetup);
     for (const meta of projects.projects) {
       process.stdout.write(`Formalization viewer: http://${URL_HOST}:${port}${meta.mount}/\n`);
+    }
+    if (tsSetup) {
+      process.stdout.write(`Tailscale HTTPS (${tsSetup.login}): ${tsSetup.baseUrl}${projects.defaultMount}/\n`);
     }
     process.stdout.write(`Lean LSP bridge: serving ${ROOT}\n`);
     openBrowser(`http://${URL_HOST}:${port}${projects.defaultMount}/`);
@@ -759,6 +795,7 @@ function main(): void {
     failsafe.unref();
     try {
       await watcher.shutdown();
+      await fastPreview.shutdown();
       await builder.shutdown();
       await sessions.shutdownAll();
     } finally {

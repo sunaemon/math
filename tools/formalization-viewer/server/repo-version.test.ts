@@ -22,6 +22,19 @@ test("repository metadata is cached briefly, isolated by root and refreshed afte
   assert.equal(reads, 3);
 });
 
+test("KaTeX uses the locale's case conditions before shared defaults", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "katex-cases-"));
+  try {
+    const file = path.join(root, "macros.tex");
+    fs.writeFileSync(file, String.raw`\providecommand{\CaseIf}[1]{\text{if }#1}`);
+    assert.equal(katexMacros(file)["\\CaseIf"], String.raw`\text{if }#1`);
+    fs.writeFileSync(path.join(root, "locale.tex"), String.raw`\newcommand{\CaseIf}[1]{#1\,\text{のとき}}`);
+    assert.equal(katexMacros(file)["\\CaseIf"], String.raw`#1\,\text{のとき}`);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("KaTeX macro parsing keeps escaped unmatched braces inside a definition", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "katex-braces-"));
   try {

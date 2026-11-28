@@ -39,17 +39,17 @@ theorem parameterGHBasis_countable (ε : ℕ → ℕ) : (parameterGHBasis ε).Co
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    There are countably many finite lambda programs, so there are countably many decidable pair trees
+    Each lambda program has a natural-number code, so there are only countably many decidable pair trees
     and their projections at a fixed parameter. The projections include the whole space and are closed
-    under finite intersections. They therefore form a basis for the topology they generate. Every ordinary
-    cylinder has such a presentation, which proves the refinement assertion. The product-basis theorem
-    gives the stated rectangle basis.
+    under finite intersections. They therefore form a base for the topology they generate. Every ordinary
+    cylinder has such a presentation, which proves the refinement assertion. The products of two basic open sets
+    form the stated base of open rectangles.
 
-    Downward closure of $\mathcal D(U)$ follows from containment. Given a condition $(A,B)$, the rectangle
+    Downward closure of $\mathcal D(U)$ follows from containment. Given a condition $\Pair{A}{B}$, the rectangle
     $A\times B$ is nonempty and open in the product topology. Density of $U$ gives a point in
     $U\cap(A\times B)$. Choose a basic rectangle $P\times Q$ containing that point and contained in this
-    intersection. Its two factors are nonempty, and $(P,Q)\leq(A,B)$ belongs to $\mathcal D(U)$.
-    All four factors belong to the original fixed-parameter family; the open dense set itself need not
+    intersection. Its two factors are nonempty, and $\Pair{P}{Q}\leq\Pair{A}{B}$ belongs to $\mathcal D(U)$.
+    All four factors belong to the original fixed-parameter family; the dense open set itself need not
     have an effective code.
     \end{proof}
 -/
@@ -140,17 +140,17 @@ theorem parameterOpenRectangleTest_lower (ε : ℕ → ℕ) (U : Set (FusionReal
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    There are countably many finite lambda programs, so there are countably many decidable pair trees
+    Each lambda program has a natural-number code, so there are only countably many decidable pair trees
     and their projections at a fixed parameter. The projections include the whole space and are closed
-    under finite intersections. They therefore form a basis for the topology they generate. Every ordinary
-    cylinder has such a presentation, which proves the refinement assertion. The product-basis theorem
-    gives the stated rectangle basis.
+    under finite intersections. They therefore form a base for the topology they generate. Every ordinary
+    cylinder has such a presentation, which proves the refinement assertion. The products of two basic open sets
+    form the stated base of open rectangles.
 
-    Downward closure of $\mathcal D(U)$ follows from containment. Given a condition $(A,B)$, the rectangle
+    Downward closure of $\mathcal D(U)$ follows from containment. Given a condition $\Pair{A}{B}$, the rectangle
     $A\times B$ is nonempty and open in the product topology. Density of $U$ gives a point in
     $U\cap(A\times B)$. Choose a basic rectangle $P\times Q$ containing that point and contained in this
-    intersection. Its two factors are nonempty, and $(P,Q)\leq(A,B)$ belongs to $\mathcal D(U)$.
-    All four factors belong to the original fixed-parameter family; the open dense set itself need not
+    intersection. Its two factors are nonempty, and $\Pair{P}{Q}\leq\Pair{A}{B}$ belongs to $\mathcal D(U)$.
+    All four factors belong to the original fixed-parameter family; the dense open set itself need not
     have an effective code.
     \end{proof}
 -/

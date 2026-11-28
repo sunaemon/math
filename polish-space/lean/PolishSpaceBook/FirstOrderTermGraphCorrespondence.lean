@@ -35,14 +35,15 @@ theorem operationGraph_corresponds {n : ℕ} (f : (L.sum (functionSymbols ι)).F
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Induct on the compared terms. Variables give corresponding equalities. At an application, compare each pair of
-    child graphs under the updated relation. Their outputs are the paired witnesses, their internal names start at
-    $B+n$ and $C+n$, and the original variables remain below those indices. Thus induction applies. For an old
-    operation, its value equation compares componentwise. For a new operation, use the comparison of simultaneous
-    instances of its defining graph proved above, including the output among the arguments. Combine the child
-    graphs by conjunction and close each paired existential quantifier. This yields comparison under the original
-    relation. Applying this result to identical terms and outputs with equality as the relation proves independence
-    of the fresh starting index up to $\alpha$-equivalence.
+    For this step, prove a second assertion at the same time. If the output variable does not occur in the term,
+    renaming it to a fresh variable gives the graph with that output, up to bound names. We may also raise the
+    starting index above the new output. For a variable this just renames one side of the equality.
+    At an application, an output absent from the term occurs freely only in the final operation graph.
+    For an old function this graph is an equation. For a defined function it is a simultaneous instance of
+    the defining graph, so changing the output changes exactly the occurrences inserted for that parameter.
+    In either case the final conjuncts now agree up to bound names. For each argument use induction with
+    the same new output and a common starting index above all the chosen names. This identifies the child
+    graphs obtained from $B+n$ and $C+n$. Conjunction and existential quantification give the result.
 -/
 theorem termGraph_corresponds (t r : (L.sum (functionSymbols ι)).Term ℕ)
     (R : ℕ → ℕ → Prop) (x y B C : ℕ) (h : TermRel R t r) (hxy : R x y)

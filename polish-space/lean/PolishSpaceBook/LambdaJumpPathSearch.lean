@@ -63,12 +63,14 @@ theorem pathState_sound (b : ℕ) (s : List ℕ) :
     The state consists of an acceptance bit and the current endpoint. On input $w=\NatPair{r}{z}$,
     the projections of $r$ give the acceptance bit and the current endpoint. Expand
     $$\begin{aligned}
-    \LambdaTermName{acceptStep}(w)&:=\LambdaMul\,
-     \bigl(\LambdaMul\,(\LambdaEqual\,(\LambdaNumericProjection{1}(\LambdaNumericProjection{1}w))\,\ChurchNumeral{1})\\
-    & \qquad \qquad ( \LambdaEqual\,( \LambdaNumericProjection{1}( \LambdaNumericProjection{2}(
-    \LambdaNumericProjection{2}w)))\,( \LambdaNumericProjection{2}( \LambdaNumericProjection{1}w))) \bigr)\,(
+    &\LambdaTermName{acceptStep}(w):=\\
+    &\quad \LambdaMul\,
+    \bigl(\LambdaMul\,(\LambdaEqual\,(\LambdaNumericProjection{1}(\LambdaNumericProjection{1}w))\,\ChurchNumeral{1})
+    ( \LambdaEqual\,( \LambdaNumericProjection{1}( \LambdaNumericProjection{2}(
+    \LambdaNumericProjection{2}w)))\,\\
+    &\quad ( \LambdaNumericProjection{2}( \LambdaNumericProjection{1}w))) \bigr)\,(
     \LambdaTermName{cert}( \LambdaNumericProjection{2}w)),\\
-    \LambdaTermName{pathStep}&:= \lambdaab{w}{ \LambdaNumericPair\, \LambdaTermName{acceptStep}(w)\,(
+    &\LambdaTermName{pathStep}:= \lambdaab{w}{ \LambdaNumericPair\, \LambdaTermName{acceptStep}(w)\,(
     \LambdaNumericProjection{1}( \LambdaNumericProjection{2}w))}.
     \end{aligned}$$
     A rejected edge or a mismatched lower endpoint sets the bit to zero, and it stays zero thereafter.
@@ -95,7 +97,7 @@ noncomputable def pathTest (z : ℕ) : ℕ := by
 private theorem exists_edgeBit_program :
     ∃ C : AlphaTerm, NumericalComputes C (fun z => if edgeCertificate z then 1 else 0) := by
   classical
-  obtain ⟨C,hC⟩ := edgeCertificate_decidable (fun _ => 0)
+  obtain ⟨C,hC⟩ := LambdaRelative.decidablePredicate_iff_bits.mp (edgeCertificate_decidable (fun _ => 0))
   have h := hC.toPure (numericalConstant_computes 0)
   refine ⟨app C (numericalConstant 0),h.1,fun z => ?_⟩
   dsimp only
@@ -112,12 +114,14 @@ private theorem exists_edgeBit_program :
     The state consists of an acceptance bit and the current endpoint. On input $w=\NatPair{r}{z}$,
     the projections of $r$ give the acceptance bit and the current endpoint. Expand
     $$\begin{aligned}
-    \LambdaTermName{acceptStep}(w)&:=\LambdaMul\,
-     \bigl(\LambdaMul\,(\LambdaEqual\,(\LambdaNumericProjection{1}(\LambdaNumericProjection{1}w))\,\ChurchNumeral{1})\\
-    & \qquad \qquad ( \LambdaEqual\,( \LambdaNumericProjection{1}( \LambdaNumericProjection{2}(
-    \LambdaNumericProjection{2}w)))\,( \LambdaNumericProjection{2}( \LambdaNumericProjection{1}w))) \bigr)\,(
+    &\LambdaTermName{acceptStep}(w):=\\
+    &\quad \LambdaMul\,
+    \bigl(\LambdaMul\,(\LambdaEqual\,(\LambdaNumericProjection{1}(\LambdaNumericProjection{1}w))\,\ChurchNumeral{1})
+    ( \LambdaEqual\,( \LambdaNumericProjection{1}( \LambdaNumericProjection{2}(
+    \LambdaNumericProjection{2}w)))\,\\
+    &\quad ( \LambdaNumericProjection{2}( \LambdaNumericProjection{1}w))) \bigr)\,(
     \LambdaTermName{cert}( \LambdaNumericProjection{2}w)),\\
-    \LambdaTermName{pathStep}&:= \lambdaab{w}{ \LambdaNumericPair\, \LambdaTermName{acceptStep}(w)\,(
+    &\LambdaTermName{pathStep}:= \lambdaab{w}{ \LambdaNumericPair\, \LambdaTermName{acceptStep}(w)\,(
     \LambdaNumericProjection{1}( \LambdaNumericProjection{2}w))}.
     \end{aligned}$$
     A rejected edge or a mismatched lower endpoint sets the bit to zero, and it stays zero thereafter.
@@ -157,12 +161,14 @@ private theorem exists_pathStateStep_program :
     The state consists of an acceptance bit and the current endpoint. On input $w=\NatPair{r}{z}$,
     the projections of $r$ give the acceptance bit and the current endpoint. Expand
     $$\begin{aligned}
-    \LambdaTermName{acceptStep}(w)&:=\LambdaMul\,
-     \bigl(\LambdaMul\,(\LambdaEqual\,(\LambdaNumericProjection{1}(\LambdaNumericProjection{1}w))\,\ChurchNumeral{1})\\
-    & \qquad \qquad ( \LambdaEqual\,( \LambdaNumericProjection{1}( \LambdaNumericProjection{2}(
-    \LambdaNumericProjection{2}w)))\,( \LambdaNumericProjection{2}( \LambdaNumericProjection{1}w))) \bigr)\,(
+    &\LambdaTermName{acceptStep}(w):=\\
+    &\quad \LambdaMul\,
+    \bigl(\LambdaMul\,(\LambdaEqual\,(\LambdaNumericProjection{1}(\LambdaNumericProjection{1}w))\,\ChurchNumeral{1})
+    ( \LambdaEqual\,( \LambdaNumericProjection{1}( \LambdaNumericProjection{2}(
+    \LambdaNumericProjection{2}w)))\,\\
+    &\quad ( \LambdaNumericProjection{2}( \LambdaNumericProjection{1}w))) \bigr)\,(
     \LambdaTermName{cert}( \LambdaNumericProjection{2}w)),\\
-    \LambdaTermName{pathStep}&:= \lambdaab{w}{ \LambdaNumericPair\, \LambdaTermName{acceptStep}(w)\,(
+    &\LambdaTermName{pathStep}:= \lambdaab{w}{ \LambdaNumericPair\, \LambdaTermName{acceptStep}(w)\,(
     \LambdaNumericProjection{1}( \LambdaNumericProjection{2}w))}.
     \end{aligned}$$
     A rejected edge or a mismatched lower endpoint sets the bit to zero, and it stays zero thereafter.
@@ -245,15 +251,15 @@ theorem computable_path_selection {G : AlphaTerm} {g : ℕ → ℕ} (hG : Numeri
     exactly for an accepted
     path with the prescribed endpoints: each update checks the edge and its connection to the preceding
     endpoint. Once the bit is zero it cannot return to one. This proves the specification of $\Theta$.
-    Every trial of $\LambdaTermName{pathTrial}$ terminates. The assumed path has a finite code, so parameterized
+    Every trial of $\LambdaTermName{pathTrial}$ terminates. The assumed path has a list code, so parameterized
     numerical search
     returns the least successful code. Thus $\LambdaTermName{findPath}$ is one total program on all $n$.
 
     For the address identity, induct on the path by removing its last edge. Downward closure puts the
     preceding endpoint in $D$. The single-edge identity followed by the induction hypothesis gives
     $G_a(\mathcal A(c,m))=G_{g(n)}(m)$ for every accepted code $c$ found by $\LambdaTermName{findPath}$.
-    The terms computing the path and address terminate before the query in $\LambdaTermName{readRow}$, so their finite beta
-    reductions followed by one input-query step give the required output. No choice of a separate reader
+    The terms computing the path and address terminate before the query in $\LambdaTermName{readRow}$, so their finite
+    beta-reductions followed by one input-query step give the required output. No choice of a separate reader
     for each $n$ occurs. Taking the canonical table gives the iterated-jump reader in
     §{sec:edst-hyperarithmetic-inclusion}.
     \end{proof}

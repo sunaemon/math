@@ -28,7 +28,7 @@ variable {X : Type u} [TopologicalSpace X] [MetrizableSpace X] [SeparableSpace X
     The forward implication follows from the \termuse{metric strong Choquet strategy} above.
     For the converse, fix a compatible metric on the separable metrizable space $X$, embed it in its completion
     $\widehat X$, and transport a winning strategy $\sigma$ to the image. We construct ambient open covers of $X$
-    tagged by finite histories following $\sigma$.
+    tagged by histories following $\sigma$.
 -/
 /-@ booklink:
   source: polish-space-book/determinacy.md
@@ -54,9 +54,8 @@ theorem polish_of_strongChoquet (hX : IsStrongChoquet X) : PolishSpace X := by
   source: polish-space-book/determinacy.md
   target: statement
   excerpt: |
-    \begin{claim*} A separable metrizable space is Polish iff it is strong Choquet.
-    
-    \end{claim*}
+    \begin{theorem*}[Choquet metrization] A separable metrizable space is Polish iff it is strong Choquet.
+    \end{theorem*}
 -/
 theorem polish_iff_strongChoquet : PolishSpace X ↔ IsStrongChoquet X := by
   constructor

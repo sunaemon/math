@@ -32,10 +32,17 @@ for the finer topology: the identity is a continuous closed embedding. -/
   source: polish-space-book/borel-measures-polish-spaces.md
   target: proof
   excerpt: |
-    The identity map from $(X,\tau')$ to $(X,\tau_X)$ is continuous, so $F$ is
-    also $\tau_X$-compact and hence closed. Its restriction $(F,\tau')\to(F,\tau_X)$ is a continuous bijection from a
+    $F$ is
+    also $\tau_X$-compact and hence closed. Its restriction $\Pair{F}{\tau'}\to\Pair{F}{\tau_X}$ is a continuous bijection
+    from a
     compact space to a Hausdorff space, hence a homeomorphism. Composing its inverse with the $\tau'$-continuous
     restriction of $f$ shows that $\restrict{f}{F}$ is continuous for the original topology.
+-/
+/-@ booklink:
+  source: polish-space-book/borel-measures-polish-spaces.md
+  target: proof
+  excerpt: |
+    The identity map from $\Pair{X}{\tau'}$ to $\Pair{X}{\tau_X}$ is continuous, so
 -/
 lemma compact_refinement_induced_eq {X : Type*} [t : TopologicalSpace X] [T2Space X]
     (t' : TopologicalSpace X) (hle : t' ≤ t) {F : Set X}
@@ -59,7 +66,7 @@ closed-set formulation. No library version of Lusin's theorem is used. -/
   excerpt: |
     In fact, $F$ can be chosen compact. Apply \termuse{Borel maps become continuous} in
     §{sec:polish-topology-refinement} to refine $\tau_X$ to a Polish topology $\tau'\supseteq\tau_X$ in which $f$ is
-    continuous, with the same Borel $\sigma$-algebra. Thus $\mu$ is still a finite Borel measure on $(X,\tau')$.
+    continuous, with the same Borel $\sigma$-algebra. Thus $\mu$ is still a finite Borel measure on $\Pair{X}{\tau'}$.
     By \termuseas{Ulam theorem}{Ulam's theorem} applied to this topology, choose a $\tau'$-compact $F$ with
     $\mu(\SetDifference{X}{F})<\varepsilon$.
 -/
@@ -67,7 +74,7 @@ closed-set formulation. No library version of Lusin's theorem is used. -/
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    Borel measurable functions are not in general continuous, but they are continuous after removing a small set:
+    Borel-measurable functions are not in general continuous, but they are continuous after removing a small set:
 -/
 theorem exists_compact_continuousOn
     {X Y : Type*} [tX : TopologicalSpace X] [PolishSpace X]
@@ -148,8 +155,9 @@ approximations, one for each member of a basis of the target. -/
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    For the category analogue, let $\{V_n\}$ be a countable base for $Y$. Each Borel set $f^{-1}(V_n)$ has the Baire
-    property, so choose an open $U_n\IncludedIn X$ with $f^{-1}(V_n)\mathbin{\triangle}U_n$ meager. Set
+    For the category analogue, let $\{V_n\}$ be a countable base for $Y$. Each Borel set $f^{-1}(V_n)$ has the
+    \termuse{Baire property} by §{sec:regularity-independence}, so choose an open $U_n\IncludedIn X$ with
+    $f^{-1}(V_n)\mathbin{\triangle}U_n$ meager. Set
     $$M:=\bigcup_n\bigl(f^{-1}(V_n)\mathbin{\triangle}U_n\bigr).$$
 -/
 theorem exists_meagre_continuousOn_compl
@@ -328,7 +336,7 @@ theorem exists_closed_nowhereDense_pos
   target: prose
   excerpt: |
     Let $\lambda$ be Lebesgue measure on
-    $X=[0,1]$.
+    $X=\ClosedInterval{0}{1}$.
 -/
 theorem unitInterval_exists_closed_nowhereDense_pos :
     ∃ F : Set unitInterval, IsClosed F ∧ IsNowhereDense F ∧ volume F ≠ 0 :=
@@ -348,7 +356,8 @@ theorem unitInterval_exists_closed_nowhereDense_pos :
   target: prose
   excerpt: |
     Let $g$ be its indicator:
-    $g=1$ on $K$ and $g=0$ on $\SetDifference{X}{K}$. For any conull $C\IncludedIn X$, the set $K\cap C$ is nonempty,
+    $g=1$ on $K$ and $g=0$ on $\SetDifference{X}{K}$. A set is conull if its complement has measure zero. For any
+    conull $C\IncludedIn X$, the set $K\cap C$ is nonempty,
     because $K$ has positive measure.
 -/
 theorem unitInterval_indicator_not_continuousOn_conull
