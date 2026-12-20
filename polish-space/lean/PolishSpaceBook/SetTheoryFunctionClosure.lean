@@ -26,12 +26,13 @@ abbrev functionSeparationFormula : ForcingFormulas.Formula 3 := functionFormula 
     §{sec:zfc-absoluteness}. Separation therefore gives
     $$\{g\in B:g:x\to y\}=\funcspace{x}{y}\cap M\in M.$$
     This does not imply that every external function between those sets belongs to $M$.
+    \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-internal-models.md
   target: statement
   kind: lemma
-  title: Function spaces and definable graphs in a transitive model
+  title: Function spaces in a transitive model
 -/
 theorem internal_funs_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hpair : M ⊨ pairingSentence) (hunion : M ⊨ unionSentence) (hpower : M ⊨ powerSentence)
@@ -98,10 +99,11 @@ lemma realize_graphSelector (S : ZFSet.{u}) (hS : S.IsTransitive)
   source: polish-space-book/appendix-internal-models.md
   target: prose
   excerpt: |
-    For the second assertion, take $a\in x$. Transitivity gives $a\in M$, and the assumed internal definition
-    supplies the unique value $f(a)\in M$. Pairing puts $\langle a,f(a)\rangle$ in $M$.
+    \begin{proof}[Proof]
+    Take $a\in x$. Transitivity gives $a\in M$, and the assumed internal definition
+    supplies the unique value $f(a)\in M$. Pairing puts $\Pair{a}{f(a)}$ in $M$.
     The bounded ordered-pair formula identifies this actual pair, so $\theta(a,q,\vec p)$ holds internally exactly
-    when $q=\langle a,f(a)\rangle$. Apply the definable-image lemma to this pair-valued function to obtain
+    when $q=\Pair{a}{f(a)}$. Apply the definable-image lemma to this pair-valued function to obtain
     $\Gamma_f\in M$.
     Every member of $\Gamma_f$ is one of these pairs, and each $a\in x$ occurs once, so
     $\Gamma_f:x\to f[x]$. Uniqueness follows from injectivity of ordered-pair coding.
@@ -110,7 +112,7 @@ lemma realize_graphSelector (S : ZFSet.{u}) (hS : S.IsTransitive)
   source: polish-space-book/appendix-internal-models.md
   target: statement
   kind: lemma
-  title: Function spaces and definable graphs in a transitive model
+  title: Definable graphs in a transitive set
 -/
 theorem replacement_graph_mem {S : ZFSet.{u}} (hS : S.IsTransitive)
     (hpair : S ⊨ pairingSentence) {n : ℕ} (φ : ForcingFormulas.Formula (n + 2))

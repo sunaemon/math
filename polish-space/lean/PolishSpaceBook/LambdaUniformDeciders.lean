@@ -27,8 +27,8 @@ theorem conjunctionProgram_closed {P Q : AlphaTerm} (hP : P.Closed) (hQ : Q.Clos
     (pairOutputProgram_closed hP hQ)
 
 theorem conjunctionProgram_decides {ε : ℕ → ℕ} {P Q : AlphaTerm} {R S : ℕ → Prop}
-    (hP : Decides ε P R) (hQ : Decides ε Q S) :
-    Decides ε (conjunctionProgram P Q) (fun n => R n ∧ S n) := by
+    (hP : ComputesDecisionBit ε P R) (hQ : ComputesDecisionBit ε Q S) :
+    ComputesDecisionBit ε (conjunctionProgram P Q) (fun n => R n ∧ S n) := by
   classical
   have hM : NumericalComputes
       (mulNumerical (numericalProjectionTerm true) (numericalProjectionTerm false))
@@ -53,9 +53,15 @@ theorem conjunctionProgram_decides {ε : ℕ → ℕ} {P Q : AlphaTerm} {R S : �
 def UniformlyDecidable {ι : Type*} (ε : ι → ℕ → ℕ) (R : ι → ℕ → Prop) : Prop :=
   ∃ P : AlphaTerm, P.Closed ∧ ∀ i, Decides (ε i) P (R i)
 
+theorem uniformlyDecidable_iff_bits {ι : Type*} {ε : ι → ℕ → ℕ} {R : ι → ℕ → Prop} :
+    UniformlyDecidable ε R ↔ ∃ P : AlphaTerm, P.Closed ∧ ∀ i, ComputesDecisionBit (ε i) P (R i) :=
+  ⟨fun ⟨P, hp, h⟩ => ⟨encodeDecision P, encodeDecision_closed hp, fun i => Decides.bits (h i)⟩,
+   fun ⟨P, hp, h⟩ => ⟨decodeDecision P, decodeDecision_closed hp, fun i => (h i).decides⟩⟩
+
 theorem UniformlyDecidable.and {ι : Type*} {ε : ι → ℕ → ℕ} {R S : ι → ℕ → Prop}
     (hR : UniformlyDecidable ε R) (hS : UniformlyDecidable ε S) :
     UniformlyDecidable ε (fun i n => R i n ∧ S i n) := by
+  simp only [uniformlyDecidable_iff_bits] at *
   obtain ⟨P,hP,hR⟩ := hR
   obtain ⟨Q,hQ,hS⟩ := hS
   exact ⟨conjunctionProgram P Q,conjunctionProgram_closed hP hQ,
@@ -63,6 +69,7 @@ theorem UniformlyDecidable.and {ι : Type*} {ε : ι → ℕ → ℕ} {R S : ι 
 
 theorem UniformlyDecidable.not {ι : Type*} {ε : ι → ℕ → ℕ} {R : ι → ℕ → Prop}
     (hR : UniformlyDecidable ε R) : UniformlyDecidable ε (fun i n => ¬ R i n) := by
+  simp only [uniformlyDecidable_iff_bits] at *
   obtain ⟨P,hP,hR⟩ := hR
   exact ⟨mapOutputProgram reverseZeroTerm P,mapOutputProgram_closed reverseZero_computes.1 hP,
     fun i => (hR i).negate⟩
@@ -75,6 +82,7 @@ theorem UniformlyDecidable.imp {ι : Type*} {ε : ι → ℕ → ℕ} {R S : ι 
 theorem UniformlyDecidable.reindex {ι : Type*} {ε : ι → ℕ → ℕ} {R : ι → ℕ → Prop}
     (hR : UniformlyDecidable ε R) {F : AlphaTerm} {f : ℕ → ℕ}
     (hF : NumericalComputes F f) : UniformlyDecidable ε (fun i n => R i (f n)) := by
+  simp only [uniformlyDecidable_iff_bits] at *
   obtain ⟨P,hP,hR⟩ := hR
   exact ⟨reindexProgram P F,reindexProgram_closed hP hF.1,
     fun i => (hR i).precompNumerical hF (g := f) (by intro n; rfl)⟩
@@ -82,9 +90,9 @@ theorem UniformlyDecidable.reindex {ι : Type*} {ε : ι → ℕ → ℕ} {R : �
 def boundedAllProgram (P N : AlphaTerm) : AlphaTerm :=
   reindexProgram (relativeProductProgram P) (pairNumerical numericalIdentity N)
 
-theorem Decides.boundedAll {ε : ℕ → ℕ} {P N : AlphaTerm} {R : ℕ → Prop} {n : ℕ → ℕ}
-    (hP : Decides ε P R) (hN : NumericalComputes N n) :
-    Decides ε (boundedAllProgram P N) (fun z : ℕ => ∀ i < n z, R (Nat.pair z i)) := by
+theorem ComputesDecisionBit.boundedAll {ε : ℕ → ℕ} {P N : AlphaTerm} {R : ℕ → Prop} {n : ℕ → ℕ}
+    (hP : ComputesDecisionBit ε P R) (hN : NumericalComputes N n) :
+    ComputesDecisionBit ε (boundedAllProgram P N) (fun z : ℕ => ∀ i < n z, R (Nat.pair z i)) := by
   classical
   let t : ℕ → ℕ := fun z => if R z then 1 else 0
   have ht : Computes ε P t := ⟨hP.1,fun z => hP.runs z⟩
@@ -108,6 +116,7 @@ theorem UniformlyDecidable.boundedAll {ι : Type*} {ε : ι → ℕ → ℕ} {R 
     (hR : UniformlyDecidable ε R) {N : AlphaTerm} {n : ℕ → ℕ}
     (hN : NumericalComputes N n) :
     UniformlyDecidable ε (fun a z => ∀ i < n z, R a (Nat.pair z i)) := by
+  simp only [uniformlyDecidable_iff_bits] at *
   obtain ⟨P,hP,hR⟩ := hR
   exact ⟨boundedAllProgram P N,
     reindexProgram_closed (relativeProductProgram_closed hP) (numericalIdentity_computes.pair hN).1,
@@ -117,6 +126,7 @@ theorem uniformly_decidable_numerical {ι : Type*} (ε : ι → ℕ → ℕ)
     {F : AlphaTerm} {f : ℕ → ℕ} (hF : NumericalComputes F f) (R : ℕ → Prop)
     (hpos : ∀ n, R n → f n = 1) (hneg : ∀ n, ¬ R n → f n = 0) :
     UniformlyDecidable ε (fun _ => R) := by
+  apply uniformlyDecidable_iff_bits.mpr
   refine ⟨liftNumericalProgram F,hF.uniform.1,fun i => ⟨hF.uniform.1,fun n => ⟨?_,?_⟩⟩⟩
   · intro hn; simpa only [Encodable.encode_nat,hpos n hn] using hF.uniform.2 (ε i) n
   · intro hn; simpa only [Encodable.encode_nat,hneg n hn] using hF.uniform.2 (ε i) n

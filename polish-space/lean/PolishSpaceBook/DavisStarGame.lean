@@ -20,15 +20,15 @@ open scoped Classical
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    In the \termdefineas{star game}{$*$-game} Player I plays finite binary strings $s_0, s_1, \ldots$ and Player II plays
+    In the \termdefineas{star game}{$*$-game} Player I plays finite binary words $s_0, s_1, \ldots$ and Player II plays
     single bits $b_0, b_1,\ldots$; the play codes the real
-    $$x \;:=\; s_0 \concat (b_0) \concat s_1 \concat (b_1) \concat \cdots \;\in\; \CantorSpace.$$
+    $$x \;:=\; s_0 \concat \SingletonSeq{b_0} \concat s_1 \concat \SingletonSeq{b_1} \concat \cdots \;\in\; \CantorSpace.$$
     Player I wins iff $x \in A$. The empty word is allowed, but every round adds at least the bit chosen by II,
     so the output is always an infinite binary sequence.
 
     A strategy of I can be written as $\sigma:\finseq{2}\to\finseq{2}$, with $\sigma(\restrict{b}{n})$ specifying
     I's word at round $n$. For II we write $\tau(h,t)$, where $h\in\finseq{(\finseq{2})}$ is the history of I's previous
-    words and $t\in\finseq{2}$ is the current word. Each player retains the opponent's whole finite history;
+    words and $t\in\finseq{2}$ is the current word. Each player retains the opponent's whole history;
     the player's own earlier moves are already determined by that history and the strategy.
 -/
 abbrev Cantor := ℕ → Bool
@@ -94,19 +94,20 @@ lemma outcome_bit (s : Words) (b : Cantor) (n : ℕ) :
     $$
     \begin{aligned}
     p_0&:=\emptySeq,& s_n&:=\sigma(\restrict{b}{n}),\\
-    p_{n+1}&:=p_n\concat s_n\concat(b(n)).
+    p_{n+1}&:=p_n\concat s_n\concat\SingletonSeq{b(n)}.
     \end{aligned}
     $$
-    The prefixes extend one another and $|p_n|\ge n$. Thus there is a unique $f(b)\in\CantorSpace$ extending
+    The prefixes extend one another and $\Length{p_n}\ge n$. Thus there is a unique $f(b)\in\CantorSpace$ extending
     every $p_n$. This is the outcome of the play against $b$, so $f(b)\in A$.
 
     If $b$ and $c$ agree on their first $n$ bits, their words and output prefixes in the first $n$ rounds agree as well.
-    Since $|p_n|\ge n$, this gives
+    Since $\Length{p_n}\ge n$, this gives
     $$\restrict{b}{n}=\restrict{c}{n}\quad\Longrightarrow\quad
     \restrict{f(b)}{n}=\restrict{f(c)}{n}.$$
     Cylinder neighborhoods therefore show that $f$ is continuous. To prove injectivity, suppose $f(b)=f(c)$.
     Inductively assume that $b$ and $c$ agree before round $n$. The current prefix $p_n$ and word $s_n$ are then the same
-    in both plays. At position $|p_n|+|s_n|$, the two outputs have bits $b(n)$ and $c(n)$, so these bits agree too.
+    in both plays. At position $\Length{p_n}+\Length{s_n}$, the two outputs have bits $b(n)$ and $c(n)$, so these bits agree
+    too.
     Induction gives $b=c$.
 
     Since $\CantorSpace$ is compact and the codomain is Hausdorff, this continuous injection is a closed embedding.
@@ -190,13 +191,13 @@ theorem cantor_subset_of_firstWinning {σ : FirstStrategy} {A : Set Cantor}
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    Now suppose that II has a winning strategy $\tau$. For a finite history $h$ of I's words, let $p_h$ be the output
+    Now suppose that II has a winning strategy $\tau$. For a history $h$ of I's words, let $p_h$ be the output
     already forced by $\tau$. Thus
     $$p_{\emptySeq}=\emptySeq,\qquad
-    p_{h\concat(t)}=p_h\concat t\concat(\tau(h,t)).$$
+    p_{h\concat\SingletonSeq{t}}=p_h\concat t\concat\SingletonSeq{\tau(h,t)}.$$
     Let $E_h$ consist of the reals $x$ extending $p_h$ for which every $t\in\finseq{2}$ satisfies
     $$p_h\concat t\prefixOf x\quad\Longrightarrow\quad
-    \tau(h,t)\ne x(|p_h|+|t|).$$
+    \tau(h,t)\ne x(\Length{p_h}+\Length{t}).$$
     These are precisely the targets for which the construction gets stuck at $h$.
 
     For fixed $h$, the set $E_h$ has at most one member. The prefix $p_h$ is fixed, and any remaining tail $y$ must satisfy
@@ -207,12 +208,12 @@ theorem cantor_subset_of_firstWinning {σ : FirstStrategy} {A : Set Cantor}
     is countable.
 
     Fix $x\notin E$. Starting with $h_0:=\emptySeq$, recursively choose the shortest finite word $t$ such that
-    $$p_{h_n}\concat t\prefixOf x,\qquad \tau(h_n,t)=x(|p_{h_n}|+|t|),$$
-    and put $s_n:=t$ and $h_{n+1}:=h_n\concat(s_n)$. Initially $p_{h_0}\prefixOf x$.
+    $$p_{h_n}\concat t\prefixOf x,\qquad \tau(h_n,t)=x(\Length{p_{h_n}}+\Length{t}),$$
+    and put $s_n:=t$ and $h_{n+1}:=h_n\concat\SingletonSeq{s_n}$. Initially $p_{h_0}\prefixOf x$.
     Whenever $p_{h_n}\prefixOf x$, the fact that $x\notin E_{h_n}$ guarantees such a word.
     For each length there is only one candidate matching the target tail, so the shortest word is well defined.
     Its matching response ensures $p_{h_{n+1}}\prefixOf x$. The recursion therefore continues for every round.
-    Moreover, $|p_{h_n}|\ge n$, because every round adds one bit after I's word. The resulting infinite outcome is
+    Moreover, $\Length{p_{h_n}}\ge n$, because every round adds one bit after I's word. The resulting infinite outcome is
     exactly $x$.
 
     II follows $\tau$ in this play, so $x\notin A$. We have proved that every $x\notin E$ is outside $A$.

@@ -22,25 +22,32 @@ local instance jointPairEncoding : Encodable (List ℕ × List ℕ) := wordPairE
   excerpt: |
     For a word code $w$, the joint-tree membership body is
     $$\begin{aligned}
-    \LambdaTermName{jointNode}(o,w):= \LambdaTermName{chooseLe} \bigl(w, \ChurchNumeral{0}; \ChurchNumeral{1},
-    \qquad \qquad \qquad \quad&\\
-     \LambdaMul\,(Po \LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{
-    \LambdaTermName{wordProjection}_1( \LambdaTermName{wordProjection}_2w)})
-     (Qo \LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{ \LambdaTermName{wordProjection}_2(
-    \LambdaTermName{wordProjection}_2w)}) \bigr).&
+    &\LambdaTermName{jointNode}(o,w):= \LambdaTermName{chooseLe} \bigl(w, \ChurchNumeral{0}; \ChurchNumeral{1},
+    \qquad \qquad \qquad \quad\\
+    &\LambdaMul\,(Po\\
+    &\LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{
+    \LambdaTermName{wordProjection}_1( \LambdaTermName{wordProjection}_2w)})\\
+    &(Qo \LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{ \LambdaTermName{wordProjection}_2(
+    \LambdaTermName{wordProjection}_2w)})\\
+    &\bigr).
     \end{aligned}$$
     On input $z= \NatPair{b}{a}$, write $b:= \LambdaNumericProjection{1}z$ and $a:= \LambdaNumericProjection{2}z$
     within the following body. The relation
     program is
     $$\begin{aligned}
-    \LambdaTermName{strictExtension}(a,b)&:= \LambdaMul\,( \LambdaListPrefix \LambdaNumericPairValue{a}{b})\,(
+    &\LambdaTermName{strictExtension}(a,b):=\\
+    &\quad \LambdaMul\,( \LambdaListPrefix \LambdaNumericPairValue{a}{b})\,(
     \LambdaTermName{less}( \LambdaTermName{length}(a), \LambdaTermName{length}(b))),\\
-    \LambdaTermName{jointRelation}&:=\lambdaab{o}{\lambdaab{z}{\LambdaMul\,(\LambdaTermName{jointNode}(o,b))\,
-     (\LambdaMul\,(\LambdaTermName{jointNode}(o,a))\,(\LambdaTermName{strictExtension}(a,b)))}}.
+    &\LambdaTermName{jointRelation}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaMul\,(\LambdaTermName{jointNode}(o,b))\,
+     (\LambdaMul\,(\LambdaTermName{jointNode}(o,\\
+    &\quad a))\,(\LambdaTermName{strictExtension}(a,b)))
+    \end{aligned}}}.
     \end{aligned}$$
     The root test in $\LambdaTermName{jointNode}$ accepts the empty word. Both node tests in
     $\LambdaTermName{jointRelation}$ ensure that codes outside
-    the tree are isolated. Prefix and length tests give exactly strict extension.
+    the tree are isolated. Prefix and length tests give exactly proper extension.
 -/
 theorem flattenedTree_decidable {ε : ℕ → ℕ} (D : PairTree ε) :
     LambdaRelative.DecidablePredicate ε (fun n : ℕ => NatListCode.decode n ∈ (flattenedTree D).tree) := by
@@ -58,25 +65,32 @@ theorem flattenedTree_decidable {ε : ℕ → ℕ} (D : PairTree ε) :
   excerpt: |
     For a word code $w$, the joint-tree membership body is
     $$\begin{aligned}
-    \LambdaTermName{jointNode}(o,w):= \LambdaTermName{chooseLe} \bigl(w, \ChurchNumeral{0}; \ChurchNumeral{1},
-    \qquad \qquad \qquad \quad&\\
-     \LambdaMul\,(Po \LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{
-    \LambdaTermName{wordProjection}_1( \LambdaTermName{wordProjection}_2w)})
-     (Qo \LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{ \LambdaTermName{wordProjection}_2(
-    \LambdaTermName{wordProjection}_2w)}) \bigr).&
+    &\LambdaTermName{jointNode}(o,w):= \LambdaTermName{chooseLe} \bigl(w, \ChurchNumeral{0}; \ChurchNumeral{1},
+    \qquad \qquad \qquad \quad\\
+    &\LambdaMul\,(Po\\
+    &\LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{
+    \LambdaTermName{wordProjection}_1( \LambdaTermName{wordProjection}_2w)})\\
+    &(Qo \LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{ \LambdaTermName{wordProjection}_2(
+    \LambdaTermName{wordProjection}_2w)})\\
+    &\bigr).
     \end{aligned}$$
     On input $z= \NatPair{b}{a}$, write $b:= \LambdaNumericProjection{1}z$ and $a:= \LambdaNumericProjection{2}z$
     within the following body. The relation
     program is
     $$\begin{aligned}
-    \LambdaTermName{strictExtension}(a,b)&:= \LambdaMul\,( \LambdaListPrefix \LambdaNumericPairValue{a}{b})\,(
+    &\LambdaTermName{strictExtension}(a,b):=\\
+    &\quad \LambdaMul\,( \LambdaListPrefix \LambdaNumericPairValue{a}{b})\,(
     \LambdaTermName{less}( \LambdaTermName{length}(a), \LambdaTermName{length}(b))),\\
-    \LambdaTermName{jointRelation}&:=\lambdaab{o}{\lambdaab{z}{\LambdaMul\,(\LambdaTermName{jointNode}(o,b))\,
-     (\LambdaMul\,(\LambdaTermName{jointNode}(o,a))\,(\LambdaTermName{strictExtension}(a,b)))}}.
+    &\LambdaTermName{jointRelation}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaMul\,(\LambdaTermName{jointNode}(o,b))\,
+     (\LambdaMul\,(\LambdaTermName{jointNode}(o,\\
+    &\quad a))\,(\LambdaTermName{strictExtension}(a,b)))
+    \end{aligned}}}.
     \end{aligned}$$
     The root test in $\LambdaTermName{jointNode}$ accepts the empty word. Both node tests in
     $\LambdaTermName{jointRelation}$ ensure that codes outside
-    the tree are isolated. Prefix and length tests give exactly strict extension.
+    the tree are isolated. Prefix and length tests give exactly proper extension.
 -/
 theorem codedExtension_decidable {ε : ℕ → ℕ} (T : RootedPrefixTree)
     (hT : LambdaRelative.DecidablePredicate ε (fun n : ℕ => NatListCode.decode n ∈ T.tree)) :
@@ -98,25 +112,32 @@ theorem codedExtension_decidable {ε : ℕ → ℕ} (T : RootedPrefixTree)
   excerpt: |
     For a word code $w$, the joint-tree membership body is
     $$\begin{aligned}
-    \LambdaTermName{jointNode}(o,w):= \LambdaTermName{chooseLe} \bigl(w, \ChurchNumeral{0}; \ChurchNumeral{1},
-    \qquad \qquad \qquad \quad&\\
-     \LambdaMul\,(Po \LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{
-    \LambdaTermName{wordProjection}_1( \LambdaTermName{wordProjection}_2w)})
-     (Qo \LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{ \LambdaTermName{wordProjection}_2(
-    \LambdaTermName{wordProjection}_2w)}) \bigr).&
+    &\LambdaTermName{jointNode}(o,w):= \LambdaTermName{chooseLe} \bigl(w, \ChurchNumeral{0}; \ChurchNumeral{1},
+    \qquad \qquad \qquad \quad\\
+    &\LambdaMul\,(Po\\
+    &\LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{
+    \LambdaTermName{wordProjection}_1( \LambdaTermName{wordProjection}_2w)})\\
+    &(Qo \LambdaNumericPairValue{ \LambdaTermName{wordProjection}_1w}{ \LambdaTermName{wordProjection}_2(
+    \LambdaTermName{wordProjection}_2w)})\\
+    &\bigr).
     \end{aligned}$$
     On input $z= \NatPair{b}{a}$, write $b:= \LambdaNumericProjection{1}z$ and $a:= \LambdaNumericProjection{2}z$
     within the following body. The relation
     program is
     $$\begin{aligned}
-    \LambdaTermName{strictExtension}(a,b)&:= \LambdaMul\,( \LambdaListPrefix \LambdaNumericPairValue{a}{b})\,(
+    &\LambdaTermName{strictExtension}(a,b):=\\
+    &\quad \LambdaMul\,( \LambdaListPrefix \LambdaNumericPairValue{a}{b})\,(
     \LambdaTermName{less}( \LambdaTermName{length}(a), \LambdaTermName{length}(b))),\\
-    \LambdaTermName{jointRelation}&:=\lambdaab{o}{\lambdaab{z}{\LambdaMul\,(\LambdaTermName{jointNode}(o,b))\,
-     (\LambdaMul\,(\LambdaTermName{jointNode}(o,a))\,(\LambdaTermName{strictExtension}(a,b)))}}.
+    &\LambdaTermName{jointRelation}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaMul\,(\LambdaTermName{jointNode}(o,b))\,
+     (\LambdaMul\,(\LambdaTermName{jointNode}(o,\\
+    &\quad a))\,(\LambdaTermName{strictExtension}(a,b)))
+    \end{aligned}}}.
     \end{aligned}$$
     The root test in $\LambdaTermName{jointNode}$ accepts the empty word. Both node tests in
     $\LambdaTermName{jointRelation}$ ensure that codes outside
-    the tree are isolated. Prefix and length tests give exactly strict extension.
+    the tree are isolated. Prefix and length tests give exactly proper extension.
 -/
 theorem jointTree_relation_decidable {ε : ℕ → ℕ} (T S : PairTree ε) :
     LambdaRelative.DecidablePredicate ε

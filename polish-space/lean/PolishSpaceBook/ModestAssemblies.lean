@@ -25,7 +25,8 @@ variable {A : Type u} {K : PartialCombinatoryAlgebra A}
     **Modest sets.** A \termdefine{modest set} is an assembly $X$ in which distinct elements have disjoint realizer sets:
     $$x \ne x' \;\Longrightarrow\; \Vdash_X x \cap \Vdash_X x' = \emptyset.$$
     Equivalently, each realizer realizes at most one element. This implies that the map
-    $|X| \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply disjointness.
+    $\UnderlyingSet{X} \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply
+    disjointness.
     \begin{mathmeta}
       \define{ModCat}
     \end{mathmeta}
@@ -64,7 +65,7 @@ theorem modest_product {X Y : Assembly.{u,v} K} (hx : Modest X) (hy : Modest Y) 
   source: polish-space-book/appendix-category-theory-realizability.md
   target: proof
   excerpt: |
-    Now let $r$ track two functions $f,g:X\to Y$, where $Y$ is modest. For each $x\in|X|$, choose any
+    Now let $r$ track two functions $f,g:X\to Y$, where $Y$ is modest. For each $x\in\UnderlyingSet{X}$, choose any
     $a\Vdash_X x$. The single value $ra$ is defined and realizes both $f(x)$ and $g(x)$, so $f(x)=g(x)$.
     Hence $f=g$, proving that $\catExp{X}{Y}$ is modest. The product projections, evaluation, and transposes
     already constructed for assemblies are morphisms in the full subcategory. Their universal properties
@@ -152,7 +153,8 @@ universe u v
     **Modest sets.** A \termdefine{modest set} is an assembly $X$ in which distinct elements have disjoint realizer sets:
     $$x \ne x' \;\Longrightarrow\; \Vdash_X x \cap \Vdash_X x' = \emptyset.$$
     Equivalently, each realizer realizes at most one element. This implies that the map
-    $|X| \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply disjointness.
+    $\UnderlyingSet{X} \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply
+    disjointness.
     \begin{mathmeta}
       \define{ModCat}
     \end{mathmeta}

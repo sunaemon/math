@@ -165,21 +165,22 @@ theorem good_iff {x : X} {y : baire_space} :
   excerpt: |
     We verify the complexity of this construction rather than assuming that the graph of successive minima has the
     required complexity. The cited norm-comparison machinery supplies analytic relations $L_n$ and coanalytic relations
-    $P_n$ such that, whenever $(x,y)\in A$,
+    $P_n$ such that, whenever $\Pair{x}{y}\in A$,
     $$\begin{aligned}
     L_n(x,z,y)&\Longleftrightarrow
-     (x,z)\in A\ \land\ \varphi_n(x,z)\le\varphi_n(x,y)\\
+     \Pair{x}{z}\in A\ \land\ \varphi_n(x,z)\le\varphi_n(x,y)\\
     &\Longleftrightarrow P_n(x,z,y).
     \end{aligned}$$
     For points in the same section of $A$, equality of the $n$th ranks is expressed analytically by
     $L_n(x,z,y)\land L_n(x,y,z)$, and strict inequality by
     $L_n(x,z,y)\land\neg P_n(x,y,z)$. Coordinate equality and strict inequality are Borel.
-    For each $i$, let $B_i$ consist of the triples $(x,y,z)$ satisfying $L_0(x,z,y)$, equality of the keys before $i$
+    For each $i$, let $B_i$ consist of the triples $\Tuple{x,y,z}$ satisfying $L_0(x,z,y)$, equality of the keys before $i$
     through these tests, and strict inequality of the $i$th key. Each $B_i$ is analytic.
-    For $(x,y)\in A$, its witnesses are exactly the points $z\in A_x$ with the same earlier keys and a smaller $i$th key:
+    For $\Pair{x}{y}\in A$, its witnesses are exactly the points $z\in A_x$ with the same earlier keys and a smaller $i$th
+    key:
     the $L_0$ condition ensures membership in $A_x$, and it is automatic for such a competitor, either by the smaller
     zeroth key or by equality of that key. Hence
-    $$G:=\SetDifference{A}{\bigcup_{i\in\omega}\{(x,y):\exists z\ (x,y,z)\in B_i\}}$$
+    $$G:=\SetDifference{A}{\bigcup_{i\in\omega}\{\Pair{x}{y}:\exists z\ \Tuple{x,y,z}\in B_i\}}$$
     is coanalytic. Its points are precisely those realizing every successive minimum. The existence and uniqueness
     already proved show that $G$ is a graph contained in $A$ with domain $\pi_X(A)$.
     Only scale existence, its closure property, and the analytic/coanalytic norm comparisons are imported inputs.

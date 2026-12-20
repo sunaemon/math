@@ -51,7 +51,7 @@ def rationalMaxProgram : AlphaTerm := numericalApply3 zeroTestTerm rationalLessT
     M&:=\lambdaab{z}{A(\LambdaNumericPair\,(\pi_1z)\,(\pi_1(\pi_2z)))}.
     \end{aligned}$$
     The first term computes a code for $s_a-s_b$, and the second computes a code for
-    $\max(s_a-s_b,-(s_a-s_b))=|s_a-s_b|$. The third accepts $\NatPair{a}{\NatPair{b}{n}}$ and ignores the
+    $\max(s_a-s_b,-(s_a-s_b))=\Abs{s_a-s_b}$. The third accepts $\NatPair{a}{\NatPair{b}{n}}$ and ignores the
     precision coordinate, since its answer is exact. Composition of the terminating beta computations proves
     these assertions. Every rational has a code, so the basic sequence is dense; the usual real metric is complete.
     \end{proof}

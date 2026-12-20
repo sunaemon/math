@@ -95,8 +95,8 @@ theorem zeroBaseTerm_apply (X : AlphaTerm) : Beta (app zeroBaseTerm X) (numeral 
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    Fix $z$ and put $s=\lfloor\sqrt z\rfloor$. The step term computes the recurrence
-    $$r_0=0,\qquad r_{k+1}=\begin{cases}k+1,&(k+1)^2\le z,\\r_k,&(k+1)^2>z.\end{cases}$$
+    Fix $z$ and put $s=\Floor{\sqrt z}$. The step term computes the recurrence
+    $$r_0=0,\qquad r_{k+1}=\begin{cases}k+1,&\CaseIf{(k+1)^2\le z},\\r_k,&\CaseIf{(k+1)^2>z}.\end{cases}$$
     We claim that $r_k=\min(k,s)$. The claim holds at zero. If $k+1\le s$, then $(k+1)^2\le z$ and the next value is $k+1$.
     Otherwise $s\le k$, the test fails, and the induction hypothesis gives the retained value $s$. This proves the claim by
     induction. The parameterized recursor therefore returns the numeral for $\min(z,s)$ after $z$ iterations. Since $s\le

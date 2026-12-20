@@ -176,7 +176,7 @@ lemma push_mass_range (hR : MeasurableSet (range f)) (μ : ProbabilityMeasure X)
   excerpt: |
     If $\Gamma=\emptyset$, both assertions hold trivially, so assume $\Gamma\ne\emptyset$.
     By §{sec:hilbert-cube-embedding}, identify $X$ with a $\Gdelta$ subspace of the Hilbert cube
-    $H=[0,1]^\omega$. Extend each $\mu\in\ProbMeasures{X}$ to $H$ by
+    $H=\ClosedInterval{0}{1}^\omega$. Extend each $\mu\in\ProbMeasures{X}$ to $H$ by
     $$\hat\mu(B):=\mu(B\cap X).$$
     The map $\mu\mapsto\hat\mu$ is injective and continuous for the weak topologies: bounded continuous functions
     on $H$ restrict to bounded continuous functions on $X$. To prove continuity of its inverse on the image,

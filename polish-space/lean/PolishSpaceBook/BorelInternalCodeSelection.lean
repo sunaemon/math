@@ -34,12 +34,12 @@ universe u
   target: prose
   excerpt: |
     The whole output table $H'$ is obtained by two graph lookups:
-    $$\langle n,\ell\rangle\in H'\quad\Longleftrightarrow\quad
-    \exists A\in S\;(\langle n,A\rangle\in H\ \land\ \langle A,\ell\rangle\in f).$$
+    $$\Pair{n}{\ell}\in H'\quad\Longleftrightarrow\quad
+    \exists A\in S\;(\Pair{n}{A}\in H\ \land\ \Pair{A}{\ell}\in f).$$
     This bounded condition determines exactly one output for each $n\in\omega$.
     Shared reflection and graph collection put the entire table in $M$.
     The formula $\Psi$ gives the required interpretation identity at every entry.
-    In particular, the proof retains one internal selector throughout; it does not replace it by separate external choices.
+    The same selector in the model supplies all entries. No separate external choices are needed.
 -/
 theorem internal_borel_code_sequence {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)

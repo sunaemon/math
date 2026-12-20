@@ -51,7 +51,7 @@ def Good (x : X) (y : baire_space) : Prop :=
     $S_i$, and put $S_{i+1}:=\{y\in S_i:h_i(x,y)=a_i\}$. Every $S_i$ is nonempty, since a nonempty set of ordinals has a
     least member. Choose $q_k\in S_{2k+2}$ for each $k$. Then $q_k(n)$ is constant for $k\ge n$, and
     $\varphi_n(x,q_k)=a_{2n}$ for $k\ge n$. The points $q_k$ converge coordinatewise to a point $y\in F$.
-    The scale closure property gives $(x,y)\in A$ and $\varphi_n(x,y)\le a_{2n}$ for every $n$.
+    The scale closure property gives $\Pair{x}{y}\in A$ and $\varphi_n(x,y)\le a_{2n}$ for every $n$.
     Induction on $i$ now proves $h_i(x,y)=a_i$: the coordinate equalities follow from convergence, while at a rank step
     the preceding equalities put $y$ in $S_i$, so minimality gives the reverse inequality. Thus $y$ realizes every
     successive minimum. Two points realizing every successive minimum have equal keys by induction and hence equal

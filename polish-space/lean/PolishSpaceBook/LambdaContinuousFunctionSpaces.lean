@@ -44,7 +44,13 @@ theorem continuousCurryProgram_closed {P : AlphaTerm} (hP : P.Closed) :
     $$A:=\LambdaPairOutputs{\LambdaProjectOutput{1}{L}}{
     \LambdaPairOutputs{\LambdaProjectOutput{2}{L}}{R}},
     \qquad c':=C_{c,A}.$$
-    On a name $\langle\langle r,p\rangle,q\rangle$, the three projections read $r,p,q$ and the two pairings produce $\langle r,\langle p,q\rangle\rangle$. Thus the fixed closed term $A$ changes only the brackets in this triple of names. The composition lemma carries every required output of $c$ on the latter name to an output of $c'$ on the former name. Confluence excludes a different numeral output. The term $c'$ is closed and is fixed before $r,p,q$ are supplied. On named syntax codes, its construction inserts the code of $c$ into one fixed composition template. §{sec:lambda-function-code-transforms} proves that this operation is primitive recursive and gives its closed lambda implementation.
+    On a name $\NamePair{\NamePair{r}{p}}{q}$, the three projections read $r,p,q$ and the two pairings produce $\NamePair{
+    r}{\NamePair{p}{q}}$. Thus the fixed closed term $A$ changes only the brackets in this triple of names. The
+    composition lemma carries every required output of $c$ on the latter name to an output of $c'$ on the former name.
+    Confluence excludes a different numeral output. The term $c'$ is closed and is fixed before $r,p,q$ are supplied. On
+    named syntax codes, its construction inserts the code of $c$ into one fixed composition template.
+    §{sec:lambda-function-code-transforms} proves that this operation is primitive recursive and gives its closed lambda
+    implementation.
 -/
 theorem continuousCurryProgram_runs {P : AlphaTerm} (hP : P.Closed)
     (r p q : ℕ → ℕ) {n m : ℕ}
@@ -61,7 +67,10 @@ theorem continuousCurryProgram_runs {P : AlphaTerm} (hP : P.Closed)
   source: polish-space-book/computable-polish-spaces-tte.md
   target: proof
   excerpt: |
-    Let $e'$ be the index of $c'$. Given a name $p$ of a parameter point $z$, output the function name $e'\concat\langle r,p\rangle$. On an argument name $q$, its program computes precisely $G(\langle p,q\rangle)$, so the name represents the section $x\mapsto g(z,x)$. This section is continuously realizable by finite use with its auxiliary oracle fixed. Since $G$ realizes $g$, different names of $z$ produce names of the same section.
+    Let $e'$ be the index of $c'$. Given a name $p$ of a parameter point $z$, output the function name $e'\concat\NamePair{
+    r}{p}$. On an argument name $q$, its program computes precisely $G(\NamePair{p}{q})$, so the name represents the
+    section $x\mapsto g(z,x)$. This section is continuously realizable by finite use with its auxiliary oracle fixed. Since
+    $G$ realizes $g$, different names of $z$ produce names of the same section.
 -/
 /-@ booklink:
   source: polish-space-book/computable-polish-spaces-tte.md
@@ -117,15 +126,17 @@ def continuousCurryMap {δZ : Representation Z} {δX : Representation X}
   source: polish-space-book/computable-polish-spaces-tte.md
   target: proof
   excerpt: |
-    The name transformation $p\mapsto e'\concat\langle r,p\rangle$ is continuous: its first coordinate is constant, and each later coordinate pairs a fixed auxiliary digit with one input digit. This gives a continuous realizer of the section map. It need not be computable when $r$ is noncomputable.
+    The name transformation $p\mapsto e'\concat\NamePair{r}{p}$ is continuous: its first coordinate is constant, and each
+    later coordinate pairs a fixed auxiliary digit with one input digit. This gives a continuous realizer of the section
+    map. It need not be computable when $r$ is noncomputable.
 -/
 /-@ booklink:
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
     Choose a continuous realizer $G$ of $g$. Apply oracle coding once to this entire partial name map, obtaining one
-    auxiliary oracle $r$ and one finite program $c$. Thus, on a paired input name $\langle p,q\rangle$, the program computes
-    the output of $G$ using the oracle $\langle r,\langle p,q\rangle\rangle$. The choices of $r$ and $c$ are fixed before
+    auxiliary oracle $r$ and one program $c$. Thus, on a paired input name $\NamePair{p}{q}$, the program computes
+    the output of $G$ using the oracle $\NamePair{r}{\NamePair{p}{q}}$. The choices of $r$ and $c$ are fixed before
     the parameter name $p$ is supplied.
 -/
 theorem continuous_curry {δZ : Representation Z} {δX : Representation X}

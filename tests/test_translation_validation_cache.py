@@ -44,30 +44,21 @@ class ChapterCacheTest(unittest.TestCase):
         self.fail = False
 
     def run_workflow(self, *, write=False, cache=True, catalogs_only=False):
-        def render(command, **_kwargs):
-            config = Path(command[-1]).read_text()
-            output = Path(next(arg[7:] for arg in command if arg.startswith("output=")))
-            selected = [chapter for chapter in self.chapters if "$(source)/" + chapter.filename in config]
-            self.rendered.append([chapter.filename for chapter in selected])
-            for chapter in selected:
-                (output / chapter.filename).write_bytes(chapter.source.read_bytes())
+        def validate_pending(pending, **_kwargs):
+            self.rendered.append([chapter.filename for chapter in pending])
+            if self.fail:
+                raise checker.TranslationCheckError("structure differs")
+            if catalogs_only:
+                return {}
+            return {chapter.filename: chapter.source.read_bytes() for chapter in pending}
 
         with (
             patch.object(checker, "_load_status", return_value=self.chapters),
-            patch.object(checker, "_check_catalogs"),
-            patch.object(checker, "_check_terminology"),
-            patch.object(checker, "_compare_message_sets"),
-            patch.object(checker, "_run", side_effect=render),
+            patch.object(checker, "_validate_pending", side_effect=validate_pending),
             patch.object(checker, "toolchain_fingerprint", return_value=self.toolchain),
-            patch.object(
-                checker.check_translation_structure,
-                "compare_files",
-                side_effect=lambda *_: ["bad structure"] if self.fail else [],
-            ),
         ):
             checker.check_workflow(
                 repo_root=self.root,
-                po4a="po4a",
                 config=self.config,
                 l10n_dir=self.root,
                 translated_dir=self.root / "output",

@@ -3,7 +3,7 @@
 # Clone the gitignored build caches from the main checkout into the current
 # linked git worktree, using copy-on-write file clones where the filesystem
 # supports them (APFS on macOS via clonefile(2), xfs/btrfs on Linux via
-# reflink). A fresh worktree starts without .texlive/, .perllib/, */.lake/, or
+# reflink). A fresh worktree starts without .texlive/, */.lake/, or
 # build/, and recreating them from scratch costs a TeX Live install plus a full
 # mathlib fetch/build; a CoW clone of the same ~15 GB takes seconds and
 # shares disk blocks until files diverge.
@@ -96,9 +96,8 @@ fi
 # Gitignored cache roots worth carrying into a worktree, in two classes.
 #
 # Content-addressed caches are safe to clone into any worktree: the repo-local
-# TeX Live tree and the repo-local .perllib (po4a's CPAN modules) are
-# source-independent, and Lake validates .lake artifacts by content hash, so a
-# clone into a diverged branch just rebuilds what differs.
+# TeX Live tree is source-independent, and Lake validates .lake artifacts by
+# content hash, so a clone into a diverged branch just rebuilds what differs.
 #
 # Derived build outputs (the shared toolchain build/ dir, cabal's
 # dist-newstyle, the viewer's esbuild output, each book's build/) are
@@ -116,7 +115,7 @@ fi
 #
 # Top-level roots come first so nested candidates discovered by the loop
 # (e.g. build/build) are already present and skipped.
-safe_candidates=(.texlive .perllib)
+safe_candidates=(.texlive)
 derived_candidates=(
   build
   dist-newstyle
@@ -140,8 +139,11 @@ if [[ "${FRESH}" -eq 1 ]] ||
     [[ -z "$(git -C "${main_root}" status --porcelain)" ]]; }; then
   candidates+=("${derived_candidates[@]}")
 else
+  # Content-addressed SHA-256 tool caches under build/tool-cache remain safe to
+  # share across diverged branches without cloning mtime-governed build/ outputs.
+  candidates+=(build/tool-cache)
   log "worktree-caches: checkouts are not clean at the same HEAD; cloning only" \
-    "content-addressed caches (.texlive, .lake), not derived build outputs."
+    "content-addressed caches (.texlive, .lake, build/tool-cache), not derived build outputs."
 fi
 
 cloned=0

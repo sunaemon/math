@@ -46,13 +46,13 @@ structure MeetsAtomicTests (M : ZFSet.{u}) (G : Order.PFilter (Condition P)) : P
   target: prose
   excerpt: |
     \emph{Atomic, $\sigma \in \tau$, direction (‡).} If $p \in G$ has $p \forces^* \sigma \in \tau$, the dense set in the
-    clause meets $G$ at some $q \in G$, witnessed by $\langle \pi,r\rangle \in \tau$ with $q \le r$ and $q \forces^* \sigma
-    = \pi$. By the rank-pair induction (‡) applied to $\sigma = \pi$, $\sigma^G = \pi^G$. Since $r \in G$ and $\langle
-    \pi,r\rangle \in \tau$, the valuation gives $\pi^G \in \tau^G$, hence $\sigma^G \in \tau^G$. Conversely, if $\sigma^G
-    \in \tau^G$, the valuation of $\tau$ produces $\langle \pi, r\rangle \in \tau$ with $r \in G$ and $\pi^G = \sigma^G$.
+    clause meets $G$ at some $q \in G$, witnessed by $\Pair{\pi}{r} \in \tau$ with $q \le r$ and $q \forces^* \sigma
+    = \pi$. By the rank-pair induction (‡) applied to $\sigma = \pi$, $\sigma^G = \pi^G$. Since $r \in G$ and $\Pair{
+    \pi}{r} \in \tau$, the valuation gives $\pi^G \in \tau^G$, hence $\sigma^G \in \tau^G$. Conversely, if $\sigma^G
+    \in \tau^G$, the valuation of $\tau$ produces $\Pair{\pi}{r} \in \tau$ with $r \in G$ and $\pi^G = \sigma^G$.
     Rank-pair induction (‡) applied to $\sigma = \pi$ gives some $q' \in G$ with $q' \forces^* \sigma = \pi$. Take $q \in G$
-    with $q \le q', r$ (using directedness of $G$). Then $q$ belongs to the witness set in the $\sigma \in \tau$ clause, and
-    every stronger condition below $q$ also belongs to that set by monotonicity. Hence the witness set is dense below $q$,
+    with $q \le q'$ and $q \le r$ (using directedness of $G$). Then $q$ belongs to the witness set in the $\sigma \in \tau$ clause, and
+    every condition below $q$ also belongs to that set by monotonicity. Hence the witness set is dense below $q$,
     so $q \forces^* \sigma \in \tau$. Since $q \in G$, this supplies the forcing condition required by (‡).
 -/
 /-@ booklink:
@@ -60,7 +60,7 @@ structure MeetsAtomicTests (M : ZFSet.{u}) (G : Order.PFilter (Condition P)) : P
   target: prose
   excerpt: |
     \emph{Atomic, $\sigma = \tau$.} Suppose $p\in G$ and $p\forces^*\sigma=\tau$.
-    Take $\langle\pi,r\rangle\in\sigma$ with $r\in G$, and choose $q\in G$ with $q\le p,r$.
+    Take $\Pair{\pi}{r}\in\sigma$ with $r\in G$, and choose $q\in G$ with $q\le p$ and $q\le r$.
     We first show $q\forces^*\pi\in\tau$. Given $s\le q$, the equality clause supplies $t\le s$ that is incompatible
     with $r$ or forces $\pi\in\tau$. Since $t\le r$, incompatibility is impossible.
     Thus the conditions forcing $\pi\in\tau$ are dense below $q$, and density-saturation gives
@@ -69,10 +69,10 @@ structure MeetsAtomicTests (M : ZFSet.{u}) (G : Order.PFilter (Condition P)) : P
     Swapping the two names gives the reverse inclusion.
 
     Conversely, suppose $\sigma^G=\tau^G$ and let $G$ meet $D(\sigma,\tau)$.
-    A condition $q\in G\cap F(\sigma,\tau)$ would give a pair $\langle\pi,r\rangle\in\sigma$ with $q\le r$.
+    A condition $q\in G\cap F(\sigma,\tau)$ would give a pair $\Pair{\pi}{r}\in\sigma$ with $q\le r$.
     Upward closure puts $r$ in $G$, so $\pi^G\in\sigma^G=\tau^G$.
-    By the lower-rank truth lemma, some condition in $G$ forces $\pi\in\tau$.
-    A common strengthening with $q$ contradicts the definition of $F(\sigma,\tau)$.
+    By the lower-rank truth lemma, some $p\in G$ forces $\pi\in\tau$.
+    Choosing $s\in G$ with $s\le p$ and $s\le q$ contradicts the definition of $F(\sigma,\tau)$.
     The symmetric defect set is excluded in the same way. Hence $G$ contains a condition forcing $\sigma=\tau$.
     This proves (‡) for equality, and the preceding general argument gives (†).
 -/

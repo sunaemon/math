@@ -111,7 +111,7 @@ lemma finite_function_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: prose
   excerpt: |
     For a finite word $s$, put
-    $$e(s):=\{\langle i,s(i)\rangle:i<|s|\}.$$
+    $$e(s):=\{\Pair{i}{s(i)}:i<\Length{s}\}.$$
     Thus a word is represented by its graph, not by an additional object with unspecified membership properties.
 -/
 def wordGraph (s : List ℕ) : ZFSet.{u} :=

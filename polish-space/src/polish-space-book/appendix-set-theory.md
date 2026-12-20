@@ -22,7 +22,7 @@ formalization: skip-end
 -->
 
 ## ZFC axioms {#sec:zfc-axioms}
-\index{ZFC}
+\termref{ZFC}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -58,7 +58,7 @@ formalization: skip-end
 *   **Choice.** For any family of nonempty sets a choice function exists: $\forall x\,(\emptyset \notin x \to \exists
     f\,(\mathrm{FunGraph}(f) \land \mathrm{dom}\, f = x \land \forall a \in x\,\, f(a) \in a))$, where
     $\mathrm{FunGraph}(f)$ abbreviates "every element of $f$ is an ordered pair, and $\Pair{a}{b},\Pair{
-a}{b'}\in f$ implies $b=b'$." <!--
+    a}{b'}\in f$ implies $b=b'$." <!--
     formalization: skip-begin (引用・背景説明・読書案内:
     8公理のfirst-order sentenceは既存の7リンクと追加したchoiceSentenceに接続した。
     Foundationからの自己所属排除も任意の所属構造でPairingとFoundationから証明した。
@@ -77,9 +77,9 @@ Separationの式はseparationSentence、
 Replacementからsingleton-or-emptyを作りUnionを取る冗長性の主張は任意の所属構造でのmodels_separation
 _of_replacementへ接続した。残りはZermelo/Fraenkel/Skolem/Mirimanoff/von
 Neumannの引用付き研究史と現代の公理リストの慣例・参考文献案内であり、局所的な証明義務ではない。)
---> Historically Separation came first: it was an axiom in Zermelo's original system $Z$ [@Zermelo1908], before Fraenkel
-[@Fraenkel1922] and Skolem [@Skolem1923] independently added Replacement (giving $ZF$) and Mirimanoff [@Mirimanoff1917]
-and von Neumann [@vonNeumann1925] introduced Foundation.<!--
+--> Separation was an axiom of Zermelo's original system $Z$ [@Zermelo1908]. Fraenkel [@Fraenkel1922] and
+Skolem [@Skolem1923] independently added Replacement to obtain $ZF$. Mirimanoff [@Mirimanoff1917] and
+von Neumann [@vonNeumann1925] introduced Foundation.<!--
 formalization: skip-end
 -->  In the presence of Replacement, however, Separation is
 redundant: after $\emptyset$ has been derived from Infinity, replace each $a \in x$ by $\{a\}$ if $\varphi(a,\vec p)$
@@ -127,14 +127,14 @@ no appeal to external elements or transitivity enters the derivation.
 Each abbreviation below is a conservative shorthand over $L_\in$, in the sense of the extension-by-definition framework
 of §{sec:definitional-extensions}; see also [@Shoenfield1967, §4.6]. They come in three kinds:
 
-*   **Relation abbreviations** (pure formula abbreviations), such as $\IncludedIn$ and $\exists!$: a new relation symbol
-    is defined by an $L_\in$-formula. Always eliminable by inlining.
-*   **Definitional extensions** introducing a new function or constant symbol, such as $\emptyset$, $\{a,b\}$, $\bigcup
-    x$, $x\cap y$, and $\mathrm{dom}\,f$: the relevant \termuse{ZFC} axiom proves a $\forall \vec{x}\, \exists! y\,
-    \varphi(\vec{x}, y)$ statement (existence), Extensionality supplies uniqueness, and adjoining a new function or
-    constant symbol with defining property $\varphi$ gives a conservative extension.
+*   **Relation abbreviations** such as $\IncludedIn$ and $\exists!$ stand for formulas. A defining $L_\in$-formula
+    can always be substituted for the new relation symbol.
+*   **Definitional extensions** introduce new function or constant symbols such as $\emptyset$, $\{a,b\}$, $\bigcup
+    x$, $x\cap y$, and $\mathrm{dom}\,f$. The relevant \termuse{ZFC} axioms give existence and Extensionality gives
+    uniqueness. Together they prove $\forall \vec{x}\, \exists! y\, \varphi(\vec{x}, y)$. Adjoining the symbol with
+    defining property $\varphi$ therefore gives a conservative extension.
 *   **Contextual term notations**, such as the application $f(a)$ and the intersection $\bigcap x$ of a nonempty family:
-    no total new function symbol is added when the notation is partial or convention-dependent. Instead the notation is
+    no new function symbol is added when the notation is partial or convention-dependent. Instead the notation is
     unfolded *in context*: an atomic formula containing $f(a)$ is rewritten via $\Pair{a}{\cdot} \in f$, with
     quantifier scope determined by where $f(a)$ sits, as detailed below.
 
@@ -194,15 +194,23 @@ formalization: skip-end
 
 ## Sets and proper classes {#sec:zfc-classes}
 
-A \termdefineas{class in set theory}{class} is a collection of sets defined by a formula, $\{x : \varphi(x)\}$. A
-\termdefine{class function} is a definable functional relation: a formula $\Phi(x,y)$ such that, for each set $x$ in the
-intended domain class, there is a unique set $y$ with $\Phi(x,y)$. We write $F(x)=y$ for this unique value, but this is
-still only shorthand for the defining formula. A class that is itself an element of the universe is a
-\termdefineas{set in ZFC}{set}; one that is not is a \termdefine{proper class}. Standard examples of proper classes:
+In ZFC, the objects over which variables range are \termdefineas{set in ZFC}{sets}. Given an $L_\in$-formula
+$\varphi(x,\vec y)$ and sets $\vec p$ fixed for the auxiliary free variables $\vec y$, called *set parameters*, the
+collection $\{x : \varphi(x,\vec p)\}$ is a \termdefineas{class in set theory}{class}. Every set $a$ is a class via
+$\{x : x \in a\}$; a class that is not represented by any set is a \termdefine{proper class}. A
+\termdefine{class function} is a definable functional relation: a formula $\Phi(x,y,\vec p)$ with set parameters
+$\vec p$ such that, for each set $x$ in the intended domain class, there is a unique set $y$ satisfying
+$\Phi(x,y,\vec p)$. We write $F(x)=y$ for this unique value, which remains shorthand for the defining formula. Standard
+examples of proper classes:
 
-*   $V := \{x : x = x\}$, the universe of all sets.
-*   $\mathrm{Ord} := \{x : \mathrm{Ord}(x)\}$, the class of ordinals.
-*   $\mathrm{Card}$, the class of cardinals.
+*   $V := \{x : x = x\}$, the class of all sets, called the *universe*.
+*   $\mathrm{Ord} := \{x : (\forall y \in x\,\forall z \in y\, z \in x) \land \forall y \in x\,(\forall z \in
+    y\,\forall w \in z\, w \in y)\}$,
+    the class of ordinals introduced in §{sec:ordinals-von-neumann}.
+
+Fix the interpretation and count in the external metatheory. Without parameters,
+there are only countably many formulas $\varphi(x)$ while $\PowerSet{\omega}$ is
+uncountable, so there are subsets $A \IncludedIn \omega$ that are not parameter-free classes $\{x : \varphi(x)\}$.
 
 That $V$ and $\mathrm{Ord}$ are not sets is the \termdefine{Russell paradox} and \termdefine{Burali-Forti paradox}
 respectively. <!--
@@ -219,15 +227,19 @@ objects: the complexity of the defining formula controls which absoluteness fact
 formalization: skip-end
 -->
 
-## Well-orders and the von Neumann ordinals {#sec:ordinals-von-neumann}
-\index{well-order}
-\index{von Neumann ordinal}
+## Ordinals and Transfinite Recursion {#sec:ordinals-recursion}
 
-A \termdefine{well-order} on a set is a total order in which every nonempty subset has a least element. The natural
-numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because $\ZZ$ itself has no least
-element, and $\R$ under $<$ is not well-ordered because the open interval $\OpenInterval{0}{1} \StrictlyIncludedIn \R$
-has no least
-element. Two
+### Well-orders and the von Neumann ordinals {#sec:ordinals-von-neumann}
+\termref{well-order}
+\termref{von Neumann ordinal}
+
+A \termdefine{well-order} on a set is a strict linear order in which every nonempty subset has a least element.
+An element is minimal if no element lies strictly below it. A least element lies below every other element.
+In a linear order the two conditions coincide.
+The natural numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because
+$\ZZ$ itself has no least element, and $\R$ under $<$ is not well-ordered because
+the open interval $\OpenInterval{0}{1} \StrictlyIncludedIn \R$
+has no least element. Two
 well-orders are \termdefine{order-isomorphic} if some bijection between them preserves $<$.
 
 \termdefineas{von Neumann ordinal}{Von Neumann's construction} packages well-order types as canonical sets. An
@@ -250,8 +262,8 @@ see §{sec:ordinals-representation} after the recursion principle is in place.
 
 In symbols, the von Neumann definition is the ZFC formula
 $$\begin{aligned}
-\mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; (\forall y \in x)\,\mathrm{Trans}(y), \\
-\mathrm{Trans}(x) \;&:\equiv\; (\forall y \in x)(\forall z \in y)\; z \in x.
+\mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; \forall y \in x\,\mathrm{Trans}(y), \\
+\mathrm{Trans}(x) \;&:\equiv\; \forall y \in x\,\forall z \in y\, z \in x.
 \end{aligned}$$
 This formula is equivalent in ZF to the definition above. First, two ordinals are comparable by membership:
 their intersection is an initial segment of each, and a proper initial segment of an ordinal is the predecessor
@@ -261,14 +273,14 @@ elements are transitive. Each of its elements has the same property and is there
 Comparability of ordinals and Foundation then make membership a well-order on the original transitive set.
 The complexity classification and its forcing consequences appear in §{sec:zfc-absoluteness}.\termref{absoluteness}
 
-## Successor and limit ordinals {#sec:ordinals-successor-limit}
+### Successor and limit ordinals {#sec:ordinals-successor-limit}
 
 The \termdefine{successor} of an ordinal $\alpha$ is $\alpha + 1 := \alpha \cup \{\alpha\}$, the next-larger ordinal. An
 ordinal is a \termuse{successor} if it equals $\beta + 1$ for some $\beta$. A \termdefine{limit ordinal} is a nonzero
 ordinal that is not a successor; the smallest limit ordinal is $\omega$. Larger limit ordinals built from arithmetic
 appear in §{sec:ordinals-arithmetic}.
 
-## Transfinite induction and recursion {#sec:ordinals-induction}
+### Transfinite induction and recursion {#sec:ordinals-induction}
 
 \begin{theorem*}[\termdefineas{transfinite induction}{Transfinite induction}]
 To prove $P(\alpha)$ for every ordinal $\alpha$, it suffices to show that whenever $P(\beta)$
@@ -281,7 +293,6 @@ successor, and closed under suprema at limits is the class of all ordinals.
 $$\{\alpha\in\alpha_0+1:\neg P(\alpha)\}$$
 is a nonempty set of ordinals and has an $\in$-least element $\alpha^*$. By minimality, $P(\beta)$ holds for every
 $\beta < \alpha^*$, so the hypothesis forces $P(\alpha^*)$ — contradicting $\neg P(\alpha^*)$.
-Splitting the inductive step into zero, successor, and nonzero limit cases gives the equivalent formulation above.
 \end{proof}
 
 \begin{theorem*}[\termdefineas{transfinite recursion}{Transfinite recursion}]
@@ -332,7 +343,7 @@ It justifies the recursive definitions of the Borel hierarchy in §{sec:borel-hi
 formalization: skip-end
 -->
 
-## Representation theorem {#sec:ordinals-representation}
+### Representation theorem {#sec:ordinals-representation}
 
 The representation theorem is obtained by recursion on the given well-order itself.
 We first record the fact that makes the resulting ordinal, and its representing map, unique.
@@ -357,6 +368,8 @@ The order-isomorphism onto that ordinal is also unique.
 \begin{proof}[Proof]
 By recursion on $<_W$, define
 $$f(x):=\{f(y):y<_W x\}\qquad(x\in W).$$
+This is the well-order case of the Mostowski collapse for well-founded extensional relations in
+§{sec:internal-model-closure}.
 This recursion does not presuppose the representation theorem: the construction in §{sec:ordinals-induction}
 works on predecessor segments of any well-order, using agreement on overlaps and Replacement to collect
 the earlier partial solutions. In particular,
@@ -404,7 +417,7 @@ recognition and restriction of representations, before applying it to the intern
 formalization: skip-end
 -->
 
-## Ordinal arithmetic {#sec:ordinals-arithmetic}
+### Ordinal arithmetic {#sec:ordinals-arithmetic}
 
 Sum, product, and exponentiation of ordinals are defined by transfinite recursion:
 
@@ -414,8 +427,9 @@ Sum, product, and exponentiation of ordinals are defined by transfinite recursio
 *   **Product.** $\alpha \cdot 0 = 0$, $\alpha \cdot (\beta+1) = \alpha \cdot \beta + \alpha$, and at limits $\alpha
     \cdot \lambda = \sup_{\beta<\lambda}(\alpha \cdot \beta)$. Concretely, the product is the order type of
     $\beta$ copies of $\alpha$ stacked end-to-end.
-*   **Exponentiation.** $\alpha^0 = 1$, $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$, and at limits $\alpha^\lambda =
-    \sup_{\beta<\lambda} \alpha^\beta$ (for $\alpha \ge 1$).
+*   **Exponentiation.** Set $\alpha^0 = 1$ and $\alpha^{\beta+1} = \alpha^\beta \cdot \alpha$.
+    For a nonzero limit ordinal $\lambda$ we set $0^\lambda=0$.
+    For $\alpha \ge 1$ we set $\alpha^\lambda = \sup_{\beta<\lambda} \alpha^\beta$.
 
 Ordinal arithmetic is non-commutative: $1 + \omega = \omega \ne \omega + 1$, and $2 \cdot \omega = \omega \ne \omega
 \cdot 2$. The recursion is on the right argument: in $\alpha+\beta$, the initial $\alpha$-block is laid down first and
@@ -434,7 +448,9 @@ countable ordinal. The identical-looking expression $\BaireSpace$ used throughou
 rendered glyphs
 coincide.
 
-## Cardinality and $\omegaOneOrd$ {#sec:ordinals-cardinality}
+## Cardinals and Cofinality {#sec:cardinals-cofinality}
+
+### Cardinality and $\omegaOneOrd$ {#sec:ordinals-cardinality}
 
 A set has \termdefine{cardinality} at most $\kappa$ if it injects into $\kappa$. Every set is in bijection with a unique
 cardinal, defined as the least ordinal of that cardinality.
@@ -458,7 +474,7 @@ $\omega$ and the **first uncountable ordinal** $\omegaOneOrd$ — that is, $\ome
 $\omegaOneOrd$ itself is uncountable, of cardinality $\alephCard{1}$, and equals the set of all countable
 ordinals.
 
-## Cofinality and regularity {#sec:ordinals-cofinality}
+### Cofinality and regularity {#sec:ordinals-cofinality}
 \begin{mathmeta}
   \define{cf}
 \end{mathmeta}
@@ -477,28 +493,36 @@ this terminology for cardinals; here it is used for arbitrary limit ordinals. Ex
     a much larger ordinal.
 *   Every successor cardinal $\alephCard{\alpha+1}$ is regular under the axiom of choice.
 
-In particular $\omegaOneOrd = \alephCard{1}$ is regular: any countable subset of $\omegaOneOrd$ is
-bounded
-below $\omegaOneOrd$, since the supremum of countably many countable ordinals is itself countable. This is the
-fact used in §{sec:borel-hierarchy} to show that the Borel hierarchy stabilizes at $\omegaOneOrd$.
+In particular, $\omegaOneOrd = \alephCard{1}$ is regular. Given a sequence $\Sequence{\alpha_n}{n\in\omega}$ of
+countable ordinals, use countable choice to select injections $e_n:\alpha_n\to\omega$ simultaneously.
+For each $\xi\in\bigcup_{n\in\omega}\alpha_n$, take the least $n$ with $\xi\in\alpha_n$ and send $\xi$ to
+$\Pair{n}{e_n(\xi)}$. This injects the supremum into $\omega\times\omega$, so the supremum is countable.
+Thus every countable subset of $\omegaOneOrd$ is bounded below $\omegaOneOrd$. This is why the Borel hierarchy
+stabilizes at $\omegaOneOrd$ in §{sec:borel-hierarchy}.
 
 ## The cumulative hierarchy, reflection, and universes {#sec:zfc-cumulative-hierarchy}
+
+\begin{mathmeta}
+  \define{SetRank}
+\end{mathmeta}
 
 ZFC's universe stratifies into the \termdefine{cumulative hierarchy} $V_\alpha$, defined by transfinite recursion on
 ordinals:
 $$V_0 := \emptyset, \qquad V_{\alpha+1} := \PowerSet{V_\alpha}, \qquad V_\lambda := \bigcup_{\alpha<\lambda} V_\alpha
 \text{ at limits } \lambda.$$
-Then $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$ — by Foundation every set lies in some $V_\alpha$. The least
-$\alpha$ with $x \in V_{\alpha+1}$ is the \termdefine{rank} of $x$; ranks of ordinals satisfy $\mathrm{rank}(\alpha) =
-\alpha$. Each $V_\alpha$ is a transitive set, so the universe builds up in transitive layers.
+By Foundation every set lies in some $V_\alpha$, so $V = \bigcup_{\alpha \in \mathrm{Ord}} V_\alpha$.
+The \termdefine{rank} $\SetRank{x}$ of $x$ is the least $\alpha$ with $x \in V_{\alpha+1}$.
+For ordinals, $\SetRank{\alpha} = \alpha$. Each $V_\alpha$ is a transitive set.
+A class of ordinals is \termdefineas{closed unbounded class}{closed unbounded} if it contains the supremum of
+each nonempty set of its members and has a member strictly above every ordinal.
 
 \begin{theorem*}[\termdefine{finite reflection}] For every finite list $\Phi$ of $L_\in$-formulas there are arbitrarily
-large ordinals $\alpha$ such that $V_\alpha$ reflects all formulas in $\Phi$: for every $\varphi(\vec x)\in\Phi$ and
-every tuple $\vec a\in V_\alpha$,
+large ordinals $\alpha$ such that $V_\alpha$ reflects all formulas in $\Phi$. For each $\varphi(\vec x)\in\Phi$
+with $n$ designated variables and each tuple $\vec a\in V_\alpha^n$,
 $$
 V\models\varphi(\vec a)
 \quad\Longleftrightarrow\quad
-V_\alpha\models\varphi^{V_\alpha}(\vec a).
+V_\alpha\models\varphi(\vec a).
 $$
 In fact, the reflecting ordinals contain a closed unbounded class. Consequently, for every finite list of ZFC axioms and
 schema instances, some $V_\alpha$ satisfies that list.
@@ -512,7 +536,7 @@ For each quantified subformula $\forall x\,\psi(x,\vec y)$ and parameter tuple $
 $r_\psi(\vec a)$ be the least rank of a counterexample to $\psi(x,\vec a)$ if one exists, and let it be $0$
 otherwise. This is the witness-rank construction for the existential formula $\exists x\,\neg\psi(x,\vec a)$.
 For each ordinal $\beta$, set
-$$F_\psi(\beta)=\sup\{r_\psi(\vec a):\vec a\in V_\beta\}+1.$$
+$$F_\psi(\beta)=\sup\{r_\psi(\vec a):\vec a\in V_\beta^{\lvert\vec y\rvert}\}+1.$$
 Here the tuples have the fixed finite length appropriate to the subformula, and the supremum of the empty
 set of ordinals is $0$. Replacement bounds the set of least witness ranks; choosing witnesses uniformly is
 unnecessary.
@@ -540,7 +564,7 @@ hypotheses. For a universal formula, truth in $V$ implies truth in $V_\alpha$ by
 to each element of $V_\alpha$. Conversely, suppose the formula holds in $V_\alpha$ but fails in $V$, with parameters
 $\vec a\in V_\alpha$. Since the tuple is finite and $\alpha$ is a limit, choose $\beta<\alpha$ with
 $\vec a\in V_\beta$. A least-rank counterexample $x$ satisfies
-$$\mathrm{rank}(x)<F_\psi(\beta)\le F(\beta)<\alpha,$$
+$$\SetRank{x}<F_\psi(\beta)\le F(\beta)<\alpha,$$
 so $x\in V_\alpha$. The induction hypothesis for the matrix makes this a counterexample inside $V_\alpha$ as well,
 a contradiction. Thus every formula in $\Phi$ is reflected.
 
@@ -550,9 +574,9 @@ and schema instances.
 \end{proof}
 
 This is the theorem behind the common forcing convention "work in a sufficiently large finite fragment of ZFC."
-Reflection supplies transitive sets $V_\alpha$ satisfying any prescribed finite fragment; compactness, downward
-Löwenheim--Skolem, and Mostowski collapse then explain the countable-transitive-model reduction used in
-§{sec:internal-model-closure}.
+Reflection supplies a transitive $V_\alpha$ satisfying the prescribed finite fragment. The downward
+Löwenheim–Skolem theorem and the Mostowski collapse give the countable transitive model as in
+§{sec:internal-countable-reduction}.
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -588,7 +612,9 @@ graphを証明し、8公理族からなる実際のfullZFCTheoryの標準Theory.
 ZFCでのモデル存在の不可能性や無矛盾性の形式的独立性を証明済みとする判定ではない。)
 --> Thus finite-fragment forcing arguments require only reflection, while arguments that
 assume a transitive set model of full ZFC are making an additional metatheoretic consistency assumption. An inaccessible
-cardinal is a standard stronger sufficient hypothesis for such a model, not something supplied by reflection.<!--
+cardinal is a standard stronger sufficient hypothesis for such a model, not something supplied by reflection;
+§{sec:forcing-independence-metamathematics} explains how this distinction governs the independence and equiconsistency
+statements in the main text.<!--
 formalization: skip-end
 -->
 
@@ -597,8 +623,8 @@ formalization: skip-end
 \begin{mathmeta}
   \vars{I,x}{Set}
 \end{mathmeta}
-\index{inaccessible cardinal}
-\index{Grothendieck universe}
+\termref{inaccessible cardinal}
+\termref{Grothendieck universe}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -626,7 +652,7 @@ hence singular. These two closure properties explain the terminology: starting b
 power sets and unions indexed by smaller sets do not reach it from below.
 
 The existence of an inaccessible $\kappa$ implies that $V_\kappa$ is a transitive model of ZFC, hence implies
-$\mathrm{Con}(\mathrm{ZFC})$. <!--
+$\ConsistentTheory{\mathrm{ZFC}}$. <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 冒頭のモデル存在から無矛盾性への局所的な推論は、
 実際のfullZFCTheoryを名前付き構文へ翻訳したnamedFullZFCTheoryとinaccessible_implies_namedZF
@@ -636,7 +662,7 @@ C_consistentへ接続した。有限変数文脈を名前へ翻訳する実装�
 残る505–508行は明示的に名指された外部入力であるGödelの第二不完全性定理、その標準的帰結、大基数公理としての位置付けであり、
 この節の局所証明対象外とする。算術化されたCon文や第二不完全性定理そのものを形式化済みとする判定ではない。)
 --> Assuming ZFC is consistent, Gödel's second incompleteness theorem says that ZFC
-does not prove $\mathrm{Con}(\mathrm{ZFC})$,
+does not prove $\ConsistentTheory{\mathrm{ZFC}}$,
 and so does not prove the existence of an inaccessible. The hypothesis "an \termuse{inaccessible cardinal} exists" is
 one of the weakest standard \termdefineas{large cardinal axiom}{large-cardinal axioms}.<!--
 formalization: skip-end
@@ -665,13 +691,13 @@ $\kappa$ sets of cardinality less than $\kappa$. Every $x\in V_\kappa$ is a subs
 so $\Card{x}<\kappa$ as well.
 
 The set $V_\kappa$ is transitive. Pairing and power-set closure follow from the rank formulas
-$$\mathrm{rk}(\{x,y\})=\max\{\mathrm{rk}(x)+1,\mathrm{rk}(y)+1\},\qquad
-\mathrm{rk}(\PowerSet{x})=\mathrm{rk}(x)+1$$
+$$\SetRank{\{x,y\}}=\max\{\SetRank{x}+1,\SetRank{y}+1\},\qquad
+\SetRank{\PowerSet{x}}=\SetRank{x}+1$$
 and the fact that $\kappa$ is a limit ordinal. Also $\omega\in V_\kappa$, since $\omega<\kappa$.
 For indexed unions, let $I\in V_\kappa$ and $f:I\to V_\kappa$. The size bound gives $\Card{I}<\kappa$;
 regularity then gives
-$$\mathrm{rk}\left(\bigcup_{i\in I}f(i)\right)
-=\sup_{i\in I}\mathrm{rk}(f(i))<\kappa.$$
+$$\SetRank{\bigcup_{i\in I}f(i)}
+=\sup_{i\in I}\SetRank{f(i)}<\kappa.$$
 Thus the indexed union belongs to $V_\kappa$.
 
 \emph{$(\Rightarrow)$} Let $\kappa:=U\cap\mathrm{Ord}$. Transitivity makes this an ordinal, and
@@ -681,10 +707,10 @@ Indexed-union closure also gives
 $$\sup_{i\in I}\alpha_i=\bigcup_{i\in I}\alpha_i\in U\cap\mathrm{Ord}=\kappa
 \qquad(I\in U,\ \alpha_i<\kappa).$$
 
-For $x\in U$, induction on membership gives $\mathrm{rk}(x)\in U$.
+For $x\in U$, induction on membership gives $\SetRank{x}\in U$.
 Indeed, each $y\in x$ belongs to $U$ by transitivity, so the induction hypothesis and successor closure give
-$\mathrm{rk}(y)+1\in U$. Apply indexed-union closure over the index set $x$ to obtain
-$$\mathrm{rk}(x)=\bigcup_{y\in x}\bigl(\mathrm{rk}(y)+1\bigr)\in U\cap\mathrm{Ord}=\kappa.$$
+$\SetRank{y}+1\in U$. Apply indexed-union closure over the index set $x$ to obtain
+$$\SetRank{x}=\bigcup_{y\in x}\bigl(\SetRank{y}+1\bigr)\in U\cap\mathrm{Ord}=\kappa.$$
 Thus $U\IncludedIn V_\kappa$.
 
 Conversely, transfinite induction gives $V_\alpha\in U$ for every $\alpha<\kappa$.
@@ -692,7 +718,7 @@ The zero, successor, and limit recursions can be written together as
 $$V_\alpha=\bigcup_{\beta<\alpha}\PowerSet{V_\beta}.$$
 The index set $\alpha$ belongs to $U$, and the induction hypothesis followed by power-set closure puts each
 term of this union in $U$. Now if $x\in V_\kappa$, its rank and the successor of its rank are below $\kappa$.
-Hence $V_{\mathrm{rk}(x)+1}\in U$; since $x\in V_{\mathrm{rk}(x)+1}$, transitivity gives $x\in U$.
+Hence $V_{\SetRank{x}+1}\in U$; since $x\in V_{\SetRank{x}+1}$, transitivity gives $x\in U$.
 Therefore $U=V_\kappa$.
 
 We next show that $\Card{x}<\Card{\kappa}$ for every $x\in U$. Otherwise, choice gives a surjection
@@ -704,7 +730,7 @@ contradicting the bound. Thus $\kappa$ is a cardinal and $\Card{x}<\kappa$ for e
 
 If $\lambda<\kappa$ is a cardinal, then $\lambda\in U$ and $\PowerSet{\lambda}\in U$, so the size bound gives
 $2^\lambda=\Card{\PowerSet{\lambda}}<\kappa$. Thus $\kappa$ is a strong limit.
-It is also regular. A cofinal sequence $\langle\alpha_i:i<\mu\rangle$ of length $\mu<\kappa$ would have
+It is also regular. A cofinal sequence $\Sequence{\alpha_i}{i<\mu}$ of length $\mu<\kappa$ would have
 $\mu\in U$, so indexed-union closure would put its supremum $\kappa$ in $U$, again a contradiction.
 Together with $\omega<\kappa$, this proves that $\kappa$ is inaccessible.
 \end{proof}
@@ -741,12 +767,14 @@ formalization: skip-end
 
 ## The Lévy hierarchy and absoluteness {#sec:zfc-absoluteness}
 
+### The Hierarchy and Basic Absoluteness {#sec:levy-basic-absoluteness}
+
 \begin{mathmeta}
   \vars{n}{Nat}
 \end{mathmeta}
 
-A \termdefine{transitive model} is a transitive set or class $M$ in which the ZFC axioms (or some fragment) hold when
-relativized to $M$. <!--
+A \termdefine{transitive model} of ZFC or of a specified fragment is a transitive set or class $M$ in which
+the axioms of that theory hold when relativized to $M$. <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 冒頭の推移的な集合・クラスモデルの定義はIsTransitiveSetModel・IsTransitiveClassModelへ接続し、
 後者はClassDomain上の同じmembership-language理論の標準的充足を使う。
@@ -761,14 +789,14 @@ formalization: skip-end
 
 The \termdefineas{Levy hierarchy}{Lévy hierarchy} classifies set-theoretic formulas by quantifier complexity:
 
-*   $\Delta_0 = \Sigma_0 = \Pi_0$: only bounded quantifiers $(\forall x \in y)$ and $(\exists x \in y)$.
+*   $\Delta_0 = \Sigma_0 = \Pi_0$: only bounded quantifiers $\forall x \in y$ and $\exists x \in y$.
 *   $\Sigma_{n+1}$: $\exists x_1\cdots\exists x_k\, \varphi$ with $\varphi \in \Pi_n$.
 *   $\Pi_{n+1}$: $\forall x_1\cdots\forall x_k\, \varphi$ with $\varphi \in \Sigma_n$.
 *   $\Delta_{n+1}$: provably equivalent to both a $\Sigma_{n+1}$ and a $\Pi_{n+1}$ formula in ZFC.
 
 For the positive levels, we also allow formulas provably equivalent over ZFC to these forms.
 
-\begin{proposition*}
+\begin{proposition*}[\termdefineas{Levy hierarchy closure}{Bounded quantification in the Lévy hierarchy}]
 For every $n\in\NN$, each of $\Sigma_n$, $\Pi_n$, and $\Delta_n$ is closed under bounded universal and existential
 quantification, with all other parameters retained. At positive levels the required equivalences are provable in ZFC.
 \end{proposition*}
@@ -793,7 +821,7 @@ The constructions take place inside any model of ZFC: ordinal comparison and ind
 Foundation and Separation axioms, and the hierarchy is given by internal definable recursion. No external
 well-foundedness of the model's membership relation is required.
 
-Now induct simultaneously on the level for the two polarities. Level zero follows directly from the bounded
+Now induct simultaneously on the level for the two polarities. Level $0$ follows directly from the bounded
 syntax. Suppose both polarities at level $n$ are closed under bounded quantification. Any finite existential
 prefix with a $\Pi_n$ matrix can be compressed to one existential quantifier: replace two successive witnesses
 by a set containing both, and quantify the two witnesses boundedly over that set. Pairing gives the equivalence,
@@ -818,15 +846,19 @@ bounding variable outside the scope of the quantifier it bounds.
 Bounded quantifiers are the abbreviations introduced in §{sec:definitional-extensions} for languages containing $\in$.
 In the Lévy hierarchy, the quantifier is bounded only when the bounding object is already one of the available variables
 or terms whose atomic uses have been eliminated by bounded unfolding in the sense of §{sec:definitional-extensions}.
-This is why extension by definition and Lévy-complexity bookkeeping are kept separate.
+This is why we treat definitional extensions and the complexity of formulas in the Lévy hierarchy separately.
 
 A formula $\varphi$ is \termdefineas{absoluteness}{absolute} between transitive classes $M \IncludedIn N$ if
 $\varphi^M \leftrightarrow
-\varphi^N$ on parameters in $M$. The standard absoluteness theorem:
+\varphi^N$ on parameters in $M$.
 
-*   $\Delta_0$ formulas are absolute between any two transitive models.
-*   $\Sigma_1$ formulas are upward absolute (preserved going from $M$ to $N \supseteq M$).
-*   $\Pi_1$ formulas are downward absolute.
+\begin{theorem*}[\termdefineas{Levy absoluteness}{Lévy absoluteness}]
+Let $M \IncludedIn N$ be transitive classes and take all parameters in $M$.
+Then $\Delta_0$ formulas are absolute between $M$ and $N$.
+Truth of $\Sigma_1$ formulas is preserved upward from $M$ to $N$, and truth of $\Pi_1$ formulas downward
+from $N$ to $M$. If the classification uses a ZFC-provable equivalence, assume that both classes are
+nonempty and satisfy the finitely many axioms used in a fixed proof of that equivalence.
+\end{theorem*}
 
 \begin{proof}[Proof] We first prove the $\Delta_0$ statement in the form used below. Let $M\IncludedIn N$ be transitive
 models or transitive classes, and let the parameters $\vec p$ lie in $M$. We show by induction on $\Delta_0$ formulas
@@ -911,11 +943,15 @@ $M\models\theta(\vec p)$. Thus $\Pi_1$ formulas are downward absolute.
 
 For formulas in the displayed syntactic forms, this proof uses only transitivity of $M$ and the actual
 membership and equality relations on $M\IncludedIn N$; it needs no ZFC axioms in either domain.
-For a formula merely provably equivalent over ZFC to one of those forms, both domains must also satisfy
-axioms sufficient for that equivalence.
+For a formula provably equivalent over ZFC to one of those forms, fix a proof and collect its finite set of axioms.
+In each nonempty domain satisfying those axioms, extend the parameter tuple to an assignment by using a fixed
+element at the remaining variables. Soundness gives the equivalence in both domains. Apply the syntactic result
+between the two uses of this equivalence.
 
 Forcing extensions $M[G]$ are transitive and contain $M$, so these tests explain which low-complexity assertions are
 preserved by forcing and which can change.
+
+### Set-Theoretic Predicates After Bounded Unfolding {#sec:levy-bounded-unfolding}
 
 **Bounded unfolding convention.** The formulas below use ordinary set-theoretic notation, but their hierarchy
 classification is always made after bounded unfolding into $L_\in$. The following clauses instantiate the
@@ -959,7 +995,7 @@ $q=\{\{a\},\{a,b\}\}$. In a transitive domain, all elements inspected by these b
 domain. Thus the clauses recognize the actual singleton, unordered pair, and ordered pair; their correctness
 requires no assumption that the domain contains every externally constructed set.
 
-Second, application is not treated as a total function symbol. The expression $f(a)=c$ abbreviates the atomic graph
+Second, we introduce no function symbol for application. The expression $f(a)=c$ abbreviates the atomic graph
 relation
 $$
 f(a)=c \;:\equiv\; \Pair{a}{c} \in f,
@@ -1037,9 +1073,9 @@ The ordinal predicate from §{sec:ordinals-von-neumann} is
 $$
 \begin{aligned}
 \mathrm{Ord}(x)
-&:\equiv \mathrm{Trans}(x) \land (\forall y\in x)\,\mathrm{Trans}(y),\\
+&:\equiv \mathrm{Trans}(x) \land \forall y\in x\,\mathrm{Trans}(y),\\
 \mathrm{Trans}(x)
-&:\equiv (\forall y\in x)(\forall z\in y)\,z\in x.
+&:\equiv \forall y\in x\,\forall z\in y\,z\in x.
 \end{aligned}
 $$
 All quantifiers in these two formulas are bounded, so $\mathrm{Ord}(x)$ is $\Delta_0$.
@@ -1085,6 +1121,6 @@ formalization: skip-end
 formalization: skip-begin (引用・背景説明・読書案内:
 絶対性の階層が後続の強制法・独立性・無矛盾性の節で担う役割を説明する結びと参照。ここで独立した定理や新しい証明を展開しない。)
 --> The hierarchy of absoluteness is the technical engine behind the independence and consistency results in
-§{sec:forcing-absoluteness}.\termref{absoluteness}<!--
+§{sec:forcing-independence-regularity}.\termref{absoluteness}<!--
 formalization: skip-end
 -->

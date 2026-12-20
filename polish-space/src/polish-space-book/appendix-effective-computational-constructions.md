@@ -24,15 +24,19 @@ formalization: skip-end
 
 ## Metric Tests and Effective Enumerations {#sec:lambda-metric-tests}
 
-### Rational Tests on Cauchy Names {#sec:lambda-rational-ball-programs}
+### Stage Tests for Membership in Rational Balls {#sec:lambda-rational-ball-programs}
 
 \begin{mathmeta}
   \define{RationalValue,LambdaBallTest,LambdaBallSemidecider}
   \vars{i}{Nat}
   \vars{a,b,c,j,k,m,n,t,u,v,w,x,z}{Nat}
 \end{mathmeta}
-We construct the numerical test used for rational balls. The construction itself needs no metric space. For a rational
-code $c=\RationalCode{a}{b}{d}$, write $\RationalValue{c}:=(a-b)/(d+1)$. Let $A:\NN^3\to\NN$ be a total function whose
+In the numerical constructions of this appendix, a membership bit is the output of a characteristic function.
+To compute such a bit from a decision $b$, use $b\,\ChurchNumeral{1}\,\ChurchNumeral{0}$.
+When a numerical test supplies the decision, convert its bit $v$ by $\LambdaZeroTest\,v\,\LambdaFalse\,\LambdaTrue$.
+A program index in a numerical formula refers to the term after the indicated encoding.
+We first construct the numerical test for rational balls. The construction itself needs no metric space. For a rational
+code $c=\RationalCode{a}{b}{d}$, write $\RationalValue{c}:=(a-b)/(d+1)$. Let $A:\NN^3\to\NN$ be a function whose
 outputs are rational codes, and suppose one closed term $M$ satisfies
 $$M\,\ChurchNumeral{\NatPair{i}{\NatPair{j}{n}}}\to_\beta^*\ChurchNumeral{A(i,j,n)}$$
 for all $i,j,n$. Given an input name $p$, a center index $i$, a radius code $c$, and a stage $n$, the desired test is
@@ -60,7 +64,7 @@ $$F_b:=\lambdaab{k}{\LambdaNumericPair\,\ChurchNumeral{b}\,k},\qquad
 \LambdaBallTest{b}:=\lambdaab{o}{\lambdaab{k}{T\,o\,(F_bk)}}.$$
 Thus the same stage term $T$ serves every center and radius.
 
-\begin{proposition*}[\termdefineas{lambda rational stage test}{Total rational stage test}]
+\begin{proposition*}[\termdefineas{lambda rational stage test}{Deciding the rational inequality at each stage}]
 The term $\LambdaBallTest{b}$ is closed. On every input name $p$ and every stage $n$, it returns one exactly when the
 displayed rational inequality holds, and zero otherwise. No Cauchy-name condition is needed for termination of the stage
 test.
@@ -108,7 +112,7 @@ recursive and computed by closed lambda terms. Their finite composition proves b
 digit of $p$ is used in constructing the code.
 \end{proof}
 
-Let $A:\NN^3\to\NN$ be a total rational-code-valued function computed by a closed term $M$, so that
+Let $A:\NN^3\to\NN$ be a rational-code-valued function computed by a closed term $M$, so that
 $$M\,\ChurchNumeral{\NatPair{i}{\NatPair{j}{k}}}\to_\beta^*\ChurchNumeral{A(i,j,k)}.$$
 For a sequence $p$, the test at stage $z=\NatPair{n}{\NatPair{m}{k}}$ is
 $$n\le m\quad\text{and}\quad
@@ -167,7 +171,7 @@ G_z&:=\lambdaab{k}{\LambdaZeroTest\,(T\,(\LambdaNumericPair\,z\,k))\,
   \ChurchNumeral{1}\,\ChurchNumeral{0}},\\
 S_T&:=\lambdaab{z}{\LambdaResultSearch\,G_z\,I}.
 \end{aligned}$$
-All these computations use ordinary beta reduction. There is no input-name variable.
+All these computations use ordinary beta-reduction. There is no input-name variable.
 
 \begin{lemma*}[\termdefineas{parameterized numerical lambda search}{Parameterized numerical search}]
 The term $S_T$ is closed. For every numerical parameter $z$, it returns the least $k$ with $t(\NatPair{z}{k})\ne0$ if
@@ -295,7 +299,7 @@ $$\LambdaPrefixMargins{M}:=\lambdaab{w}{\LambdaBoundedProduct{T_M}\,
 \begin{proposition*}[\termdefineas{lambda finite margin program}{Exact finite margin program}]
 The term $\LambdaPrefixMargins{M}$ is closed and returns one exactly when
 $$\RationalValue{A(s(n),i,k)}+2^{-k}+2^{-\ell}<2^{-(n+1)}\qquad(n<\Length{s}),$$
-and zero otherwise. It terminates on every numerical code and accepts the empty prefix. No metric assumptions are needed
+and zero otherwise. It accepts the empty prefix and halts on all codes. No metric assumptions are needed
 for these computational assertions.
 \end{proposition*}
 
@@ -336,7 +340,7 @@ Induct on the number of recursion steps. Initially the accumulator is the empty-
 access returns the $k$th entry, the constructor makes its singleton list, and concatenation appends that entry
 to the prefix already accumulated. If $k\ge\Length{s}$, the comparison selects the unchanged accumulator, which
 already codes all of $s$. These are exactly the two cases for taking $k+1$ entries. Numerical primitive
-recursion realizes this recurrence by beta reduction. Every component is closed and total, including list
+recursion realizes this recurrence by beta-reduction. Every component is closed and total, including list
 access outside its range, so the construction works for every code and every requested length.
 \end{proof}
 
@@ -356,7 +360,7 @@ if $s$ is a prefix of $t$, and zero otherwise. It terminates on every pair of li
 \begin{proof}[Proof]
 A list is a prefix of another exactly when it equals the first list's length of entries taken from the second.
 The extraction term computes that prefix, and injectivity of list coding turns list equality into equality
-of the numerical codes. The numerical equality term supplies the stated answer. This includes the empty list
+of the natural-number codes. The numerical equality term supplies the stated answer. This includes the empty list
 and the case where the first list is longer than the second.
 \end{proof}
 
@@ -454,40 +458,42 @@ $t(\NatPair{n}{k})\ne0$ for some $k$, and its output is then one.
 \end{lemma*}
 
 \begin{proof}[Proof]
-Two outer beta steps expose the result-search term. At stage $k$, beta reduction, numerical pairing, and the
+Two outer beta steps expose the result-search term. At stage $k$, beta-reduction, numerical pairing, and the
 assumed computation of $T$ make $H_T$ return zero exactly when $t(\NatPair{n}{k})\ne0$.
 If a successful stage exists, take the least one. Every earlier test returns one, so the search reaches that
-stage and applies its result function, returning one. If every stage fails, the no-output theorem in
-§{sec:lambda-input-search} excludes every normal-form numeral. Output uniqueness excludes a second numerical
+stage and applies its result function, returning one. If every stage fails, the result-search lemma in
+§{sec:tte-name-search} excludes every normal-form numeral. Output uniqueness excludes a second numerical
 answer in the successful case. These are reductions with the same fixed parameter throughout.
 \end{proof}
 
 \begin{proposition*}[\termdefineas{Acceptance and numerical halting domains}{Acceptance and numerical halting domains}]
 A predicate on coded inputs has a closed program accepting exactly its members if and only if it is the
 numerical halting domain of a closed program. This equivalence holds relative to each fixed parameter.
-Here acceptance means output one; a numerical halting domain permits any numeral output.
+An accepting computation returns $\LambdaTrue$, while a numerical halting domain permits any numeral output.
 \end{proposition*}
 
 \begin{proof}[Proof]
-Given an accepting program with index $e$, use the total candidate checker of §{sec:lambda-input-universal-evaluation}
-to search bounds for a computation with output one. Conversely, for a program with a prescribed numerical halting
-domain, search pairs consisting of a proposed output numeral and a certificate bound. Each candidate test is
-total. Its soundness and completeness say that some test succeeds exactly when the specified output, or some
-numerical output, respectively, exists. Apply the exact relative search lemma, which returns one on success and
-has no numerical output otherwise. This proves both implications without deciding nontermination.
+Given an accepting program, search bounds for a finite certificate with final term $\LambdaTrue$ using
+§{sec:lambda-input-check-programs}. Return the numeral one at the first successful stage. Conversely, for a
+numerical halting domain, search pairs of a proposed output numeral and a certificate bound using
+§{sec:lambda-input-universal-evaluation}. Use $\lambdaab{j}{\LambdaTrue}$ as the result function in the
+preceding search. Every candidate test terminates. Soundness and completeness give a successful stage exactly
+on the desired inputs. If all tests fail, every search stage starts with a head step and reduces to the next.
+The stronger assertion in the proof of the infinite-stage proposition in §{sec:lambda-input-head-exposure}
+then rules out a reduction to any abstraction, including a numeral or $\LambdaTrue$.
 \end{proof}
 
 Now fix an accepting program index $e$ and a code $a_\ast$ known to be accepted. Write
 $$\begin{aligned}
 a(z)&:=\LambdaNumericProjection{1}z,\qquad r(z):=\LambdaNumericProjection{2}z,\\
 \LambdaAcceptanceTest{e}&:=\lambdaab{o}{\lambdaab{z}{
- \LambdaQueryOutputCandidate\,o\,\ChurchNumeral{e}\,a(z)
- \,\bigl(\LambdaNumericPair\,\ChurchNumeral{1}\,r(z)\bigr)}},\\
+ \LambdaBoundedInputCheck\,o\,(\LambdaQueryInputCodeProgram\,\ChurchNumeral{e}\,a(z))
+ \,\ChurchNumeral{\LambdaSyntaxCode{\LambdaTrue}}\,r(z)}},\\
 \LambdaTotalEnumeration{e}{a_\ast}&:=\lambdaab{o}{\lambdaab{z}{
  \LambdaLeCase{\ChurchNumeral{1}}{\LambdaAcceptanceTest{e}\,o\,z}{a(z)}{\ChurchNumeral{a_\ast}}}}.
 \end{aligned}$$
 Expand the abbreviations inside the displayed abstractions. The acceptance test returns one exactly when the
-finite bound certifies output one, and returns zero otherwise. Thus the comparison selects the candidate code
+finite bound certifies output $\LambdaTrue$, and returns zero otherwise. Thus the comparison selects the candidate code
 on success and the fixed accepted code on failure. Every component computation terminates.
 
 \begin{proposition*}[\termdefineas{Total enumeration by finite acceptance tests}{Total enumeration by finite
@@ -508,10 +514,10 @@ validity test is needed because every natural number decodes to exactly one fini
 
 For the parameter-free application, take $\varepsilon(k)=0$ for every $k$ and substitute the closed numerical
 term $\lambdaab{k}{\ChurchNumeral{0}}$ for the input argument. The substitution theorem of
-§{sec:lambda-input-composition} replaces every query by ordinary beta reduction. Thus both the total
+§{sec:lambda-input-composition} replaces every query by ordinary beta-reduction. Thus both the total
 enumerator and every total tree decider above have ordinary closed numerical implementations. This establishes
 the unrelativized closed-set tree representation as well as its fixed-parameter version. The empty forbidden
-family is handled separately by the full tree and its constant-one decider.
+family is handled separately by the full tree and a decider returning $\LambdaTrue$.
 
 ## Trees, Jumps, and Ordinal Computations {#sec:lambda-tree-jump-programs}
 
@@ -530,7 +536,7 @@ obtained by projecting each
 entry. To keep the first word and project the witness word, use
 $$\LambdaTermName{nodeProjection}_i:=\lambdaab{z}{\LambdaNumericPair\,(\LambdaNumericProjection{1}z)
 \bigl(\LambdaTermName{wordProjection}_i(\LambdaNumericProjection{2}z)\bigr)}.$$
-For relative membership deciders $P,Q$, the intersection decider is
+Given the numerical characteristic programs $P,Q$, the characteristic program of the intersection is
 $$\lambdaab{o}{ \lambdaab{z}{ \LambdaMul\, \bigl(Po( \LambdaTermName{nodeProjection}_1z) \bigr)\, \bigl(Qo(
 \LambdaTermName{nodeProjection}_2z) \bigr)}}.$$
 All abbreviations are expanded before abstraction. The bound variables are distinct and fresh for the component
@@ -669,7 +675,7 @@ exact family code and the original decider supplies its answer. The parameter re
 \end{proof}
 
 The source program code may also be supplied as an input. Keep only the representative of numerical pairing
-fixed. In the preceding code recipe, replace the constant source code by the first input projection and compute
+fixed. In the preceding code construction, replace the constant source code by the first input projection and compute
 the inserted numeral code from the second projection. This gives a total numerical map $\Pair{u}{a}\mapsto \kappa(u,a)$.
 Whenever $u$ decodes to a closed term, its output is the syntax code of a closed term satisfying
 $$P_{\kappa(u,a)}=\lambdaab{o}{\lambdaab{z}{P_uo(\LambdaNumericPair\,\ChurchNumeral{a}\,z)}}.$$
@@ -807,7 +813,7 @@ input $n$ returns one precisely when some $k$ satisfies $R(n,k)$, and has no num
 The halting reduction shows that $Q_e$ with parameter $\varepsilon'$ returns the characteristic bit
 of this existential statement. The term $N_e$ reverses zero and one, proving the negation assertion.
 Negate the original predicate, apply the existential construction, and negate the answer to obtain
-the universal assertion. These finite code constructions precede every use of the input parameter.
+the universal assertion. These code constructions precede every use of the input parameter.
 Applying $\xi$ to a decider on $\NatPair{\NatPair{n}{t}}{b}$ and then $\upsilon$ gives a decider for
 $\forall t\,\exists b\,R(n,t,b)$ at $(\varepsilon')'$.
 \end{proof}
@@ -820,7 +826,7 @@ Using the closed numerical-pairing term, define
   \define{LambdaJoinSection}
 \end{mathmeta}
 $$\LambdaJoinSection{n}:=\lambdaab{o}{\lambdaab{m}{o(\LambdaNumericPair\,\ChurchNumeral{n}\,m)}}.$$
-The numeral for the selected component is part of this finite term.
+The numeral for the selected component is part of this term.
 
 \begin{lemma*}[\termdefineas{lambda effective join sections}{Reading a component of an effective join}]
 For every $n$, the term $\LambdaJoinSection{n}$ is closed. With input function $\chi_B$, it returns
@@ -843,7 +849,7 @@ sets in the sequence. It supplies the limit-step accessor for §{sec:edst-ordina
 \end{mathmeta}
 
 A presentation at a fixed parameter $\varepsilon$ consists of total closed decision programs $D,R$ for a
-subset of $\NN$ and a relation on $\NN$, whose restriction to that subset is a strict well order. The
+subset of $\NN$ and a relation on $\NN$, whose restriction to that subset is a strict well-order. The
 program $R$ receives a numerical pair. This is the presentation used in §{sec:hyperarithmetic-hierarchy}.
 Its well-foundedness is an external assumption. The operations below preserve that assumption; they do
 not test it.
@@ -890,16 +896,18 @@ an order isomorphism with the ordered sum of the old domain and a singleton.
 \end{proof}
 
 \begin{lemma*}[\termdefineas{elimination of a computable input parameter}{Eliminating a computable input parameter}]
-Suppose a closed numerical term $E$ computes $\varepsilon$. Substituting $E$ for the input variable in
-any finite beta/query computation at $\varepsilon$ gives a finite beta computation with the same output.
+Suppose a closed numerical term $E$ computes $\varepsilon$. For every finite reduction
+$\LambdaInputSteps{\varepsilon}{M}{N}$ we have
+$$\SubstLambda{M}{o}{E}\to_\beta^*\SubstLambda{N}{o}{E}.$$
+When $N$ is closed, as for a numeral, substitution preserves the output itself.
 In particular, if $P$ is a decision program at $\varepsilon$, the closed term $PE$ is an ordinary
 numerical decision program for the same predicate. Taking $E=\lambdaab{k}{\ChurchNumeral{0}}$ removes
 the constant-zero parameter.
 \end{lemma*}
 
 \begin{proof}[Proof]
-Strengthen the substitution claim to finite substitution lists and induct on one beta/query step.
-A beta contraction remains a beta contraction under capture-avoiding substitution. A query at $n$ is
+Strengthen the substitution claim to substitution lists and induct on one beta/query step.
+A beta contraction remains a beta contraction under capture-free substitution. A query at $n$ is
 replaced by the assumed finite reduction of $E\ChurchNumeral{n}$ to $\ChurchNumeral{\varepsilon(n)}$.
 Application contexts preserve these reductions. Under an abstraction, first rename its binder to a
 variable fresh for the substitution list, both bodies, and the input variable; the induction hypothesis
@@ -948,8 +956,8 @@ is not tested.
 
 \begin{proposition*}[\termdefineas{uniform predecessor-selector indices}{Uniform predecessor-selector indices}]
 There is a total computable map $\Pair{d}{r}\mapsto c(d,r)$ with the following property. Suppose $d,r$ are syntax
-codes of closed numerical terms deciding the domain and relation of a recursive well-order presentation
-$W=\Pair{D}{R}$, with output one for true and zero for false. Then $c(d,r)$ is the syntax code of a closed program
+codes of closed terms computing the numerical characteristic functions of the domain and relation of a recursive
+well-order presentation $W=\Pair{D}{R}$. Then $c(d,r)$ is the syntax code of a closed program
 computing
 $$\NatPair{a}{n}\longmapsto\KleenePredMax{a}{n}.$$
 The map generating this index is total even on input codes that do not decide a well-order presentation.
@@ -1001,12 +1009,12 @@ $T$ or $P_q$ while producing the codes.
 Suppose $C$ is total. There is a single index $q$ such that $P_q$ computes $g_q$. For this $q$, the index $s(q,a)$
 computes, for every $a$, the total sequence
 $$n\longmapsto\KleeneSuccIter{b_a(n)}{n+1},\qquad
- b_a(n):=\begin{cases}1,&\sigma(a,n)=0,\\g_q(b),&\sigma(a,n)=b+1.\end{cases}$$
+ b_a(n):=\begin{cases}1,&\CaseIf{\sigma(a,n)=0},\\g_q(b),&\CaseIf{\sigma(a,n)=b+1}.\end{cases}$$
 Moreover, for all $q,a,n,m$, including indices $q$ that are not total,
 $$P_{s(q,a)}\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{m}
  \quad\Longleftrightarrow\quad
  T\ChurchNumeral{n}\ChurchNumeral{\NatPair{q}{a}}\to_\beta^*\ChurchNumeral{m}.$$
-These are statements about total numerical code construction and exact program behavior. Validity as ordinal
+These are statements about the totality of code construction and exact program behavior. Validity as ordinal
 notations additionally requires validity and strict increase of the sequence values.
 \end{proposition*}
 
@@ -1044,7 +1052,7 @@ $$F_u:=\lambdaab{z}{\LambdaLimitCodeProgram
 This term computes $z\mapsto3\cdot5^{\LambdaSpecializationCode{u}{z}}$ on every input.
 Apply the uniform self-indexed-family constructor of §{sec:lambda-index-recursion} to its code.
 Composition computes the resulting $q(u)$ from $u$. The family identity gives the displayed value at every $a$.
-These assertions concern numerical codes; validity of a resulting ordinal notation still requires the
+These assertions concern natural-number codes; validity of a resulting ordinal notation still requires the
 validity and strict-increase hypotheses for the sequence it codes.
 \end{proof}
 
@@ -1060,8 +1068,8 @@ If, in addition, $P_c$ computes a total function $\sigma$, then $P_{s(c,a)}$ com
 $$\begin{aligned}
 n&\longmapsto\KleeneSuccIter{b_{c,a}(n)}{n+1},\\
 b_{c,a}(n)&:=\begin{cases}
- 1,&\sigma(\NatPair{a}{n})=0,\\
- g_c(b),&\sigma(\NatPair{a}{n})=b+1.
+ 1,&\CaseIf{\sigma(\NatPair{a}{n})=0},\\
+ g_c(b),&\CaseIf{\sigma(\NatPair{a}{n})=b+1}.
  \end{cases}
 \end{aligned}$$
 The index-generating maps are total even when the supplied selector is partial. Only the assertion about the
@@ -1147,10 +1155,11 @@ Every trial terminates. The same tests apply to any prefix, giving closure under
 project to an infinite $\prec$-descending chain beginning at $a$, contradicting the hypothesis.
 
 At a node ending at $b$, every $\prec$-predecessor $d$ has some certificate, so the node has a child ending at $d$.
-Well-founded induction below the starting number bounds the rank of $b$ by that node's strict-extension rank.
+Well-founded induction below the starting number bounds the rank of $b$ by that node's proper-extension rank.
 Apply the induction hypothesis at each such child, take successors, and then take their supremum.
 This proves the root comparison.
-The Kleene--Brouwer construction of §{sec:lambda-kleene-brouwer} gives the strict recursive upper bound.
+The comparison program of §{sec:lambda-kleene-brouwer} decides the Kleene–Brouwer order. The rank bound
+in §{sec:edst-recursive-tree-ranks} places the root rank strictly below its recursive order type.
 For the relative assertion, replace the bounded product by its input-query version and pass the same parameter
 to $\LambdaTermName{cert}$ in every trial. The tree and rank arguments are unchanged. This proof does not
 assert a computable choice
@@ -1227,14 +1236,12 @@ $$\begin{aligned}
 Expand the abbreviations with fresh binders. The closed term $\LambdaTermName{descAll}$ decides whether the word coded
 by $e$ belongs to the certified descent tree starting at $a$, jointly for all numerical inputs.
 
-\begin{proof}[Proof]
 The dummy initial entry stores the starting notation. At trial $j$, the projections and list access
 supply the preceding notation and the next certified entry. The certificate test returns the
 correct edge bit, and the bounded product checks every entry of the supplied word. Its value on
 the empty word is one. All numerical subcomputations terminate for every starting number, so no
 notation-validity test is needed. Restricting the starting number to a valid notation is used only
 in the separate proof that the resulting Kleene--Brouwer order is well founded.
-\end{proof}
 
 \begin{proposition*}[\termdefineas{uniform notation presentation indices}{Uniform notation presentation indices}]
 There are a total computable map $a\mapsto \DescentDomainIndex{a}$ and a fixed index $t$ such that the decoded terms
@@ -1287,7 +1294,7 @@ $$J_\emptyset(q)\quad\Longleftrightarrow\quad\forall \nu\,\exists j\ M(q,\nu,j).
 \begin{mathmeta}
   \define{JumpTupleBody}
 \end{mathmeta}
-On input $o=\NamePair{\varepsilon}{\NumberBinding{j}{\NumberBinding{\nu}{q}}}$, use the finite term bodies
+On input $o=\NamePair{\varepsilon}{\NumberBinding{j}{\NumberBinding{\nu}{q}}}$, use the following term bodies
 $$\begin{aligned}
 &\LambdaTermName{table}(o,k):= \LambdaNumericProjection{2}( \LambdaNumericProjection{2}(
 \LambdaNumericProjection{2}(ok))),\\
@@ -1300,8 +1307,8 @@ $$\begin{aligned}
 \end{aligned}$$
 Expand these abbreviations and abstract all free variables using fresh binders. They read $q(k)$, the
 bound numbers, the domain entry, and the row input function. Further numerical projections of $\JumpTupleBody{o}$
-supply the fields $b,n,p,c$. Powers, equality, ordering, and the finite checkers already have total
-closed programs. Substituting $\LambdaTermName{row}(o,b)$ into the input position of $\LambdaQueryOutputCandidate$
+supply the fields $b,n,p,c$. Powers, equality, ordering, and the finite checkers already have closed
+total programs. Substituting $\LambdaTermName{row}(o,b)$ into the input position of $\LambdaQueryOutputCandidate$
 therefore computes both successor tests, even though the row number depends on the input.
 
 For terms $\LambdaTermName{left}$, $\LambdaTermName{right}$ representing decision bits, use multiplication for
@@ -1347,15 +1354,15 @@ trees for both answers in the theorem.
 
 Let $G_b$ be the rows of a jump witness table with domain $D$. Use the closed certificate decider
 $\LambdaTermName{cert}$
-from §{sec:lambda-certified-descent}. A certificate has numerical code
+from §{sec:lambda-certified-descent}. A certificate has natural-number code
 $$z=\NatPair{p}{\NatPair{b}{\NatPair{e}{\NatPair{i}{s}}}}.$$
-Write $\chi(z),\delta(z),\zeta(z)$ for the corresponding numerical projections. An accepted certificate describes
+Use the numerical projections $\chi(z)=p$, $\delta(z)=b$ and $\zeta(z)=i$. An accepted certificate describes
 an edge from $\delta(z)$ up to $\chi(z)$. Fix the pure numerical program $F$ and its function $f$ from
 §{sec:lambda-relative-jump}, so that $f(m)\in K^\varepsilon$ exactly when $\varepsilon(m)\ne0$.
 Define the address change
 $$\tau(z,m):=\begin{cases}
-f(m)&\chi(z)=2^{\delta(z)},\\
-\NatPair{\zeta(z)}{m}&\chi(z)\ne2^{\delta(z)}.
+f(m)&\CaseIf{\chi(z)=2^{\delta(z)}},\\
+\NatPair{\zeta(z)}{m}&\CaseIf{\chi(z)\ne2^{\delta(z)}}.
 \end{cases}$$
 It is total even on rejected certificates. On an accepted certificate whose upper endpoint belongs to $D$,
 $$G_{\chi(z)}(\tau(z,m))=G_{\delta(z)}(m).$$
@@ -1449,15 +1456,15 @@ entries. Applied to $\LambdaTermName{pathStep}$, induction shows that the final 
 exactly for an accepted
 path with the prescribed endpoints: each update checks the edge and its connection to the preceding
 endpoint. Once the bit is zero it cannot return to one. This proves the specification of $\Theta$.
-Every trial of $\LambdaTermName{pathTrial}$ terminates. The assumed path has a finite code, so parameterized
+Every trial of $\LambdaTermName{pathTrial}$ terminates. The assumed path has a list code, so parameterized
 numerical search
 returns the least successful code. Thus $\LambdaTermName{findPath}$ is one total program on all $n$.
 
 For the address identity, induct on the path by removing its last edge. Downward closure puts the
 preceding endpoint in $D$. The single-edge identity followed by the induction hypothesis gives
 $G_a(\mathcal A(c,m))=G_{g(n)}(m)$ for every accepted code $c$ found by $\LambdaTermName{findPath}$.
-The terms computing the path and address terminate before the query in $\LambdaTermName{readRow}$, so their finite beta
-reductions followed by one input-query step give the required output. No choice of a separate reader
+The terms computing the path and address terminate before the query in $\LambdaTermName{readRow}$, so their finite
+beta-reductions followed by one input-query step give the required output. No choice of a separate reader
 for each $n$ occurs. Taking the canonical table gives the iterated-jump reader in
 §{sec:edst-hyperarithmetic-inclusion}.
 \end{proof}
@@ -1531,8 +1538,8 @@ Let $W=\Pair{D}{R}$ be a recursive well-order presentation. Suppose $d,r,e$ are 
 the first two deciding membership in $D$ and the relation $R$ with bits one and zero, and the third computing
 a total numerical function $g$. Then $\mu(d,r,e,k)$ codes a closed term computing, on paired input,
 $$\ell_k(a,b):=\begin{cases}
-\KleeneSuccIter{g(b)}{k}&b\in D,\ bRa,\\
-1&b\notin D\lor\neg(bRa).
+\KleeneSuccIter{g(b)}{k}&\CaseIf{b\in D,\ bRa},\\
+1&\CaseIf{b\notin D\lor\neg(bRa)}.
 \end{cases}$$
 The code-producing map is total on every quadruple, independently of these hypotheses.
 \end{lemma*}
@@ -1546,7 +1553,7 @@ relation bit is at most zero, return one; otherwise return that successor iterat
 terminate under the hypotheses, and the two bit tests give exactly the displayed cases.
 
 Build this composite term using three fresh free variables in place of the domain, relation, and upper-notation
-programs, and fix a named representative once. Three successive capture-avoiding substitutions from
+programs, and fix a named representative once. Three successive capture-free substitutions from
 §{sec:lambda-code-substitution} compute its code $\eta(d,r,e)$. Each substitution receives the code produced by
 the preceding substitution. The numerical parameter construction in §{sec:lambda-index-recursion} now gives
 $$\mu(d,r,e,k):=\sigma(\eta(d,r,e),k).$$
@@ -1569,7 +1576,7 @@ T_{q,a}&:=\lambdaab{o}{\lambdaab{z}{T_qo(\LambdaNumericPair\,\ChurchNumeral{a}\,
 \end{aligned}$$
 Thus $T_{q,a}$ receives $z$ by passing the code $\NatPair{q}{\NatPair{a}{z}}$ to $T$.
 The syntax constructors compute the code $c(q,a)$ of $T_{q,a}$ jointly in $q,a$. In the specialization
-code recipe, the program-code input may itself be the result of the first specialization; application,
+code construction, the program-code input may itself be the result of the first specialization; application,
 abstraction, and numeral-code construction are total numerical operations.
 
 \begin{proposition*}[\termdefineas{self-indexed quantified families}{Self-indexed quantified families}]
@@ -1593,7 +1600,7 @@ so that $P_{v(u)}$ computes $z\mapsto f(u,z)$ for every numerical input $u$.
 Let $\tau$ be the uniform self-indexed numerical-family map from the same section. Define
 $$q(u):=\tau(v(u)),\qquad d(u,a):=f\bigl(u,\NatPair{q(u)}{a}\bigr).$$
 The self-indexed family theorem proves that $P_{q(u)}$ computes the displayed value for every stage.
-Both maps are total compositions of numerical code constructors. If the input syntax is closed, two
+Both maps are total compositions of constructors for syntax codes. If the input syntax is closed, two
 specializations identify $P_{c(u,q(u),a)}$ with $T_{q(u),a}$. Applying the two quantifier-index transformations
 then proves the decision assertion relative to the second jump of the supplied input function. All fixed representatives
 are chosen before
@@ -1667,7 +1674,7 @@ the conclusion holds for the compiled matrix code as well.
 
 The comparison places the empty word last; for two nonempty words it compares their heads and, when
 they agree, their tails. In particular, a proper extension precedes its prefix. Use the list code,
-field programs, and list recursor already defined in this appendix. Put
+field programs, and list recursor from §{sec:lambda-finite-lists}. Put
 $$\begin{aligned}
 &\LambdaTermName{kbZero}:=\lambdaab{e}{\ChurchNumeral{0}},\\
 &\LambdaTermName{kbHead}(e):=\LambdaListField{1}e,\\
@@ -1698,8 +1705,8 @@ $$\LambdaKleeneBrouwer\,\ChurchNumeral{\LambdaListCode{s}}\,
  \ChurchNumeral{\LambdaListCode{t}}
  \to_\beta^*
  \begin{cases}
- \ChurchNumeral{1},&\kleeneBrouwerOrder{s}{t},\\
- \ChurchNumeral{0},&\text{otherwise}.
+ \ChurchNumeral{1},&\CaseIf{\kleeneBrouwerOrder{s}{t}},\\
+ \ChurchNumeral{0},&\CaseOtherwise.
  \end{cases}$$
 Thus comparison terminates on every pair of list codes, with no input queries.
 \end{lemma*}
@@ -1718,7 +1725,7 @@ If it is $b::t$, the two field computations return $\ChurchNumeral{b}$ and $\Chu
 comparisons return one when $a<b$, zero when $a>b$, and the value of $\LambdaTermName{compare}_s$ on
 $\ChurchNumeral{ \LambdaListCode{t}}$ when $a=b$.
 The induction hypothesis supplies that last value. These are exactly the defining comparison clauses.
-The recursor and handler are closed, and all reductions used here are finite beta reductions.
+The recursor and handler are closed, and all reductions used here are finite beta-reductions.
 \end{proof}
 
 Fix a parameter $\varepsilon$. Suppose $P$ decides $\mathcal R_i(s,t)$ on the numerical input
@@ -1757,17 +1764,17 @@ $\varepsilon$. The number of trials is $\Length{s}+1$, including the empty prefi
 \end{lemma*}
 
 \begin{proof}[Proof]
-Numerical projections and $\LambdaTermName{truncatePair}$ turn the trial input into exactly the code expected by
-$P$ for the two
-length-$j$ prefixes. Every call terminates and returns a decision bit. The bounded-product theorem multiplies
-these bits for $j<\Length{s}+1$, retaining the same parameter at every stage. Its result is one exactly when all
-prefix tests pass. Multiplication by $\LambdaTermName{sameLength}(z)$ also requires equal lengths. On empty
-words there is one trial,
+Numerical projections and $\LambdaTermName{truncatePair}$ truncate each word to at most $j$ entries.
+A shorter word is left intact. Thus $P$ receives a valid pair of words and terminates even for unequal
+lengths. The bounded product multiplies the bits for $j<\Length{s}+1$ with the same parameter throughout.
+For unequal lengths, the final factor $\LambdaTermName{sameLength}(z)$ forces rejection. For equal lengths,
+both prefixes in each trial have length $j$, so acceptance means that every required test passes.
+On empty words there is one trial,
 so its failure rejects the empty node. Treating the index as ordinary input data proves uniformity; fixing
 that input gives the single-predicate construction.
 \end{proof}
 
-For the coordinatewise inverse image, let $F$ compute the total numerical function $f$ and let $Q$ decide
+For the coordinatewise preimage, let $F$ compute the total numerical function $f$ and let $Q$ decide
 membership in $V$. Define
 $$\begin{aligned}
 \LambdaTermName{mapWord}_F&:=\LambdaListMap\,F,\\
@@ -1841,7 +1848,7 @@ and otherwise requires a nonzero digit. Each component terminates even when the 
 since list lookup then returns zero. The bounded product runs the $\Length{t}+1$ trials, including zero, and returns
 one exactly when they all succeed. The finite-test construction checks all common prefixes and equal lengths,
 so its accepted pairs are downward closed. Every composition and bounded iteration retains the original
-parameter, and the component computations are finite beta reductions.
+parameter, and the component computations are finite beta-reductions.
 \end{proof}
 
 This tree has the precise branch property needed in §{sec:edst-boundedness}. With
@@ -1853,7 +1860,7 @@ Also, for the section $\mathcal U_p:=\{t: \Pair{ \restrict{p}{ \Length{t}}}{t} \
 $T_p \IncludedIn \mathcal U_p$, since each
 node passes
 every available test at all its prefixes. This inclusion
-preserves the root and strict extension, giving the rank comparison used in the boundedness proof.
+preserves the root and proper extension, giving the rank comparison used in the boundedness proof.
 
 ### Graph Tests and Quantifier Trees {#sec:lambda-graph-tests}
 
@@ -1875,7 +1882,6 @@ Expand $\LambdaTermName{subInput}$ and choose its binder fresh. Then, relative t
 $\LambdaTermName{composeInput}o \ChurchNumeral{z}$ computes
 $$f(\Sequence{g(p,\NatPair{z}{k})}{k\in\omega},z).$$
 
-\begin{proof}[Proof]
 Two beta steps expose $\LambdaTermName{functionProg}(\LambdaTermName{subInput}(o,\ChurchNumeral{z}))\ChurchNumeral{z}$.
 For each queried numeral $k$, one beta step and numerical pairing turn the accessor call into
 $\LambdaTermName{digitProg}o\ChurchNumeral{\NatPair{z}{k}}$, which returns the required digit by hypothesis.
@@ -1883,7 +1889,6 @@ The substitution theorem in §{sec:lambda-input-composition} replaces each query
 of $\LambdaTermName{functionProg}$ by this computation of $\LambdaTermName{digitProg}$. Both component programs
 terminate on every numerical input;
 the resulting program is closed and queries only the original parameter.
-\end{proof}
 
 Here is the graph-row tester used in §{sec:edst-computable-preimages}.
 For the input
@@ -1937,7 +1942,6 @@ $$\begin{aligned}
 \end{aligned}}}.
 \end{aligned}$$
 
-\begin{proof}[Proof]
 Numerical projections recover the row number and both word codes. List access reads the indicated
 entries, returning zero when an entry is missing. Pairing therefore feeds $\LambdaTermName{numberPredicate}$ the code of
 $\Tuple{s(0),i,t(i)}$ in the first case and $\Tuple{s(0),t(0),i}$ in the second. Two outer beta contractions expose
@@ -1945,7 +1949,6 @@ these computations at the original parameter. Every component terminates. For pr
 $i+1$, every indicated entry is present, so these tests have exactly the meanings asserted in the
 numerical-quantifier lemma. Use the successor program for the prefix bound. To obtain the complement
 of the first projection, apply the second construction to the decision program for $\neg \mathcal R$.
-\end{proof}
 
 For totality, the jointly deciding program is
 $$\begin{aligned}
@@ -1957,14 +1960,12 @@ $$\begin{aligned}
 \end{aligned}$$
 Its numerical input is $\NatPair{e}{\NatPair{n}{k}}$.
 
-\begin{proof}[Proof]
 Two beta contractions expose the candidate tester. Numerical projections supply the three arguments
 $e,n,k$. The output-candidate theorem then gives one exactly when the finite trial succeeds and zero
 otherwise. In particular this program terminates even when the indexed program fails to return a
 numeral. Substituting $\LambdaTermName{totalityTrial}$ for $\LambdaTermName{numberPredicate}$ in the preceding
 row construction gives the two trees for totality
 and its complement without deciding an unbounded search.
-\end{proof}
 
 Suppose $\LambdaTermName{namePredicate}$ decides $\mathcal S(x,n,k)$ on input name $\NamePair{ \varepsilon}{x}$
 and numerical argument
@@ -1986,7 +1987,6 @@ $$\begin{aligned}
 \LambdaTermName{baseInput}(o))( \LambdaTermName{existsAllArgs}(o,k))}}.
 \end{aligned}$$
 
-\begin{proof}[Proof]
 Each query to $\LambdaTermName{baseInput}(o)$ returns the pair of the original parameter digit and the first
 point digit.
 Thus substitution of this accessor in the computation of $\LambdaTermName{namePredicate}$ supplies exactly its
@@ -1999,7 +1999,6 @@ $\LambdaTermName{namePredicate}$ with
 the substituted accessor. The returned bits therefore decide $\mathcal S(x,n,q(n))$ and $\mathcal S(x,q(0),k)$,
 respectively. Both programs are closed and total at every prescribed input name because
 $\LambdaTermName{namePredicate}$ is.
-\end{proof}
 
 To decide the negated predicate, replace $\LambdaTermName{namePredicate}$ by the closed term
 $$\LambdaTermName{namePredicate}^-:= \lambdaab{o}{ \lambdaab{z}{ \LambdaZeroTest\,(
@@ -2008,7 +2007,7 @@ The original output is zero or one, so the zero test reverses these two answers 
 beta steps. Use $\LambdaTermName{namePredicate}^-$ in the second row construction for the complement of the
 universal-existential
 condition. The constant-one target tree tests $s(i)=1$ for $i<\Length{s}$ by list access, equality, and a
-bounded product, with equal word lengths imposed. The inverse-image and projection programs then
+bounded product, with equal word lengths imposed. The preimage and projection programs then
 supply the trees in §{sec:edst-baire-quantifiers}. Their correctness uses totality of each row, without
 requiring a uniform time or input-use bound.
 
@@ -2090,12 +2089,10 @@ $$\LambdaIterateProgram{P}:=\lambdaab{o}{\lambdaab{z}{
 If $P$ computes a total numerical function $f$ at parameter $\varepsilon$, this program computes
 $\NatPair{x}{n}\mapsto f^n(x)$ at the same parameter, where $f^0(x)=x$.
 
-\begin{proof}[Proof]
 The two projections reduce to the numerals for $n$ and $x$. Applying the Church numeral for $n$
 then gives $n$ nested applications of $Po$ to the numeral for $x$. Induction on $n$ combines the
 finite beta/query derivations supplied by $P$ into the required derivation. The oracle argument
 is unchanged throughout. Closedness follows from closedness of $P$ and the projections, with fresh binders.
-\end{proof}
 
 For the rank-label program, let $P$ compute the edge label $e_{t,s}(v)$ from
 $\NatPair{t}{\NatPair{s}{\LambdaListCode{v}}}$, and let $Q$ decide $R(b,a)$ from
@@ -2241,7 +2238,7 @@ $$\begin{aligned}
 \end{aligned}$$
 The root test in $\LambdaTermName{jointNode}$ accepts the empty word. Both node tests in
 $\LambdaTermName{jointRelation}$ ensure that codes outside
-the tree are isolated. Prefix and length tests give exactly strict extension.
+the tree are isolated. Prefix and length tests give exactly proper extension.
 
 For the edge-label program, the input is $z=\NatPair{b}{\NatPair{a}{w}}$. Inside its body put
 $$\begin{aligned}
@@ -2370,14 +2367,12 @@ $$\begin{aligned}
 \end{aligned}}}.
 \end{aligned}$$
 
-\begin{proof}[Proof]
 Pairing, projections, list concatenation, and singleton formation all terminate with the displayed
 codes. The five label calls terminate by the hypothesis on $\LambdaTermName{familyLabels}$, retaining the same
 parameter.
 Equality, comparison, and zero tests return bits, and the five factors express exactly the five
 syntax clauses. Their product is one exactly when the whole row holds. The numerical-quantifier
 construction of §{sec:lambda-graph-tests} therefore applies to this closed row program.
-\end{proof}
 
 For a descending-chain row, the input is $z=\NatPair{n}{\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}}$.
 Use list access to obtain $e=s(0)$, $h_0=t(n)$, and $h_1=t(n+1)$, with zero for a missing entry.
@@ -2392,14 +2387,12 @@ $$\begin{aligned}
 Abstract $o,z$ after expanding the accessors. Its prefix bound is computed by
 $\lambdaab{n}{\LambdaSucc(\LambdaSucc n)}$.
 
-\begin{proof}[Proof]
 The first two factors require the current and next words to be present. The third compares the next
 word code with the code of the specified child. Since list coding is bijective, equality of these codes
 is precisely the required child relation. At prefix length $n+2$ all three list accesses are in range.
 The label calls terminate independently of the lengths of the words they encode. Thus the bounded-prefix
 construction gives exactly the chains in the validity proposition. No rank or test for well-foundedness
 is needed to compute these finite rows.
-\end{proof}
 
 A label stream $x$ represents the expression $c_x(s):=x(\LambdaListCode{s})$, with the label conventions
 of the preceding section. With input $\NamePair{\varepsilon}{x}$, its label reader is the closed term
@@ -2428,7 +2421,6 @@ $$\begin{aligned}
 \LambdaTermName{equal}(u, \LambdaTermName{childCode}(w,k)))).
 \end{aligned}$$
 
-\begin{proof}[Proof]
 The accessor $\LambdaTermName{witnessEntry}$ reads a witness entry and $\LambdaTermName{streamLabel}$ reads a
 label. Pair projections extract the word codes
 and chosen child. The first two factors require present words, and the third checks that the next word
@@ -2436,7 +2428,6 @@ is the chosen child. All accesses are to the supplied total input sequence, even
 are computed from witness values. Thus every row terminates. The universal-row construction of
 §{sec:edst-baire-quantifiers} applies without a predetermined bound on these positions. This gives the
 chain projection; combining it with failure of the five syntax conditions gives invalid label streams.
-\end{proof}
 
 For arbitrary program indices, use the input $\NamePair{\varepsilon}{\NamePair{\iota}{p}}$, where
 $\iota(0)$ is the index and $p$ stores output candidates with finite verification bounds. Define
@@ -2456,7 +2447,6 @@ $$\LambdaTermName{candidateOutput}:= \lambdaab{o}{ \lambdaab{n}{ \LambdaNumericP
 \LambdaTermName{witnessEntry}(o,n))}}.$$
 All these are closed terms after expanding the abbreviations and choosing fresh binders.
 
-\begin{proof}[Proof]
 Each query to $\LambdaTermName{parameterInput}(o)$ supplies the corresponding digit of the fixed parameter.
 Numerical projections
 supply the index, and $\LambdaTermName{witnessEntry}$ supplies the candidate for the current input. Substitution
@@ -2466,12 +2456,10 @@ test with those
 arguments. That test is total regardless of whether the indexed program is partial. Soundness gives
 the claimed output from every successful trial; completeness provides a bound for every genuine
 output. The term $\LambdaTermName{candidateOutput}$ extracts the output component by one numerical projection.
-Hence the inverse
-image, intersection, projection, and union operations in the main proof all use closed lambda terms
+Hence the preimage, intersection, projection, and union operations in the main proof all use closed lambda terms
 at the original parameter. The only choices of entire tables occur in the proof of their existence.
-\end{proof}
 
-Use the list numbering from §{sec:lambda-finite-lists}. A finite word $s$ has natural-number code
+Use the list coding from §{sec:lambda-finite-lists}. A finite word $s$ has natural-number code
 $\LambdaListCode{s}$; the corresponding closed lambda term is $\ChurchNumeral{\LambdaListCode{s}}$.
 We keep the word, its code, and its numeral distinct. On the row input
 $i=\NatPair{\LambdaListCode{s}}{k}$, the code of its child $s\concat(k)$ is computed by the closed term
@@ -2534,7 +2522,6 @@ prescribed root bit, substitute the accessors just described, and abstract the p
 The resulting closed program $\LambdaTermName{evalRow}_ \zeta$ decides the finite certificate clause with root
 bit $\zeta$.
 
-\begin{proof}[Verification]
 Every accessor terminates by the numerical pairing and list-program theorems. The label calls terminate
 by the hypothesis on the supplied program. Equality and comparison return zero or one; on such bits,
 $\LambdaTermName{implies}$ computes implication, $\LambdaTermName{zero}$ negation, and multiplication
@@ -2543,7 +2530,6 @@ therefore express exactly the truth-bit bound and the five certificate clauses i
 The additional root test specifies the required evaluation side. Composition preserves the parameter,
 and beta/query reduction gives the claimed answer on every finite input, including insufficient prefixes.
 The outer construction below ensures that only sufficiently long prefixes affect a branch.
-\end{proof}
 
 More generally, let $\LambdaTermName{clausePredicate}$ decide numbered clauses on pairs of words, and let a
 closed numerical term $\LambdaTermName{prefixBound}$
@@ -2689,7 +2675,7 @@ not be well founded.
 \begin{proof}[Proof]
 Induct along the bound relation, simultaneously for every word code. The bounded-rank recursion
 requires that each predecessor satisfy a lower bound. The predecessors of $\NatPair{n}{k}$ in $E$
-are exactly the pairs $\NatPair{n}{j}$ for which $s_j$ strictly extends $s_k$ inside $S_n$.
+are exactly the pairs $\NatPair{n}{j}$ for which $s_j$ properly extends $s_k$ inside $S_n$.
 Apply the induction hypothesis to each such predecessor. The two bounded-rank formulas therefore
 coincide at the current bound, including a bound with no predecessors.
 \end{proof}
@@ -2769,11 +2755,11 @@ tree. No test of an infinite witness and no program selecting such witnesses is 
 \begin{lemma*}[
 \termdefineas{parameter-preserving countable tree operations}{Parameter-preserving countable tree operations}]
 Fix $\varepsilon$. Suppose a single closed program decides membership in the pair trees $T_{a,k}$
-jointly in the numerical indices and finite node, and put $A_{a,k}:=\pi_0([T_{a,k}])$. Then
+jointly in the numerical indices and node, and put $A_{a,k}:=\pi_0([T_{a,k}])$. Then
 $$U_a:=\bigcup_{k\in\NN}A_{a,k},\qquad V_a:=\bigcap_{k\in\NN}A_{a,k}$$
-have pair-tree presentations with finite-node tests jointly decidable in $a$ and the node.
+have pair-tree presentations with membership decidable by one program given $a$ and the node.
 Consequently, their tree indices are total computable functions of $a$.
-If the complements of the input sets also have jointly decidable tree presentations, the same
+If the complements of the input sets also have tree presentations with uniformly decidable node membership, the same
 conclusion holds for the complements of both output families.
 \end{lemma*}
 
@@ -2801,7 +2787,7 @@ construction to obtain the complement of the intersection.
   \vars{N,U,V,a,b,c,d,i,j,k,m,n,q,s,t,w,x,y,z}{Nat}
 \end{mathmeta}
 
-Let $P$ decide membership in the input tree at $\varepsilon$, using the natural-list code for a
+Let $P$ decide membership in the input tree at $\varepsilon$, using the list code for a
 binary word. Extend the test to natural words by rejecting nonbinary words. Write
 $$\begin{aligned}
  \ell(a)&:=\LambdaListLength\,a,\qquad a[i]:=\LambdaListGet(\LambdaNumericPair\,a\,i),\\
@@ -2912,7 +2898,6 @@ Expand these abbreviations with fresh binders. If $e$ is the syntax index of $M$
 index $\upsilon(e)$ from §{sec:lambda-relative-jump} decides the guarded intersection at one jump.
 This program is fixed before the input parameter is supplied.
 
-\begin{proof}[Proof]
 The projections and pairing term first recover the two input numbers and put them in the order
 expected by the family decider. The given programs terminate on every input and return bits.
 The term $J$ returns zero precisely when the index is retained and the family test fails.
@@ -2921,7 +2906,6 @@ Multiplication with the initial-tree bit therefore decides the matrix in
 same input function. The universal-quantifier compiler proves the claimed jump bound. If the set
 of retained indices is empty, the implication bit is always one and the result is just the initial
 tree; no nonemptiness or witness-selection assumption is used.
-\end{proof}
 
 Fix a closed relative initial-tree program $P$ and pure numerical terms $K,I,\Delta$.
 They respectively decide $b\in D\land bRa$ on $\NatPair{b}{a}$, compute the reader index $i(a)$,
@@ -2978,7 +2962,7 @@ Code generation neither executes the supplied programs nor tests their terminati
 \begin{proof}[Proof]
 Replace the initial-tree program, predecessor test, and reader-index program in the composite template by three
 fresh free variables. Keep the derivative compiler fixed and choose one named representative of this open template.
-Successive capture-avoiding substitutions of the three decoded inputs compute $m(p,c,i)$. For closed inserted
+Successive capture-free substitutions of the three decoded inputs compute $m(p,c,i)$. For closed inserted
 terms, substitution commutes with the displayed composition, input-substitution, and conditional constructors;
 their fresh binders cannot capture the inserted terms. Thus the result is precisely the composite stage program.
 The closure lemmas for these constructors show that it is closed under the stated hypotheses.
@@ -3041,7 +3025,7 @@ word and the cylinder label for a rejected word. Thus $J_P$ computes the joint l
 $e^T_n$. The union and complement constructor equations give the assertions for $O_P,F_P$.
 In $R_{P,Q}$ the selector uses the child index: zero selects the first expression, and every positive
 index selects the second. A union followed by complementation gives the difference expression.
-All numerical steps are beta reductions, and every tree or label call retains the same input
+All numerical steps are beta-reductions, and every tree or label call retains the same input
 function. No evaluation of membership in an arbitrary Borel set is used.
 \end{proof}
 
@@ -3072,13 +3056,13 @@ f(p)&:=\LambdaSyntaxCode{\SubstLambda{M}{x_{86}}{M_p}},\\
 d(p,q)&:=\LambdaSyntaxCode{\SubstLambda{N_p}{x_{87}}{M_q}},\\
 u(p)&:=\LambdaSyntaxCode{\SubstLambda{U}{x_{86}}{M_p}}.
 \end{aligned}$$
-The syntax-substitution generators of §{sec:lambda-index-recursion} compute these maps by beta
-reduction. Closed substitutions commute with the displayed program constructors, so decoding
+The syntax-substitution generators of §{sec:lambda-code-substitution} compute these maps by
+beta-reduction. Closed substitutions commute with the displayed program constructors, so decoding
 gives the asserted alpha-classes. No placeholder remains free. The representatives are fixed
 before the input numbers; the finite closedness test and substitutions never run the input programs.
 The preceding label-program lemma proves correctness of the first two generated programs. For the
 last, substitute the constant-zero function into the original beta/query derivation. Every query
-is then answered by beta reduction, and the unused outer input may be arbitrary.
+is then answered by beta-reduction, and the unused outer input may be arbitrary.
 \end{proof}
 
 ### Programs for arithmetic normal form {#sec:lambda-arithmetic-normal-form-programs}
@@ -3106,13 +3090,11 @@ and $b=\LambdaNumericProjection{2}(\LambdaNumericProjection{2}u)$. If $P$ decide
 expand these abbreviations in
 $$J:=\lambdaab{o}{\lambdaab{u}{Po(\LambdaNumericPair\,(W(\LambdaNumericPair\,n\,a))\,b)}}.$$
 
-\begin{proof}[Proof]
 On input $\NatPair{z}{k}$, the term $F$ returns $\NatPair{n}{s(k)}$ for every position in range.
 Finite tabulation runs it at exactly the positions below the length of $s$, so $W$ returns the
 code of the word obtained by pairing $n$ with each entry. The term $J$ retains the second word and
 passes the transformed node to $P$. Every component terminates and the input parameter is unchanged.
 Thus one program decides the whole family of numerical sections, including the empty word case.
-\end{proof}
 
 For the converse normal-form construction, write $\NumberBinding{n}{y}(k):=\NatPair{n}{y(k)}$.
 The input name is
@@ -3131,7 +3113,6 @@ $$K:=\lambdaab{o}{\lambdaab{r}{P(D(o))(\LambdaNumericPair\,
  (\LambdaInputPrefix\,(Y(o))\,(N(o))))}}.$$
 Expand the accessors with fresh binders. The auxiliary numerical argument $r$ is unused.
 
-\begin{proof}[Proof]
 The paired-input equations show that $D,X,Y$ supply the parameter and the two sequences, while
 $N$ returns the bound number. The finite-prefix lemma therefore supplies exactly the two list codes
 for the first $n$ entries. Numerical pairing and substitution give the original tree decider its
@@ -3139,7 +3120,6 @@ node code and its original parameter. This proves termination and both decision 
 same beta/query derivations. Quantifying over the bound number gives exactly the branch predicate.
 Reversing atomic decision bits and combining the presentations by the preceding countable-operation
 programs proves the forward construction for every finite arithmetic formula.
-\end{proof}
 
 ### Programs for comparison trees {#sec:lambda-comparison-programs}
 
@@ -3267,7 +3247,7 @@ projections supply the program index and proposed output data. The equality test
 implication then give the row bit. In the bounded-prefix loop, retain the family index alongside
 the word pair when forming each row query; truncate both words to the row's prescribed bound.
 A relative bounded product combines the finitely many bits. Finally apply the finite-check-tree
-construction. Each query uses the original parameter, and every finite node requires only finitely
+construction. Each query uses the original parameter, and every node requires only finitely
 many terminating tests. Specializing this joint decider gives the graph-index generator.
 \end{proof}
 
@@ -3284,7 +3264,8 @@ $$\LambdaTermName{slice}_\pm:=\lambdaab{o}{\lambdaab{z}{\LambdaMul\,
  \bigl(Po(\LambdaNumericPair\,e\,(\LambdaNumericPair\,u\,v))\bigr)\,\LambdaTermName{prefixGate}_\pm(j,v)}}.$$
 Expand the abbreviations with fresh binders. Check equal lengths and apply the finite-check-tree
 construction to this test: it checks every simultaneous prefix, including the empty pair.
-This gives two jointly decidable tree families. Specializing their fixed joint deciders produces
+This gives two families of trees with uniformly decidable node membership.
+Specializing their fixed decision programs produces
 total index maps $\alpha_+(e,j),\alpha_-(e,j)$. If $\operatorname{sep},\operatorname{co}$ are the two separation
 index maps, use
 $$\begin{aligned}
@@ -3323,7 +3304,7 @@ nonemptiness test occurs in either decider or in the numerical specialization ma
 Suppose $\Phi(i,s)$ is decidable jointly in the number and finite word at $\varepsilon$, and $\nu(i)$ is
 a total computable numerical bound. The sets
 $$D_i:=\{y:\Phi(i,\restrict{y}{\nu(i)})\}$$
-and their complements have pair-tree presentations with jointly decidable finite-node tests.
+and their complements have pair-tree presentations with jointly decidable node membership tests.
 Their indices can therefore be generated by total computable functions of $i$.
 \end{lemma*}
 
@@ -3362,14 +3343,15 @@ $$C_s:=\pi_0([T_{c(e,\LambdaListCode{s})}]),\qquad
 C'_s:=\pi_0([T_{d(e,\LambdaListCode{s})}]).$$
 Construct the first and coherent prefix tests, together with their negative counterparts, by
 $$\begin{aligned}
-B_s&:=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j}},\\
+B_s&:=C_s\cap\bigcap_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C'_{t_j},\\
 B_s^-&:=C'_s\cup\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j},\\
 H_s&:=\bigcap_{0\le k\le\Length{s}}B_{\restrict{s}{k}},\\
 H_s^-&:=\bigcup_{0\le k\le\Length{s}}B_{\restrict{s}{k}}^-.
 \end{aligned}$$
-The negative tests are complements of the corresponding positive tests whenever the separated
-input presentations are complementary. All families are nevertheless constructed on every numerical
-input. The index generator does not check that hypothesis.
+When $C'_t$ is the complement of $C_t$ for every word $t$, De Morgan's laws give
+$$B_s=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j}}$$
+and make both negative tests complements of their positive counterparts. The index generator builds
+the four families on every numerical input without testing this hypothesis.
 
 The numerical transformations in these finite combinations are
 $$\begin{aligned}
@@ -3382,17 +3364,18 @@ and their guards. For a bounded intersection use the whole space outside the bou
 union use the empty set there. The parameter-preserving countable programs then implement both
 bounded operations. The finite-prefix lemma supplies both presentations of
 $$D_{e,s}:=\{y:\Pair{\restrict{y}{\Length{s}}}{s}\in T_e\}.$$
-Its predicate is the joint finite-node decider for the indexed trees, with the graph index and the
+Its predicate is the joint node membership decider for the indexed trees, with the graph index and the
 word code supplied as numerical data.
 
 Finally set
 $$\begin{aligned}
-R_{e,n,s}^+&:=\begin{cases}H_s\cap D_{e,s},&\Length{s}=n,\\\emptyset,&\Length{s}\ne n,\end{cases}\\
-R_{e,n,s}^-&:=\begin{cases}H_s^-\cup D_{e,s}^{\complement},&\Length{s}=n,\\\BaireSpace,&\Length{s}\ne n,\end{cases}\\
+R_{e,n,s}^+&:=\begin{cases}H_s\cap D_{e,s},&\CaseIf{\Length{s}=n},\\\emptyset,&\CaseIf{\Length{s}\ne n},\end{cases}\\
+R_{e,n,s}^-&:=\begin{cases}H_s^-\cup D_{e,s}^{\complement},&\CaseIf{\Length{s}=n},\\\BaireSpace,&
+\CaseIf{\Length{s}\ne n},\end{cases}\\
 A_e^+&:=\bigcap_{n\in\NN}\bigcup_{j\in\NN}R_{e,n,t_j}^+,\\
 A_e^-&:=\bigcup_{n\in\NN}\bigcap_{j\in\NN}R_{e,n,t_j}^-.
 \end{aligned}$$
-The length guard and both countable operations preserve joint finite-node decidability, including
+The length guard and both countable operations preserve joint decidability of node membership, including
 the outer graph index. The image formula gives the positive set, and complementarity of the input
 prefix tests gives the negative set. The inverse prefix sets and their negative presentations are
 $$A_e^+\cap C_s,\qquad A_e^-\cup C'_s.$$
@@ -3409,13 +3392,13 @@ numeral for $\NatPair{i}{ \varphi(w)}$.
 Thus a joint tree decider $\LambdaTermName{familyPredicate}$ is reindexed by $\lambdaab{o}{ \lambdaab{z}{
 \LambdaTermName{familyPredicate}o( \LambdaTermName{keepIndex} \LambdaTermName{wordMap}z)}}$ without changing its
 parameter.
-Apply this wrapper to the word operations for coordinatewise inverse images, witness intersections,
+Apply this wrapper to the word operations for coordinatewise preimages, witness intersections,
 and coordinate projections. For projection, apply the finite-test construction after reindexing.
 This supplies the joint family deciders used for relational-image and invalid-code indices.
 
 For the binary union of two jointly decidable families, let $\LambdaTermName{leftFamily}$,
 $\LambdaTermName{rightFamily}$ be their closed decision programs.
-Write $z=\NatPair{i}{\NatPair{k}{w}}$, with these letters abbreviating numerical projections in the
+Write $z=\NatPair{i}{\NatPair{k}{w}}$, with these symbols abbreviating numerical projections in the
 following bodies. Let $Z$ be the numerical zero test from §{sec:lambda-projection-programs},
 and put
 $$\begin{aligned}
@@ -3489,7 +3472,7 @@ To reverse a coded pair, use the closed numerical term
 $$\lambdaab{z}{\LambdaNumericPair\,(\LambdaNumericProjection{2}z)\,(\LambdaNumericProjection{1}z)}.$$
 On the numeral for a numerical pair it returns the numeral for the reversed pair, by the two projection
 equations and the pairing equation. Mapping this operation over the first finite word of a pair-tree
-node, while leaving its witness word unchanged, gives the inverse-image tree for the swapped relation.
+node, while leaving its witness word unchanged, gives the preimage tree for the swapped relation.
 Thus replacing a directed edge also supplies the presentation for its reverse.
 
 For a fixed finite path with $k$ edges, let the closed numerical terms $\LambdaTermName{edgeMap}_0$, $\ldots$,
@@ -3519,7 +3502,7 @@ through infinitely many levels remains the existence construction described in t
 \end{mathmeta}
 
 The finite-table checker of §{sec:lambda-input-certificates} can be used without an input name when all proposed answers
-are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ a finite answer table. For each entry
+are supplied by a finite prefix. Let $s$ be a finite sequence and $\theta$ an answer table. For each entry
 $\Pair{i}{v}$ of
 $\theta$, test both
 $$i<\Length{s}\qquad\text{and}\qquad s(i)=v.$$
@@ -3556,7 +3539,7 @@ some finite prefix of $p$.
 List length, indexing, comparisons and the finite-table certificate checker are total on all codes. Their zero-or-one
 product therefore has exactly the stated acceptance condition. If $p$ extends $s$, each supported answer is also the
 corresponding digit of $p$. Soundness of the certificate checker gives the displayed reduction on every such $p$. For
-the converse, take a finite answer table and certificate for the given reduction. Choose a prefix length greater than
+the converse, take an answer table and certificate for the given reduction. Choose a prefix length greater than
 every address in the table; length zero suffices for an empty table. Each table entry then lies within the prefix and
 has the correct value, so the product and the certificate check both return one.
 \end{proof}
@@ -3601,7 +3584,7 @@ output is zero or one, and it terminates on every name and every numerical input
 \end{mathmeta}
 
 Encode a trial by $y:=\NatPair{j}{\NatPair{b}{\NatPair{h}{n}}}$ and the joint input by $z:=\NatPair{e}{y}$. Numerical
-projections recover $e,j,b,h,n$. With these letters abbreviating the projection terms, define the closed term
+projections recover $e,j,b,h,n$. With these symbols abbreviating the projection terms, define the closed term
 $\LambdaEnumerationTrial{M}$ by
 $$\begin{aligned}
 \LambdaTermName{outputProof}&:=\LambdaOutputCandidate\,e\,j\,
@@ -3661,7 +3644,7 @@ decoding the result gives precisely the displayed closed semidecider; the progra
 evaluation of $P_e$ and no digit of the input name is needed to compute this code.
 \end{proof}
 
-We record the uniform constructions used in the inverse-image criterion. All programs below use the same lambda
+We record the uniform constructions used in the preimage criterion. All programs below use the same lambda
 syntax and numerical pairing as above. Fix a closed term $\LambdaTermName{stagePredicate}$ and define
 $$\begin{aligned}
 \LambdaTermName{paramStage}_b&:=\lambdaab{o}{\lambdaab{k}{\LambdaTermName{stagePredicate}\,o\,
@@ -3693,7 +3676,7 @@ result search gives the assertion about outputs, because the test for that searc
 answer of $\LambdaTermName{paramStage}_b$.
 \end{proof}
 
-For the forward inverse-image construction, let $\LambdaTermName{nameRealizer}$ compute the output name and let
+For the forward preimage construction, let $\LambdaTermName{nameRealizer}$ compute the output name and let
 $R_Y$ be the total rational-ball
 stage term for the target metric. Take
 $$\LambdaTermName{stagePredicate}:=\lambdaab{o}{\lambdaab{z}{R_Y\,(\LambdaTermName{nameRealizer}o)\,z}}.$$
@@ -3727,9 +3710,9 @@ term, $\LambdaTermName{enumeration}$, and the rational-ball
 stage test. For $u=b+1$, let $\beta$ be the zero-or-one answer of the ball test for $b$ at precision $\ell$.
 The trial returns
 $$\begin{cases}
-0,&u=0,\\
-u,&u=b+1,\ \beta=1,\\
-0,&u=b+1,\ \beta=0.
+0,&\CaseIf{u=0},\\
+u,&\CaseIf{u=b+1,\ \beta=1},\\
+0,&\CaseIf{u=b+1,\ \beta=0}.
 \end{cases}$$
 These are disjoint cases. For a positive output the predecessor term recovers $b$; an empty stage never succeeds.
 

@@ -63,6 +63,11 @@ public import PolishSpaceBook.AnalyticCatalogConstruction
 public import PolishSpaceBook.AnalyticFusionDiameter
 public import PolishSpaceBook.SilverKernel
 public import PolishSpaceBook.HKLKernel
+public import PolishSpaceBook.LambdaCantorOrdinalBounds
+public import PolishSpaceBook.LambdaDeltaOneHyperarithmetic
+public import PolishSpaceBook.LambdaMetricPreimages
+public import PolishSpaceBook.LambdaTreeIntersections
+public import PolishSpaceBook.LusinSeparationRankCodes
 
 @[expose] public section
 

@@ -22,6 +22,7 @@ import Data.Text (Text)
 import qualified Data.Text as T
 import LocatedMath
 import ProofContexts (contextBridgeRequest)
+import SemanticAST (callArity)
 import SemanticExpr
 import SemanticInspection (semanticValue)
 import StructuralSyntax (SequenceCandidate (..), ballFamilies, boundedInfimum, casesNode, conjunctionShape, convergenceShape, decimal, indexedSingletons, isDecimal, naturalFamilies, normalTokens, predicateSets, sequenceCandidate, summationChunks)
@@ -468,6 +469,16 @@ sourceMeaning env@MeaningEnv{envConstants = constants, envBindings = bindings, e
   LocatedCommand "MetricDiameter" Nothing [metric, subset] -> do
     carrier <- maybe (Left "Metric diameter requires a source metric-space parameter") Right (sourceMetric bindings metric)
     ExplicitMetricDiameter location carrier <$> meaning env metric <*> setMeaning env subset
+  LocatedCommand name Nothing args
+    | Map.member "finiteWords" conventions
+    , Just rule <- sequenceCall name
+    , name /= "restrict" || any (\arg -> maybe False (isStream . bindingType) (Map.lookup (sourceStart (sourceAtom arg)) bindings)) (take 1 args) -> do
+        when (name == "wordRepeat" && any (commandIs True "omega") (drop 1 args)) (Left "Infinite repetition requires a nonempty periodic word")
+        unless (length args == callArity rule) (Left "Wrong arity for registered sequence operation")
+        let operand a
+              | name == "finseq", bareText a == Just "2" = let LocatedMath s _ = sourceAtom a in Right (Alphabet s s (binaryAlphabet Nothing))
+              | otherwise = meaning env a
+        RegisteredCall location (SourceSpan (spanStart location) (spanStart location + 1 + T.length name)) rule <$> traverse operand args
   LocatedCommand "restrict" Nothing [function, subset] -> do
     metric <- sourceDistance env function
     value <- maybe (meaning env function) pure metric
@@ -485,12 +496,19 @@ sourceMeaning env@MeaningEnv{envConstants = constants, envBindings = bindings, e
   LocatedCommand "seqPower" Nothing [alphabet@(LocatedMath alphabetSpan alphabetNode), index] -> do
     body <- case alphabetNode of
       LocatedSequence children -> case concatMap (filter (not . blank) . refine) children of
-        [LocatedMath opening (LocatedCommand "{" Nothing []), LocatedMath _ (LocatedText "0"), LocatedMath _ (LocatedText ","), LocatedMath _ (LocatedText "1"), LocatedMath _ (LocatedCommand "}" Nothing [])] -> Right (BinarySequenceAlphabet alphabetSpan opening (Map.lookup "realSequenceEmbedding" conventions))
+        [LocatedMath opening (LocatedCommand "{" Nothing []), LocatedMath _ (LocatedText "0"), LocatedMath _ (LocatedText ","), LocatedMath _ (LocatedText "1"), LocatedMath _ (LocatedCommand "}" Nothing [])] -> Right (Alphabet alphabetSpan opening (binaryAlphabet (Map.lookup "realSequenceEmbedding" conventions)))
         _ -> sourceCarrierValue alphabet
       _ -> sourceCarrierValue alphabet
-    unless (sourceCarrierTokens bindings [index]) (Left "Sequence power needs a registered index carrier")
-    domain <- meaning env index
-    pure (CoordinateSpace location (SourceSpan (spanStart location) (spanStart location + 9)) IndexedCoordinates body domain)
+    let op = SourceSpan (spanStart location) (spanStart location + 9)
+        LocatedMath ix ixNode = sourceAtom index
+        dimension = case ixNode of
+          LocatedText digits | not (T.null digits) && T.all isDigit digits -> True
+          _ -> maybe False ((`elem` ["Nat", "ℕ"]) . bindingType) (Map.lookup (spanStart ix) bindings)
+    if Map.member "finiteWords" conventions && dimension
+      then CoordinateSpace location op FiniteCoordinates body . FiniteIndex ix <$> meaning env index
+      else do
+        unless (sourceCarrierTokens bindings [index]) (Left "Sequence power needs a registered index carrier")
+        CoordinateSpace location op IndexedCoordinates body <$> meaning env index
   LocatedCommand "Homeomorphic" Nothing [left, right] -> do
     lhs <- meaning env left
     rhs <- meaning env right
@@ -504,7 +522,7 @@ sourceMeaning env@MeaningEnv{envConstants = constants, envBindings = bindings, e
     | name `elem` ["OpenInterval", "LeftClosedInterval"]
     , commandIs False "infty" upper -> do
         value <- meaning env endpoint
-        pure (UpperRay location (SourceSpan (spanStart location) (spanStart location + T.length name + 1)) (if name == "OpenInterval" then OpenUpperRay else ClosedUpperRay) value upperSpan)
+        pure (UpperRay location (SourceSpan (spanStart location) (spanStart location + T.length name + 1)) (realRay (name == "OpenInterval")) value upperSpan)
   LocatedCommand "Sequence" Nothing [body, LocatedMath domainSpan _] -> do
     found <- sequenceCandidate (locatedValue (LocatedMath location node))
     SequenceCandidate _ origin declaration components <- maybe (Left "Sequence index range requires a reviewed binding rule") Right found
@@ -523,7 +541,7 @@ sourceMeaning env@MeaningEnv{envConstants = constants, envBindings = bindings, e
     | name `elem` ["frac", "Abs", "Closure", "Ball", "ClosedInterval", "OpenInterval", "LeftClosedInterval"] -> do
         operands <- traverse (meaning env) arguments
         Macro (Just location) <$> operation name operands
-  LocatedCommand "TwoPointSpace" Nothing [] -> Right (BinaryAlphabet location)
+  LocatedCommand "TwoPointSpace" Nothing [] -> Right (Alphabet location location (binaryAlphabet Nothing))
   LocatedCommand name Nothing [] | Just target <- Map.lookup name constants -> Right (SourceConstant location target)
   LocatedCommand name Nothing []
     | name `elem` ["phi", "epsilon", "varepsilon", "rho", "delta", "iota"] ->
@@ -531,7 +549,7 @@ sourceMeaning env@MeaningEnv{envConstants = constants, envBindings = bindings, e
   LocatedScript (LocatedMath baseSpan (LocatedCommand "ell" Nothing [])) "^" argument -> do
     powerIndex <- extendedExponent env argument
     let LocatedMath argumentSpan _ = argument
-    pure (RealSequenceSpace location (SourceSpan (spanStart argumentSpan - 1) (spanStart argumentSpan)) baseSpan powerIndex)
+    pure (SequenceSpace location (SourceSpan (spanStart argumentSpan - 1) (spanStart argumentSpan)) baseSpan realLp powerIndex)
   LocatedScript base@(LocatedMath _ (LocatedText number)) "^" argument
     | not (T.null number)
     , T.all isDigit number
@@ -550,6 +568,14 @@ sourceMeaning env@MeaningEnv{envConstants = constants, envBindings = bindings, e
               SubscriptName -> SourceSpan (sourceStart argument - 1) (sourceStart argument)
               StarredName -> SourceSpan (sourceStart base + 1) (spanEnd location)
         pure (NamedReference location operator decoration identity)
+  LocatedScript base "^" argument
+    | Map.member "finiteWords" conventions
+    , sourceCarrierTokens bindings [base]
+    , commandIs True "omega" argument -> do
+        body <- meaning env base
+        domain <- meaning env argument
+        let LocatedMath argumentSpan _ = argument
+        pure (CoordinateSpace location (SourceSpan (spanStart argumentSpan - 1) (spanStart argumentSpan)) IndexedCoordinates body domain)
   LocatedScript base "^" argument | sourceCarrierTokens bindings [base] -> do
     let natural = sourceAtom argument
         LocatedMath naturalSpan naturalNode = natural
@@ -1109,6 +1135,13 @@ registeredSymbols env@MeaningEnv{envBindings = bindings, envConstructed = constr
     , not (T.null primes)
     , T.all (== '\'') primes =
         Just name
+    | LocatedMath _ (LocatedCommand name Nothing []) : rest@(_ : _) <- parts
+    , name `elem` ["phi", "epsilon", "varepsilon", "rho", "delta", "iota"]
+    , all textNode rest
+    , let primes = T.concat (map symbol rest)
+    , not (T.null primes)
+    , T.all (== '\'') primes =
+        Just ("\\" <> name <> primes)
     | LocatedMath _ (LocatedCommand "hat" Nothing []) : rest <- parts
     , [LocatedMath _ (LocatedText name)] <- trim rest
     , T.length name == 1
@@ -1265,7 +1298,7 @@ ordinarySequenceMeaningAt env@MeaningEnv{envBindings = bindings} location raw
             remaining = drop (position + 2) raw
             right = if not (null remaining) && symbol (last remaining) `elem` [",", "."] then init remaining else remaining
         lhs <- sourceSequence left >>= meaning env
-        rhs <- sourceSequence right >>= meaning env
+        rhs <- sourceSequence right >>= if sourceSetExpression env left then setMeaning env else meaning env
         let LocatedMath colon _ = raw !! position
             LocatedMath equals _ = raw !! (position + 1)
         pure (DefiningEquality location (SourceSpan (spanStart colon) (spanStart equals + 1)) lhs rhs)
@@ -1385,6 +1418,12 @@ relationMeaning env@MeaningEnv{envBindings = bindings} raw = do
   let tokens = trim raw
   location <- spanOf tokens
   case comparisonChoices tokens of
+    [] | [position] <- topLevelCommands "Longleftrightarrow" tokens -> do
+      let withoutQuad = filter (not . commandIs False "quad")
+          LocatedMath operator _ = tokens !! position
+      lhs <- sequenceMeaning env (withoutQuad (take position tokens))
+      rhs <- sequenceMeaning env (finishComparisonOperand env (withoutQuad (drop (position + 1) tokens)))
+      pure (RegisteredCall location operator equivalenceRule [lhs, rhs])
     [(equals, Equal)]
       | [member] <- topLevelCommands "in" tokens
       , member > equals
@@ -1573,6 +1612,9 @@ isEmptyTokens tokens = case trim tokens of [child] -> isJust (emptySourceSpan ch
 
 -- Carrier recognition uses resolved source types; grouped expressions keep their
 -- own grammar rather than acquiring a new carrier interpretation implicitly.
+isStream :: Text -> Bool
+isStream ty = any (`T.isPrefixOf` ty) ["ℕ → ", "Nat → "]
+
 sourceCarrierTokens :: Map.Map Int BindingIdentity -> [LocatedMath] -> Bool
 sourceCarrierTokens bindings tokens
   | any ((`elem` ["prod", "ExternalDisjointUnion"]) . shapeName) (sourceFamilies tokens) = True
@@ -1580,7 +1622,9 @@ sourceCarrierTokens bindings tokens
       [LocatedMath _ (LocatedSequence children)] -> sourceCarrierTokens bindings (concatMap refine children)
       [LocatedMath location node] -> case node of
         LocatedText value | T.length value == 1 -> maybe False (typeCarrier . bindingType) (Map.lookup (spanStart location) bindings)
-        LocatedCommand name Nothing [] -> name `elem` ["R", "QQ", "omega", "TwoPointSpace"]
+        LocatedCommand name Nothing [] -> name `elem` ["R", "QQ", "omega", "TwoPointSpace", "BaireSpace", "CantorSpace"]
+        LocatedCommand "finseq" Nothing [_] -> True
+        LocatedScript base "^" index -> sourceCarrierTokens bindings [base] && commandIs True "omega" index
         LocatedScript _ "_" _ -> case Map.lookup (spanStart location) bindings of
           Just identity ->
             let (domain, rest) = T.breakOn "→" (T.replace "->" "→" (bindingType identity))
@@ -1601,6 +1645,26 @@ sourceFamilies tokens = case do
 
 setSequenceMeaning :: MeaningEnv -> [LocatedMath] -> Either String Expr
 setSequenceMeaning env@MeaningEnv{envBindings = bindings} tokens = case choices of
+  []
+    | [position] <- topLevelCommands "notin" tokens -> do
+        lhs <- sourceSequence (take position tokens) >>= meaning env
+        rhs <- sourceSequence (drop (position + 1) tokens) >>= setMeaning env
+        location <- spanOf tokens
+        let LocatedMath operator _ = tokens !! position
+        pure (RegisteredCall location operator negateMembership [SetExpression location operator Member lhs rhs])
+  []
+    | Map.member "finiteWords" (envConventions env)
+    , [(name, position)] <- [(name, i) | name <- ["prefixOf", "notPrefixOf", "properPrefixOf", "extendsPrefix", "concat"], i <- topLevelCommands name tokens] -> do
+        let left = take position tokens
+            right = drop (position + 1) tokens
+            LocatedMath operator _ = tokens !! position
+            target = case trim right of
+              [LocatedMath pos _] | name `elem` ["prefixOf", "notPrefixOf"], Just b <- Map.lookup (spanStart pos) bindings, isStream (bindingType b) -> name <> "Seq"
+              _ -> name
+        rule <- maybe (Left "Unknown finite-word operation") Right (sequenceCall target)
+        operands <- mapM (sourceSequence >=> meaning env) [left, right]
+        location <- spanOf tokens
+        pure (RegisteredCall location operator rule operands)
   [] -> case topLevelCommands "hookrightarrow" tokens of
     [] -> arithmeticMeaning env tokens
     [position] -> do
@@ -1613,6 +1677,17 @@ setSequenceMeaning env@MeaningEnv{envBindings = bindings} tokens = case choices 
       let LocatedMath operator _ = tokens !! position
       pure (InclusionMap location operator lhs rhs)
     _ -> Left "Inclusion requires one source and target set"
+  [(first, op), (second, Included)]
+    | Map.member "setRelationChains" (envConventions env)
+    , op `elem` [Included, Member] -> do
+        let LocatedMath firstSpan _ = tokens !! first
+            LocatedMath secondSpan _ = tokens !! second
+        left <- sourceSequence (take first tokens) >>= (if op == Member then meaning env else setMeaning env)
+        middle <- sourceSequence (take (second - first - 1) (drop (first + 1) tokens)) >>= setMeaning env
+        right <- sourceSequence (drop (second + 1) tokens) >>= setMeaning env
+        lhs <- spanOf (take second tokens)
+        rhs <- spanOf (drop (first + 1) tokens)
+        pure (PropositionPair (SetExpression lhs firstSpan op left middle) (SetExpression rhs secondSpan Included middle right))
   level -> do
     when (any ((`elem` [Member, Included]) . snd) level && length level /= 1) (Left "Chained set relations require an explicit relation rule")
     let (position, op) = last level
@@ -1836,7 +1911,7 @@ sourceSetExpression env@MeaningEnv{envBindings = bindings, envConstructed = cons
                 result = T.stripStart (T.drop 1 tailType)
              in T.strip domain `elem` ["Nat", "ℕ"] && "Set " `T.isPrefixOf` result && not (T.null (T.drop 4 result))
           Nothing -> False
-        LocatedCommand name Nothing arguments -> (name, length arguments) `elem` [("MetricBall", 3), ("Closure", 1), ("SetDifference", 2), ("Ball", 2), ("AmbientClosure", 2), ("ClosedInterval", 2), ("OpenInterval", 2), ("LeftClosedInterval", 2)]
+        LocatedCommand name Nothing arguments -> (name, length arguments) `elem` [("cyl", 1), ("TreeBody", 1), ("ClosedTreeCode", 1), ("OpenCylinderCode", 1), ("CylinderCode", 1), ("MetricBall", 3), ("Closure", 1), ("SetDifference", 2), ("Ball", 2), ("AmbientClosure", 2), ("ClosedInterval", 2), ("OpenInterval", 2), ("LeftClosedInterval", 2)]
         _ -> False
       _ -> False
  where

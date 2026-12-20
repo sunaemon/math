@@ -4,7 +4,7 @@
   \vars{n}{Nat}
   \vars{p}{Name}
 \end{mathmeta}
-\index{computable Polish space}
+\termref{computable Polish space}
 
 <!-- formalization: skip-begin (chapter synthesis) -->
 Type-2 Theory of Effectivity is the operational version of the coding philosophy used throughout the text.
@@ -41,8 +41,8 @@ This is the operational form of computable analysis. A real number is computable
 input as a function argument, produces a name for the output.
 
 <!-- formalization: skip (chapter roadmap and prerequisites) -->
-We begin with Type-Two realizers and represented maps, then introduce computable metric presentations and
-concrete examples of real numbers. Basic constructions on represented spaces lead to effective open sets,
+We begin with Type-2 realizers and represented maps, then introduce computable metric presentations and
+concrete examples of real numbers. Basic constructions on represented spaces lead to effectively open sets,
 computable maps, and changes of dense presentation. The binary and signed-digit examples close the chapter:
 the continuous contrast in §{sec:binary-expansion-example} becomes a test of which name translations can be
 computed. These results are the prerequisites for the later computational chapters.
@@ -52,7 +52,7 @@ formalization: skip-begin (引用・背景説明・読書案内:
 読者の前提知識と付録の読む順序を説明する案内。各lambda構成の証明は参照先で別途監査し、この案内を新たな局所定理として数えない。)
 -->
 Readers familiar with untyped lambda calculus and the basic theory of partial recursive functions can read this chapter
-without first reading §{sec:appendix-lambda-computability}. We use Church numerals, capture-avoiding substitution, the
+without first reading §{sec:appendix-lambda-computability}. We use Church numerals, capture-free substitution, the
 usual closure under composition, primitive recursion, and search, and standard coding and finite simulation of programs.
 The additional conventions for infinite input names, realizer domains, and represented maps are stated in this chapter.
 §{sec:appendix-lambda-computability} develops the underlying calculus.
@@ -94,8 +94,8 @@ computable map.
 
 <!-- formalization: skip-end -->
 
-## Type-Two Computation and Realizers {#sec:type-two-lambda-realizers}
-\index{Type-Two Effectivity}
+## Type-2 Computation and Realizers {#sec:type-two-lambda-realizers}
+\termref{Type-Two Effectivity}
 \index{lambda calculus!Type-Two}
 
 ### Computations on Names {#sec:tte-name-computations}
@@ -121,10 +121,11 @@ returns $m$ on this input when
 $$
 \LambdaInputSteps{p}{\Phi\,o\,\ChurchNumeral{n}}{\ChurchNumeral{m}}.
 $$
-The name $p$ supplies query answers; it is not required to have a finite lambda description. Church numerals admit no
+The name $p$ supplies query answers and need not be computable by a lambda term. Church numerals admit no
 further steps: they are closed beta-normal forms, and a query requires a free occurrence of the input parameter.
 
-A \termdefine{Type-Two lambda realizer} for a partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is one
+A \termdefineas{Type-Two lambda realizer}{Type-2 lambda realizer} for a partial map
+$\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is one
 closed term $\Phi$ such that, for every $p\in\DomainOf{F}$ and $n,m\in\NN$,
 $$
 \LambdaInputSteps{p}{\Phi\,o\,\ChurchNumeral{n}}{\ChurchNumeral{m}}
@@ -183,10 +184,12 @@ to continuity of every coordinate, which proves the assertion. Restricting the d
 term and needs no decision procedure for membership in the domain.
 \end{proof}
 
-The finite-use bound $k=k(p,n)$ is a local modulus of continuity. Computability strictly refines continuity, but the
+The finite-use bound $k=k(p,n)$ is a local modulus of continuity. For inputs in the domain, agreement with $p$
+on the first $k$ entries guarantees agreement of the outputs at coordinate $n$.
+Computability strictly refines continuity, but the
 refinement has two parts. A realizer must eventually find enough input to determine the $n$-th output coordinate, and it
 must also compute the value of that coordinate. A continuous function with a computable modulus need not be computable:
-the constant map $p\mapsto c$ has the trivial modulus for every $c\in\BaireSpace$, but it is computable only when the
+the constant map $p\mapsto c$ has modulus $k=0$ for every $c\in\BaireSpace$, but it is computable only when the
 point $c$ is \termforwardas{computable point}{computable}.
 
 
@@ -196,8 +199,8 @@ point $c$ is \termforwardas{computable point}{computable}.
   \vars{X,Y,Z}{Set}
   \vars{p}{Name}
 \end{mathmeta}
-\index{realizer}
-\index{represented space}
+\termref{realizer}
+\termref{represented space}
 
 A \termdefine{represented space} is a pair
 $$\mathbf X=\Pair{X}{\delta_X}$$
@@ -216,7 +219,8 @@ $$\delta_Y(F(p))=f(\delta_X(p)) \qquad (p\in \DomainOf{\delta_X}).$$
 The function $f$ is:
 
 *   \termdefine{continuously realizable} if some continuous $F$ realizes it;
-*   \termdefine{computably realizable} if some \termuse{Type-Two lambda realizer} computes such an $F$.
+*   \termdefine{computably realizable} if some \termuseas{Type-Two lambda realizer}{Type-2 lambda realizer}
+    computes such an $F$.
 
 \begin{recall*}[Continuous-realizer characterization]
 For \termuseas{admissible representation of topological space}{admissible representations} of Polish spaces,
@@ -224,7 +228,7 @@ continuously realizable maps are exactly continuous maps.
 \end{recall*}
 
 \begin{proof}[Proof] Suppose first that $F$ is a continuous realizer of $f:X\to Y$. If $U\IncludedIn Y$ is
-open, then, restricting the inverse image under $F$ to $\DomainOf{\delta_X}$,
+open, then, restricting the preimage under $F$ to $\DomainOf{\delta_X}$,
 $$
 \delta_X^{-1}(f^{-1}(U))=F^{-1}(\delta_Y^{-1}(U))
 $$
@@ -388,7 +392,7 @@ search.
 
 To prove termination, put $\delta=d(q_i,q_j)$ and $\varepsilon=2^{-k}$. By density of the rationals choose
 $$\delta-\varepsilon<a<\delta<b<a+\varepsilon.$$
-The semidecider returns a numeral on this interval. Its finite beta reduction has a certificate, so some pair
+The semidecider returns a numeral on this interval. Its finite beta-reduction has a certificate, so some pair
 $t=\NatPair{m}{s}$ is accepted by the candidate tester. The corresponding triple occurs in the enumeration. Every
 accepted interval satisfies $a<\delta<b<a+\varepsilon$, hence $\Abs{a-\delta}<\varepsilon$.
 Thus the search defines the required total computable approximation, uniformly in $i,j,k$.
@@ -403,10 +407,11 @@ $$p \in \DomainOf{\rho_X}
 d(q_{p(n)},q_{p(m)})\le 2^{-n}\quad(m\ge n),$$
 and
 $$\rho_X(p)=\lim_n q_{p(n)}.$$
-The representation is \termdefineas{effective Cauchy representation}{effective} because the Cauchy-name condition is a
-uniformly effectively closed condition on finite coordinates: failure is witnessed by rational bounds proving
-$d(q_{p(n)},q_{p(m)})>2^{-n}$ for some $m\ge n$. Metric balls around dense points can likewise be semidecided at
-rational precisions from the computable distance data.
+The representation is \termdefineas{effective Cauchy representation}{effective}. The Cauchy-name condition is a
+countable intersection of uniformly effectively closed conditions, one for each pair of coordinates.
+A violation has a finite witness, namely rational bounds proving $d(q_{p(n)},q_{p(m)})>2^{-n}$ for some $m\ge n$.
+From the computable distance data we can also semidecide membership in balls of rational radius centered at
+points of the dense sequence.
 
 For a fixed complete metric, changing the dense sequence preserves computability exactly when the basic points of each
 sequence can be approximated uniformly by those of the other. The construction and the converse are proved in
@@ -441,8 +446,8 @@ and $I_{j+1}=\ClosedInterval{a}{m}$ otherwise. To implement this bisection with 
 $$I_j=\ClosedInterval{\frac{k_j}{2^j}}{\frac{k_j+1}{2^j}},\qquad k_0=1.$$
 The midpoint test, after multiplication by the positive denominator squared, gives the recurrence
 $$k_{j+1}=\begin{cases}
-2k_j+1,&(2k_j+1)^2\le2(2^{j+1})^2,\\
-2k_j,&(2k_j+1)^2>2(2^{j+1})^2.
+2k_j+1,&\CaseIf{(2k_j+1)^2\le2(2^{j+1})^2},\\
+2k_j,&\CaseIf{(2k_j+1)^2>2(2^{j+1})^2}.
 \end{cases}$$
 These are exact integer comparisons, so no test of equality between real numbers is needed.
 
@@ -616,15 +621,15 @@ Put $w_e:=4^{-(e+1)}$ and $S_e:=\sum_{j<e,\,j\in K}w_j$. The geometric series gi
 $$\sum_{j\ge0}w_j=\frac13,\qquad \sum_{j>e}w_j=\frac{w_e}{3}.$$
 Thus the defining series converges, and removing the prefix gives the two bounds
 $$\begin{cases}
-0\le\HaltingReal-S_e\le w_e/3,&e\notin K,\\
-\HaltingReal-S_e\ge w_e,&e\in K.
+0\le\HaltingReal-S_e\le w_e/3,&\CaseIf{e\notin K},\\
+\HaltingReal-S_e\ge w_e,&\CaseIf{e\in K}.
 \end{cases}$$
 Suppose a closed term $P$ computes a rational-code name $p$ of $\HaltingReal$. The Cauchy-name estimate gives
 $$\Abs{\RationalValue{p(n)}-\HaltingReal}\le2^{-n}.$$
 At $n=2e+5$ the error is at most $w_e/8$. Consequently, writing $q=\RationalValue{p(2e+5)}$, we have
 $$\begin{cases}
-q-S_e\le 11w_e/24<2w_e/3,&e\notin K,\\
-q-S_e\ge 7w_e/8>2w_e/3,&e\in K.
+q-S_e\le 11w_e/24<2w_e/3,&\CaseIf{e\notin K},\\
+q-S_e\ge 7w_e/8>2w_e/3,&\CaseIf{e\in K}.
 \end{cases}$$
 In particular, the rational comparison $S_e+2w_e/3<q$ decides the next digit once the prefix has been recovered.
 
@@ -637,8 +642,8 @@ encoded pair of $e$ and a rational prefix code $s$. It adds $s$ to $h_e$ using $
 $2e+5$, and compares the two rational codes using $\LambdaRationalLess$. Thus
 $$T\ChurchNumeral{\NatPair{e}{s}}\to_\beta^*\ChurchNumeral{b(e,s)},\qquad
 b(e,s):=\begin{cases}
-1,&\RationalValue{s}+2w_e/3<\RationalValue{p(2e+5)},\\
-0,&\text{otherwise}.
+1,&\CaseIf{\RationalValue{s}+2w_e/3<\RationalValue{p(2e+5)}},\\
+0,&\CaseOtherwise.
 \end{cases}$$
 All the operations are total on natural inputs.
 
@@ -800,7 +805,8 @@ For the topology assertion, apply the convergent-sequence argument for topology 
 §{sec:kreitz-weihrauch-admissibility}; that argument uses metrizability and admissibility, but not completeness. More
 explicitly, suppose $\delta_A^{-1}(U)$ is open and $U$ is not. Metrizability gives $x\in U$ and a sequence
 $\Sequence{x_n}{n\in\omega}$ in
-$\SetDifference{A}{U}$ converging to $x$. Let $e_\infty$ be the zero name and let $e_n$ have a single one at coordinate
+$\SetDifference{A}{U}$ converging in $A$ to $x$. Let $e_\infty$ be the constant zero sequence and let $e_n$
+be zero except for a one at coordinate
 $n$. On $E=\{e_\infty\}\cup\{e_n:n\in\NN\}$, the map sending $e_\infty$ to $x$ and $e_n$ to $x_n$ is continuous.
 Admissibility lifts it continuously to the restricted name domain. Pulling back the open set $\delta_A^{-1}(U)$ along
 this lift makes $\{e_\infty\}$ open in $E$, contradicting $e_n\to e_\infty$. The other implication follows from
@@ -820,10 +826,10 @@ Put $X=\{a,b,c\}$ and, for $p\in\BaireSpace$, write $P(p)$ for $\exists n\;p(n+1
 $$
 \delta(p)=
 \begin{cases}
-a & p(0)=0,\ P(p),\\
-b & p(0)=0,\ \neg P(p),\\
-b & p(0)\ne0,\ P(p),\\
-c & p(0)\ne0,\ \neg P(p).
+a & \CaseIf{p(0)=0,\ P(p)},\\
+b & \CaseIf{p(0)=0,\ \neg P(p)},\\
+b & \CaseIf{p(0)\ne0,\ P(p)},\\
+c & \CaseIf{p(0)\ne0,\ \neg P(p)}.
 \end{cases}
 $$
 \end{samepage}
@@ -871,7 +877,8 @@ Every output of the indexed program is certified at some stage, even though the 
 
 \begin{proposition*}[\termdefineas{Sierpinski semidecision criterion}{Sierpi\'nski semidecision criterion}]
 The map $\chi_U:\mathbf X\to\mathbb S$ is computable if and only if membership in $U$ is semidecidable from names. Both
-conversions are primitive-recursive transformations of finite lambda-program codes.
+conversions are primitive-recursive transformations of lambda-program codes in the sense of
+§{sec:lambda-primitive-recursion}.
 \end{proposition*}
 
 \begin{proof}[Proof]
@@ -892,7 +899,7 @@ $$\lambdaab{o}{\LambdaFiniteTrial\,o\,\ChurchNumeral{e}\,\ChurchNumeral{0}}$$
 to produce the name whose $k$th digit is the numerical result of the $k$th finite trial. Every digit is defined,
 including when the semidecider has no output. A digit is nonzero exactly when that trial succeeds, and some trial
 succeeds exactly when $P_e$ has a numeral output on input zero. This name therefore represents $\chi_U(x)$ for every
-name of $x$. Both displayed constructions use fixed lambda terms and the given finite program or its index; neither
+name of $x$. Both displayed constructions use fixed lambda terms and the given program or its index; neither
 chooses a program after the input name has been supplied. At the code level, the first construction inserts the supplied
 closed term into a fixed syntax template, and the second inserts the numeral for its syntax code. Syntax constructors
 and the numeral-code construction are primitive recursive, proving the asserted uniformity.
@@ -923,7 +930,7 @@ the program index is a primitive-recursive transformation of syntax codes. We us
 \end{mathmeta}
 
 The infinite oracle in a function name is essential for representing arbitrary continuous realizers. The following
-construction shows that a single finite reader suffices; all information about the particular realizer can be placed in
+construction shows that a single fixed reader suffices; all information about the particular realizer can be placed in
 its auxiliary oracle.
 
 \begin{samepage}
@@ -948,11 +955,11 @@ Let $r$ return one on codes satisfying this relation and zero on all other input
 does not assert that the relation is decidable or that the oracle can be computed from a description of $F$.
 Certificates for cylinders disjoint from $D$ may be vacuous, but such cylinders never contain a valid input.
 
-For numerical input $n$, search all pairs $\Pair{N}{v}$ in their numerical coding order. At each stage read the prefix
+For numerical input $n$, search all pairs $\Pair{N}{v}$ in code order. At each stage read the prefix
 $s=\restrict{p}{N}$ and query $r$ at the code of $\Tuple{n,s,v}$. Return $v$ if the answer is nonzero, and continue
 otherwise.
 Each trial reads only finitely many input digits and makes one certificate query, so it terminates for every joined
-oracle. The prefix reader in §{sec:lambda-input-prefixes} produces the numerical list code of the first $N$ input values
+oracle. The prefix reader in §{sec:lambda-input-prefixes} produces the list code of the first $N$ input values
 by appending one value at each recursion step. Its accessor may itself be a lambda term, so it also reads the second
 component of a joined name. Triple encoding, the two oracle projections, and the test use the numerical lambda terms
 already constructed. The uniform search lemma therefore gives a single closed lambda term, independent of $D$ and $F$.
@@ -961,7 +968,7 @@ The explicit reader $\LambdaContinuousReader$ and its behavior on arbitrary join
 
 If a trial succeeds on $p\in D$, its prefix satisfies $p\in\cyl{s}$, so the certificate implies $F(p)(n)=v$. Thus every
 successful trial gives the correct value. For termination, the coordinate map $q\mapsto F(q)(n)$ is continuous into the
-discrete space $\NN$. Its fiber through $p$ is a neighborhood of $p$ in $D$, and the cylinder basis supplies a prefix
+discrete space $\NN$. Its fiber through $p$ is a neighborhood of $p$ in $D$, and the cylinder base supplies a prefix
 $s=\restrict{p}{N}$ on which this coordinate is constantly $F(p)(n)$ relative to $D$. The trial $\Pair{N}{F(p)(n)}$
 therefore
 succeeds. It occurs at a finite stage of the search; any earlier success has the same value. This proves both
@@ -999,12 +1006,12 @@ function is unique: two proposed values agree on every represented input. Fixing
 its name realizer continuous on the entire input-name domain. Thus the value belongs to the specified function space.
 
 Conversely, choose a continuous realizer of any member of the function space. The oracle-coding theorem supplies an
-auxiliary oracle and a finite program which computes this realizer on all valid input names. Prefix the program index to
+auxiliary oracle and a program which computes this realizer on all valid input names. Prefix the program index to
 that oracle. This is a valid function name with the required value, proving surjectivity without restricting the
 function space to computable maps.
 
 Here a name $a$ is computable when one closed lambda term $A$ satisfies
-$A\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{a(n)}$ for every $n$. Equivalently, one closed Type-Two program produces
+$A\ChurchNumeral{n}\to_\beta^*\ChurchNumeral{a(n)}$ for every $n$. Equivalently, one closed Type-2 program produces
 $a$ independently of the supplied input name. In one direction, use $\lambdaab{o}{A}$. In the other direction, supply
 the constant-zero name by the closed term $\lambdaab{k}{\ChurchNumeral{0}}$. Input substitution preserves every required
 output, and the resulting computation starts from a closed term. No query step is possible from a closed term, and
@@ -1027,7 +1034,7 @@ $$
 \qquad
 \mathrm{eval}(f,x)=f(x),
 $$
-has one finite realizer that works for every valid function name and argument name.
+has a single computable realizer that works for every valid function name and argument name.
 \end{theorem*}
 
 \begin{proof}[Proof]
@@ -1045,7 +1052,7 @@ All component terms are closed, so $E$ is closed. Two beta steps expose its body
 $a(0)=e$, and numerical pairing supplies the input $\ChurchNumeral{\NatPair{e}{n}}$ to the universal interpreter. Each
 digit requested from $To$ is computed by the tail, projection and pairing routines. The input-substitution lemma
 therefore carries any output of $P_e$ with name $\NamePair{\NameTail{a}}{p}$ into an output of $E$ with name $w$. This
-is the same finite lambda term for every function name, argument name, and coordinate; it need not construct either
+is the same lambda term for every function name, argument name, and coordinate; it need not construct either
 infinite component in advance.
 
 For a valid function name and a valid argument name, every such coordinate computation terminates and the resulting
@@ -1062,11 +1069,11 @@ $$
 \overline g(z)(x)=g(z,x),
 $$
 is computable. Conversely, a computable map into this function space gives a computable map on the product by
-evaluation. These operations are inverse and are uniform in finite realizer codes.
+evaluation. These operations are inverse and are uniform in the program indices of the realizers.
 \end{theorem*}
 
 \begin{proof}[Proof]
-Let a finite program with index $e$ realize $g$. Given a name $p$ of $z$, output $e\concat p$. On an argument name, this
+Let a program with index $e$ realize $g$. Given a name $p$ of $z$, output $e\concat p$. On an argument name, this
 function name runs the original program with the paired names as its oracle, so it realizes the section at $z$. The
 section realizer is continuous by finite use with $p$ fixed as its auxiliary oracle. Different names of $z$ give the
 same represented section because the original program realizes $g$.
@@ -1080,7 +1087,7 @@ Conversely, let $Q$ realize a map into the function space. With $L,R,E$ as in th
 $$C_{E,\LambdaPairOutputs{C_{Q,L}}{R}}.$$
 On a paired input name, $C_{Q,L}$ computes the function name from the first component, and $R$ reads the second
 component. Pair their outputs and apply the fixed evaluator. Input substitution produces each requested intermediate
-digit when needed. This is an explicit finite lambda term, and inserting the supplied closed term $Q$ into this fixed
+digit when needed. This is an explicit lambda term, and inserting the supplied closed term $Q$ into this fixed
 expression is primitive recursive on syntax codes. Evaluation after currying returns the original map on every pair of
 points. In the other direction, every resulting section agrees pointwise with the original function-space value, so
 extensionality gives equality of the curried maps.
@@ -1104,7 +1111,7 @@ law; continuity here is continuity of realizers on their name domains.
 
 \begin{proof}[Proof]
 Choose a continuous realizer $G$ of $g$. Apply oracle coding once to this entire partial name map, obtaining one
-auxiliary oracle $r$ and one finite program $c$. Thus, on a paired input name $\NamePair{p}{q}$, the program computes
+auxiliary oracle $r$ and one program $c$. Thus, on a paired input name $\NamePair{p}{q}$, the program computes
 the output of $G$ using the oracle $\NamePair{r}{\NamePair{p}{q}}$. The choices of $r$ and $c$ are fixed before
 the parameter name $p$ is supplied.
 
@@ -1207,7 +1214,7 @@ direction, pair their digits. The previously constructed pairing and projection 
 without changing the precision index or testing membership in a name domain.
 \end{proof}
 
-### Effective Open and Closed Sets {#sec:tte-effective-open-closed}
+### Effectively Open and Closed Sets {#sec:tte-effective-open-closed}
 
 \begin{mathmeta}
   \vars{\ell,N}{Nat}
@@ -1377,19 +1384,19 @@ Cauchy-prefix margin lemma to each point of the ball. This last step is geometri
 without computing a name for an arbitrary point of the ball.
 \end{proof}
 
-\begin{theorem*}[\termdefineas{Effective-basis lemma}{Effective-basis lemma}]
+\begin{lemma*}[\termdefineas{Effective-basis lemma}{Effective-basis lemma}]
 For the fast Cauchy representation of a computable metric presentation, a subset $U\IncludedIn X$ is semidecidable from
 names if and only if it is an r.e. union of rational balls. An enumeration may have empty stages, so this includes the
 empty set. With the distance-approximation algorithm fixed, the ball extraction is computable jointly in the semidecider
 code and enumeration stage. Radii $2^{-\ell}$ with $\ell\in\NN$ already suffice for the extracted balls. Conversely, a
 program for a total ball enumeration can be converted primitively recursively into a semidecider.
-\end{theorem*}
+\end{lemma*}
 
 \begin{proof}[Proof]
 Let $P_e$ semidecide membership in $U$ on every valid name. Enumerate all finite tuples $\Tuple{s, \theta,
 \gamma,m,i, \ell,k}$,
 where $s$
-is a finite prefix, $\theta$ an answer table, $\gamma$ a reduction certificate, and the other entries are
+is a prefix, $\theta$ an answer table, $\gamma$ a reduction certificate, and the other entries are
 natural numbers. Enumerate the natural-number codes of these tuples, using $\LambdaListCode{s}$,
 $\LambdaAnswerTableCode{ \theta}$, and $\LambdaCertificateCode{ \gamma}$ for the three finite objects. Check
 that every $\Pair{j}{v}\in \theta$ satisfies $j<\Length{s}$ and $s(j)=v$, and that $\gamma$ certifies a reduction from
@@ -1402,7 +1409,7 @@ terminates on
 every pair consisting of a program index and a trial code, so the enumeration is uniform in $e$.
 
 Every emitted ball is contained in $U$. By the total finite Cauchy-margin test, each point of the ball has a valid name
-extending $s$. The checked answer table agrees with every such extension. Soundness of the finite reduction certificate
+extending $s$. The checked answer table agrees with every such extension. Soundness of the reduction certificate
 therefore makes $P_e$ halt on that name, so the point belongs to $U$. No behavior on invalid names is used.
 
 Conversely, fix $x\in U$ and choose a name $p$ with $d(q_{p(n)},x)<2^{-(n+1)}$ at every coordinate, using density. The
@@ -1456,7 +1463,7 @@ $\lPi^0_1$, this preimage is itself lightface $\lSigma^1_1$; the analogous simpl
 \end{mathmeta}
 
 A function $f:X\to Y$ between \termuseas{computable Polish space}{computable Polish spaces} is
-computable iff there is a Type-Two lambda realizer which transforms every fast Cauchy name of $x$ into a fast Cauchy
+computable iff there is a Type-2 lambda realizer which transforms every fast Cauchy name of $x$ into a fast Cauchy
 name of $f(x)$.
 
 For the criterion below, uniform enumeration means one total numerical lambda program computing $E(b,k)$ from
@@ -1464,7 +1471,7 @@ $\NatPair{b}{k}$, where $b$ codes a basic ball in $Y$ and $k$ is a stage. Output
 output $c+1$ denotes the rational ball in $X$ coded by $c$. For each fixed $b$, the union of the emitted balls must be
 the preimage of the ball coded by $b$. The same closed term serves every target ball.
 
-\begin{proposition*}[\termdefineas{Inverse-image criterion}{Inverse-image criterion}]
+\begin{proposition*}[\termdefineas{Inverse-image criterion}{Preimage criterion}]
 The function $f$ is computable iff it is continuous and, uniformly from a basic rational ball $\Ball{q_j}{r}$ in $Y$,
 one can enumerate rational balls in $X$ whose union is $f^{-1}(\Ball{q_j}{r})$. In fact, the uniform enumeration
 condition alone implies computability, so continuity need not be assumed separately.
@@ -1479,8 +1486,9 @@ for a nonzero digit yields a semidecider whose domain is exactly the preimage of
 exact search theorem for total tests, including exclusion of numeral outputs when every stage fails.
 
 The construction in §{sec:lambda-metric-realizer-programs} inserts the numeral for $b$ into one fixed syntax template.
-Its code $c(b)$ is primitive recursive in $b$ and computed by a closed lambda term. Apply the source-space extraction
-program of §{sec:lambda-prefix-margin-programs} to $\NatPair{c(b)}{k}$. The resulting program is total on every pair
+Its code $c(b)$ is primitive recursive in $b$ and computed by a closed lambda term. Apply the source-space ball
+extraction program of §{sec:lambda-metric-realizer-programs} to $\NatPair{c(b)}{k}$. It uses the finite margin
+test of §{sec:lambda-prefix-margin-programs}. The resulting program is total on every pair
 $\NatPair{b}{k}$ and enumerates precisely the ball preimage, by the effective-basis lemma. Thus the enumeration is
 uniform in both the target ball and its stage.
 
@@ -1532,7 +1540,7 @@ $\delta_X(p)\in f^{-1}(V)$. All terms are fixed before the input name is supplie
 effective-basis lemma identifies these semidecidable sets with the effectively open sets.
 \end{proof}
 
-For computable Polish spaces with their effective Cauchy representations, the inverse-image criterion above
+For computable Polish spaces with their effective Cauchy representations, the preimage criterion above
 proves the converse: uniform effective pullback of basic opens yields a computable realizer.
 Topological admissibility alone gives a continuous realizer; an effective version needs effective information
 about the representation as well.
@@ -1567,7 +1575,7 @@ computability of every map between the represented sets.
 \begin{proof}[Proof]
 Let $A$ be a closed numerical lambda term computing an input name $p$, and let $P$ compute a translator $F$.
 Then the closed application $PA$ computes the name $F(p)$. Indeed, substitute $A$ for the free input variable
-in each finite computation of $P$: a query at $i$ becomes the ordinary beta reduction of
+in each finite computation of $P$: a query at $i$ becomes the ordinary beta-reduction of
 $A\ChurchNumeral{i}$ to $\ChurchNumeral{p(i)}$. The substitution lemma in §{sec:lambda-input-composition}
 justifies this replacement under every term context. Thus computable points are preserved; the reverse translator
 proves the converse. For subsets, apply the computable pullback proposition to the identity in each direction.
@@ -1579,9 +1587,9 @@ for these three operations. The reverse translations give the converse.
 \begin{proposition*}[\termdefineas{Effective dense-sequence criterion}{Effective dense-sequence criterion}]
 Fix a complete metric space $\Pair{X}{d}$ and two dense sequences $\Sequence{q_i}{i\in\omega}$ and
 $\Sequence{r_j}{j\in\omega}$. Write $\rho_q,\rho_r$ for their fast
-Cauchy representations. Then $\rho_q$ computably reduces to $\rho_r$ if and only if there is a total computable function
-$T:\NN^2\to\NN$ such that
-$$d(q_i,r_{T(i,k)})\le 2^{-k}\qquad\Pair{i}{k}\in \NN.$$
+Cauchy representations. Then $\rho_q$ computably reduces to $\rho_r$ if and only if there is a computable function
+$T:\NN^2\to\NN$ such that, for all $i,k\in\NN$,
+$$d(q_i,r_{T(i,k)})\le 2^{-k}.$$
 Consequently, the two representations are computably equivalent exactly when such uniform approximations exist in both
 directions. This criterion does not require the distances themselves to be computable.
 \end{proposition*}
@@ -1624,7 +1632,7 @@ Applying the criterion in both directions proves the assertion about computable 
 Together with invariance under computable change of representation, the criterion gives an explicit test for
 independence from the dense sequence. It also preserves effectively open sets when both sequences give computable metric
 presentations. If the metric changes as well, one must instead verify computability of the identity in both directions
-between the two presentations. The inverse-image criterion can be used for that purpose. Equality of the induced
+between the two presentations. The preimage criterion can be used for that purpose. Equality of the induced
 topologies supplies continuity, but does not supply the required uniform enumerations of basic-ball preimages.
 
 ### Binary and Signed-Digit Names {#sec:tte-binary-signed-digit}
@@ -1702,7 +1710,7 @@ Its $n$-th coordinate uses only $p(0),\ldots,p(n-1)$.
 Conversely, let $p$ be a $\rho_\nu$-name of $x$. Starting with $v_0(p)=1$, at stage $n$ compute the rational numbers
 $$c_n:=\frac{v_n(p)}{2^{n+1}},\qquad h_n:=2^{-(n+2)},\qquad e_n:=\nu_{p(n+4)}-c_n,$$
 choose the digit code
-$$d_n:=\begin{cases}0,&e_n<-h_n/2,\\2,&h_n/2<e_n,\\1,&-h_n/2\le e_n\le h_n/2,\end{cases}$$
+$$d_n:=\begin{cases}0,&\CaseIf{e_n<-h_n/2},\\2,&\CaseIf{h_n/2<e_n},\\1,&\CaseIf{-h_n/2\le e_n\le h_n/2},\end{cases}$$
 and put $v_{n+1}(p):=2v_n(p)+d_n-1$ and $\psi(p)(n):=d_n$. All comparisons are between rational numbers, including
 the equality cases at the thresholds. The bounds $1\le v_n(p)<2^{n+1}$ hold for every input stream, since
 $d_n\in\{0,1,2\}$ regardless of whether that stream is a valid Cauchy name.
@@ -1717,7 +1725,7 @@ recurrences by closed lambda terms.
 Here are closed terms for these recurrences. Let $\LambdaTermName{signedBase}:= \lambdaab{o}{
 \ChurchNumeral{1}}$, and let $\LambdaTermName{signedStep}$ compute
 $\NatPair{m}{d}\mapsto2m+d-1$ when $m\ge1$. On the unused input $m=d=0$, let $\LambdaTermName{signedStep}$ return $0$.
-Multiplication, addition, and predecessor give such a total closed term. Let $\LambdaTermName{selectDigit}$ be
+Multiplication, addition, and predecessor give such a closed total term. Let $\LambdaTermName{selectDigit}$ be
 the closed term that, on
 input $o,\ChurchNumeral{\NatPair{n}{m}}$, performs the rational comparisons defining $d_n$, using the center
 $\min(m,2^{n+1})/2^{n+1}$. It reads $o\ChurchNumeral{n+4}$, decodes the dyadic index, subtracts the center,

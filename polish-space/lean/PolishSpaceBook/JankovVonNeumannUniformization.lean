@@ -35,7 +35,8 @@ on the projection explicitly specified in the conclusion. -/
     \termuse{closed-projection characterization of analytic sets}, there is a closed set
     $$C\IncludedIn X\times Y\times\BaireSpace$$
     whose projection to $X\times Y$ is $A$. Put $Z:=Y\times\BaireSpace$, with any complete compatible metric.
-    It is enough to choose, for each $x\in D$, a point $z=(y,p)\in Z$ such that $(x,z)\in C$; then $u(x):=y$ uniformizes
+    It is enough to choose, for each $x\in D$, a point $z=\Pair{y}{p}\in Z$ such that $\Pair{x}{z}\in C$; then $u(x):=y$
+    uniformizes
     $A$.
 -/
 /-@ booklink:
@@ -48,6 +49,13 @@ on the projection explicitly specified in the conclusion. -/
     $$
     where $O\IncludedIn Z$ is open. Each $E(O)$ is analytic, because it is the projection to $X$ of the Borel set
     $C\cap(X\times O)$.
+-/
+/-@ booklink:
+  source: polish-space-book/separation-uniformization-lusin-souslin.md
+  target: proof
+  excerpt: |
+    Composing
+    $z(x)=\Pair{y(x)}{p(x)}$ with the first projection gives the required selector $u(x)=y(x)$.
 -/
 theorem jankovVonNeumann_uniformization {X Y : Type*}
     [TopologicalSpace X] [PolishSpace X] [TopologicalSpace Y] [PolishSpace Y]

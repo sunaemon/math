@@ -37,8 +37,9 @@ variable {M : ZFSet.{u}} (hM : M.IsTransitive)
     enumeration and the root node. The internal finite-word, label-slice, and canonical-basis constructions
     put every parameter in $M$. Use their componentwise check names and define
     $$\BorelCodeName{c}:=\ForcingSeparationName{\CantorSpaceName}{\Phi}{\check{\vec a_c}}.$$
-    The interpretation of the code in a model is the set denoted by $\BorelInterpretation{c}{M}$ in
-    §{sec:borel-codes-why}.
+    In this appendix, for both $K=M$ and $K=M[G]$, we use the Cantor interpretation of
+    §{sec:internal-cantor-borel-sets}. Thus $\BorelInterpretation{c}{K}$ denotes the intersection of the
+    internal Baire interpretation with $Y_K$, the set of graphs of binary sequences in $K$.
 -/
 def cantorSpaceName : Name P.val M :=
   let Ω : M := ⟨_, omegaOrdinal_mem hM hinf (hsep _)⟩
@@ -59,8 +60,9 @@ include hM hinf hpair hunion hpower hsep hrep hR in
     enumeration and the root node. The internal finite-word, label-slice, and canonical-basis constructions
     put every parameter in $M$. Use their componentwise check names and define
     $$\BorelCodeName{c}:=\ForcingSeparationName{\CantorSpaceName}{\Phi}{\check{\vec a_c}}.$$
-    The interpretation of the code in a model is the set denoted by $\BorelInterpretation{c}{M}$ in
-    §{sec:borel-codes-why}.
+    In this appendix, for both $K=M$ and $K=M[G]$, we use the Cantor interpretation of
+    §{sec:internal-cantor-borel-sets}. Thus $\BorelInterpretation{c}{K}$ denotes the intersection of the
+    internal Baire interpretation with $Y_K$, the set of graphs of binary sequences in $K$.
 -/
 lemma value_cantorSpaceName (G : Order.PFilter (Condition P.val)) (hG : ModelGeneric P.val M G) :
     value P.val G (cantorSpaceName hM hinf hpair hunion hpower hsep hrep P R hR).val =
@@ -81,8 +83,9 @@ lemma value_cantorSpaceName (G : Order.PFilter (Condition P.val)) (hG : ModelGen
     enumeration and the root node. The internal finite-word, label-slice, and canonical-basis constructions
     put every parameter in $M$. Use their componentwise check names and define
     $$\BorelCodeName{c}:=\ForcingSeparationName{\CantorSpaceName}{\Phi}{\check{\vec a_c}}.$$
-    The interpretation of the code in a model is the set denoted by $\BorelInterpretation{c}{M}$ in
-    §{sec:borel-codes-why}.
+    In this appendix, for both $K=M$ and $K=M[G]$, we use the Cantor interpretation of
+    §{sec:internal-cantor-borel-sets}. Thus $\BorelInterpretation{c}{K}$ denotes the intersection of the
+    internal Baire interpretation with $Y_K$, the set of graphs of binary sequences in $K$.
 -/
 def borelNameParameters (c : BorelExpression) (hc : c.labelGraph ∈ M) : Fin 8 → M := fun i =>
   ⟨interpretationValues c NamedLambda.NatListCode.decode [] i,
@@ -102,8 +105,9 @@ def borelNameParameters (c : BorelExpression) (hc : c.labelGraph ∈ M) : Fin 8 
     enumeration and the root node. The internal finite-word, label-slice, and canonical-basis constructions
     put every parameter in $M$. Use their componentwise check names and define
     $$\BorelCodeName{c}:=\ForcingSeparationName{\CantorSpaceName}{\Phi}{\check{\vec a_c}}.$$
-    The interpretation of the code in a model is the set denoted by $\BorelInterpretation{c}{M}$ in
-    §{sec:borel-codes-why}.
+    In this appendix, for both $K=M$ and $K=M[G]$, we use the Cantor interpretation of
+    §{sec:internal-cantor-borel-sets}. Thus $\BorelInterpretation{c}{K}$ denotes the intersection of the
+    internal Baire interpretation with $Y_K$, the set of graphs of binary sequences in $K$.
 -/
 def borelInterpretationName (c : BorelExpression) (hc : c.labelGraph ∈ M) : Name P.val M :=
   separatedName hM hinf hpair hunion hpower hsep hrep P R hR
@@ -196,8 +200,10 @@ include hM hinf hpair hunion hpower hsep hrep hR in
     $$\bigl(\BorelCodeName{c}\bigr)^G=\BorelInterpretation{c}{M[G]}$$
     for every $M$-generic filter $G$.
     It first constructs a name for all binary point graphs in the extension, then applies the uniform
-    Borel membership formula by Separation. This is the convention of §{sec:borel-codes-why};
-    unlike $\check{\BorelInterpretation{c}{M}}$, the valuation of $\BorelCodeName{c}$ may contain new reals.
+    Borel membership formula by Separation. In random forcing, for both $K=M$ and $K=M[G]$, intersect the
+    Baire-space interpretation of §{sec:borel-codes-why} with the set $Y_K$ of binary sequence graphs in $K$
+    as in §{sec:internal-cantor-borel-sets}. Unlike $\check{\BorelInterpretation{c}{M}}$, the valuation of
+    $\BorelCodeName{c}$ may contain new reals.
 -/
 theorem value_borelInterpretationName (c : BorelExpression) (hw : WellFounded c.Child) (hc : c.labelGraph ∈ M)
     (G : Order.PFilter (Condition P.val)) (hG : ModelGeneric P.val M G) :

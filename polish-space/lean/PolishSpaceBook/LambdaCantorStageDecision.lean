@@ -55,7 +55,7 @@ theorem codedStage_eq {ι : Type*} (R : ι → ι → Prop) (hR : WellFounded R)
 
 private theorem pure_bit_program {R : ℕ → Prop} (hR : DecidablePredicate (fun _ => 0) R) :
     ∃ P, NumericalComputes P (fun n => if R n then 1 else 0) := by
-  obtain ⟨P,hP⟩ := hR
+  obtain ⟨P,hP⟩ := decidablePredicate_iff_bits.mp hR
   have h : Computes (fun _ => 0) P (fun n : ℕ => if R n then 1 else 0) :=
     ⟨hP.1,fun n => by simpa only [Encodable.encode_nat] using hP.runs n⟩
   exact ⟨_,h.toNumerical (numericalConstant_computes 0)⟩
@@ -72,8 +72,8 @@ theorem verify_stage_family (W : WellOrderPresentation (fun _ => 0))
     (hC : NumericalComputes C (fun z => if W.domain z.unpair.1 ∧ W.relation z.unpair.1 z.unpair.2 then 1 else 0))
     (hD : NumericalComputes D d) (hI : NumericalComputes I i)
     (hder : ∀ e ε (T : Set (List ℕ)), IsSubtree T →
-      Decides ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
-      Decides (fourthJump ε) (Term.closedProgram (d e))
+      ComputesDecisionBit ε (Term.closedProgram e) (fun n : ℕ => NatListCode.decode n ∈ T) →
+      ComputesDecisionBit (fourthJump ε) (Term.closedProgram (d e))
         (fun s : ℕ => Binary s ∧ decodeWord s ∈ derivativeTree (binaryTree T)))
     (hv : ∀ a : W.Carrier, Valid (g a.val))
     (hi : ∀ (a : W.Carrier) (A : Set ℕ),
@@ -81,12 +81,12 @@ theorem verify_stage_family (W : WellOrderPresentation (fun _ => 0))
         (predecessorFiniteJumpRows W g hv A a 5))
     (hq : NumericalComputes (Term.closedProgram q) r)
     (hcompile : ∀ (a : ℕ) (ε : ℕ → ℕ) (M : ℕ → ℕ → Prop),
-      Decides ε (specializePairProgram (specializePairProgram (stageMatrixProgram P C D I) q) a)
+      ComputesDecisionBit ε (specializePairProgram (specializePairProgram (stageMatrixProgram P C D I) q) a)
         (fun z : ℕ => M z.unpair.1 z.unpair.2) →
-      Decides (jumpName ε) (Term.closedProgram (r a)) (fun n => ∀ b, M n b))
+      ComputesDecisionBit (jumpName ε) (Term.closedProgram (r a)) (fun n => ∀ b, M n b))
     (A : Set ℕ) (T : Set (List Bool)) (hT : IsSubtree T)
-    (hPT : Decides (characteristic A) P (codedTree T)) (a₀ : W.Carrier) :
-    Decides (jumpName (characteristic (iteratedJump A (g a₀.val) (hv a₀))))
+    (hPT : ComputesDecisionBit (characteristic A) P (codedTree T)) (a₀ : W.Carrier) :
+    ComputesDecisionBit (jumpName (characteristic (iteratedJump A (g a₀.val) (hv a₀))))
       (Term.closedProgram (r a₀.val))
       (codedTree (stageTree W.order ((inferInstance : WellFounded W.order)) T a₀)) := by
   apply ((inferInstance : WellFounded W.order)).induction a₀
@@ -108,7 +108,7 @@ theorem verify_stage_family (W : WellOrderPresentation (fun _ => 0))
       intro s b hb
       let b' : W.Carrier := ⟨b,hb.1⟩
       let η := jumpName (characteristic (iteratedJump A (g b) (hv b')))
-      have hlow : Decides η (Term.closedProgram (r b)) (fun n : ℕ => NatListCode.decode n ∈ naturalTree (U b')) := by
+      have hlow : ComputesDecisionBit η (Term.closedProgram (r b)) (fun n : ℕ => NatListCode.decode n ∈ naturalTree (U b')) := by
         simpa only [naturalTree_decode] using ih b' hb.2
       have hdd := hder (r b) η (naturalTree (U b'))
         (naturalTree_isSubtree (stageTree_isSubtree W.order ((inferInstance : WellFounded W.order)) T hT b')) hlow
@@ -193,7 +193,8 @@ theorem verify_stage_family (W : WellOrderPresentation (fun _ => 0))
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    Effectively, the safe jump-by-stage conclusion requires both a recursive ordinal bound and compact finite branching.
+    The effective argument counts jumps by stage. It uses a recursive ordinal bound and the compactness
+    of Cantor space that comes from finite branching.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -209,8 +210,8 @@ theorem recursive_cantor_stage_deciders (W : WellOrderPresentation (fun _ => 0))
     (P : AlphaTerm) (hP : P.Closed) :
     ∃ (G Q : AlphaTerm) (g r : ℕ → ℕ), NumericalComputes G g ∧ NumericalComputes Q r ∧
       ∃ hv : ∀ a : W.Carrier, Valid (g a.val), ∀ (A : Set ℕ) (T : Set (List Bool)),
-        IsSubtree T → Decides (characteristic A) P (codedTree T) → ∀ a : W.Carrier,
-          Decides (jumpName (characteristic (iteratedJump A (g a.val) (hv a))))
+        IsSubtree T → ComputesDecisionBit (characteristic A) P (codedTree T) → ∀ a : W.Carrier,
+          ComputesDecisionBit (jumpName (characteristic (iteratedJump A (g a.val) (hv a))))
             (Term.closedProgram (r a.val))
             (codedTree (stageTree W.order ((inferInstance : WellFounded W.order)) T a)) := by
   have hd := W.domain_decidable.precompNumerical (projection_computes true)
@@ -266,6 +267,13 @@ theorem recursive_cantor_stage_deciders (W : WellOrderPresentation (fun _ => 0))
     The program $P_{\iota(d,t)}$ computes $a\mapsto i(d,t,5,a)$ on every natural-number input, for every pair $d,t$.
     The decision and well-order hypotheses are needed for the reader's interpretation, not for this index computation.
 -/
+/-@ booklink:
+  source: polish-space-book/effective-dst-ranks-effective-refinements.md
+  target: prose
+  excerpt: |
+    The effective argument counts jumps by stage. It uses a recursive ordinal bound and the compactness
+    of Cantor space that comes from finite branching.
+-/
 theorem uniform_cantor_stage_deciders :
     ∃ (E Q R : AlphaTerm) (e q g r : ℕ → ℕ),
       NumericalComputes E e ∧ NumericalComputes Q q ∧ NumericalComputes R r ∧
@@ -279,8 +287,8 @@ theorem uniform_cantor_stage_deciders :
           (fun z => if W.relation z.unpair.1 z.unpair.2 then 1 else 0) →
         ∃ hv : ∀ a : W.Carrier, Valid (g (Nat.pair (Nat.pair d t) a.val)),
           ∀ (A : Set ℕ) (T : Set (List Bool)), IsSubtree T →
-            Decides (characteristic A) (Term.closedProgram p) (codedTree T) → ∀ a : W.Carrier,
-              Decides (jumpName (characteristic (iteratedJump A (g (Nat.pair (Nat.pair d t) a.val)) (hv a))))
+            ComputesDecisionBit (characteristic A) (Term.closedProgram p) (codedTree T) → ∀ a : W.Carrier,
+              ComputesDecisionBit (jumpName (characteristic (iteratedJump A (g (Nat.pair (Nat.pair d t) a.val)) (hv a))))
                 (Term.closedProgram (r (Nat.pair (Nat.pair (Nat.pair d t) p) a.val)))
                 (codedTree (stageTree W.order ((inferInstance : WellFounded W.order)) T a)) := by
   obtain ⟨E,I,e,i,g,hE,hI,he,hread⟩ := uniform_order_finiteJump_readers
@@ -320,11 +328,11 @@ theorem uniform_cantor_stage_deciders :
   refine ⟨hv,fun A T hT hPT a => ?_⟩
   let z := Nat.pair (Nat.pair d t) p
   have hcompile (a : ℕ) (ε : ℕ → ℕ) (M : ℕ → ℕ → Prop)
-      (hdm : Decides ε (specializePairProgram (specializePairProgram
+      (hdm : ComputesDecisionBit ε (specializePairProgram (specializePairProgram
         (stageMatrixProgram (Term.closedProgram p) (Term.closedProgram (c (Nat.pair d t))) D
           (Term.closedProgram (v (Nat.pair d t)))) (q z)) a)
         (fun n : ℕ => M n.unpair.1 n.unpair.2)) :
-      Decides (jumpName ε) (Term.closedProgram (r (Nat.pair z a))) (fun n => ∀ b, M n b) := by
+      ComputesDecisionBit (jumpName ε) (Term.closedProgram (r (Nat.pair z a))) (fun n => ∀ b, M n b) := by
     have h := hm p (c (Nat.pair d t)) (v (Nat.pair d t)) hp hcv (hvprog _).1 _ _
       hguard (hvprog _).2 a ε M (by simpa only [q,z,w,Nat.unpair_pair] using hdm)
     simpa only [r,z,w,Nat.unpair_pair] using h

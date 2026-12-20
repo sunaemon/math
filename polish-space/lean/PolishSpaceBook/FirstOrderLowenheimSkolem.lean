@@ -24,9 +24,9 @@ variable {L : Language.{u,v}} {M : Type w} [L.Structure M] [Nonempty M]
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    If $\mathcal A\models\exists y\,\varphi(y,\vec b)$ with $\vec b\in B$, the value $F_\varphi(\vec b)$ belongs to
-    $B$ and satisfies the body in $\mathcal A$. The \termuse{Tarski--Vaught test} therefore makes the restricted
-    structure on $B$ an elementary substructure of $\mathcal A$.
+    Suppose $\mathcal A\models\exists y\,\varphi(y,\vec b)$ for a tuple $\vec b\in\seqPower{B}{r(F_\varphi)}$.
+    Then $F_\varphi(\vec b)$ belongs to $B$ and satisfies the body in $\mathcal A$.
+    By the \termuse{Tarski--Vaught test}, the restricted structure on $B$ is an elementary substructure of $\mathcal A$.
 -/
 theorem witnessClosed_skolemReduct (S : (L.sum L.skolem₁).Substructure M) :
     WitnessClosed (LHom.sumInl.substructureReduct S) := by
@@ -61,7 +61,7 @@ theorem countable_skolem_functions [Countable L.Symbols] :
     Fix $a_0\in A$. For each formula $\exists y\,\varphi(y,\vec x)$, choose a
     \termdefine{Skolem function} $F_\varphi$ that returns a witness when one exists and $a_0$ otherwise.
     Let $\mathcal F$ consist of these functions and the interpretations of the original function symbols.
-    The language is countable and formulas are finite strings, so $\mathcal F$ is countable.
+    The language is countable and each formula is a finite string of symbols, so $\mathcal F$ is countable.
     Each $F\in\mathcal F$ has a finite arity $r(F)$, which may be zero. Define
     $$\begin{aligned}
     B_0&:=X\cup\{a_0\},\\

@@ -217,7 +217,7 @@ theorem numericalSectionInput_computes : NumericalComputes numericalSectionInput
   excerpt: |
     Choose a tree $T$ presenting $A$. For a finite word $s$, let $s_n$ have entries
     $s_n(k)=\NatPair{n}{s(k)}$. Put
-    $$T_n:=\{(s,t):(s_n,t)\in T\}.$$
+    $$T_n:=\{\Pair{s}{t}:\Pair{s_n}{t}\in T\}.$$
     Mapping entries preserves length and commutes with truncation, so these are synchronized trees.
     The numerical program in §{sec:lambda-arithmetic-normal-form-programs} computes the code of $s_n$
     jointly from $n$ and the code of $s$. Pairing it with the code of $t$ and running the fixed decider
@@ -277,7 +277,7 @@ theorem UniformProjected.iUnion {ε : ℕ → ℕ} {A : ℕ → Set (ℕ → ℕ
   excerpt: |
     Choose a tree $T$ presenting $A$. For a finite word $s$, let $s_n$ have entries
     $s_n(k)=\NatPair{n}{s(k)}$. Put
-    $$T_n:=\{(s,t):(s_n,t)\in T\}.$$
+    $$T_n:=\{\Pair{s}{t}:\Pair{s_n}{t}\in T\}.$$
     Mapping entries preserves length and commutes with truncation, so these are synchronized trees.
     The numerical program in §{sec:lambda-arithmetic-normal-form-programs} computes the code of $s_n$
     jointly from $n$ and the code of $s$. Pairing it with the code of $t$ and running the fixed decider
@@ -301,7 +301,7 @@ theorem Projected.existsNumber {ε : ℕ → ℕ} {A : Set (ℕ → ℕ)} (hA : 
   excerpt: |
     Choose a tree $T$ presenting $A$. For a finite word $s$, let $s_n$ have entries
     $s_n(k)=\NatPair{n}{s(k)}$. Put
-    $$T_n:=\{(s,t):(s_n,t)\in T\}.$$
+    $$T_n:=\{\Pair{s}{t}:\Pair{s_n}{t}\in T\}.$$
     Mapping entries preserves length and commutes with truncation, so these are synchronized trees.
     The numerical program in §{sec:lambda-arithmetic-normal-form-programs} computes the code of $s_n$
     jointly from $n$ and the code of $s$. Pairing it with the code of $t$ and running the fixed decider
@@ -324,7 +324,7 @@ theorem Projected.forallNumber {ε : ℕ → ℕ} {A : Set (ℕ → ℕ)} (hA : 
   target: proof
   excerpt: |
     Induct on the finite formation of the predicate. For an atomic predicate, repeat its decision bit
-    in every output coordinate and use the constant-one inverse-image construction of
+    in every output coordinate and use the constant-one preimage construction of
     §{sec:edst-baire-quantifiers}. Reversing the decision bit handles its negation.
     Negation exchanges the two presentations. Conjunction uses intersection for the positive side and
     union for the negative side; disjunction follows by De Morgan's identity. For a numerical quantifier,
@@ -342,7 +342,7 @@ theorem Complemented.existsNumber {ε : ℕ → ℕ} {A : Set (ℕ → ℕ)} (hA
   target: proof
   excerpt: |
     Induct on the finite formation of the predicate. For an atomic predicate, repeat its decision bit
-    in every output coordinate and use the constant-one inverse-image construction of
+    in every output coordinate and use the constant-one preimage construction of
     §{sec:edst-baire-quantifiers}. Reversing the decision bit handles its negation.
     Negation exchanges the two presentations. Conjunction uses intersection for the positive side and
     union for the negative side; disjunction follows by De Morgan's identity. For a numerical quantifier,

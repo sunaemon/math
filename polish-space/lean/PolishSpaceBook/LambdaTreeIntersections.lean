@@ -39,7 +39,6 @@ theorem intersectionMatrixProgram_closed {P Q C : AlphaTerm}
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    \begin{proof}[Proof]
     The projections and pairing term first recover the two input numbers and put them in the order
     expected by the family decider. The given programs terminate on every input and return bits.
     The term $J$ returns zero precisely when the index is retained and the family test fails.
@@ -48,13 +47,12 @@ theorem intersectionMatrixProgram_closed {P Q C : AlphaTerm}
     same input function. The universal-quantifier compiler proves the claimed jump bound. If the set
     of retained indices is empty, the implication bit is always one and the result is just the initial
     tree; no nonemptiness or witness-selection assumption is used.
-    \end{proof}
 -/
 theorem intersectionMatrixProgram_decides {ε : ℕ → ℕ} {P Q C : AlphaTerm}
     {T : ℕ → Prop} {S : ℕ → ℕ → Prop} {G : ℕ → Prop}
-    (hP : Decides ε P T) (hQ : Decides ε Q (fun z : ℕ => S z.unpair.1 z.unpair.2))
-    (hC : Decides ε C G) :
-    Decides ε (intersectionMatrixProgram P Q C)
+    (hP : ComputesDecisionBit ε P T) (hQ : ComputesDecisionBit ε Q (fun z : ℕ => S z.unpair.1 z.unpair.2))
+    (hC : ComputesDecisionBit ε C G) :
+    ComputesDecisionBit ε (intersectionMatrixProgram P Q C)
       (fun z : ℕ => T z.unpair.1 ∧ (G z.unpair.2 → S z.unpair.2 z.unpair.1)) := by
   have hp := hP.precompNumerical (projection_computes true)
     (g := fun z : ℕ => z.unpair.1) (by simp)
@@ -95,8 +93,8 @@ theorem guarded_intersection_program (P Q C : AlphaTerm)
     (hP : P.Closed) (hQ : Q.Closed) (hC : C.Closed) :
     ∃ L : AlphaTerm, L.Closed ∧ ∀ (ε : ℕ → ℕ) (T : ℕ → Prop)
       (S : ℕ → ℕ → Prop) (G : ℕ → Prop),
-      Decides ε P T → Decides ε Q (fun z : ℕ => S z.unpair.1 z.unpair.2) →
-      Decides ε C G → Decides (jumpName ε) L (fun s => T s ∧ ∀ b, G b → S b s) := by
+      ComputesDecisionBit ε P T → ComputesDecisionBit ε Q (fun z : ℕ => S z.unpair.1 z.unpair.2) →
+      ComputesDecisionBit ε C G → ComputesDecisionBit (jumpName ε) L (fun s => T s ∧ ∀ b, G b → S b s) := by
   obtain ⟨L,hL,hu⟩ := exists_universal_jump_program (intersectionMatrixProgram P Q C)
     (intersectionMatrixProgram_closed hP hQ hC)
   refine ⟨L,hL,fun ε T S G hp hq hc => ?_⟩
@@ -163,6 +161,7 @@ theorem guardedIntersection_decidable {ε : ℕ → ℕ} {T : Set (List Bool)}
     (hS : DecidablePredicate ε (fun z : ℕ => decodeWord z.unpair.2 ∈ S z.unpair.1))
     (hG : DecidablePredicate ε G) :
     DecidablePredicate (jumpName ε) (fun s : ℕ => decodeWord s ∈ guardedIntersection T S G) := by
+  simp only [decidablePredicate_iff_bits] at *
   obtain ⟨P,hP⟩ := hT
   obtain ⟨Q,hQ⟩ := hS
   obtain ⟨C,hC⟩ := hG

@@ -249,7 +249,7 @@ def substitutionBound {n : ℕ} (φ : AlphaFormula L) (ts : Fin n → L.Term ℕ
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Carry out two passes of the already defined capture-avoiding single-variable substitution:
+    Carry out two passes of the already defined capture-free single-variable substitution:
     $$\begin{aligned}
     \varphi_0&:=\varphi,&
     \varphi_i&:=\varphi_{i-1}\subst{x_i}{z_i},\\

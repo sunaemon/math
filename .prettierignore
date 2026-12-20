@@ -1,9 +1,12 @@
 # Build artifacts, generated output, vendored / installed code.
 **/build/
 **/dist/
+**/dist-newstyle/
 **/vendor/
 **/node_modules/
 **/.lake/
+.texlive/
+.ruff_cache/
 **/lake-manifest.json
 
 # Book chapter sources are owned by the book-filter linter (LaTeX/math, custom
@@ -11,6 +14,8 @@
 polish-space/src/**/*.md
 polish-space-ch1/src/**/*.md
 polish-space-ja/src/**/*.md
+operational-probability/src/**/*.md
+operational-probability-ja/src/**/*.md
 
 # Test fixtures encode the exact bytes the test suites assert on.
 tests/fixtures/

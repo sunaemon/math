@@ -20,7 +20,12 @@ namespace BindingTree
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    We now implement equality of these indexed syntax trees. Assign each finite indexed syntax tree $A$ a numerical code $\LambdaBindingCode{A}$ by the following rules. A free leaf with index $i$ has code $6i$, and a bound leaf with index $i$ has code $6i+3$. An application whose children have codes $a,b$ has code $3\NatPair{a}{b}+1$. An abstraction whose child has code $a$ has code $3\NatPair{0}{a}+2$. This reuses the syntax-code constructors: leaf indices are $2i$ for free leaves and $2i+1$ for bound leaves, and every abstraction uses the dummy binder index zero. These are codes of data; no beta-reduction of the encoded data term is intended.
+    We now implement equality of these indexed syntax trees. Assign each indexed syntax tree $A$ a natural-number code
+    $\LambdaBindingCode{A}$ by the following rules. A free leaf with index $i$ has code $6i$, and a bound leaf with index
+    $i$ has code $6i+3$. An application whose children have codes $a,b$ has code $3\NatPair{a}{b}+1$. An abstraction whose
+    child has code $a$ has code $3\NatPair{0}{a}+2$. This reuses the syntax-code constructors: leaf indices are $2i$ for
+    free leaves and $2i+1$ for bound leaves, and every abstraction uses the dummy binder index zero. These are codes of
+    data; no beta-reduction of the encoded data term is intended.
 -/
 def dataTerm : BindingTree → Term
   | .free i => .var (2 * i)
@@ -352,7 +357,8 @@ theorem closeTreeTerm_tree (A : BindingTree) (x k : ℕ) :
     \LambdaAlphaTest&:=\lambdaab{e}{\lambdaab{d}{
      \LambdaEqual\,(\LambdaBindingProgram\,e)\,(\LambdaBindingProgram\,d)}}.
     \end{aligned}$$
-    The abstraction handler closes its binder in the already computed body tree, then adds an abstraction node. The final program compares the two resulting numerical codes.
+    The abstraction handler closes its binder in the already computed body tree, then adds an abstraction node. The final
+    program compares the two resulting natural-number codes.
 -/
 def bindingVariableBody (I : AlphaTerm) : AlphaTerm :=
   app variableCodeTerm (app (app multiplicationTerm (numeral 2)) I)

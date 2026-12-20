@@ -18,21 +18,18 @@ universe u
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    \begin{mathmeta}
-      \define{ForcingTableEntry}
-    \end{mathmeta}
     For the atomic clauses, let $P,R,W,m,e\in M$, where $R$ codes the forcing order, $W$ is transitive,
     and $m\ne e$. The two tags distinguish membership from equality. Put
     $$\begin{aligned}
     \ForcingTableEntry{b}{p}{\sigma}{\tau}
-    &:=\langle b,\langle p,\langle\sigma,\tau\rangle\rangle\rangle,\\
+    &:=\Pair{b}{\Pair{p}{\Pair{\sigma}{\tau}}},\\
     B&:=\{m,e\}\times(P\times(W\times W)),\\
     T_b(p,\sigma,\tau)&\;:\Longleftrightarrow\;
      \ForcingTableEntry{b}{p}{\sigma}{\tau}\in T.
     \end{aligned}$$
-    Pairing and the product construction give $B\in M$ under the closure axioms used above.
+    Pairing and the product construction of §{sec:internal-products-graphs} give $B\in M$.
     Transitivity of $W$ makes it closed under child names: if $\tau\in W$ and
-    $\langle\sigma,r\rangle\in\tau$, then $\sigma\in W$.
+    $\Pair{\sigma}{r}\in\tau$, then $\sigma\in W$.
     The atomic clauses make sense on arbitrary sets, so we use them throughout $W$ and restrict to names at the end.
 -/
 def tableEntry (tag p σ τ : ZFSet.{u}) : ZFSet.{u} := pair tag (pair p (pair σ τ))
@@ -70,11 +67,11 @@ def equalityHalfTableStep (W m T σ τ : ZFSet.{u}) (p : Condition P) : Prop :=
     $$\begin{aligned}
     A_T(p,\sigma,\tau)\;:\Longleftrightarrow\;
     &\forall q\le p\;\exists s\le q\;\exists\pi\in W\;\exists r\in P\\
-    &\bigl(\langle\pi,r\rangle\in\tau\land s\le r\land T_e(s,\sigma,\pi)\bigr),\\
+    &\bigl(\Pair{\pi}{r}\in\tau\land s\le r\land T_e(s,\sigma,\pi)\bigr),\\
     E_T(p,\sigma,\tau)\;:\Longleftrightarrow\;
-    &\forall\pi\in W\;\forall r\in P\;\bigl(\langle\pi,r\rangle\in\sigma\\
+    &\forall\pi\in W\;\forall r\in P\;\bigl(\Pair{\pi}{r}\in\sigma\\
     &\longrightarrow\forall q\le p\;\exists s\le q\;
-     (s\perp r\lor T_m(s,\pi,\tau))\bigr).
+     (s\ForcingIncompatible r\lor T_m(s,\pi,\tau))\bigr).
     \end{aligned}$$
     Define $\Phi(T)\IncludedIn B$ by the two clauses
     $$\begin{aligned}
@@ -84,7 +81,6 @@ def equalityHalfTableStep (W m T σ τ : ZFSet.{u}) (p : Condition P) : Prop :=
     &\Longleftrightarrow E_T(p,\sigma,\tau)\land E_T(p,\tau,\sigma)
     \end{aligned}$$
     for $p\in P$ and $\sigma,\tau\in W$.
-
 -/
 def atomicTableStep (W m e T x : ZFSet.{u}) : Prop :=
   ∃ p : Condition P, ∃ σ ∈ W, ∃ τ ∈ W,

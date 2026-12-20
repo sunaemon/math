@@ -91,11 +91,12 @@ theorem hkl_distinct_related (ε : ℕ → ℕ) (E : Setoid FusionReal)
   source: polish-space-book/effective-dst-gandy-harrington-dichotomies.md
   target: prose
   excerpt: |
-    Choose disjoint clopen neighborhoods $U,V$ of such $a,b$ and put
+    Choose disjoint basic cylinders $U,V$ around such $a,b$ and put
     $$A_0=A\cap U,\qquad B_0=B\cap V,\qquad
     A'=A_0\cap\ERSaturation{B_0}{E},\qquad
     B'=B_0\cap\ERSaturation{A_0}{E}.$$
-    Both sets are nonempty and analytic. Their saturations both equal
+    Both sets are nonempty. Cylinders, intersection and saturation preserve lightface analyticity at the
+    fixed parameter. Their saturations both equal
     $\ERSaturation{A_0}{E}\cap\ERSaturation{B_0}{E}$, and they are disjoint.
 -/
 /-@ booklink:
@@ -156,7 +157,8 @@ coordinate, retaining exactly the requested left condition. -/
   source: polish-space-book/effective-dst-gandy-harrington-dichotomies.md
   target: prose
   excerpt: |
-    If $A'$ is a nonempty analytic subset of
+    If $A'$ is a nonempty lightface analytic
+    subset at the fixed parameter of
     $A$, replace $B$ by $B\cap\ERSaturation{A'}{E}$. This is nonempty and restores equality of saturations.
 -/
 theorem refine_left (P : ParameterCompatibleRectangle ε E)

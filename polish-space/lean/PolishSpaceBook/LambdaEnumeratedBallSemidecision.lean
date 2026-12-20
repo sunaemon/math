@@ -85,7 +85,7 @@ theorem enumerationMetricInput_computes : NumericalComputes enumerationMetricInp
   target: prose
   excerpt: |
     Encode a trial by $y:=\NatPair{j}{\NatPair{b}{\NatPair{h}{n}}}$ and the joint input by $z:=\NatPair{e}{y}$. Numerical
-    projections recover $e,j,b,h,n$. With these letters abbreviating the projection terms, define the closed term
+    projections recover $e,j,b,h,n$. With these symbols abbreviating the projection terms, define the closed term
     $\LambdaEnumerationTrial{M}$ by
     $$\begin{aligned}
     \LambdaTermName{outputProof}&:=\LambdaOutputCandidate\,e\,j\,
@@ -143,7 +143,7 @@ def enumerationTrialValue (approx : ℕ × (ℕ × ℕ) → RationalCode) (p : �
   target: prose
   excerpt: |
     Encode a trial by $y:=\NatPair{j}{\NatPair{b}{\NatPair{h}{n}}}$ and the joint input by $z:=\NatPair{e}{y}$. Numerical
-    projections recover $e,j,b,h,n$. With these letters abbreviating the projection terms, define the closed term
+    projections recover $e,j,b,h,n$. With these symbols abbreviating the projection terms, define the closed term
     $\LambdaEnumerationTrial{M}$ by
     $$\begin{aligned}
     \LambdaTermName{outputProof}&:=\LambdaOutputCandidate\,e\,j\,
@@ -399,7 +399,7 @@ include A in
 /-@ booklink:
   source: polish-space-book/computable-polish-spaces-tte.md
   target: statement
-  kind: theorem
+  kind: lemma
   title: Effective-basis lemma
 -/
 theorem semidecidable_iff_ball_enumeration (hq : DenseRange q) (U : Set X) :

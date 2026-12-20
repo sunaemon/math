@@ -63,9 +63,9 @@ instance [IsFiniteMeasure μ] : MetricSpace (MeasureAlgebra μ) :=
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    For a non-atomic standard probability space $(X,\mu)$, choose the isomorphism
+    For a non-atomic standard probability space $\Pair{X}{\mu}$, choose the isomorphism
     $$\Phi:\MeasureAlg{\CantorSpace}{\lambda}\longrightarrow\MeasureAlg{X}{\mu}$$
-    constructed in the proof of \termuseas{Maharam theorem}{Maharam's theorem}. Its inverse-image formula commutes
+    constructed in the proof of \termuseas{Maharam theorem}{Maharam's theorem}. Its preimage formula commutes
     with symmetric difference and preserves measure, so
     $$\MeasureAlgDistance{\mu}{\Phi(a)}{\Phi(b)}=\MeasureAlgDistance{\lambda}{a}{b}.$$
 -/

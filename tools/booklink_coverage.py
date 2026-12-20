@@ -203,7 +203,7 @@ def is_structural(text: str) -> bool:
     without_comments = _HTML_COMMENT.sub("", text)
     without_comments = re.sub(r"\\begin\{mathmeta\}.*?\\end\{mathmeta\}", "", without_comments, flags=re.DOTALL)
     without_comments = re.sub(
-        r"\\(?:begingroup|endgroup|small|cleardoublepage|phantomsection|printindex)\b"
+        r"\\termref\{[^{}]*\}|\\(?:begingroup|endgroup|small|cleardoublepage|phantomsection|printindex)\b"
         r"|\\addcontentsline\{[^{}]*\}\{[^{}]*\}\{[^{}]*\}",
         "",
         without_comments,
@@ -317,7 +317,7 @@ def snippet_of(text: str, limit: int = 90) -> str:
 # delimiter or a bare list marker does not.
 _GAP_MARKUP = re.compile(
     r"\\(?:begin|end)\{[A-Za-z*]+\}(?:\[[^\]]*\])?"  # \begin{proof}[Proof], \end{enumerate}
-    r"|\\(?:termref|TermRef|index)\{[^{}]*\}"  # index-only metadata
+    r"|\\(?:termref|index)\{[^{}]*\}"  # index-only metadata
     r"|\\item\b"  # list-item command
     r"|^[ \t]*#{1,6}[ \t]+[^\n]*(?:\n|$)"  # standalone Markdown heading
     r"|^[ \t]*(?:[*+-]|\d+[.)])[ \t]+",  # Markdown bullet / ordered-list markers

@@ -20,13 +20,13 @@ universe u
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    Let $\rho$ be the subset of $D\times P$ consisting of the pairs $\langle\sigma,q\rangle$ for which
+    Let $\rho$ be the subset of $D\times P$ consisting of the pairs $\Pair{\sigma}{q}$ for which
     $$\begin{aligned}
     \exists\pi\in A\,\exists p\in P\,\exists r\in P\,\bigl(
-    &\langle\pi,p\rangle\in\tau\land\langle\sigma,r\rangle\in\pi\\
-    &{}\land\langle q,p\rangle\in R\land\langle q,r\rangle\in R\bigr).
+    &\Pair{\pi}{p}\in\tau\land\Pair{\sigma}{r}\in\pi\\
+    &{}\land\Pair{q}{p}\in R\land\Pair{q}{r}\in R\bigr).
     \end{aligned}$$
-    Thus $q$ simultaneously strengthens the two labels $p,r$.
+    Thus $q\le p$ and $q\le r$.
 -/
 def unionClosurePredicate : BoundedSetPredicate 6 :=
   .ex 4 (.ex 1 (.ex 3 (.ex 1 (.ex 1

@@ -179,7 +179,7 @@ theorem recursorTerm_oracle_apply_upto {p : ℕ → ℕ} {G : AlphaTerm} (hG : G
     The recursor from §{sec:lambda-primitive-recursion} also permits queries to an input name during the update. Use the
     input variable $o$ and finite reductions $\LambdaInputSteps{p}{M}{N}$ just defined. Besides beta steps, these reductions
     allow $o\ChurchNumeral{i}$ to return $\ChurchNumeral{p(i)}$. Choose the recursor's internal binders distinct from $o$,
-    so that they do not capture the input variable. The program is still an ordinary finite lambda term; only the behavior
+    so that they do not capture the input variable. The program is still an ordinary lambda term; only the behavior
     of the supplied argument is specified by the query rule.
 -/
 theorem recursorTerm_oracle_apply {p : ℕ → ℕ} {G : AlphaTerm} (hG : G.fv ⊆ {0})

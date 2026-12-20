@@ -36,8 +36,8 @@ lemma eval_pointCompositionPredicate (x f : ℕ → ℕ) (p : ZFSet.{u}) :
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    Separate from $\omega\times\omega$ the pairs $\langle n,k\rangle$ satisfying
-    $$\exists j\in\omega\;(\langle n,j\rangle\in g_x\land\langle j,k\rangle\in G_f).$$
+    Separate from $\omega\times\omega$ the pairs $\Pair{n}{k}$ satisfying
+    $$\exists j\in\omega\;(\Pair{n}{j}\in g_x\land\Pair{j}{k}\in G_f).$$
     This is a bounded predicate, so the uniform interpretation principle gives an internal set. The first graph
     forces $j=x(n)$ and the second forces $k=f(x(n))$. Thus the separated set is exactly $g_{f\circ x}$.
     In particular, both numerical projections can be applied to an internal sequence of paired entries.

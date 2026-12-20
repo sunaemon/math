@@ -7,7 +7,7 @@ public import PolishSpaceBook.LambdaRelativePredicates
 /-! # Eliminating a parameter implemented by an ordinary lambda term
 
 Each query becomes the supplied finite beta computation. The proof uses
-capture-avoiding substitution throughout, including abstraction contexts.
+capture-free substitution throughout, including abstraction contexts.
 -/
 namespace PolishSpaceBook.NamedLambda.AlphaTerm
 /-@ booklink:
@@ -15,8 +15,8 @@ namespace PolishSpaceBook.NamedLambda.AlphaTerm
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Strengthen the substitution claim to finite substitution lists and induct on one beta/query step.
-    A beta contraction remains a beta contraction under capture-avoiding substitution. A query at $n$ is
+    Strengthen the substitution claim to substitution lists and induct on one beta/query step.
+    A beta contraction remains a beta contraction under capture-free substitution. A query at $n$ is
     replaced by the assumed finite reduction of $E\ChurchNumeral{n}$ to $\ChurchNumeral{\varepsilon(n)}$.
     Application contexts preserve these reductions. Under an abstraction, first rename its binder to a
     variable fresh for the substitution list, both bodies, and the input variable; the induction hypothesis
@@ -85,14 +85,16 @@ theorem Computes.toNumerical {ε f : ℕ → ℕ} {P E : AlphaTerm}
   kind: lemma
   title: Eliminating a computable input parameter
   excerpt: |
-    Suppose a closed numerical term $E$ computes $\varepsilon$. Substituting $E$ for the input variable in
-    any finite beta/query computation at $\varepsilon$ gives a finite beta computation with the same output.
+    Suppose a closed numerical term $E$ computes $\varepsilon$. For every finite reduction
+    $\LambdaInputSteps{\varepsilon}{M}{N}$ we have
+    $$\SubstLambda{M}{o}{E}\to_\beta^*\SubstLambda{N}{o}{E}.$$
+    When $N$ is closed, as for a numeral, substitution preserves the output itself.
     In particular, if $P$ is a decision program at $\varepsilon$, the closed term $PE$ is an ordinary
     numerical decision program for the same predicate. Taking $E=\lambdaab{k}{\ChurchNumeral{0}}$ removes
     the constant-zero parameter.
 -/
-theorem Decides.toPure {α : Type} [Encodable α] {ε : ℕ → ℕ} {P E : AlphaTerm} {R : α → Prop}
-    (hP : Decides ε P R) (hE : NumericalComputes E ε) :
+theorem ComputesDecisionBit.toPure {α : Type} [Encodable α] {ε : ℕ → ℕ} {P E : AlphaTerm} {R : α → Prop}
+    (hP : ComputesDecisionBit ε P R) (hE : NumericalComputes E ε) :
     (app P E).Closed ∧ ∀ n,
       (R n → Relation.ReflTransGen Beta (app (app P E) (numeral (Encodable.encode n))) (numeral 1)) ∧
       (¬ R n → Relation.ReflTransGen Beta (app (app P E) (numeral (Encodable.encode n))) (numeral 0)) := by

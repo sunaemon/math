@@ -23,7 +23,7 @@ def neighborhood (f : F → Y) (s : List ℕ) : Set Y :=
   excerpt: |
     Finally put
     $$
-    O_s := \bigcup_{x\in F\cap\cyl{s}}\Ball{f(x)}{2^{-|s|}}.
+    O_s := \bigcup_{x\in F\cap\cyl{s}}\Ball{f(x)}{2^{-\Length{s}}}.
     $$
     This is an open neighborhood of $A_s$ in $Y$.
 -/

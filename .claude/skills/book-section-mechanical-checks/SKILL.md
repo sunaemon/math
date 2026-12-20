@@ -15,9 +15,7 @@ final answer.
 ## Locate inputs
 
 - Chapter sources live in `polish-space/src/polish-space-book/*.md` (the
-  chapters listed in `polish-space/src/polish-space-book.json`). The
-  `polish-space-ch1/` copy is a symlink; review the real file under
-  `polish-space/src/`.
+  chapters listed in `polish-space/src/polish-space-book.json`).
 - For a single section (label, title fragment, or line number), extract it
   with:
 
@@ -42,28 +40,31 @@ final answer.
 Use `mise exec --` where shown to select the repository-pinned interpreter.
 Bare `lean` cannot see this project's mathlib without the Lake environment.
 
-1. **Type-check the Lean file**:
+1. **Type-check the Lean module** (incremental Lake build + stamp cache):
 
    ```sh
-   cd polish-space && mise exec -- lake env lean lean/PolishSpaceBook/<Chapter>.lean
+   make validate-lean LEAN_PROJECTS=polish-space LEAN_MODULES="PolishSpaceBook.<Chapter>"
    ```
 
-   It MUST be run from `polish-space/` (the directory containing
-   `lakefile.toml`). From the repo root it fails with
-   `unknown module prefix 'Mathlib'` — that is a wrong-cwd error, not a
-   broken file. Report the command and exit status.
+   Run from the repository root (substitute the owning project and root
+   namespace for other books, such as `LEAN_PROJECTS=operational-probability`
+   and `LEAN_MODULES="OperationalProbability.<Chapter>"`). Unlike cold
+   `lake env lean`, `make validate-lean` reuses compiled `.olean` caches and
+   fails on Lean warnings as well as errors. Report the command, pass/fail
+   summary, and any diagnostics.
 
-2. **Booklink coverage** — run twice, plain and with exempt units:
+2. **Booklink coverage** — run once with `--show-exempt` (which prints the
+   full covered/partial/uncovered/exempt summary and flagged gaps plus the
+   exempt units in a single pass):
 
    ```sh
-   mise exec -- python3 tools/booklink_coverage.py polish-space/lean/PolishSpaceBook/<Chapter>.lean
    mise exec -- python3 tools/booklink_coverage.py --show-exempt polish-space/lean/PolishSpaceBook/<Chapter>.lean
    ```
 
    Older system Python versions may not support the tools; use the pinned
-   mise Python consistently. Report the plain run's covered/partial/uncovered
-   counts, and the full `--show-exempt` list verbatim — judging whether each
-   skip reason is honest is Phase 2's job, not this skill's.
+   mise Python consistently. Report the covered/partial/uncovered/exempt
+   counts, any flagged gaps, and the full `[exempt]` list verbatim — judging
+   whether each skip reason is honest is Phase 2's job, not this skill's.
 
 3. **Notation-watch list**: read the YAML header of
    `polish-space/src/polish-space-book.md` (roughly the first 80 lines) and

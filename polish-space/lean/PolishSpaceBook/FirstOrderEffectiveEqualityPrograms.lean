@@ -12,7 +12,7 @@ public import PolishSpaceBook.LambdaCompactCovers
 The input supplies the two formulas and two replacement terms, but no template
 or distinguished variable. The source fixes both the fresh name and the finite
 search bound. Every candidate is checked by the actual formula grammar and the
-two capture-avoiding substitution/alpha programs.
+two capture-free substitution/alpha programs.
 -/
 namespace PolishSpaceBook.NamedFirstOrder.EffectiveSignature.EqualityPrograms
 open FirstOrder Language NamedLambda NamedLambda.AlphaTerm
@@ -84,8 +84,9 @@ theorem searchProgram_bounded_iff (a b u v : ℕ) :
   exclude-books: polish-space-ch1
   target: proof
   excerpt: |
-    Search this finite range, check the formula grammar, and compare both actual
-    substitutions with the two displayed instances. A successful candidate supplies the required rule instance;
+    Search this finite range, check that each candidate codes a formula,
+    and compare both substitution results with the two displayed instances.
+    A successful candidate supplies the required rule instance;
     the bound proves that every possible rule instance is found. This includes vacuous templates and equal replacement
     terms. The existence of a bounded representative justifies the exhaustive search and does not require selecting
     an unknown template in advance.

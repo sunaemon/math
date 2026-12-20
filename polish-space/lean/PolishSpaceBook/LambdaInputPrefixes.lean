@@ -86,7 +86,7 @@ theorem prefixStep_apply {p : ℕ → ℕ} {O : AlphaTerm} (hO : O.fv ⊆ {0})
   source: polish-space-book/appendix-type-two-computation.md
   target: prose
   excerpt: |
-    To read the first $n$ values of an input name, store the values already read as a numerical list code and append one new
+    To read the first $n$ values of an input name, store the values already read as a list code and append one new
     value at each stage. For a term $A$, put
     $$\begin{aligned}
     \LambdaPrefixStep{A}&:=\lambdaab{k}{\lambdaab{u}{
@@ -166,7 +166,10 @@ theorem prefixProgram_runs (p : ℕ → ℕ) (n : ℕ) :
   source: polish-space-book/appendix-type-two-computation.md
   target: proof
   excerpt: |
-    For $A=o$ and $q=p$, each required computation is one input-query step. This proves existence of the stated output; confluence and normality of numerals exclude every different numerical output. More generally, agreement of two names below $n$ gives the same prefix code, with no condition on their later values. Conversely, equal output codes imply equal prefixes because list encoding is injective.
+    For $A=o$ and $q=p$, each required computation is one input-query step. This proves existence of the stated output;
+    confluence and normality of numerals exclude every different numerical output. More generally, agreement of two names
+    below $n$ gives the same prefix code, with no condition on their later values. Conversely, equal output codes imply
+    equal prefixes because list coding is injective.
     \end{proof}
 -/
 theorem prefixProgram_runs_iff (p : ℕ → ℕ) (n m : ℕ) :

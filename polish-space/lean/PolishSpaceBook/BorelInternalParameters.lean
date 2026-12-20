@@ -18,8 +18,8 @@ universe u
   excerpt: |
     The nonzero-label predicate and the live-child relation are
     $$\begin{aligned}
-    A(s)&:\equiv\exists a\in\omega\;(\langle s,a\rangle\in\ell\land a\ne0),\\
-    R&:=\{\langle t,s\rangle\in T\times T:J(t,s)\land A(t)\land A(s)\}.
+    A(s)&:\equiv\exists a\in\omega\;(\Pair{s}{a}\in\ell\land a\ne0),\\
+    R&:=\{\Pair{t}{s}\in T\times T:J(t,s)\land A(t)\land A(s)\}.
     \end{aligned}$$
 -/
 def childRelation (l : ZFSet.{u}) : ZFSet.{u} :=
@@ -68,7 +68,7 @@ lemma realize_childRelationFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: prose
   excerpt: |
     Put
-    $$R_\ell:=\{\langle t,s\rangle\in T\times T:
+    $$R_\ell:=\{\Pair{t}{s}\in T\times T:
     J(t,s)\land\ell(t)\ne0\land\ell(s)\ne0\}.$$
     The relation graph belongs to $M$ when $\ell\in M$. Let $W(T,R)$ be the internal subset-minimum formula
     of §{sec:internal-rank-existence}: every nonempty subset of $T$ belonging to the model has an $R$-minimal
@@ -116,8 +116,8 @@ theorem labelSlice_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
   excerpt: |
     Consequently form
     $$\begin{aligned}
-    L:=\{s\in T:\exists n,m\in\omega\;[&m=n+3\land\langle s,m\rangle\in\ell\\
-    &{}\land\exists w\in T\;(\langle n,w\rangle\in B\land w\IncludedIn g)]\}.
+    L:=\{s\in T:\exists n,m\in\omega\;[&m=n+3\land\Pair{s}{m}\in\ell\\
+    &{}\land\exists w\in T\;(\Pair{n}{w}\in B\land w\IncludedIn g)]\}.
     \end{aligned}$$
 -/
 def trueLeaves (l b x : ZFSet.{u}) : ZFSet.{u} := finiteSequences.sep (TrueLeaf l b x)

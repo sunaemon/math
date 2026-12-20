@@ -26,6 +26,17 @@ set_option maxRecDepth 4096
 
 /-- Rosser comparison of finite computation certificates in an arithmetic model.
 Only standard finite initial segments are used; the whole model need not be standard. -/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  target: prose
+  excerpt: |
+    Why compare certificate codes? If the output is $1$, ruling out each standard certificate for output $0$
+    does not by consistency alone rule out a nonstandard witness to
+    $\exists u\,B(\ArithmeticNumeral{e},\ArithmeticNumeral{0},u)$.
+    Rosser's comparison closes this gap. Given a standard certificate $t$ for output $1$, any $u\ge\ArithmeticNumeral{t}$
+    fails the comparison at $v=\ArithmeticNumeral{t}$, and every $u\le\ArithmeticNumeral{t}$ is standard.
+    Thus we need no assumption of $\omega$-consistency.
+-/
 theorem rosser_zero_one_separation {M : Type*} (ν : ℕ → M) (R : M → M → Prop)
     (C : ℕ → ℕ → M → Prop)
     (hfinite : ∀ n x, R x (ν n) → ∃ k ≤ n, x = ν k)

@@ -19,8 +19,8 @@ namespace PolishSpaceBook.NamedLambda.AlphaTerm
     The coordinate argument $b$ is unused. Three beta steps, one query, and zero testing give
     $$\LambdaInputSteps{p}{H\,o\,\ChurchNumeral{n}\,\ChurchNumeral{k}}{
     \begin{cases}
-    \ChurchNumeral{1},&p(k)=0,\\
-    \ChurchNumeral{0},&p(k)\ne0.
+    \ChurchNumeral{1},&\CaseIf{p(k)=0},\\
+    \ChurchNumeral{0},&\CaseIf{p(k)\ne0}.
     \end{cases}}$$
 -/
 def inputNonzeroTest : AlphaTerm :=
@@ -99,7 +99,7 @@ theorem nonzeroSearchProgram_hit {p : ℕ → ℕ} (n j : ℕ)
   target: proof
   excerpt: |
     Suppose now that $p(k)=0$ for every $k$, but the program produces $\ChurchNumeral{m}$. By the finite-use argument in §{sec:lambda-input-finite-use}, some $N$ bounds every queried coordinate in this finite reduction. Set $j:=\max\{N,m+1\}$ and define
-    $$q(k):=\begin{cases}1,&k=j,\\p(k),&k\ne j.\end{cases}$$
+    $$q(k):=\begin{cases}1,&\CaseIf{k=j},\\p(k),&\CaseIf{k\ne j}.\end{cases}$$
     Since $q$ agrees with $p$ below $N$, the same reduction with input $q$ produces $\ChurchNumeral{m}$. However, the first nonzero coordinate of $q$ is $j$, so the preceding calculation also gives $\ChurchNumeral{j}$. Uniqueness of numeral outputs forces $m=j$, contradicting $j>m$. Thus the all-zero name admits no numeral output.
 -/
 theorem nonzeroSearchProgram_no_output {p : ℕ → ℕ} (hp : ∀ k, p k = 0) (n m : ℕ) :

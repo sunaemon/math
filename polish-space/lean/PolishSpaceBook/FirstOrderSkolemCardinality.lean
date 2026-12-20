@@ -24,9 +24,9 @@ variable {L : Language.{u,v}} {M : Type w} [L.Structure M]
   target: proof
   excerpt: |
     Use the same stages as above, starting with $B_0=X\cup\{a_0\}$, whose size is at most $\kappa$.
-    For every finite arity $r$, one has $\kappa^r\le\kappa$, including $r=0$. If $|B_n|\le\kappa$, then
+    For every finite arity $r$, one has $\kappa^r\le\kappa$, including $r=0$. If $\Card{B_n}\le\kappa$, then
     $$\begin{aligned}
-    |B_{n+1}|&\le |B_n|+\sum_{F\in\mathcal F}|B_n|^{r(F)}\\
+    \Card{B_{n+1}}&\le \Card{B_n}+\sum_{F\in\mathcal F}\Card{B_n}^{r(F)}\\
     &\le\kappa+\kappa\cdot\kappa=\kappa.
     \end{aligned}$$
 -/
@@ -63,7 +63,7 @@ theorem card_operationStages_le (κ : Cardinal.{max u w}) (hκ : ℵ₀ ≤ κ)
   target: proof
   excerpt: |
     Induction bounds every stage, and the countable union satisfies
-    $$|B|\le\alephNull\cdot\kappa=\kappa.$$
+    $$\Card{B}\le\alephNull\cdot\kappa=\kappa.$$
     The closure argument and the \termuse{Tarski--Vaught test} apply as before: each finite parameter tuple lies
     in a single stage, and its chosen witness lies in the next stage.
 -/
@@ -83,10 +83,10 @@ theorem card_operationSubstructure_le (κ : Cardinal.{max u w}) (hκ : ℵ₀ �
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    The symbols of $L$, the variable names, and the logical constructors form an alphabet of size at most $\kappa$.
+    The non-logical symbols of $L$, the variable names, and logical constructors form an alphabet of size at most $\kappa$.
     Finite expressions over this alphabet also number at most $\kappa$. In particular, there are at most $\kappa$
     formulas and hence at most $\kappa$ chosen Skolem functions. Adding the original function interpretations still
-    leaves $|\mathcal F|\le\kappa$.
+    leaves $\Card{\mathcal F}\le\kappa$.
 -/
 theorem card_skolemStageModel_le [Nonempty M] (κ : Cardinal.{max u v w}) (hκ : ℵ₀ ≤ κ)
     (hL : lift.{w} L.card ≤ κ) {X : Set M} (hX : lift.{max u v} #X ≤ κ) :
@@ -118,8 +118,10 @@ theorem exists_elementarySubstructure_card_le_of_bounds [Nonempty M] (κ : Cardi
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Taking $\kappa=\max(|L|,|X|,\alephNull)$ gives the general downward bound. For a consistent $L$-theory,
-    $\kappa=\max(|L|,\alephNull)$ already suffices. A separate factor for $|T|$ is unnecessary: a theory is a set of
+    Taking $\kappa=\max(\Card{L},\Card{X},\alephNull)$ gives the general downward Löwenheim–Skolem theorem:
+    this cardinal bounds the size of the elementary substructure from above. For a consistent $L$-theory,
+    $\kappa=\max(\Card{L},\alephNull)$ already suffices. A separate factor for $\Card{T}$ is unnecessary: a theory is a set
+    of
     sentences, and the total number of $L$-sentences is at most this same bound.
 -/
 theorem exists_elementarySubstructure_card_le [Nonempty M] (X : Set M) :

@@ -42,7 +42,7 @@ def childPosition (σ : Strategy X) (p : Position X) (i : ℕ) : Position X :=
 
     For each $p\in\mathcal F_n$, apply the \termuse{disjoint response refinement} lemma inside $V(p)$.
     Use as $B_j$ the basic open sets with $\Closure{B_j}\IncludedIn V(p)$, and as $R_j$ the responses prescribed
-    by $\sigma$ when I plays $B_j$ after $p$. Keep the extended position $(p,B_j,R_j)$ precisely when the rule
+    by $\sigma$ when I plays $B_j$ after $p$. Keep the extended position $\Tuple{p,B_j,R_j}$ precisely when the rule
     accepts $R_j$. Let $\mathcal F_{n+1}$ consist of all these extensions. Every extension is legal, and each
     family is countable. The responses from one parent are disjoint by the lemma. Responses from different
     parents lie inside disjoint parent responses, so induction shows that the sets $V(p)$, for

@@ -133,7 +133,7 @@ theorem rankStepProgram_computes {ε : ℕ → ℕ} {P Q : AlphaTerm}
     (E : ℕ → ℕ → BorelExpression) (R : ℕ → ℕ → Prop) [DecidableRel R]
     (hP : Computes ε P (fun z : ℕ => E z.unpair.1 z.unpair.2.unpair.1
       (NatListCode.decode z.unpair.2.unpair.2)))
-    (hQ : Decides ε Q (fun z : ℕ => R z.unpair.1 z.unpair.2)) :
+    (hQ : ComputesDecisionBit ε Q (fun z : ℕ => R z.unpair.1 z.unpair.2)) :
     Computes ε (rankStepProgram P Q) (stateStep E R) := by
   have hq : Computes ε Q (fun z : ℕ => if R z.unpair.1 z.unpair.2 then 1 else 0) :=
     ⟨hQ.1,fun z => hQ.runs z⟩
@@ -149,9 +149,9 @@ theorem rankStepProgram_computes {ε : ℕ → ℕ} {P Q : AlphaTerm}
     The update program and the initial input to the iterator are
     $$\begin{aligned}
     \Delta_{P,Q}&:=\lambdaab{o}{\lambdaab{z}{
-     Z\langle z,\langle Po(U(z)),Qo(V(z))\rangle_\lambda\rangle_\lambda}},\\
-    I&:=\lambdaab{x}{\langle\langle\ChurchNumeral{1},x\rangle_\lambda,
-     \LambdaSucc(\LambdaListLength(p_2(p_2x)))\rangle_\lambda}.
+     Z\LambdaNumericPairValue{z}{\LambdaNumericPairValue{Po(U(z))}{Qo(V(z))}}}},\\
+    I&:=\lambdaab{x}{\LambdaNumericPairValue{\LambdaNumericPairValue{\ChurchNumeral{1}}{x}}{
+    \LambdaSucc(\LambdaListLength(p_2(p_2x)))}}.
     \end{aligned}$$
     \begin{mathmeta}
       \define{LambdaRankLabelProgram}
@@ -169,12 +169,12 @@ def rankLabelProgram (P Q : AlphaTerm) : AlphaTerm :=
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: proof
   excerpt: |
-    Store either an unfinished query $(a,s,v)$ or a finished label $m$ as a natural number, with a tag
+    Store either an unfinished query $\Tuple{a,s,v}$ or a finished label $m$ as a natural number, with a tag
     distinguishing the two cases. One update follows the finite-word equations. It either returns a finished
-    label, using the edge program when needed, or replaces $(a,s,v)$ by $(b,t,u)$ after reading the first
+    label, using the edge program when needed, or replaces $\Tuple{a,s,v}$ by $\Tuple{b,t,u}$ after reading the first
     five entries of $v$ and checking $R(b,a)$. Finished states are left fixed. The update is a closed lambda
     program built from numerical pairs, list operations, comparisons, and the two supplied programs.
-    Iterate it $|v|+1$ times by a Church numeral and read the finished label. Every unfinished update
+    Iterate it $\Length{v}+1$ times by a Church numeral and read the finished label. Every unfinished update
     shortens the word by five entries, so induction on the number of updates proves that this bound suffices.
     Each update preserves the label specified by the finite-word equations, and all calls retain the same
     oracle parameter. For well-founded $R$, the preceding lemma identifies this label with
@@ -189,9 +189,9 @@ def rankLabelProgram (P Q : AlphaTerm) : AlphaTerm :=
     The update program and the initial input to the iterator are
     $$\begin{aligned}
     \Delta_{P,Q}&:=\lambdaab{o}{\lambdaab{z}{
-     Z\langle z,\langle Po(U(z)),Qo(V(z))\rangle_\lambda\rangle_\lambda}},\\
-    I&:=\lambdaab{x}{\langle\langle\ChurchNumeral{1},x\rangle_\lambda,
-     \LambdaSucc(\LambdaListLength(p_2(p_2x)))\rangle_\lambda}.
+     Z\LambdaNumericPairValue{z}{\LambdaNumericPairValue{Po(U(z))}{Qo(V(z))}}}},\\
+    I&:=\lambdaab{x}{\LambdaNumericPairValue{\LambdaNumericPairValue{\ChurchNumeral{1}}{x}}{
+    \LambdaSucc(\LambdaListLength(p_2(p_2x)))}}.
     \end{aligned}$$
     \begin{mathmeta}
       \define{LambdaRankLabelProgram}
@@ -205,7 +205,7 @@ theorem rankLabelProgram_computes {ε : ℕ → ℕ} {P Q : AlphaTerm}
     (E : ℕ → ℕ → BorelExpression) (R : ℕ → ℕ → Prop) [DecidableRel R]
     (hP : Computes ε P (fun z : ℕ => E z.unpair.1 z.unpair.2.unpair.1
       (NatListCode.decode z.unpair.2.unpair.2)))
-    (hQ : Decides ε Q (fun z : ℕ => R z.unpair.1 z.unpair.2)) :
+    (hQ : ComputesDecisionBit ε Q (fun z : ℕ => R z.unpair.1 z.unpair.2)) :
     Computes ε (rankLabelProgram P Q) (fun z : ℕ =>
       labels E R z.unpair.1 z.unpair.2.unpair.1 (NatListCode.decode z.unpair.2.unpair.2)) := by
   have h := ((rankStepProgram_computes E R hP hQ).iterate.reindex rankIterationInput_computes).map
@@ -257,16 +257,16 @@ local instance rankLabelListEncoding : Encodable (List ℕ) := NatListCode.encod
     First run $P,Q$ on the inputs $U(z),V(z)$ and form the augmented state. Their totality justifies
     these calls even when the selector will not use their answers. The numerical reduction rules for
     $Z$ give a finished state at each terminal case of the finite-word equations. The zero tag leaves
-    finished states fixed. The only unfinished output is $N$: here the word starts with $(0,t,0,j,b)$,
+    finished states fixed. The only unfinished output is $N$: here the word starts with $\Tuple{0,t,0,j,b}$,
     where $j>0$ and $R(b,a)$ holds, and the new state is $q(b,t,u)$ for the remaining suffix $u$.
     Thus each update preserves the requested label and each unfinished update consumes five entries.
 
-    More precisely, induction on $n$ proves the following: if $n>|v|$, updating $q(a,s,v)$ that many
+    More precisely, induction on $n$ proves the following: if $n>\Length{v}$, updating $q(a,s,v)$ that many
     times gives the finished state with the prescribed label. If the first update reaches a finished state, all remaining
     updates leave that state finished.
-    In the unfinished case the suffix has length $|v|-5$, and the remaining $n-1$ updates exceed this
-    length, so the induction hypothesis applies. Both subtractions here occur only when $|v|\ge5$ and $n>0$.
-    Apply the iterator with $n=|v|+1$ and project the second component. Its reduction theorem gives a
+    In the unfinished case the suffix has length $\Length{v}-5$, and the remaining $n-1$ updates exceed this
+    length, so the induction hypothesis applies. Both subtractions here occur only when $\Length{v}\ge5$ and $n>0$.
+    Apply the iterator with $n=\Length{v}+1$ and project the second component. Its reduction theorem gives a
     finite beta/query derivation of the label. No step changes the oracle. For well-founded $R$, the
     finite-label lemma identifies the output with the label of the valid rank expression. Finally,
     pairing constants for $a,s$ with the input word code gives the fixed-parameter label program.
@@ -275,7 +275,7 @@ theorem rankCodeLabelProgram_computes {ε : ℕ → ℕ} {P Q : AlphaTerm}
     (E : ℕ → ℕ → Code) (R : ℕ → ℕ → Prop) [DecidableRel R] (hR : WellFounded R)
     (hP : Computes ε P (fun z : ℕ => (E z.unpair.1 z.unpair.2.unpair.1).val
       (NatListCode.decode z.unpair.2.unpair.2)))
-    (hQ : Decides ε Q (fun z : ℕ => R z.unpair.1 z.unpair.2)) (a s : ℕ) :
+    (hQ : ComputesDecisionBit ε Q (fun z : ℕ => R z.unpair.1 z.unpair.2)) (a s : ℕ) :
     Computes ε (rankCodeLabelProgram P Q a s) (code E R hR a s).val := by
   have h := (rankLabelProgram_computes (fun t s => (E t s).val) R hP hQ).reindex
     ((numericalConstant_computes a).pair ((numericalConstant_computes s).pair numericalIdentity_computes))

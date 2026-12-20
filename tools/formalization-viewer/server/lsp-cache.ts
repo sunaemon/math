@@ -20,6 +20,7 @@
 
 import { createHash } from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { CliUsageError, optionValue } from "./cli-values.ts";
@@ -33,8 +34,46 @@ const TOOLCHAIN_FILES = ["lean-toolchain", "lake-manifest.json", "lakefile.lean"
 const REQUEST_WINDOW = 256;
 const REQUEST_TIMEOUT = 120;
 const QUERIES = ["$/lean/plainGoal", "$/lean/plainTermGoal", "textDocument/hover"];
+const GIB = 1024 ** 3;
+const DEFAULT_MAX_JOBS = 4;
 
 type Logger = (message: string) => void;
+
+export type LeanServerLike = Pick<
+  LeanServer,
+  "initialize" | "openAndElaborate" | "request" | "takeResponses" | "diagnosticsFor" | "closeDocument" | "shutdown"
+>;
+
+export interface GenerateOptions {
+  jobs?: number;
+  createServer?: (projectRoot: string) => LeanServerLike;
+}
+
+export function parseJobs(raw: string, flagName = "--jobs"): number {
+  const trimmed = raw.trim();
+  if (!/^[1-9]\d*$/.test(trimmed)) {
+    throw new CliUsageError(`${flagName} must be a positive integer`);
+  }
+  const value = Number(trimmed);
+  if (!Number.isSafeInteger(value) || value <= 0) {
+    throw new CliUsageError(`${flagName} must be a positive integer`);
+  }
+  return value;
+}
+
+// Each `lake env lean --server` worker holds Mathlib oleans in RAM (~1-2 GiB),
+// so cap the default worker count by both CPU cores and available memory.
+export function defaultJobs(
+  env: NodeJS.ProcessEnv = process.env,
+  cpus: number = os.availableParallelism(),
+  totalMemBytes: number = os.totalmem(),
+): number {
+  const fromEnv = (env.BOOKLINK_LSP_JOBS ?? "").trim();
+  if (fromEnv) return parseJobs(fromEnv, "BOOKLINK_LSP_JOBS");
+  const cpuCap = Math.floor(cpus / 2);
+  const memCap = Math.floor(totalMemBytes / (3 * GIB));
+  return Math.max(1, Math.min(DEFAULT_MAX_JOBS, cpuCap, memCap));
+}
 
 function isWordChar(ch: string): boolean {
   return /[\p{L}\p{N}\p{M}\p{Pc}'!?.«»]/u.test(ch);
@@ -167,7 +206,7 @@ function intern(table: unknown[], index: Map<string, number>, value: unknown): n
 // Query goal/termGoal/hover at every sample position, pipelined through a
 // bounded window of in-flight requests. Returns "line:col" -> [g, t, h].
 async function sampleFile(
-  server: LeanServer,
+  server: LeanServerLike,
   uri: string,
   lines: string[],
   tables: [unknown[], unknown[], unknown[]],
@@ -255,10 +294,15 @@ export async function generate(
   files: string[] | null = null,
   elabTimeout = 1800,
   log: Logger = (m) => process.stdout.write(`${m}\n`),
+  options: GenerateOptions = {},
 ): Promise<{ generated: string[]; reused: string[] }> {
   if (!isTopLevelName(projectDir)) throw new Error("Project directory must be a top-level name");
   if (!Number.isFinite(elabTimeout) || elabTimeout <= 0)
     throw new Error("Elaboration timeout must be positive and finite");
+  const jobs = options.jobs ?? defaultJobs();
+  if (!Number.isSafeInteger(jobs) || jobs <= 0) throw new Error("Job count must be a positive integer");
+  const createServer = options.createServer ?? ((dir: string) => new LeanServer(dir));
+
   root = path.resolve(root);
   const projectRoot = path.join(root, projectDir);
   const leanSrc = path.join(projectRoot, "lean");
@@ -271,7 +315,7 @@ export async function generate(
   }
   const keys = new CacheKeys(leanSrc, toolchainHash(projectRoot));
 
-  const stale: Array<{ p: string; rel: string; outPath: string; key: string }> = [];
+  const stale: Array<{ p: string; rel: string; outPath: string; key: string; size: number }> = [];
   const reused: string[] = [];
   for (const p of targets) {
     const rel = path.relative(projectRoot, p);
@@ -286,17 +330,29 @@ export async function generate(
       }
     }
     if (existingKey === key) reused.push(rel);
-    else stale.push({ p, rel, outPath, key });
+    else stale.push({ p, rel, outPath, key, size: fs.statSync(p).size });
   }
 
+  reused.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   if (reused.length) log(`lsp-cache: ${reused.length} file(s) up to date`);
   if (!stale.length) return { generated: [], reused };
 
-  const server = new LeanServer(projectRoot);
+  // Schedule largest files first (LPT) across a dynamic work queue so outlier
+  // modules start immediately and do not dominate tail latency.
+  stale.sort((a, b) => b.size - a.size || (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+  const workerCount = Math.min(jobs, stale.length);
+  if (workerCount > 1) log(`lsp-cache: elaborating ${stale.length} file(s) with ${workerCount} worker(s)`);
+
+  const rootUri = pathToFileURL(projectRoot).href;
+  const servers: LeanServerLike[] = [];
   const generated: string[] = [];
-  try {
-    await server.initialize(pathToFileURL(projectRoot).href);
-    for (const { p, rel, outPath, key } of stale) {
+  let nextIndex = 0;
+  let abortError: unknown = null;
+
+  const runWorker = async (server: LeanServerLike): Promise<void> => {
+    await server.initialize(rootUri);
+    while (abortError === null && nextIndex < stale.length) {
+      const { p, rel, outPath, key } = stale[nextIndex++];
       const uri = pathToFileURL(p).href;
       const text = fs.readFileSync(p, "utf-8");
       const lines = text.split("\n");
@@ -323,9 +379,28 @@ export async function generate(
         server.closeDocument(uri);
       }
     }
+  };
+
+  try {
+    for (let i = 0; i < workerCount; i += 1) {
+      servers.push(createServer(projectRoot));
+    }
+    const settled = await Promise.allSettled(
+      servers.map((server) =>
+        runWorker(server).catch((error) => {
+          if (abortError === null) abortError = error;
+          throw error;
+        }),
+      ),
+    );
+    const firstFailure = settled.find((result) => result.status === "rejected");
+    if (firstFailure && firstFailure.status === "rejected") {
+      throw firstFailure.reason;
+    }
   } finally {
-    await server.shutdown();
+    await Promise.allSettled(servers.map((server) => server.shutdown()));
   }
+  generated.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
   return { generated, reused };
 }
 
@@ -335,10 +410,18 @@ interface CliArgs {
   projectDir: string;
   out: string | null;
   elabTimeout: number;
+  jobs: number;
 }
 
 export function parseArgs(argv: string[]): CliArgs {
-  const args: CliArgs = { files: [], root: ".", projectDir: "polish-space", out: null, elabTimeout: 1800 };
+  const args: CliArgs = {
+    files: [],
+    root: ".",
+    projectDir: "polish-space",
+    out: null,
+    elabTimeout: 1800,
+    jobs: defaultJobs(),
+  };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--root") args.root = optionValue(argv, i++);
@@ -348,6 +431,8 @@ export function parseArgs(argv: string[]): CliArgs {
       args.elabTimeout = Number(optionValue(argv, i++));
       if (!Number.isFinite(args.elabTimeout) || args.elabTimeout <= 0)
         throw new CliUsageError("--elab-timeout must be a positive finite number");
+    } else if (arg === "--jobs") {
+      args.jobs = parseJobs(optionValue(argv, i++), "--jobs");
     } else if (arg === "--") {
       args.files.push(...argv.slice(i + 1));
       break;
@@ -370,6 +455,8 @@ async function main(): Promise<void> {
     args.out,
     args.files.length ? args.files : null,
     args.elabTimeout,
+    undefined,
+    { jobs: args.jobs },
   );
   process.stdout.write(`lsp-cache: ${generated.length} generated, ${reused.length} reused\n`);
 }

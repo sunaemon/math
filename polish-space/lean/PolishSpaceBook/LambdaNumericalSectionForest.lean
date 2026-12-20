@@ -24,7 +24,7 @@ def constantPrefixProgram := listTabulateTerm (numericalProjectionTerm true)
   target: prose
   excerpt: |
     Let $S$ be a pair tree whose membership is decided by $P$ at parameter $\varepsilon$. Write
-    $x_n(k)=n$ and $S_n:=\{t:t=[]\lor(\restrict{x_n}{|t|},t)\in S\}$. Put
+    $x_n(k)=n$ and $S_n:=\{t:t=[]\lor\Pair{\restrict{x_n}{\Length{t}}}{t}\in S\}$. Put
     $p_i:=\LambdaNumericProjection{i}$ for $i=1,2$ and define
     $$\begin{aligned}
      Z&:=\lambdaab{r}{\LambdaZeroTest\,r\,\ChurchNumeral{1}\,\ChurchNumeral{0}},\\
@@ -128,7 +128,7 @@ namespace RankBound
     \begin{proof}[Proof]
     Induct along the bound relation, simultaneously for every word code. The bounded-rank recursion
     requires that each predecessor satisfy a lower bound. The predecessors of $\NatPair{n}{k}$ in $E$
-    are exactly the pairs $\NatPair{n}{j}$ for which $s_j$ strictly extends $s_k$ inside $S_n$.
+    are exactly the pairs $\NatPair{n}{j}$ for which $s_j$ properly extends $s_k$ inside $S_n$.
     Apply the induction hypothesis to each such predecessor. The two bounded-rank formulas therefore
     coincide at the current bound, including a bound with no predecessors.
     \end{proof}

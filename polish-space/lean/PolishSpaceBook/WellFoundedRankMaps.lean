@@ -18,8 +18,7 @@ universe u
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: proof
   excerpt: |
-    For (1), an infinite branch through $T$ would map to an infinite strict-extension chain in $S$.
-    Once $T$ is known to be
+    For (1), an infinite branch through $T$ would map to an infinite chain of proper extensions in $S$. Once $T$ is
     well founded, induction upward from the terminal nodes gives
     $$
     \rho_T(t)\leq\rho_S(f(t))

@@ -39,7 +39,7 @@ theorem computableNames_countable : {a : ℕ → ℕ | ComputableName a}.Countab
     Computability strictly refines continuity, but the
     refinement has two parts. A realizer must eventually find enough input to determine the $n$-th output coordinate, and it
     must also compute the value of that coordinate. A continuous function with a computable modulus need not be computable:
-    the constant map $p\mapsto c$ has the trivial modulus for every $c\in\BaireSpace$, but it is computable only when the
+    the constant map $p\mapsto c$ has modulus $k=0$ for every $c\in\BaireSpace$, but it is computable only when the
     point $c$ is \termforwardas{computable point}{computable}.
 -/
 /-@ booklink:
@@ -47,7 +47,7 @@ theorem computableNames_countable : {a : ℕ → ℕ | ComputableName a}.Countab
   target: prose
   excerpt: |
     The infinite oracle in a function name is essential for representing arbitrary continuous realizers. The following
-    construction shows that a single finite reader suffices; all information about the particular realizer can be placed in
+    construction shows that a single fixed reader suffices; all information about the particular realizer can be placed in
     its auxiliary oracle.
 -/
 /-@ booklink:
@@ -56,8 +56,8 @@ theorem computableNames_countable : {a : ℕ → ℕ | ComputableName a}.Countab
   target: prose
   excerpt: |
     The converse is false as stated: not every continuous map is computable. Even when finite-prefix bounds are effectively
-    available, the output values themselves may contain non-computable information; for example, the constant map with value
-    a non-computable point of Baire space is continuous with trivial modulus but is not computable. Computability is
+    available, the output values themselves may contain noncomputable information; for example, the constant map with value
+    a noncomputable point of Baire space is continuous with trivial modulus but is not computable. Computability is
     continuity together with an effective procedure which, from the requested coordinate and the finite input information
     used, produces the corresponding output value.
 -/
@@ -92,7 +92,7 @@ theorem isOpen_finalTopology_iff {X : Type*} (δ : Representation X) (U : Set X)
   target: prose
   excerpt: |
     A \termdefine{represented space} is a pair
-    $$\mathbf X=(X,\delta_X)$$
+    $$\mathbf X=\Pair{X}{\delta_X}$$
     where $X$ is a set and $\PartialFunctionMap{\delta_X}{\BaireSpace}{X}$ is a partial function whose range is all of $X$.
     A point $p\in \DomainOf{\delta_X}$ is a \termdefineas{represented-space name}{name} of $x$ when $\delta_X(p)=x$. The
     topology induced by $\delta_X$ is the final topology: $U\IncludedIn X$ is open when $\delta_X^{-1}(U)$ is open in

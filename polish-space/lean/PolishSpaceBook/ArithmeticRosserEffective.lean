@@ -47,7 +47,7 @@ theorem sentenceCode_injective : Function.Injective sentenceCode := by
   target: prose
   excerpt: |
     A theory is \termdefineas{effectively axiomatized theory}{effectively axiomatized} here if its
-    axioms form a computably enumerable set of finite formula codes.
+    axioms form a recursively enumerable set of formula codes.
 -/
 /-- A partial lambda enumerator with exactly the axiom codes as numerical outputs.
 This allows empty and finite theories and does not decide axiom membership. -/

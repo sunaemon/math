@@ -38,10 +38,11 @@ import re
 import sys
 from pathlib import Path
 
-BOUNDARY = re.compile(r"\\(chapter\*?|part)\b")
+BOUNDARY = re.compile(r"^\\(chapter|part)\*?(?=[\s{\[])")
 LABEL = re.compile(r"\\label\{sec:([A-Za-z0-9:_-]+)\}")
-# A chapter source's leading "# Title {#sec:ID}" anchor (Pandoc heading id).
-HEADING_ID = re.compile(r"^\#\s+.*\{\#([A-Za-z0-9:_-]+)\}", re.MULTILINE)
+HEADING = re.compile(r"^(#{1,2})[ \t]+(.+)", re.MULTILINE)
+HEADING_ID = re.compile(r"\{#([A-Za-z0-9:_-]+)[ \t}]")
+OPEN_ANCHOR = re.compile(r"\\(?:SkipStart\{[^{}]+\}|BooklinkStart\[[^\]]+\])\s*$")
 AUX_INPUT = re.compile(r"^\\@input\{([^{}]+)\.aux\}", re.MULTILINE)
 ENDMATTER = re.compile(r"^\\printindex\b|^\\chapter\*.*\\label\{bibliography\}")
 
@@ -72,6 +73,18 @@ def endmatter_units(body: list[str]) -> list[tuple[str, str]]:
     ]
 
 
+def anchor_start(body: list[str], heading: int) -> int:
+    """Keep standalone opening annotations with the heading they enclose."""
+    start = heading
+    for i in range(heading - 1, -1, -1):
+        line = body[i].strip()
+        if OPEN_ANCHOR.fullmatch(line):
+            start = i
+        elif line:
+            break
+    return start
+
+
 def split_body(body: list[str]) -> tuple[int, list[int]]:
     """Return ``(end_start, unit_starts)``: the index where the end matter
     (the index and bibliography, in either order) begins, and the body-line indices that
@@ -94,23 +107,29 @@ def split_body(body: list[str]) -> tuple[int, list[int]]:
     boundaries = [i for i in range(end_start) if BOUNDARY.match(body[i])]
     starts: list[int] = []
     for i in boundaries:
-        if starts and body[starts[-1]].startswith(r"\part") and "".join(body[starts[-1] + 1 : i]).strip() == "":
+        if (
+            starts
+            and body[i].startswith(r"\chapter")
+            and body[starts[-1]].startswith(r"\part")
+            and "".join(body[starts[-1] + 1 : i]).strip() == ""
+        ):
             continue  # \part directly precedes this \chapter: one unit
         starts.append(i)
-    return end_start, starts
+    return end_start, [anchor_start(body, i) for i in starts]
 
 
-def chapter_id(chapter_md: Path) -> str | None:
-    """The ``sec:ID`` anchor of a chapter source's first heading, if any."""
+def manifest_heading(chapter_md: Path) -> tuple[int, str | None]:
+    """Use the chapter heading, or the section heading of a standalone part introduction."""
     try:
         text = chapter_md.read_text(encoding="utf-8")
     except OSError:
-        return None
-    m = HEADING_ID.search(text)
-    if not m:
-        return None
-    ident = m.group(1)
-    return ident.removeprefix("sec:")
+        return 1, None
+    headings = HEADING.findall(text)
+    if not headings:
+        return 1, None
+    level, heading = min(headings, key=lambda match: len(match[0]))
+    ident = HEADING_ID.search(heading)
+    return len(level), ident.group(1).removeprefix("sec:") if ident else None
 
 
 def frontmatter_units(text: str) -> list[tuple[str, str]]:
@@ -151,15 +170,13 @@ def main(argv: list[str]) -> int:
         print(f"split_preview_tex: no chapter boundaries found in {args.debug_tex}", file=sys.stderr)
         return 1
 
-    # Chapters appear in the .tex in manifest order, one \chapter (or \chapter*)
-    # each, so name chapter chunks positionally against the manifest. \part-only
-    # chunks (a part heading with intro prose before its first chapter) get a
-    # neutral _part-N name and never consume a chapter slot. The chunk's own
-    # sec:ID is cross-checked against the manifest chapter's heading id, so an
-    # ordering drift is reported rather than silently mis-mapped.
+    # Manifest entries normally render as \chapter or \chapter*. A standalone
+    # part introduction can also occupy an entry, identified by its ## anchor.
+    # Other part introductions retain a neutral _part-N name.
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     chapter_paths = [Path(c) for c in manifest.get("chapters", [])]
-    has_chapter = re.compile(r"\\chapter\*?\b")
+    headings = [manifest_heading(path) for path in chapter_paths]
+    chapter_command = re.compile(r"^\\chapter\*?(?=[\s{\[])", re.MULTILINE)
 
     units = frontmatter_units("".join(body[: starts[0]]))
     chapter_map: dict[str, str] = {}
@@ -167,18 +184,20 @@ def main(argv: list[str]) -> int:
     for k, i in enumerate(starts):
         j = starts[k + 1] if k + 1 < len(starts) else end_start
         chunk = "".join(body[i:j])
-        if not has_chapter.search(chunk):
+        chapter = chapter_command.search(chunk)
+        level, expect = headings[ci] if ci < len(headings) else (1, None)
+        label = LABEL.search(chunk, chapter.end() if chapter else 0)
+        if not chapter and not (level == 2 and label and label.group(1) == expect):
             units.append((f"_part-{pi}", chunk))
             pi += 1
             continue
         if ci < len(chapter_paths):
             name = chapter_paths[ci].stem
-            label = LABEL.search(chunk)
-            expect = chapter_id(chapter_paths[ci])
-            if label and expect and label.group(1) != expect:
+            if expect and (level != (1 if chapter else 2) or (label and label.group(1) != expect)):
+                actual = f"sec:{label.group(1)}" if label else "(missing)"
                 print(
-                    f"split_preview_tex: chapter #{ci} ({name}) tex label "
-                    f"sec:{label.group(1)} != manifest heading sec:{expect}",
+                    f"split_preview_tex: chapter #{ci} ({name}) tex label {actual} "
+                    f"does not match manifest heading {'#' * level} sec:{expect}",
                     file=sys.stderr,
                 )
                 return 1

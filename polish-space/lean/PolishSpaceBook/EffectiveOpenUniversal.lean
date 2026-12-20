@@ -12,7 +12,7 @@ public import PolishSpaceBook.EffectiveDSTLightfaceHierarchies
 
 The parameter is a lambda syntax index. The fixed recursive enumeration of
 finite words is the book's natural-number list decoding. Acceptance means
-output one, exactly as in the chapter's definition of semidecidability.
+returning Church true, exactly as in the chapter's definition of semidecidability.
 -/
 namespace PolishSpaceBook
 open Set NamedLambda NamedLambda.AlphaTerm
@@ -53,7 +53,7 @@ theorem universalOpen_wordEnumeration (ε : ℕ → ℕ) :
 
 /-- The e-th recursively enumerable word family, with the fixed input parameter retained. -/
 def universalOpenWords (ε : ℕ → ℕ) (e : ℕ) : Set (List ℕ) :=
-  {s | OracleRuns ε (Term.closedProgram e) (NatListCode.encode s) 1}
+  {s | LambdaRelative.ReturnsBool ε (Term.closedProgram e) (NatListCode.encode s) true}
 
 /-- The product-cylinder union from the book. -/
 def effectiveOpenUniversal (ε : ℕ → ℕ) : Set (ℕ × (ℕ → ℕ)) :=
@@ -63,9 +63,15 @@ def effectiveOpenUniversal (ε : ℕ → ℕ) : Set (ℕ × (ℕ → ℕ)) :=
 theorem universalOpenWords_uniform (ε : ℕ → ℕ) :
     LambdaRelative.SemidecidablePredicate ε
       (fun z : ℕ × List ℕ => z.2 ∈ universalOpenWords ε z.1) := by
-  refine ⟨uniformInterpreterProgram, uniformInterpreterProgram_closed, ?_⟩
+  have ht : LambdaRelative.Computes ε truthCertificateProgram
+      (fun z : ℕ => if truthCertificate ε z then 1 else 0) :=
+    ⟨truthCertificate_computes.1, truthCertificate_computes.2 ε⟩
+  refine ⟨acceptSearch _, acceptSearch_closed ht.1, ?_⟩
   rintro ⟨e, s⟩
-  exact (uniformInterpreterProgram_runs_iff ε e (NatListCode.encode s) 1).symm
+  rw [acceptSearch_iff ht]
+  change LambdaRelative.ReturnsBool ε _ _ true ↔ ∃ k,
+    (if truthCertificate ε (Nat.pair (Nat.pair e (NatListCode.encode s)) k) then 1 else 0) ≠ (0 : ℕ)
+  simpa [truthCertificate] using (true_certificate_iff ε e (NatListCode.encode s)).symm
 
 /-- Each section is effectively open relative to the very same parameter. -/
 theorem effectiveOpenUniversal_section (ε : ℕ → ℕ) (e : ℕ) :
@@ -89,7 +95,7 @@ theorem effectiveOpenUniversal_universal (ε : ℕ → ℕ) (U : Set (ℕ → �
   refine ⟨e, ?_⟩
   have hwords : W = universalOpenWords ε e := by
     ext s
-    change s ∈ W ↔ OracleRuns ε (Term.closedProgram e) (NatListCode.encode s) 1
+    change s ∈ W ↔ LambdaRelative.ReturnsBool ε (Term.closedProgram e) (NatListCode.encode s) true
     rw [he]
     exact hW s
   rw [hwords]
@@ -98,7 +104,7 @@ theorem effectiveOpenUniversal_universal (ε : ℕ → ℕ) (U : Set (ℕ → �
 /-- Express the same union with the book's fixed recursive word enumeration. -/
 theorem effectiveOpenUniversal_union (ε : ℕ → ℕ) (e : ℕ) (p : ℕ → ℕ) :
     (e, p) ∈ effectiveOpenUniversal ε ↔
-      ∃ n, OracleRuns ε (Term.closedProgram e) n 1 ∧ prefixOfSeq (NatListCode.decode n) p := by
+      ∃ n, LambdaRelative.ReturnsBool ε (Term.closedProgram e) n true ∧ prefixOfSeq (NatListCode.decode n) p := by
   change p ∈ cylinderCode (universalOpenWords ε e) ↔ _
   rw [mem_cylinderCode]
   constructor
@@ -136,7 +142,7 @@ theorem sigma01_universal :
 The nonempty word fixes the index before the acceptance certificate is used. -/
 def diagonalOpenWords (ε : ℕ → ℕ) : Set (List ℕ) :=
   {t | t ≠ [] ∧ ∃ s, s.IsPrefix t ∧
-    OracleRuns ε (Term.closedProgram (t.headD 0)) (NatListCode.encode s) 1}
+    LambdaRelative.ReturnsBool ε (Term.closedProgram (t.headD 0)) (NatListCode.encode s) true}
 
 /-- A total lambda test searches word/certificate pairs without changing ε. -/
 theorem diagonalOpenWords_semidecidable (ε : ℕ → ℕ) :
@@ -149,23 +155,25 @@ theorem diagonalOpenWords_semidecidable (ε : ℕ → ℕ) :
     ⟨listFieldTerm_closed true, fun r => by
       simpa only [NatListCode.encode_decode, List.headD_eq_getD]
         using listHead_code (NatListCode.decode r)⟩
-  have hc := (uniformCandidateProgram_computes ε).reindex
-    ((hh.comp hx).pair (hs.pair ((numericalConstant_computes 1).pair hb)))
+  have checker : LambdaRelative.Computes ε truthCertificateProgram
+      (fun z : ℕ => if truthCertificate ε z then 1 else 0) :=
+    ⟨truthCertificate_computes.1, truthCertificate_computes.2 ε⟩
+  have hc := checker.reindex (((hh.comp hx).pair hs).pair hb)
   have hp := listPrefix_computes.comp (hs.pair hx)
   have hn := reverseZero_computes.comp (reverseZero_computes.comp hx)
   have ht := (hc.pair (LambdaRelative.ofNumerical (hp.mul hn) ε)).map
     ((projection_computes true).mul (projection_computes false))
-  refine ⟨relativeSearchProgram _, relativeSearchProgram_closed ht.1, ?_⟩
+  refine ⟨acceptSearch _, acceptSearch_closed ht.1, ?_⟩
   intro t
-  rw [relativeSearchProgram_runs_iff ht]
-  simp only [true_and, show Encodable.encode t = NatListCode.encode t from rfl]
+  rw [acceptSearch_iff ht]
+  simp only [show Encodable.encode t = NatListCode.encode t from rfl]
   change (t ≠ [] ∧ ∃ s, s.IsPrefix t ∧
-      OracleRuns ε (Term.closedProgram (t.headD 0)) (NatListCode.encode s) 1) ↔ _
-  simp only [Nat.unpair_pair, Term.oracleOutputCandidate,
+      LambdaRelative.ReturnsBool ε (Term.closedProgram (t.headD 0)) (NatListCode.encode s) true) ↔ _
+  simp only [Nat.unpair_pair, truthCertificate,
     Bool.false_eq_true, ite_true, ite_false]
   constructor
   · rintro ⟨hne, s, hst, hr⟩
-    obtain ⟨b, hb⟩ := (oracle_outputTest_exists_iff ε _ _ 1).mpr hr
+    obtain ⟨b, hb⟩ := (true_certificate_iff ε _ _).mpr hr
     refine ⟨Nat.pair (NatListCode.encode s) b, ?_⟩
     have hcode : NatListCode.encode t ≠ 0 := by
       intro h
@@ -179,14 +187,14 @@ theorem diagonalOpenWords_semidecidable (ε : ℕ → ℕ) :
       by_contra h; simp [h] at hk
     have htest : Term.boundedInputTest ε
         (Term.oracleProgramInput (t.headD 0) k.unpair.1)
-        (Term.churchNumeral 1) k.unpair.2 = true := by
+        trueSyntax k.unpair.2 = true := by
       by_contra h
       simp only [List.headD] at h
       simp [List.headD, h] at hk
     refine ⟨fun h => hcode (by simp [h, NatListCode.encode]),
       NatListCode.decode k.unpair.1, hst, ?_⟩
     simpa only [NatListCode.encode_decode] using
-      (oracle_outputTest_exists_iff ε _ _ 1).mp ⟨_, htest⟩
+      (true_certificate_iff ε _ _).mp ⟨_, htest⟩
 
 /-- The recursive first-coordinate pullback is an effectively open cylinder union. -/
 theorem effectiveOpenUniversal_diagonalPreimage (ε : ℕ → ℕ) :
@@ -225,7 +233,7 @@ theorem effectiveOpenUniversal_diagonalPreimage (ε : ℕ → ℕ) :
       | nil => exact False.elim (ht rfl)
       | cons a l => simpa using (htp 0 (by simp)).symm
     refine ⟨s, ?_, prefixOfSeq_of_prefix hst htp⟩
-    change OracleRuns ε (Term.closedProgram (p 0)) (NatListCode.encode s) 1
+    change LambdaRelative.ReturnsBool ε (Term.closedProgram (p 0)) (NatListCode.encode s) true
     rw [hhead] at hs
     exact hs
 
@@ -234,8 +242,8 @@ theorem effectiveOpenUniversal_diagonalPreimage (ε : ℕ → ℕ) :
   target: proof
   excerpt: |
     For the universal set above, put
-    $$D \;:=\; \{p \in \BaireSpace : (p(0), p) \notin U\}.$$
-    The complement of $D$ is the recursive preimage of $U$ under $p\mapsto(p(0),p)$, so it is $\lSigma^0_1$ and $D$ is
+    $$D \;:=\; \{p \in \BaireSpace : \Pair{p(0)}{p} \notin U\}.$$
+    The complement of $D$ is the recursive preimage of $U$ under $p\mapsto\Pair{p(0)}{p}$, so it is $\lSigma^0_1$ and $D$ is
     $\lPi^0_1$. If $D$ were also $\lSigma^0_1$, universality would make it a section $U_{e_0}$, contradicting the
     first-coordinate diagonal lemma.
 -/

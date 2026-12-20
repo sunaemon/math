@@ -55,7 +55,7 @@ def wordExtensionPredicate : BoundedSetPredicate 2 :=
   excerpt: |
     Separate its elements using
     $$\begin{aligned}
-    \eta(W,p)\;:\equiv\;\exists a,b\in W\,\bigl(&p=\langle a,b\rangle\\
+    \eta(W,p)\;:\equiv\;\exists a,b\in W\,\bigl(&p=\Pair{a}{b}\\
     &{}\land\bigl(\forall z\in b\;(z\in a)\bigr)\land b\ne a\bigr).
     \end{aligned}$$
 -/
@@ -69,7 +69,7 @@ lemma wordExtensionFormula_deltaZero : IsDeltaZero wordExtensionFormula :=
   target: prose
   excerpt: |
     For an arbitrary set $W$, define the descending relation
-    $$R_W:=\{\langle a,b\rangle\in W\times W:b\IncludedIn a\land b\ne a\}.$$
+    $$R_W:=\{\Pair{a}{b}\in W\times W:b\IncludedIn a\land b\ne a\}.$$
     On $W_Q$ this is precisely strict word extension, with the longer word first.
 -/
 def wordExtensionRelation (W : ZFSet.{u}) : ZFSet.{u} :=
@@ -104,7 +104,7 @@ lemma realize_wordExtensionFormula {M : ZFSet.{u}} (hM : M.IsTransitive) (W p : 
   source: polish-space-book/appendix-borel-absoluteness.md
   target: statement
   kind: lemma
-  title: Internal strict-extension relation
+  title: Internal proper-extension relation
 -/
 /-@ booklink:
   source: polish-space-book/appendix-borel-absoluteness.md
@@ -163,7 +163,7 @@ lemma wordExtensionRelation_iff {T : Set (List ℕ)} (s t : T) :
   excerpt: |
     For a rank certificate on $W_Q$ with relation $R_{W_Q}$, the comparison therefore reads
     $$t\properPrefixOf s\quad\Longrightarrow\quad f(e(s))\in f(e(t))
-    \qquad(t,s\in Q).$$
+    \qquad\text{for }t,s\in Q.$$
 -/
 lemma rankCertificate_word_values {T : Set (List ℕ)} {α f a b : ZFSet.{u}}
     (hr : IsRankCertificate (wordTreeSet T) (wordExtensionRelation (wordTreeSet T)) α f)
@@ -203,7 +203,7 @@ theorem tree_wellFounded_of_rankCertificate {T : Set (List ℕ)} {α f : ZFSet.{
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    The successive prefixes of any branch would give a descending sequence, a contradiction.
+    The successive prefixes of any branch would give an infinite descending chain, a contradiction.
 -/
 theorem no_branch_of_internal_tree_rank {M : ZFSet.{u}} (hM : M.IsTransitive)
     (T : Set (List ℕ)) (hT : IsSubtree T) (W R α f : M)

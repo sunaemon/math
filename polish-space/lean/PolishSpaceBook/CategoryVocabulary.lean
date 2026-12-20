@@ -34,11 +34,11 @@ universe u v u' v'
   target: prose
   excerpt: |
     *   a set $\Ob{\mathcal C}$ of \termdefineas{category object}{objects} $A, B, C, \ldots$;
-    *   for each ordered pair $(A, B)$ of objects, a set $\HomSet{\mathcal C}{A}{B}$ of
+    *   for each ordered pair $\Pair{A}{B}$ of objects, a set $\HomSet{\mathcal C}{A}{B}$ of
         \termdefineas{category morphism}{morphisms} or \termdefineas{category arrow}{arrows} $f : A \to B$;
     *   for each object $A$, an \termdefine{identity morphism} $\mathrm{id}_A : A \to A$;
-    *   for each triple $(A, B, C)$, a \termdefine{composition} map $\HomSet{\mathcal C}{B}{C} \times \HomSet{\mathcal
-        C}{A}{B} \to \HomSet{\mathcal C}{A}{C}$, written $(g, f) \mapsto g \circ f$;
+    *   for each triple $\Tuple{A, B, C}$, a \termdefine{composition} map $\HomSet{\mathcal C}{B}{C} \times \HomSet{\mathcal
+        C}{A}{B} \to \HomSet{\mathcal C}{A}{C}$, written $\Pair{g}{f} \mapsto g \circ f$;
 -/
 abbrev CategoryData (C : Type u) := CategoryStruct.{v} C
 /-@ booklink:
@@ -156,7 +156,7 @@ theorem epi_cancellation {X Y Z : C} (f : X ⟶ Y) [Epi f]
     The \termdefineas{opposite category}{opposite category} $\opcat{\mathcal C}$ has the same objects and reverses arrows:
     $\HomSet{\opcat{\mathcal C}}{A}{B} = \HomSet{\mathcal C}{B}{A}$, with composition reversed. The
     \termdefine{product category} $\mathcal C \times \mathcal D$ has pairs of objects and pairs of morphisms, composed
-    coordinate-wise.
+    coordinatewise.
 -/
 abbrev OppositeObjects := Cᵒᵖ
 /-@ booklink:
@@ -170,7 +170,7 @@ abbrev OppositeObjects := Cᵒᵖ
     The \termdefineas{opposite category}{opposite category} $\opcat{\mathcal C}$ has the same objects and reverses arrows:
     $\HomSet{\opcat{\mathcal C}}{A}{B} = \HomSet{\mathcal C}{B}{A}$, with composition reversed. The
     \termdefine{product category} $\mathcal C \times \mathcal D$ has pairs of objects and pairs of morphisms, composed
-    coordinate-wise.
+    coordinatewise.
 -/
 abbrev ProductObjects := C × D
 /-@ booklink:
@@ -202,7 +202,7 @@ abbrev ContravariantFunctor := Cᵒᵖ ⥤ D
   target: prose
   excerpt: |
     For each object $A$, the \termdefine{representable functor} $\HomSet{\mathcal C}{A}{-} : \mathcal C \to \SetCat$ sends
-    $B$ to the hom-set $\HomSet{\mathcal C}{A}{B}$ and $f : B \to B'$ to post-composition $f_* : g \mapsto f \circ g$.
+    $B$ to the hom-set $\HomSet{\mathcal C}{A}{B}$ and $f : B \to B'$ to postcomposition $f_* : g \mapsto f \circ g$.
     Dually, $\HomSet{\mathcal C}{-}{A} : \opcat{\mathcal C} \to \SetCat$ uses pre-composition.
 -/
 def covariantRepresentable (A : C) : C ⥤ Type v := coyoneda.obj (op A)
@@ -212,7 +212,7 @@ def covariantRepresentable (A : C) : C ⥤ Type v := coyoneda.obj (op A)
   target: prose
   excerpt: |
     For each object $A$, the \termdefine{representable functor} $\HomSet{\mathcal C}{A}{-} : \mathcal C \to \SetCat$ sends
-    $B$ to the hom-set $\HomSet{\mathcal C}{A}{B}$ and $f : B \to B'$ to post-composition $f_* : g \mapsto f \circ g$.
+    $B$ to the hom-set $\HomSet{\mathcal C}{A}{B}$ and $f : B \to B'$ to postcomposition $f_* : g \mapsto f \circ g$.
     Dually, $\HomSet{\mathcal C}{-}{A} : \opcat{\mathcal C} \to \SetCat$ uses pre-composition.
 -/
 def contravariantRepresentable (A : C) : Cᵒᵖ ⥤ Type v := yoneda.obj A
@@ -327,7 +327,8 @@ abbrev smallCategoryExponential (E : Type u) [Category.{u} E] : Closed (Cat.of E
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The **Yoneda lemma** is the basic structural fact: for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
+    For a large base category we take natural transformations in the outer universe.
+    The **Yoneda lemma** states that for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
     \to \SetCat$, and any object $A$ of $\mathcal C$, evaluation at $\mathrm{id}_A$ gives a bijection
     $$\HomSet{\functorCat{\mathcal C}{\SetCat}}{\HomSet{\mathcal C}{A}{-}}{F} \;\cong\; F(A),$$
     natural in both arguments. In particular, when $\mathcal C$ is $U$-small, $A \mapsto \HomSet{\mathcal C}{A}{-}$ embeds
@@ -341,7 +342,8 @@ def covariantYonedaEquiv (A : C) (F : C ⥤ Type v) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The **Yoneda lemma** is the basic structural fact: for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
+    For a large base category we take natural transformations in the outer universe.
+    The **Yoneda lemma** states that for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
     \to \SetCat$, and any object $A$ of $\mathcal C$, evaluation at $\mathrm{id}_A$ gives a bijection
     $$\HomSet{\functorCat{\mathcal C}{\SetCat}}{\HomSet{\mathcal C}{A}{-}}{F} \;\cong\; F(A),$$
     natural in both arguments. In particular, when $\mathcal C$ is $U$-small, $A \mapsto \HomSet{\mathcal C}{A}{-}$ embeds
@@ -354,7 +356,8 @@ def covariantYonedaNaturality : coyonedaPairing C ≅ coyonedaEvaluation C := co
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The **Yoneda lemma** is the basic structural fact: for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
+    For a large base category we take natural transformations in the outer universe.
+    The **Yoneda lemma** states that for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
     \to \SetCat$, and any object $A$ of $\mathcal C$, evaluation at $\mathrm{id}_A$ gives a bijection
     $$\HomSet{\functorCat{\mathcal C}{\SetCat}}{\HomSet{\mathcal C}{A}{-}}{F} \;\cong\; F(A),$$
     natural in both arguments. In particular, when $\mathcal C$ is $U$-small, $A \mapsto \HomSet{\mathcal C}{A}{-}$ embeds
@@ -366,7 +369,8 @@ theorem covariantYoneda_full : (coyoneda (C := C)).Full := inferInstance
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The **Yoneda lemma** is the basic structural fact: for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
+    For a large base category we take natural transformations in the outer universe.
+    The **Yoneda lemma** states that for any locally $U$-small $\mathcal C$, any functor $F : \mathcal C
     \to \SetCat$, and any object $A$ of $\mathcal C$, evaluation at $\mathrm{id}_A$ gives a bijection
     $$\HomSet{\functorCat{\mathcal C}{\SetCat}}{\HomSet{\mathcal C}{A}{-}}{F} \;\cong\; F(A),$$
     natural in both arguments. In particular, when $\mathcal C$ is $U$-small, $A \mapsto \HomSet{\mathcal C}{A}{-}$ embeds
@@ -524,7 +528,7 @@ def terminalUniqueness {S T : C} (hS : IsTerminal S) (hT : IsTerminal T) : S ≅
   excerpt: |
     A \termdefine{binary product} of $A$ and $B$ is an object $A \times B$ together with projections $\pi_A : A \times B \to
     A$ and $\pi_B : A \times B \to B$ such that for every pair of arrows $f : C \to A$, $g : C \to B$ there is a unique
-    $\langle f, g\rangle : C \to A \times B$ with $\pi_A \circ \langle f, g\rangle = f$ and $\pi_B \circ \langle f, g\rangle
+    $\Pairing{f}{g} : C \to A \times B$ with $\pi_A \circ \Pairing{f}{g} = f$ and $\pi_B \circ \Pairing{f}{g}
     = g$. Finite products are built from binary products and the terminal object.
 -/
 abbrev ProductCone (A B : C) := BinaryFan A B
@@ -535,7 +539,7 @@ abbrev ProductCone (A B : C) := BinaryFan A B
   excerpt: |
     A \termdefine{binary product} of $A$ and $B$ is an object $A \times B$ together with projections $\pi_A : A \times B \to
     A$ and $\pi_B : A \times B \to B$ such that for every pair of arrows $f : C \to A$, $g : C \to B$ there is a unique
-    $\langle f, g\rangle : C \to A \times B$ with $\pi_A \circ \langle f, g\rangle = f$ and $\pi_B \circ \langle f, g\rangle
+    $\Pairing{f}{g} : C \to A \times B$ with $\pi_A \circ \Pairing{f}{g} = f$ and $\pi_B \circ \Pairing{f}{g}
     = g$. Finite products are built from binary products and the terminal object.
 -/
 abbrev UniversalProduct {A B : C} (s : BinaryFan A B) := IsLimit s
@@ -547,7 +551,8 @@ abbrev UniversalProduct {A B : C} (s : BinaryFan A B) := IsLimit s
     **General limits.** For a $U$-small category $J$ — the \termdefineas{diagram shape}{shape} — and a functor $D : J \to
     \mathcal C$ — a \termdefineas{categorical diagram}{diagram} of shape $J$ — a \termdefineas{cone over a diagram}{cone}
     over $D$ from an object $A$ is a natural transformation $\mathrm{const}_A \Rightarrow D$ from the constant functor at
-    $A$. A \termdefineas{categorical limit}{limit} of $D$ is a cone $(L, \lambda_j : L \to D(j))$ that is universal: every
+    $A$. A \termdefineas{categorical limit}{limit} of $D$ is a cone $\Pair{L}{\lambda_j : L \to D(j)}$ that is universal:
+    every
     other cone factors uniquely through it. Specializing $J$ recovers terminal objects ($J = \emptyset$), products ($J$
     discrete), equalizers ($J$ a parallel pair), and pullbacks ($J$ a cospan). A category is \termdefine{finitely complete}
     if it has all finite limits; equivalently, it has a terminal object, all binary products, and all equalizers.
@@ -562,7 +567,8 @@ abbrev Diagram (J : Type*) [Category* J] := J ⥤ C
     **General limits.** For a $U$-small category $J$ — the \termdefineas{diagram shape}{shape} — and a functor $D : J \to
     \mathcal C$ — a \termdefineas{categorical diagram}{diagram} of shape $J$ — a \termdefineas{cone over a diagram}{cone}
     over $D$ from an object $A$ is a natural transformation $\mathrm{const}_A \Rightarrow D$ from the constant functor at
-    $A$. A \termdefineas{categorical limit}{limit} of $D$ is a cone $(L, \lambda_j : L \to D(j))$ that is universal: every
+    $A$. A \termdefineas{categorical limit}{limit} of $D$ is a cone $\Pair{L}{\lambda_j : L \to D(j)}$ that is universal:
+    every
     other cone factors uniquely through it. Specializing $J$ recovers terminal objects ($J = \emptyset$), products ($J$
     discrete), equalizers ($J$ a parallel pair), and pullbacks ($J$ a cospan). A category is \termdefine{finitely complete}
     if it has all finite limits; equivalently, it has a terminal object, all binary products, and all equalizers.
@@ -577,7 +583,8 @@ abbrev ConeData {J : Type*} [Category* J] (F : J ⥤ C) := Cone F
     **General limits.** For a $U$-small category $J$ — the \termdefineas{diagram shape}{shape} — and a functor $D : J \to
     \mathcal C$ — a \termdefineas{categorical diagram}{diagram} of shape $J$ — a \termdefineas{cone over a diagram}{cone}
     over $D$ from an object $A$ is a natural transformation $\mathrm{const}_A \Rightarrow D$ from the constant functor at
-    $A$. A \termdefineas{categorical limit}{limit} of $D$ is a cone $(L, \lambda_j : L \to D(j))$ that is universal: every
+    $A$. A \termdefineas{categorical limit}{limit} of $D$ is a cone $\Pair{L}{\lambda_j : L \to D(j)}$ that is universal:
+    every
     other cone factors uniquely through it. Specializing $J$ recovers terminal objects ($J = \emptyset$), products ($J$
     discrete), equalizers ($J$ a parallel pair), and pullbacks ($J$ a cospan). A category is \termdefine{finitely complete}
     if it has all finite limits; equivalently, it has a terminal object, all binary products, and all equalizers.
@@ -611,7 +618,8 @@ abbrev UniversalCocone {J : Type*} [Category* J] {F : J ⥤ C} (s : Cocone F) :=
     **General limits.** For a $U$-small category $J$ — the \termdefineas{diagram shape}{shape} — and a functor $D : J \to
     \mathcal C$ — a \termdefineas{categorical diagram}{diagram} of shape $J$ — a \termdefineas{cone over a diagram}{cone}
     over $D$ from an object $A$ is a natural transformation $\mathrm{const}_A \Rightarrow D$ from the constant functor at
-    $A$. A \termdefineas{categorical limit}{limit} of $D$ is a cone $(L, \lambda_j : L \to D(j))$ that is universal: every
+    $A$. A \termdefineas{categorical limit}{limit} of $D$ is a cone $\Pair{L}{\lambda_j : L \to D(j)}$ that is universal:
+    every
     other cone factors uniquely through it. Specializing $J$ recovers terminal objects ($J = \emptyset$), products ($J$
     discrete), equalizers ($J$ a parallel pair), and pullbacks ($J$ a cospan). A category is \termdefine{finitely complete}
     if it has all finite limits; equivalently, it has a terminal object, all binary products, and all equalizers.
@@ -696,7 +704,7 @@ abbrev SubobjectClassifier := Subobject.Classifier C
   excerpt: |
     **Propositions.** An \termdefineas{internal proposition}{proposition} in context $\Gamma = (x_1 : A_1, \ldots, x_n :
     A_n)$ is a morphism $A_1 \times \cdots \times A_n \to \SubobjectClassifier$, equivalently a subobject of $A_1 \times
-    \cdots \times A_n$.
+    \cdots \times A_n$. Here a proposition may depend on the variables in its context.
 -/
 noncomputable def classifierHomEquiv [HasPullbacks C] (c : Subobject.Classifier C) (A : C) :
     (A ⟶ c.Ω) ≃ Subobject A := c.representableBy.homEquiv
@@ -740,7 +748,7 @@ abbrev ClosedTerm [HasTerminal C] (A : C) := (⊤_ C) ⟶ A
   excerpt: |
     **Propositions.** An \termdefineas{internal proposition}{proposition} in context $\Gamma = (x_1 : A_1, \ldots, x_n :
     A_n)$ is a morphism $A_1 \times \cdots \times A_n \to \SubobjectClassifier$, equivalently a subobject of $A_1 \times
-    \cdots \times A_n$.
+    \cdots \times A_n$. Here a proposition may depend on the variables in its context.
 -/
 abbrev PropositionInContext (Γ : C) := Subobject Γ
 

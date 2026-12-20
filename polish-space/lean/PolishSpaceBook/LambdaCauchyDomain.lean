@@ -131,7 +131,7 @@ theorem cauchyStageOrder_computes : UniformNumericalComputes cauchyStageOrder
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Let $A:\NN^3\to\NN$ be a total rational-code-valued function computed by a closed term $M$, so that
+    Let $A:\NN^3\to\NN$ be a rational-code-valued function computed by a closed term $M$, so that
     $$M\,\ChurchNumeral{\NatPair{i}{\NatPair{j}{k}}}\to_\beta^*\ChurchNumeral{A(i,j,k)}.$$
     For a sequence $p$, the test at stage $z=\NatPair{n}{\NatPair{m}{k}}$ is
     $$n\le m\quad\text{and}\quad
@@ -182,7 +182,7 @@ instance (approx : ℕ × (ℕ × ℕ) → RationalCode) (p : ℕ → ℕ) (j : 
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Let $A:\NN^3\to\NN$ be a total rational-code-valued function computed by a closed term $M$, so that
+    Let $A:\NN^3\to\NN$ be a rational-code-valued function computed by a closed term $M$, so that
     $$M\,\ChurchNumeral{\NatPair{i}{\NatPair{j}{k}}}\to_\beta^*\ChurchNumeral{A(i,j,k)}.$$
     For a sequence $p$, the test at stage $z=\NatPair{n}{\NatPair{m}{k}}$ is
     $$n\le m\quad\text{and}\quad
@@ -343,10 +343,11 @@ theorem invalidCauchyTest_iff (p : ℕ → ℕ) (j : ℕ) :
     d(q_{p(n)},q_{p(m)})\le 2^{-n}\quad(m\ge n),$$
     and
     $$\rho_X(p)=\lim_n q_{p(n)}.$$
-    The representation is \termdefineas{effective Cauchy representation}{effective} because the Cauchy-name condition is a
-    uniformly effectively closed condition on finite coordinates: failure is witnessed by rational bounds proving
-    $d(q_{p(n)},q_{p(m)})>2^{-n}$ for some $m\ge n$. Metric balls around dense points can likewise be semidecided at
-    rational precisions from the computable distance data.
+    The representation is \termdefineas{effective Cauchy representation}{effective}. The Cauchy-name condition is a
+    countable intersection of uniformly effectively closed conditions, one for each pair of coordinates.
+    A violation has a finite witness, namely rational bounds proving $d(q_{p(n)},q_{p(m)})>2^{-n}$ for some $m\ge n$.
+    From the computable distance data we can also semidecide membership in balls of rational radius centered at
+    points of the dense sequence.
 -/
 theorem invalidNameSemidecider_domain (p : ℕ → ℕ) (a : ℕ) :
     (∃ j, OracleRuns p (invalidCauchySearchProgram A.program) a j) ↔ ¬ IsCauchyName q p := by

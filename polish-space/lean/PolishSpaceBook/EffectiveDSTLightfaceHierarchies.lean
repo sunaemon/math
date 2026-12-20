@@ -58,7 +58,7 @@ section ClosedTreeCoding
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: prose
   excerpt: |
-    A tree is closed under initial segments, so $t\in T$ and $s\prefixOf t$ imply $s\in T$.
+    A tree is closed under taking prefixes, so $t\in T$ and $s\prefixOf t$ imply $s\in T$.
 -/
 theorem subtree_mem_of_prefix {T : Set (finseq ℕ)} (hT : IsSubtree T)
     {s t : finseq ℕ} (ht : t ∈ T) (hst : prefixOf s t) :
@@ -101,8 +101,9 @@ theorem stageCutoffTree_isSubtree (forbidden : ℕ → finseq ℕ) :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The definition is downward closed: if $u\prefixOf t$ and $s_i\prefixOf u$ with $i\le|u|$, then $s_i\prefixOf t$ and
-    $i\le|t|$. If $s_i\prefixOf p$, then $\restrict{p}{n}\notin T$ once $n\ge\max\{i,|s_i|\}$. Conversely, if
+    The definition is downward closed: if $u\prefixOf t$ and $s_i\prefixOf u$ with $i\le\Length{u}$, then $s_i\prefixOf t$
+    and
+    $i\le\Length{t}$. If $s_i\prefixOf p$, then $\restrict{p}{n}\notin T$ once $n\ge\max\{i,\Length{s_i}\}$. Conversely, if
     $\restrict{p}{n}\notin T$, some $s_i$ with $i\le n$ is a prefix of $\restrict{p}{n}$ and hence of $p$. These two
     implications give the displayed identity.
     \end{proof}
@@ -159,7 +160,7 @@ def pairTreeProjection (T : Set (finseq ℕ × finseq ℕ)) : Set (ℕ → ℕ) 
   excerpt: |
     Given a recursive tree $T$ on pairs, define for each $p$ the section tree
     $$
-    T_p:=\{t\in\finseq{\omega}:(\restrict{p}{|t|},t)\in T\}.
+    T_p:=\{t\in\finseq{\omega}:\Pair{\restrict{p}{\Length{t}}}{t}\in T\}.
     $$
 -/
 def pairSectionTree (T : Set (finseq ℕ × finseq ℕ)) (p : ℕ → ℕ) :
@@ -199,7 +200,8 @@ theorem mem_pairTreeProjection_iff_has_section_branch
   excerpt: |
     \begin{proof}[Proof]
     A branch $q$ through $T_p$ is exactly a witness satisfying
-    $(\restrict{p}{n},\restrict{q}{n})\in T$ for every $n$. Negating the existence of such a branch gives the equivalence.
+    $\Pair{\restrict{p}{n}}{\restrict{q}{n}}\in T$ for every $n$. Negating the existence of such a branch gives the
+    equivalence.
     \end{proof}
 -/
 theorem not_mem_pairTreeProjection_iff_section_wellFounded

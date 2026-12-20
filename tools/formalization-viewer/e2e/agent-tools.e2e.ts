@@ -64,5 +64,5 @@ test("native WebMCP registers tools when the browser provides the current API", 
   const result = await tab.evaluate<any>(
     `(async()=>{const api=document.modelContext, tools=await api.getTools();const tool=tools.find(tool=>tool.name==='get_viewer_state');if(!tool)throw new Error('Viewer tools not registered');const output=await api.executeTool(tool,{});return typeof output==='string'?JSON.parse(output):output;})()`,
   );
-  assert.equal(result.book.name, "polish-space");
+  assert.equal(result.book.name, "Definability and Realizability in Polish Spaces");
 });

@@ -85,6 +85,7 @@ theorem exists_diagonal_to_zeroInput_compiler :
 -/
 theorem zeroInputHalting_not_decidable : ¬ LambdaDecidable zeroInputHalting := by
   classical
+  rw [lambdaDecidable_iff_characteristic]
   rintro ⟨D, hD⟩
   obtain ⟨C, f, hC, hf⟩ := exists_diagonal_to_zeroInput_compiler
   have hd := hD.comp hC

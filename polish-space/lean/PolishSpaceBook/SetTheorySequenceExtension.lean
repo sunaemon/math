@@ -23,7 +23,7 @@ def ImmediateWordExtension (t s : ZFSet.{u}) : Prop :=
   target: proof
   excerpt: |
     For word graphs,
-    $$J(e(t),e(s))\quad\Longleftrightarrow\quad\exists k\in\omega\;(t=s\concat\langle k\rangle).$$
+    $$J(e(t),e(s))\quad\Longleftrightarrow\quad\exists k\in\omega\;(t=s\concat\SingletonSeq{k}).$$
     To see this, the function-graph clauses determine the two lengths, and inclusion gives a prefix.
     Their lengths differ by exactly one, so the remaining suffix has one entry. The converse follows by
     appending that entry to the graph.

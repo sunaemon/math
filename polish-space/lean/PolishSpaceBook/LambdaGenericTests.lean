@@ -51,9 +51,9 @@ of that point is disjoint from the set. Empty sets need no decision test. -/
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    A useful consequence is that a $\GHConditions{1}$-generic point $x$ decides every lightface analytic set $A$:
-    its filter meets the dense family of conditions contained in $A$ or disjoint from $A$. Thus if $x\notin A$, some
-    analytic condition containing $x$ is disjoint from $A$.
+    Now include all witness tests in the family for $\GHConditions{1}$. Taking both prefixes empty gives a test
+    for each lightface analytic set $A$: the selected condition is contained in $A$ or disjoint from $A$.
+    Thus if the resulting point $x$ satisfies $x\notin A$, an analytic condition containing $x$ is disjoint from $A$.
 -/
 theorem ParameterDecisionGeneric.avoiding {x : FusionReal}
     (hx : ParameterDecisionGeneric ε x) {A : Set FusionReal}

@@ -33,8 +33,8 @@ variable {P Y : Type*} [TopologicalSpace P] [TopologicalSpace Y]
     For the forward direction, cover $W\times B$ by closed nowhere-dense sets $F_n$.
     Choose a countable base of nonempty open sets $U_m$ in $P$, and put
     $$D_{n,m}:=\{y\in Y:U_m\times\{y\}\IncludedIn F_n\}.$$
-    Each $D_{n,m}$ is closed, since it is the intersection, over $p\in U_m$, of the inverse images of $F_n$
-    under the continuous maps $y\mapsto(p,y)$. If $D_{n,m}$ contained a nonempty open set $V$, then
+    Each $D_{n,m}$ is closed, since it is the intersection, over $p\in U_m$, of the preimages of $F_n$
+    under the continuous maps $y\mapsto\Pair{p}{y}$. If $D_{n,m}$ contained a nonempty open set $V$, then
     $U_m\times V$ would be a nonempty open subset of $F_n$, contrary to nowhere density.
     Thus every $D_{n,m}$ is nowhere dense.
 -/
@@ -75,7 +75,7 @@ lemma verticalCore_nowhereDense {F : Set (P × Y)} (hF : IsClosed F)
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    For $y\in B$, the closed sections $\{p\in P:(p,y)\in F_n\}$ cover $W$.
+    For $y\in B$, the closed sections $\{p\in P:\Pair{p}{y}\in F_n\}$ cover $W$.
     Since $W$ is not meager, at least one section has nonempty interior and hence contains some $U_m$.
     Consequently $y\in D_{n,m}$, and
     $$B\IncludedIn\bigcup_{n,m}D_{n,m}.$$
@@ -173,7 +173,8 @@ lemma tail_same_section {A : Set (∀ n, X n)} (hA : IsTailSet A) (N : ℕ)
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    Indeed, put $y \in A_N$ iff $(p,y) \in A$ for some, equivalently every, $p \in P_N$. No Borel or Baire-property claim
+    Indeed, put $y \in A_N$ iff $\Pair{p}{y} \in A$ for some, equivalently every, $p \in P_N$. No Borel or Baire-property
+    claim
     about $A_N$ is needed.
 -/
 /-- A tail set is a full prefix factor times an arbitrary tail section. -/
@@ -233,7 +234,7 @@ lemma measurable_prefix_section (N : ℕ) (p : ∀ n : {n // n < N}, X n) :
   excerpt: |
     For an arbitrary subset $A\IncludedIn\prod_nX_n$, say that $A$ is a \termdefine{tail set} if changing finitely many
     coordinates does not change membership in $A$. For Borel $A$, this is equivalent to $A\in\mathcal T$.
-    Indeed, tail invariance writes $A$ as the inverse image, under restriction to the remaining coordinates, of its
+    Indeed, tail invariance writes $A$ as the preimage, under restriction to the remaining coordinates, of its
     Borel section at any fixed finite prefix. Thus $A\in\sigma(\pi_n:n\ge N)$ for every $N$.
     Conversely, a member of $\sigma(\pi_n:n\ge N)$ cannot distinguish points that agree at all coordinates $n\ge N$.
     Membership in $\mathcal T$ therefore implies tail invariance.

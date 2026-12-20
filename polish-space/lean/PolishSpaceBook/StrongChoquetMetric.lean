@@ -65,7 +65,7 @@ lemma smallBallRadius_spec (n : ℕ) (m : Move X) :
     \Diameter{\Closure{V_n}}\le 2r_n\le 2^{-n}.
     $$
     The rule uses only the round number and the current point and open set, so it defines a strategy on every
-    finite history. All closures and diameters here are taken in $X$ with the chosen metric.
+    history. All closures and diameters here are taken in $X$ with the chosen metric.
 -/
 /-- The response is the small open ball, not its closure. -/
 def metricResponse (n : ℕ) (m : Move X) : Response X m where
@@ -101,7 +101,7 @@ lemma metricStrategy_responseAt (p : ℕ → Move X) (n : ℕ) :
     $$
     K_{n+1}\IncludedIn U_{n+1}\IncludedIn V_n\IncludedIn K_n.
     $$
-    Each $K_n$ is closed and bounded, and $x_n\in K_n$. For $m,k\ge n$, both $x_m$ and $x_k$ belong to $K_n$, so
+    Each $K_n$ is closed and bounded, and $x_n\in K_n$. For $m\ge n$ and $k\ge n$, both $x_m$ and $x_k$ belong to $K_n$, so
     $$
     d(x_m,x_k)\le\Diameter{K_n}\le 2^{-n}.
     $$

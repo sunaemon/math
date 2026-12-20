@@ -104,37 +104,6 @@ theorem proves_withValues_substitution {T : Set (AlphaFormula L)} (hT : T ⊆ Se
     (D.proves_termGraph_exists hT hu r y B hy hyr hr)
     (D.proves_withValues_substitution_conditional hT hu ts r x y B ψ hy hyr ht hr hψ)
 
-/-- An atomic relation can use any admissible starting index for its witnesses. -/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    For a relation or equality, use the common starting index $B$ for the argument witnesses in both translations.
-    This is admissible after either substitution. Pairing the corresponding witness positions, as in the proof of
-    bound-name invariance, identifies these formulas up to $\alpha$-equivalence with the translations using their
-    originally chosen indices. Translation also commutes with variable substitution by the earlier lemma.
--/
-theorem eliminate_rel_at {n : ℕ} (R : L.Relations n)
-    (ts : Fin n → (L.sum (functionSymbols ι)).Term ℕ) (B : ℕ)
-    (ht : ∀ i a, a ∈ (ts i).varFinset → a < B) :
-    D.eliminate (rel (Sum.inl R) ts) = D.withValues ts B (relationValues R B) := by
-  change D.withValues ts (valueBound ts) (relationValues R (valueBound ts)) = _
-  apply Corresponds.eq
-  apply D.withValues_corresponds ts ts Eq _ _ _ _ (fun i => TermRel.refl (ts i)) (valueBound_spec ts) ht
-  exact Corresponds.rel R (fun i => .var (bindBlock_position Eq n _ _ i))
-
-/-- An equality can use any admissible starting index for its two witnesses. -/
-theorem eliminate_equal_at (t r : (L.sum (functionSymbols ι)).Term ℕ) (B : ℕ)
-    (ht : ∀ a ∈ t.varFinset, a < B) (hr : ∀ a ∈ r.varFinset, a < B) :
-    D.eliminate (equal t r) = D.withValues ![t,r] B (equalValues B) := by
-  change D.withValues ![t,r] (valueBound ![t,r]) (equalValues (valueBound ![t,r])) = _
-  apply Corresponds.eq
-  refine D.withValues_corresponds ![t,r] ![t,r] Eq _ _ _ _ (fun i => TermRel.refl _) (valueBound_spec _) ?_ ?_
-  · intro i; fin_cases i
-    · exact ht
-    · exact hr
-  · exact Corresponds.equal (.var (bindBlock_position Eq 2 _ _ 0)) (.var (bindBlock_position Eq 2 _ _ 1))
-
 /-- Relational substitution for the canonical translation of an atomic relation. -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md

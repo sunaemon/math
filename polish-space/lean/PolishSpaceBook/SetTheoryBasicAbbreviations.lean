@@ -130,8 +130,8 @@ lemma realize_familyIntersectionBody (family z : S) :
   target: prose
   excerpt: |
     *   **Contextual term notations**, such as the application $f(a)$ and the intersection $\bigcap x$ of a nonempty family:
-        no total new function symbol is added when the notation is partial or convention-dependent. Instead the notation is
-        unfolded *in context*: an atomic formula containing $f(a)$ is rewritten via $\langle a, \cdot\rangle \in f$, with
+        no new function symbol is added when the notation is partial or convention-dependent. Instead the notation is
+        unfolded *in context*: an atomic formula containing $f(a)$ is rewritten via $\Pair{a}{\cdot} \in f$, with
         quantifier scope determined by where $f(a)$ sits, as detailed below.
 -/
 theorem existsUnique_familyIntersection (hext : S ⊨ extensionalitySentence)
@@ -245,8 +245,8 @@ def IsUnorderedPair (p a b : S) : Prop :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   Kuratowski's ordered pair $\langle a, b\rangle \;:=\; \{\{a\}, \{a, b\}\}$. A \termdefine{function graph} $f$ is a
-        set of ordered pairs with $\langle a, b\rangle, \langle a, b'\rangle \in f \to b = b'$.
+    *   Kuratowski's ordered pair $\Pair{a}{b} \;:=\; \{\{a\}, \{a, b\}\}$. A \termdefine{function graph} $f$ is a
+        set of ordered pairs with $\Pair{a}{b}, \Pair{a}{b'} \in f \to b = b'$.
 -/
 def IsKuratowskiPair (q a b : S) : Prop :=
   ∃ singleton pair : S, IsUnorderedPair singleton a a ∧
@@ -262,8 +262,8 @@ lemma unorderedPair_unique (hext : S ⊨ extensionalitySentence)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   Kuratowski's ordered pair $\langle a, b\rangle \;:=\; \{\{a\}, \{a, b\}\}$. A \termdefine{function graph} $f$ is a
-        set of ordered pairs with $\langle a, b\rangle, \langle a, b'\rangle \in f \to b = b'$.
+    *   Kuratowski's ordered pair $\Pair{a}{b} \;:=\; \{\{a\}, \{a, b\}\}$. A \termdefine{function graph} $f$ is a
+        set of ordered pairs with $\Pair{a}{b}, \Pair{a}{b'} \in f \to b = b'$.
 -/
 theorem existsUnique_kuratowskiPair (hext : S ⊨ extensionalitySentence)
     (hp : S ⊨ pairingSentence) (a b : S) : ∃! q : S, IsKuratowskiPair q a b := by
@@ -283,10 +283,10 @@ theorem existsUnique_kuratowskiPair (hext : S ⊨ extensionalitySentence)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $f(a) = b \;:\equiv\; \langle a, b\rangle \in f$ — application as ordered-pair membership. This is a contextual
+    *   $f(a) = b \;:\equiv\; \Pair{a}{b} \in f$ — application as ordered-pair membership. This is a contextual
         notation for atomic formulas, not a new function symbol of $L_\in$: $f(a)$ has no value when $f$ is not a function
-        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\langle
-        a,b\rangle\in f$ and $\exists v \in \bigcup\bigcup f\,(\langle a,v\rangle\in f \land v\in y)$ respectively, so the
+        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\Pair{
+    a}{b}\in f$ and $\exists v \in \bigcup\bigcup f\,(\Pair{a}{v}\in f \land v\in y)$ respectively, so the
         displayed expansion remains bounded. Other uses of $f(a)$ are made only under hypotheses asserting that $f$ is a
         function graph and $a\in\mathrm{dom}\,f$, where the unique value makes the notation unambiguous. In proof-theoretic
         contexts with negations or repeated occurrences, unfold application before applying logical connectives.
@@ -300,8 +300,8 @@ def GraphApplication (f a b : S) : Prop :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   Kuratowski's ordered pair $\langle a, b\rangle \;:=\; \{\{a\}, \{a, b\}\}$. A \termdefine{function graph} $f$ is a
-        set of ordered pairs with $\langle a, b\rangle, \langle a, b'\rangle \in f \to b = b'$.
+    *   Kuratowski's ordered pair $\Pair{a}{b} \;:=\; \{\{a\}, \{a, b\}\}$. A \termdefine{function graph} $f$ is a
+        set of ordered pairs with $\Pair{a}{b}, \Pair{a}{b'} \in f \to b = b'$.
 -/
 def IsFunctionGraph (f : S) : Prop :=
   (∀ q : S, member q f → ∃ a b : S, IsKuratowskiPair q a b) ∧
@@ -313,10 +313,10 @@ def IsFunctionGraph (f : S) : Prop :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $f(a) = b \;:\equiv\; \langle a, b\rangle \in f$ — application as ordered-pair membership. This is a contextual
+    *   $f(a) = b \;:\equiv\; \Pair{a}{b} \in f$ — application as ordered-pair membership. This is a contextual
         notation for atomic formulas, not a new function symbol of $L_\in$: $f(a)$ has no value when $f$ is not a function
-        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\langle
-        a,b\rangle\in f$ and $\exists v \in \bigcup\bigcup f\,(\langle a,v\rangle\in f \land v\in y)$ respectively, so the
+        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\Pair{
+    a}{b}\in f$ and $\exists v \in \bigcup\bigcup f\,(\Pair{a}{v}\in f \land v\in y)$ respectively, so the
         displayed expansion remains bounded. Other uses of $f(a)$ are made only under hypotheses asserting that $f$ is a
         function graph and $a\in\mathrm{dom}\,f$, where the unique value makes the notation unambiguous. In proof-theoretic
         contexts with negations or repeated occurrences, unfold application before applying logical connectives.
@@ -327,8 +327,8 @@ def IsFunctionGraph (f : S) : Prop :=
   target: prose
   excerpt: |
     *   **Contextual term notations**, such as the application $f(a)$ and the intersection $\bigcap x$ of a nonempty family:
-        no total new function symbol is added when the notation is partial or convention-dependent. Instead the notation is
-        unfolded *in context*: an atomic formula containing $f(a)$ is rewritten via $\langle a, \cdot\rangle \in f$, with
+        no new function symbol is added when the notation is partial or convention-dependent. Instead the notation is
+        unfolded *in context*: an atomic formula containing $f(a)$ is rewritten via $\Pair{a}{\cdot} \in f$, with
         quantifier scope determined by where $f(a)$ sits, as detailed below.
 -/
 theorem graphApplication_existsUnique {f a : S} (hf : IsFunctionGraph f)
@@ -354,10 +354,10 @@ single-valuedness; for a function graph it tests membership of its unique value.
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $f(a) = b \;:\equiv\; \langle a, b\rangle \in f$ — application as ordered-pair membership. This is a contextual
+    *   $f(a) = b \;:\equiv\; \Pair{a}{b} \in f$ — application as ordered-pair membership. This is a contextual
         notation for atomic formulas, not a new function symbol of $L_\in$: $f(a)$ has no value when $f$ is not a function
-        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\langle
-        a,b\rangle\in f$ and $\exists v \in \bigcup\bigcup f\,(\langle a,v\rangle\in f \land v\in y)$ respectively, so the
+        graph or $a \notin \mathrm{dom}\, f$. The atomic forms "$f(a)=b$" and "$f(a)\in y$" abbreviate $\Pair{
+    a}{b}\in f$ and $\exists v \in \bigcup\bigcup f\,(\Pair{a}{v}\in f \land v\in y)$ respectively, so the
         displayed expansion remains bounded. Other uses of $f(a)$ are made only under hypotheses asserting that $f$ is a
         function graph and $a\in\mathrm{dom}\,f$, where the unique value makes the notation unambiguous. In proof-theoretic
         contexts with negations or repeated occurrences, unfold application before applying logical connectives.
@@ -416,7 +416,7 @@ lemma realize_internalApplicationFormula {n : ℕ} (f a b : Fin n) (xs : Fin n �
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $\mathrm{dom}\, f \;:=\; \{a : \exists b\,\langle a, b\rangle \in f\}$, obtained by the derived Separation schema on
+    *   $\mathrm{dom}\, f \;:=\; \{a : \exists b\,\Pair{a}{b} \in f\}$, obtained by the derived Separation schema on
         $\bigcup \bigcup f$.
 -/
 def internalDomainBody : ForcingFormulas.Formula 2 :=
@@ -427,7 +427,7 @@ def internalDomainBody : ForcingFormulas.Formula 2 :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $\mathrm{dom}\, f \;:=\; \{a : \exists b\,\langle a, b\rangle \in f\}$, obtained by the derived Separation schema on
+    *   $\mathrm{dom}\, f \;:=\; \{a : \exists b\,\Pair{a}{b} \in f\}$, obtained by the derived Separation schema on
         $\bigcup \bigcup f$.
 -/
 lemma realize_internalDomainBody (f a : S) :
@@ -442,7 +442,7 @@ lemma realize_internalDomainBody (f a : S) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $\mathrm{dom}\, f \;:=\; \{a : \exists b\,\langle a, b\rangle \in f\}$, obtained by the derived Separation schema on
+    *   $\mathrm{dom}\, f \;:=\; \{a : \exists b\,\Pair{a}{b} \in f\}$, obtained by the derived Separation schema on
         $\bigcup \bigcup f$.
 -/
 theorem existsUnique_graphDomain (hext : S ⊨ extensionalitySentence)
@@ -473,9 +473,9 @@ theorem existsUnique_graphDomain (hext : S ⊨ extensionalitySentence)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    *   $V := \{x : x = x\}$, the universe of all sets.
-    *   $\mathrm{Ord} := \{x : \mathrm{Ord}(x)\}$, the class of ordinals.
-    *   $\mathrm{Card}$, the class of cardinals.
+    *   $V := \{x : x = x\}$, the class of all sets, called the *universe*.
+    *   $\mathrm{Ord} := \{x : (\forall y \in x\,\forall z \in y\, z \in x) \land \forall y \in x\,(\forall z \in y\,\forall w \in z\, w \in y)\}$,
+        the class of ordinals introduced in §{sec:ordinals-von-neumann}.
 -/
 theorem no_universal_set_of_separation
     (hs : S ⊨ separationSentence ((memberAt (0 : Fin 1) 0).not)) :

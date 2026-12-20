@@ -30,10 +30,10 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { readProject, walkFiles, type Manifest } from "./projects.ts";
-import { chapterTitles } from "./chapter-titles.ts";
+import { bookTitles } from "./chapter-titles.ts";
 import { CliUsageError, optionValue } from "./cli-values.ts";
 import { atomicWrite, resolvedDestination, assertSourceWithinRoot } from "./file-output.ts";
-import { generate } from "./lsp-cache.ts";
+import { generate, parseJobs } from "./lsp-cache.ts";
 import { generate as generateHighlights } from "./highlight-cache.ts";
 import { repoVersion, attachLicenseText, appendVendorComponents, katexMacros, macrosTexPath } from "./repo-version.ts";
 
@@ -191,6 +191,7 @@ interface DistArgs {
   noLakeBuild: boolean;
   skipLspCache: boolean;
   skipHighlightCache: boolean;
+  lspJobs?: number;
 }
 
 export function parseArgs(argv: string[]): DistArgs {
@@ -202,6 +203,7 @@ export function parseArgs(argv: string[]): DistArgs {
     else if (arg === "--no-lake-build") args.noLakeBuild = true;
     else if (arg === "--skip-lsp-cache") args.skipLspCache = true;
     else if (arg === "--skip-highlight-cache") args.skipHighlightCache = true;
+    else if (arg === "--lsp-jobs") args.lspJobs = parseJobs(optionValue(argv, i++), "--lsp-jobs");
     else throw new CliUsageError(`Unknown option: ${arg}`);
   }
   return args;
@@ -225,7 +227,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
       process.stdout.write("lsp-cache: running lake build...\n");
       execFileSync("lake", ["build"], { cwd: path.join(root, lspDir), stdio: "inherit" });
     }
-    await generate(root, lspDir, cacheDir);
+    await generate(root, lspDir, cacheDir, null, 1800, undefined, args.lspJobs ? { jobs: args.lspJobs } : {});
   }
 
   if (!args.skipHighlightCache) {
@@ -314,7 +316,7 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
     staticManifest.katexMacros as Record<string, string>,
   );
   staticManifest.pdfs = mountPdfList(mountDir);
-  staticManifest.chapterTitles = chapterTitles(root, project);
+  Object.assign(staticManifest, bookTitles(root, project));
   fs.writeFileSync(path.join(mountDir, "manifest.json"), JSON.stringify(staticManifest, null, 2));
 
   if (fs.existsSync(cacheDir)) {
@@ -325,6 +327,17 @@ export async function main(argv = process.argv.slice(2)): Promise<void> {
   }
 
   fs.writeFileSync(path.join(dist, "index.html"), REDIRECT_HTML.replace(/\{target\}/g, `${mount}/`));
+  for (const rawLegacy of project.legacyMounts ?? []) {
+    const legacy = rawLegacy.replace(/^\/+|\/+$/g, "");
+    if (!legacy || legacy === mount || legacy.startsWith(".") || legacy.includes("..") || path.isAbsolute(legacy)) {
+      throw new Error(`Invalid legacy mount: ${rawLegacy}`);
+    }
+    const legacyDir = path.join(dist, legacy);
+    assertDistDestination(root, legacyDir);
+    fs.mkdirSync(legacyDir, { recursive: true });
+    const relTarget = `${path.posix.relative(legacy.split(path.sep).join("/"), mount)}/`;
+    fs.writeFileSync(path.join(legacyDir, "index.html"), REDIRECT_HTML.replace(/\{target\}/g, relTarget));
+  }
   // GitHub Pages serves the tree through Jekyll unless told not to.
   fs.writeFileSync(path.join(dist, ".nojekyll"), "");
 

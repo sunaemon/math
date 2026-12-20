@@ -56,7 +56,7 @@ def checkStep (P _a g : ZFSet.{u}) : ZFSet.{u} := ZFSet.prod (graphRange g) P
     $$\psi_P(a,g,b)\;:\equiv\;\exists r\,(r=\GraphRange{g}\land b=r\times P).$$
     Use the range equality already displayed and expand the product equality as
     $$\forall q\,\bigl(q\in b\leftrightarrow
-     \exists v\in r\,\exists p\in P\,(q=\langle v,p\rangle)\bigr).$$
+     \exists v\in r\,\exists p\in P\,(q=\Pair{v}{p})\bigr).$$
 -/
 def checkStepFormula : ForcingFormulas.Formula 4 :=
   (rangeFormula (2 : Fin 5) 4 ⊓ productEqFormula 4 0 3).ex
@@ -84,8 +84,8 @@ lemma realize_checkStepFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
   source: polish-space-book/appendix-forcing.md
   target: proof
   excerpt: |
-    The range and product constructions above put its value in the model whenever its arguments belong to the
-    model.
+    The range and product constructions of §{sec:internal-model-closure} put its value in the model whenever its arguments
+    belong to the model.
 -/
 lemma checkStep_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hpair : M ⊨ pairingSentence) (hunion : M ⊨ unionSentence) (hpower : M ⊨ powerSentence)

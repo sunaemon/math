@@ -102,7 +102,7 @@ theorem submodelCollapse_fixes_transitive {V T : ZFSet.{u}}
     \begin{proof}[Proof]
     By downward Löwenheim--Skolem from §{sec:appendix-logic}, choose a countable elementary submodel
     $N\prec M_0$ containing every element of $T$. Its membership relation is well-founded by ambient
-    Foundation. Transitivity makes $M_0$ satisfy Extensionality, so elementarity makes $(N,\in)$ extensional.
+    Foundation. Transitivity makes $M_0$ satisfy Extensionality, so elementarity makes $\Pair{N}{\in}$ extensional.
     The Mostowski collapse gives an isomorphism $\pi:N\to M$ onto a transitive set $M$.
     Surjectivity makes $M$ countable. Isomorphisms preserve satisfaction, and $N\prec M_0$, so $M$ and $M_0$
     satisfy exactly the same sentences.
@@ -113,9 +113,9 @@ theorem submodelCollapse_fixes_transitive {V T : ZFSet.{u}}
   target: prose
   excerpt: |
     This is the theorem behind the common forcing convention "work in a sufficiently large finite fragment of ZFC."
-    Reflection supplies transitive sets $V_\alpha$ satisfying any prescribed finite fragment; compactness, downward
-    Löwenheim--Skolem, and Mostowski collapse then explain the countable-transitive-model reduction used in
-    §{sec:internal-model-closure}.
+    Reflection supplies a transitive $V_\alpha$ satisfying the prescribed finite fragment. The downward
+    Löwenheim–Skolem theorem and the Mostowski collapse give the countable transitive model as in
+    §{sec:internal-countable-reduction}.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-internal-models.md

@@ -3,7 +3,8 @@
 <!-- formalization: skip-begin (chapter prerequisites and learning goals) -->
 
 Read the cylinder measure algorithms in §{sec:tte-cantor-open-measure} before this chapter, and use
-§{sec:tte-null-spheres} for the extension to computable Polish measures. The definitions require effectively
+§{sec:tte-null-spheres} for the extension to computable probability measures on computable Polish spaces.
+The definitions require effectively
 open sets and uniform numerical programs from §{sec:tte-effective-open-closed} and §{sec:tte-finite-data}.
 Neither the Fourier examples nor forcing extensions are needed: §{sec:random-forcing-detail} supplies a
 comparison with a different notion of null-set avoidance. The goal is to distinguish Martin-Löf, Schnorr, and
@@ -23,9 +24,9 @@ without making the final random point computable.
   \vars{h,s,t}{Nat}
   \vars{a_*}{Name}
 \end{mathmeta}
-\index{Martin-Lof randomness@Martin-Löf randomness}
-\index{Schnorr randomness}
-\index{computable measure}
+\termref{Martin-Lof randomness}
+\termref{Schnorr randomness}
+\termref{computable measure}
 
 <!-- formalization: skip (conceptual comparison with random forcing) -->
 \termuse{random forcing} in §{sec:random-forcing-detail} says that a random real over a countable ground model avoids
@@ -48,10 +49,11 @@ slogan "the random real avoids every old null set"; it does not quantify over al
 Here uniform effective openness means that one closed numerical lambda term $P$ computes a table
 $p(\NatPair{n}{s})$ of valid cylinder entries, with
 $$U_n=\bigcup_s V_{p(\NatPair{n}{s})}.$$
-Both the row $n$ and the enumeration stage $s$ are numerical inputs to the same program. The entry convention
+Uniformity means that a single program takes both the row $n$ and the enumeration stage $s$ as numerical inputs.
+Having a separate program for each row would not suffice. The entry convention
 is that of §{sec:tte-cantor-open-measure}; in particular, empty stages and repetitions are allowed.
 
-The definition extends from Cantor space to any computable Polish probability space. For a
+The definition extends from Cantor space to any computable Polish space. For a
 \termuseas{computable measure}{computable probability measure} $\mu$, a Martin-Löf test relative to $\mu$ is a
 uniformly effectively open sequence $\Sequence{U_n}{n\in\omega}$ with $\mu(U_n)\le 2^{-n}$. A point is $\mu$-Martin-Löf
 random if it
@@ -63,13 +65,12 @@ integrals of bounded computable continuous functions, uniformly when a rational 
 is supplied. We use this equivalence as an external theorem; Hoyrup and Rojas develop the formulation for
 spaces with computable metric presentations [@HoyrupRojas2009].
 
-\termdefine{Schnorr randomness} tightens the measure side of the test [@Schnorr1971]. A \termdefine{Schnorr test} is a
-Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which the real number $\mu(U_n)$ is computable uniformly in $n$. Every
-Martin-Löf random
-point is Schnorr random. The converse fails already for fair-coin measure on Cantor space. The distinction
-matters because Schnorr randomness treats the measure of
-the test itself as part of the effective data, matching the computable-analysis principle that negative information
-should be supplied with a usable modulus rather than only an existence proof.
+A \termdefine{Schnorr test} [@Schnorr1971] is a Martin-Löf test $\Sequence{U_n}{n\in\omega}$ for which
+the measures $\mu(U_n)$ are computable uniformly in the row number $n$. A point $x$ is
+\termdefineas{Schnorr randomness}{Schnorr random} if $x\notin\bigcap_n U_n$ for every Schnorr test.
+Every Martin-Löf random point is therefore Schnorr random. The converse fails already for fair-coin measure on
+Cantor space. The additional data required of a Schnorr test concern the measures of the individual open sets.
+The intersection already has measure zero for every Martin-Löf test.
 
 In the Schnorr condition, uniform computability of the measures means that there are fast Cauchy names $q_n$
 of $\mu(U_n)$ and one closed numerical term $M$ satisfying
@@ -88,6 +89,8 @@ Letting $n$ tend to infinity shows that the intersection is null. The same enume
 already is a Martin-Löf test, which proves the second implication.
 \end{proof}
 
+### A Universal Martin-Löf Test {#sec:tte-universal-test}
+
 \begin{mathmeta}
   \forward{LambdaListField,LambdaLeCase}
 \end{mathmeta}
@@ -103,8 +106,8 @@ The construction is uniform in a numerical parameter for the name and the bound.
 Start with $L_0:=[]$. At stage $s$, compute the exact rational measure of the finite union obtained by
 adding $p(s)$ to the accepted list. Define
 $$\widetilde p(s):=\begin{cases}
-p(s),&\mu(U_{p(s)::L_s})\le b,\\
-0,&\mu(U_{p(s)::L_s})>b,
+p(s),&\CaseIf{\mu(U_{p(s)::L_s})\le b},\\
+0,&\CaseIf{\mu(U_{p(s)::L_s})>b},
 \end{cases}\qquad L_{s+1}:=\widetilde p(s)::L_s.$$
 The finite-union algorithm in §{sec:tte-cantor-open-measure} decides the comparison, including equality.
 Every entry remains valid. Induction gives $\mu(U_{L_s})\le b$; these finite unions increase to
@@ -202,6 +205,8 @@ The set $V_1$ is effectively open and has measure at most $1/2$, so its compleme
 at least $1/2$. A point outside $V_1$ is outside $\bigcap_n V_n$, and is therefore Martin-Löf random by the theorem.
 \end{proof}
 
+### Separating Weak 2-Randomness from Martin-Löf Randomness {#sec:tte-weak-two-separation}
+
 \begin{proposition*}[\termdefineas{limit approximation null test}{A null test for a computable limit approximation}]
 Let $a_s\in\CantorSpace$ be a sequence whose bits $a_s(k)$ are computed by one closed numerical term on
 input $\NatPair{s}{k}$. Suppose that, for each $k$, the bit $a_s(k)$ eventually equals $x(k)$.
@@ -260,8 +265,8 @@ Put $L_s:=\Tuple{p(0),\ldots,p(s-1)}$, with $L_0=[]$, and use the uncovered mass
 $$\begin{gathered}
 w_{s,0}:=\emptySeq,\qquad w_{s,k+1}:=w_{s,k}\concat b_s(w_{s,k}),\\
 b_s(w):=\begin{cases}
-0,&G_{L_s}(w\concat0)>0,\\
-1,&G_{L_s}(w\concat0)=0.
+0,&\CaseIf{G_{L_s}(w\concat0)>0},\\
+1,&\CaseIf{G_{L_s}(w\concat0)=0}.
 \end{cases}
 \end{gathered}$$
 Here $G_{L_s}$ takes nonnegative rational values, so the two cases are exhaustive and decidable.
@@ -329,6 +334,8 @@ random by the positive-closed-class corollary. The null test for a computable li
 above covers $x$, so $x$ is not weakly 2-random.
 \end{proof}
 
+### Constructing a Computable Point in a Closed Set {#sec:tte-closed-computable-point}
+
 \begin{theorem*}[\termdefineas{computable closed support point}{A computable point with positive local mass}]
 Let $K\IncludedIn\CantorSpace$ be effectively closed with positive computable measure.
 Then $K$ contains a computable point $x$ such that
@@ -346,7 +353,7 @@ Use the local-measure program of §{sec:tte-cantor-open-measure} at the word $w_
 $m+2k+2$. Its rational output value $r_k$ satisfies
 $$\Abs{r_k-\mu(K\cap\cyl{w_k\concat0})}\le t_k/8.$$
 Choose
-$$b_k:=\begin{cases}0,&r_k\ge t_k/2,\\1,&r_k<t_k/2,\end{cases}
+$$b_k:=\begin{cases}0,&\CaseIf{r_k\ge t_k/2},\\1,&\CaseIf{r_k<t_k/2},\end{cases}
 \qquad w_{k+1}:=w_k\concat b_k.$$
 In the first case the chosen child's mass is at least $3t_k/8$.
 In the second, the zero-child's mass is less than $5t_k/8$, so the other child's mass is greater than
@@ -398,6 +405,8 @@ Apply the theorem with these programs and $m=1$. The resulting computable point 
 so it passes this test. It is not Schnorr random, by the earlier corollary about computable points.
 Thus this particular test cannot cover all points failing some Schnorr test.
 \end{proof}
+
+### Separating Schnorr Randomness from Martin-Löf Randomness {#sec:tte-schnorr-separation}
 
 \begin{lemma*}[\termdefineas{countability of Schnorr tests}{Countability of Schnorr tests}]
 The family of all Schnorr tests on $\CantorSpace$ is countable. Hence there is a sequence
@@ -507,13 +516,14 @@ no Schnorr-random point is computable.
 \end{proof}
 
 <!-- formalization: skip-begin (comparison with random forcing) -->
-The hierarchy can be read as three versions of the same null-set avoidance idea:
+Compare the three notions of algorithmic randomness with random forcing by asking which null sets a point avoids.
 
-| setting | avoided sets | generic point |
-|---------|--------------|---------------|
-| random forcing over $M$ | Borel null sets coded in $M$ | random real over $M$ |
-| \termuseas{Martin-Lof randomness}{Martin-Löf} | effectively bounded open tests | Martin-Löf random |
-| Schnorr randomness | effectively measured null tests | Schnorr random point |
+| Setting | Sets to avoid | Points satisfying the condition |
+|---------|---------------|---------------------------------|
+| Random forcing over $M$ | Borel null sets coded in $M$ | Random reals over $M$ |
+| Weak 2-randomness | Effectively presented null $G_\delta$ sets | Weakly 2-random points |
+| \termuseas{Martin-Lof randomness}{Martin-Löf} | Intersections of Martin-Löf tests | Martin-Löf random points |
+| Schnorr | Intersections of Martin-Löf tests with uniformly computable row measures | Schnorr random points |
 
 Thus algorithmic randomness is not an isolated recursion-theoretic add-on. It is the effective measure-theoretic
 continuation of random forcing, expressed in the language of computable Polish spaces, effective opens, and

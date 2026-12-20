@@ -98,7 +98,7 @@ theorem localizedTree_isSubtree {T : Set (List Bool)} (hT : IsSubtree T) (s : Li
   excerpt: |
     A word $u$ extends to a branch through $T$ exactly when
     $$\forall n\in\NN\ \exists v\in\finseq{2}\quad
-     |v|=|u|+n,\quad u\prefixOf v,\quad v\in T.$$
+     \Length{v}=\Length{u}+n,\quad u\prefixOf v,\quad v\in T.$$
     The forward implication uses prefixes of the branch. For the reverse implication, apply König's
     lemma to the tree localized above $u$, keeping the ancestors of $u$ so that it is downward closed.
     A finite bound on its height would contradict the displayed condition.

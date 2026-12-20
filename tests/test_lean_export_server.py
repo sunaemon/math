@@ -112,17 +112,184 @@ class LeanExportServerTests(unittest.TestCase):
         self.assertEqual(send.call_args.args[1], {"result": "stopped"})
 
     def test_stamp_detects_transitive_compiled_artifact_changes(self):
-        with tempfile.TemporaryDirectory() as directory, patch.object(server_module, "PROJECT", Path(directory)):
-            package = Path(directory) / ".lake/packages/dependency/.lake/build/lib/lean/Nested"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            project_dir = root / "sample-project"
+            project_dir.mkdir()
+            (project_dir / "lakefile.toml").write_text('name = "Sample"\n')
+            package = project_dir / ".lake/packages/dependency/.lake/build/lib/lean/Nested"
             package.mkdir(parents=True)
             artifact = package / "Proof.olean.server"
             artifact.write_text("old")
-            before = server_module.library_stamp()
+            before = server_module.library_stamp("sample-project", root=root)
             artifact.write_text("new")
-            self.assertNotEqual(server_module.library_stamp(), before)
-            before = server_module.library_stamp()
+            self.assertNotEqual(server_module.library_stamp("sample-project", root=root), before)
+            before = server_module.library_stamp("sample-project", root=root)
             artifact.unlink()
-            self.assertNotEqual(server_module.library_stamp(), before)
+            self.assertNotEqual(server_module.library_stamp("sample-project", root=root), before)
+
+    def test_resolve_project_rejects_traversal_absolute_and_non_lake_dirs(self):
+        import lean_export
+
+        name_ps, dir_ps = server_module.resolve_project("polish-space")
+        self.assertEqual(name_ps, "polish-space")
+        self.assertEqual(dir_ps, ROOT / "polish-space")
+
+        name_op, dir_op = server_module.resolve_project("./operational-probability")
+        self.assertEqual(name_op, "operational-probability")
+        self.assertEqual(dir_op, ROOT / "operational-probability")
+
+        for invalid in (
+            "",
+            "   ",
+            None,
+            ".",
+            "../polish-space",
+            "polish-space/../../outside",
+            str(ROOT / "polish-space"),
+            "tools",
+            "nonexistent-lake-project",
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                server_module.resolve_project(invalid)  # type: ignore[arg-type]
+
+        with tempfile.TemporaryDirectory() as outside_dir, tempfile.TemporaryDirectory() as repo_dir:
+            outside = Path(outside_dir)
+            (outside / "lakefile.toml").write_text('name = "Outside"\n')
+            fake_root = Path(repo_dir)
+            (fake_root / "escape").symlink_to(outside, target_is_directory=True)
+            with self.assertRaises(ValueError):
+                server_module.resolve_project("escape", root=fake_root)
+
+        with self.assertRaises(ValueError):
+            lean_export.export(probe(1), project="../polish-space")
+        with self.assertRaises(ValueError):
+            lean_export.export(probe(1), project="tools")
+
+    def test_daemon_registry_switches_projects_and_rejects_invalid_project_over_wire(self):
+        import io
+
+        created_projects: list[str] = []
+
+        class FakePool:
+            def __init__(self, workers=None, *, project="polish-space", root=None, stamp_ttl=0.25):
+                canonical, _ = server_module.resolve_project(project, root=root)
+                self.project = canonical
+                self.calls: list[str] = []
+                self.closed = False
+                created_projects.append(canonical)
+
+            def export(self, source: str) -> dict:
+                self.calls.append(source)
+                return {"probe": {"project": self.project, "count": len(self.calls)}}
+
+            def primary_lean_pid(self) -> int:
+                return 1000 + len(self.project)
+
+            def close(self) -> None:
+                self.closed = True
+
+        with patch.object(server_module, "_DaemonServerPool", FakePool):
+            registry = server_module._DaemonProjectRegistry(workers=2)
+            try:
+                # Default payload omits "project" -> defaults to "polish-space"
+                buf1 = io.BytesIO()
+                server_module._handle_export_connection(
+                    registry,
+                    contextlib.ExitStack(),
+                    buf1,
+                    {"op": "export", "source": "src1", "implementationHash": server_module.IMPLEMENTATION_HASH},
+                )
+                buf1.seek(0)
+                self.assertEqual(
+                    server_module.receive_frame(buf1),
+                    {"result": {"probe": {"project": "polish-space", "count": 1}}},
+                )
+
+                # Switch to operational-probability inside the same daemon
+                buf2 = io.BytesIO()
+                server_module._handle_export_connection(
+                    registry,
+                    contextlib.ExitStack(),
+                    buf2,
+                    {
+                        "op": "export",
+                        "source": "src2",
+                        "project": "operational-probability",
+                        "implementationHash": server_module.IMPLEMENTATION_HASH,
+                    },
+                )
+                buf2.seek(0)
+                self.assertEqual(
+                    server_module.receive_frame(buf2),
+                    {"result": {"probe": {"project": "operational-probability", "count": 1}}},
+                )
+
+                # Reuse warm operational-probability pool via non-canonical "./operational-probability"
+                buf3 = io.BytesIO()
+                server_module._handle_export_connection(
+                    registry,
+                    contextlib.ExitStack(),
+                    buf3,
+                    {
+                        "op": "export",
+                        "source": "src3",
+                        "project": "./operational-probability",
+                        "implementationHash": server_module.IMPLEMENTATION_HASH,
+                    },
+                )
+                buf3.seek(0)
+                self.assertEqual(
+                    server_module.receive_frame(buf3),
+                    {"result": {"probe": {"project": "operational-probability", "count": 2}}},
+                )
+                self.assertEqual(created_projects, ["polish-space", "operational-probability"])
+                self.assertEqual(
+                    set(registry.status_projects().keys()),
+                    {"polish-space", "operational-probability"},
+                )
+
+                # Reject path traversal and non-Lake directory over the wire without crashing
+                for bad_proj in ("../outside", "tools"):
+                    err_buf = io.BytesIO()
+                    server_module._handle_export_connection(
+                        registry,
+                        contextlib.ExitStack(),
+                        err_buf,
+                        {
+                            "op": "export",
+                            "source": "src_bad",
+                            "project": bad_proj,
+                            "implementationHash": server_module.IMPLEMENTATION_HASH,
+                        },
+                    )
+                    err_buf.seek(0)
+                    err_reply = server_module.receive_frame(err_buf)
+                    self.assertEqual(err_reply["kind"], "ValueError")
+                    self.assertIn("error", err_reply)
+            finally:
+                registry.close()
+
+    def test_live_multi_project_export_runs_in_operational_probability(self):
+        import lean_export
+
+        res_ps = lean_export.export_uncached(probe(71), project="polish-space")
+        res_op = lean_export.export_uncached(probe(72), project="operational-probability")
+        self.assertEqual(res_ps["probe"]["value"], 71)
+        self.assertEqual(res_op["probe"]["value"], 72)
+
+    def test_pool_isolates_value_errors_and_discards_mid_wave_build_changes(self):
+        with contextlib.closing(server_module.LeanServerPool(workers=2)) as pool:
+            bad = "import Lean\nexample : False := by trivial\n"
+            results = pool.export_many([probe(10), bad, probe(20)])
+            self.assertEqual(results[0]["probe"]["value"], 10)
+            self.assertIsInstance(results[1], ValueError)
+            self.assertEqual(results[2]["probe"]["value"], 20)
+            with (
+                patch.object(server_module, "library_stamp", side_effect=["wave_before", "wave_after"]),
+                self.assertRaisesRegex(RuntimeError, "changed during export"),
+            ):
+                pool.export_many([probe(30), probe(40)])
 
 
 if __name__ == "__main__":

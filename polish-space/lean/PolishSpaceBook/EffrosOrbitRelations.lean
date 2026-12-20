@@ -68,9 +68,9 @@ theorem orbitClosureRelation_eq_iInter {B : Set (Set X)} (hB : IsTopologicalBasi
   excerpt: |
     Let
     $$
-    R:=\{(x,y):y\in\Closure{G\cdot x}\}.
+    R:=\{\Pair{x}{y}:y\in\Closure{G\cdot x}\}.
     $$
-    If $\{B_n\}$ is a countable basis of $X$, then $y\in\Closure{G\cdot x}$ iff, for every $n$ with $y\in B_n$, some
+    If $\{B_n\}$ is a countable base of $X$, then $y\in\Closure{G\cdot x}$ iff, for every $n$ with $y\in B_n$, some
     $g\in G$ satisfies $g\cdot x\in B_n$. For each $n$, the set of such $x$ is open, so $R$ is Borel.
     Indeed, if
     $$
@@ -147,7 +147,7 @@ omit [PolishSpace G] [IsTopologicalGroup G] in
     $$
     x\mathrel{\OrbitER{G}{X}}y
     \quad\Longleftrightarrow\quad
-    (x,y)\in R\text{ and }(y,x)\in R.
+    \Pair{x}{y}\in R\text{ and }\Pair{y}{x}\in R.
     $$
     The forward implication is immediate. Conversely, if $y\in\Closure{G\cdot x}$, invariance of this closed set implies
     $$\Closure{G\cdot y}\IncludedIn\Closure{G\cdot x}.$$
@@ -198,7 +198,7 @@ omit [PolishSpace G] [IsTopologicalGroup G] in
   target: prose
   excerpt: |
     In these settings every
-    orbit is at most $\bPi^0_2$ in its closure, and the orbit relation is Borel rather than properly analytic.
+    orbit is at most $\bPi^0_2$ in its closure, and the orbit equivalence relation is Borel rather than properly analytic.
 -/
 theorem measurableSet_orbitRelation_of_closed
     [MeasurableSpace X] [BorelSpace X]

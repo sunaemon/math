@@ -28,7 +28,7 @@ universe u
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    Use the selector $c$ from the lemma and the internal Hartogs bound $H$ for $W$ from §{sec:internal-hartogs-bound}.
+    Use the lemma's choice function $c$ and the internal Hartogs bound $H$ for $W$ from §{sec:internal-hartogs-bound}.
     Run the internal selection recursion of §{sec:internal-choice-recursion} on $H$. At stage $\beta$, its remaining set is
     $$r_\beta:=\SetDifference{W}{\GraphRange{\restrict{f}{\beta}}}.$$
     The recurrence selects $c(r_\beta)$ if this set is nonempty and the empty set otherwise. Its graph $f$ belongs to
@@ -42,7 +42,7 @@ universe u
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    It remains to check the relation. Suppose $x=e(\alpha)$, $y=e(\beta)$, and $\langle x,y\rangle\in R$.
+    It remains to check the relation. Suppose $x=e(\alpha)$, $y=e(\beta)$, and $\Pair{x}{y}\in R$.
     The value $y=c(r_\beta)$ is $R$-minimal in $r_\beta$. Thus $x\notin r_\beta$ and $x$ already appears in the graph
     $\restrict{f}{\beta}$. Let $\delta\in\beta$ be an index with $f(\delta)=x$. Since $\beta\in\gamma$, also
     $\delta\in\gamma$, and injectivity of $e$ gives $\delta=\alpha$. Hence $\alpha\in\beta$, as required.
@@ -135,7 +135,7 @@ theorem internal_minimum_enumeration {M : ZFSet.{u}} (hM : M.IsTransitive)
   excerpt: |
     Take the ordinal enumeration $e:\gamma\to W$ from the theorem. Its inverse graph $g:W\to\gamma$ belongs to $M$:
     separate from $W\times\gamma$ the reversed pairs of $e$. For $x,y\in W$, the enumeration property gives
-    $$\langle x,y\rangle\in R\quad\Longrightarrow\quad g(x)\in g(y).$$
+    $$\Pair{x}{y}\in R\quad\Longrightarrow\quad g(x)\in g(y).$$
     Thus $g$ is a rank with ordinal bound $\gamma$. The recognition lemma of §{sec:internal-rank-certificates} gives
     the asserted internal formula.
 -/

@@ -67,6 +67,8 @@ theorem vaughtStar_compl (U : Set G) (A : Set X) :
   target: statement
   excerpt: |
     \begin{lemma*}[\termdefineas{Vaught lemma}{Vaught}] Let $G$ act continuously on a Polish space $X$, and let $U
+    \IncludedIn
+    G$ be nonempty open.
 -/
 theorem vaughtStar_iUnion (U : Set G) (A : ℕ → Set X) :
     vaughtStar U (⋃ n, A n) = ⋃ n, vaughtStar U (A n) := by
@@ -77,6 +79,8 @@ theorem vaughtStar_iUnion (U : Set G) (A : ℕ → Set X) :
   target: statement
   excerpt: |
     \begin{lemma*}[\termdefineas{Vaught lemma}{Vaught}] Let $G$ act continuously on a Polish space $X$, and let $U
+    \IncludedIn
+    G$ be nonempty open.
 -/
 theorem vaughtTriangle_iInter (U : Set G) (A : ℕ → Set X) :
     vaughtTriangle U (⋂ n, A n) = ⋂ n, vaughtTriangle U (A n) := by
@@ -105,6 +109,8 @@ theorem isMeagre_preimage_homeomorph_iff {Y Z : Type*} [TopologicalSpace Y] [Top
   target: statement
   excerpt: |
     \begin{lemma*}[\termdefineas{Vaught lemma}{Vaught}] Let $G$ act continuously on a Polish space $X$, and let $U
+    \IncludedIn
+    G$ be nonempty open.
 -/
 theorem smul_mem_vaughtStar_univ_iff [IsTopologicalGroup G] (h : G) (x : X) (A : Set X) :
     h • x ∈ vaughtStar (univ : Set G) A ↔ x ∈ vaughtStar (univ : Set G) A := by
@@ -121,6 +127,8 @@ theorem smul_mem_vaughtStar_univ_iff [IsTopologicalGroup G] (h : G) (x : X) (A :
   target: statement
   excerpt: |
     \begin{lemma*}[\termdefineas{Vaught lemma}{Vaught}] Let $G$ act continuously on a Polish space $X$, and let $U
+    \IncludedIn
+    G$ be nonempty open.
 -/
 theorem smul_mem_vaughtTriangle_univ_iff [IsTopologicalGroup G] (h : G) (x : X) (A : Set X) :
     h • x ∈ vaughtTriangle (univ : Set G) A ↔ x ∈ vaughtTriangle (univ : Set G) A := by
@@ -145,6 +153,8 @@ theorem baireMeasurable_actionSection [MeasurableSpace X] [BorelSpace X]
   target: statement
   excerpt: |
     \begin{lemma*}[\termdefineas{Vaught lemma}{Vaught}] Let $G$ act continuously on a Polish space $X$, and let $U
+    \IncludedIn
+    G$ be nonempty open.
 -/
 theorem vaughtTriangle_iUnion [BaireSpace G] [MeasurableSpace X] [BorelSpace X]
     {B : Set (Set G)} (hB : IsTopologicalBasis B) {U : Set G} (hU : IsOpen U)
@@ -160,6 +170,8 @@ theorem vaughtTriangle_iUnion [BaireSpace G] [MeasurableSpace X] [BorelSpace X]
   target: statement
   excerpt: |
     \begin{lemma*}[\termdefineas{Vaught lemma}{Vaught}] Let $G$ act continuously on a Polish space $X$, and let $U
+    \IncludedIn
+    G$ be nonempty open.
 -/
 theorem vaughtStar_iInter [BaireSpace G] [MeasurableSpace X] [BorelSpace X]
     {B : Set (Set G)} (hB : IsTopologicalBasis B) {U : Set G} (hU : IsOpen U)
@@ -176,7 +188,7 @@ theorem vaughtStar_iInter [BaireSpace G] [MeasurableSpace X] [BorelSpace X]
   excerpt: |
     It remains to justify Borelness. Let $A$ be open. The set
     $$
-    R_A:=\{(x,g)\in X\times U:g\cdot x\in A\}
+    R_A:=\{\Pair{x}{g}\in X\times U:g\cdot x\in A\}
     $$
     is open. For fixed $x$, the section $(R_A)_x$ is open in $U$, and an open subset of a Baire space is non-meager iff it
     is nonempty. Thus
@@ -206,13 +218,15 @@ theorem isOpen_vaughtStar [BaireSpace G] {U : Set G} (hU : IsOpen U)
   target: proof
   excerpt: |
     For (3), if $A$ is open and $x \in A$, then $\{g : g \cdot x \in A\}$ contains the open neighborhood of $e$ obtained by
-    continuity of the action at $(e, x)$, hence is non-meager.
+    continuity of the action at $\Pair{e}{x}$, hence is non-meager.
 -/
 /-@ booklink:
   source: polish-space-book/polish-groups.md
   target: statement
   excerpt: |
     \begin{lemma*}[\termdefineas{Vaught lemma}{Vaught}] Let $G$ act continuously on a Polish space $X$, and let $U
+    \IncludedIn
+    G$ be nonempty open.
 -/
 theorem subset_vaughtStar_univ_of_isOpen [BaireSpace G] {A : Set X} (hA : IsOpen A) :
     A ⊆ vaughtStar (univ : Set G) A := by

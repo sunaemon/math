@@ -166,7 +166,7 @@ include hM hinf hpair hunion hpower hsep hrepSet in
     The bit set is the finite union of the cylinders of length $n+1$ whose last bit is $i$.
     The finite-union lemma in §{sec:internal-null-quotients} therefore supplies its internal
     approximations as well. Both external sets are measurable, so the representative identity for the
-    comparison map applies. Their measures are $2^{-|s|}$ and $1/2$, respectively, so both identities
+    comparison map applies. Their measures are $2^{-\Length{s}}$ and $1/2$, respectively, so both identities
     also hold in the positive condition orders.
 -/
 lemma image_internalCylinderCondition (s : List Bool) :

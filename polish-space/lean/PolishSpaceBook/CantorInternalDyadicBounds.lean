@@ -24,9 +24,9 @@ def dyadicBoundParams (k a b n : ℕ) : Fin 7 → ZFSet.{u} :=
   excerpt: |
     Let $G_\times$ be the internal multiplication graph. For natural numbers $n,k,a,b$, define the bounded test
     $$\begin{aligned}
-    \mathrm{DB}(n,k,a,b):\equiv{}&\exists p,u,v\in\omega\;[\langle n,p\rangle\in P_2\\
-    &{}\land\langle\langle a,p\rangle,u\rangle\in G_\times\\
-    &{}\land\langle\langle k,b\rangle,v\rangle\in G_\times
+    \mathrm{DB}(n,k,a,b):\equiv{}&\exists p,u,v\in\omega\;[\Pair{n}{p}\in P_2\\
+    &{}\land\Pair{\Pair{a}{p}}{u}\in G_\times\\
+    &{}\land\Pair{\Pair{k}{b}}{v}\in G_\times
     \land v\notin u].
     \end{aligned}$$
     The last condition compares finite ordinals and means $u\le v$.
@@ -72,9 +72,9 @@ lemma cross_product_le_levelWeight_iff (T : Set (List Bool)) (n a b : ℕ) (hb :
   source: polish-space-book/appendix-measure-absoluteness.md
   target: proof
   excerpt: |
-    The count is $k=|T_n|$ by the finite-level proposition. The three graph lookups force
+    The count is $k=\Card{T_n}$ by the finite-level proposition. The three graph lookups force
     $p=2^n$, $u=a2^n$, and $v=kb$. The common interpretation theorem therefore reduces the internal test to
-    $a2^n\le|T_n|b$. Since $b>0$ and $2^n>0$, multiplying by the positive denominators gives exactly the stated
+    $a2^n\le\Card{T_n}b$. Since $b>0$ and $2^n>0$, multiplying by the positive denominators gives exactly the stated
     rational comparison.
 -/
 theorem level_dyadicBound_absolute {M : ZFSet.{u}} (hM : M.IsTransitive)

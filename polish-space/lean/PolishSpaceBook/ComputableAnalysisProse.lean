@@ -35,7 +35,8 @@ structure LambdaComputableProbabilityMeasure {X : Type*} [MetricSpace X]
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
-    Fix a finite list $L=((i_j,r_j))_{j<\ell}$ of basic centers and rational radii in $X$, and write
+    Fix a finite list $L=\Sequence{b_j}{j<\ell}$ of basic ball codes in $X$. Write
+    $b_j=\NatPair{i_j}{\rho_j}$ and $r_j=\RationalValue{\rho_j}$ for their center indices and radii, and put
     $$\begin{aligned}
     U_L&:=\bigcup_{j<\ell}\Ball{q_{i_j}}{r_j},\\
     F_L&:=\bigcup_{j<\ell}\{x:d(x,q_{i_j})\le r_j\},\qquad V_L:=\SetDifference{X}{F_L}.
@@ -49,7 +50,8 @@ def finiteClosedBallUnion {X : Type*} [MetricSpace X] (q : ℕ → X) (L : List 
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
-    Fix a finite list $L=((i_j,r_j))_{j<\ell}$ of basic centers and rational radii in $X$, and write
+    Fix a finite list $L=\Sequence{b_j}{j<\ell}$ of basic ball codes in $X$. Write
+    $b_j=\NatPair{i_j}{\rho_j}$ and $r_j=\RationalValue{\rho_j}$ for their center indices and radii, and put
     $$\begin{aligned}
     U_L&:=\bigcup_{j<\ell}\Ball{q_{i_j}}{r_j},\\
     F_L&:=\bigcup_{j<\ell}\{x:d(x,q_{i_j})\le r_j\},\qquad V_L:=\SetDifference{X}{F_L}.
@@ -69,7 +71,8 @@ abbrev TwoPointMetricSpace := {x : ℝ // x = 0 ∨ x = 1}
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
-    Fix a finite list $L=((i_j,r_j))_{j<\ell}$ of basic centers and rational radii in $X$, and write
+    Fix a finite list $L=\Sequence{b_j}{j<\ell}$ of basic ball codes in $X$. Write
+    $b_j=\NatPair{i_j}{\rho_j}$ and $r_j=\RationalValue{\rho_j}$ for their center indices and radii, and put
     $$\begin{aligned}
     U_L&:=\bigcup_{j<\ell}\Ball{q_{i_j}}{r_j},\\
     F_L&:=\bigcup_{j<\ell}\{x:d(x,q_{i_j})\le r_j\},\qquad V_L:=\SetDifference{X}{F_L}.

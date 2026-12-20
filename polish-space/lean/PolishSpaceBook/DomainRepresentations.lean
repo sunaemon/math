@@ -30,7 +30,7 @@ chooses the first one containing the input. -/
   excerpt: |
     If $E$ is empty, use the empty map. Otherwise enumerate all pairs $\Pair{s_i}{k_i}$ such that
     $$V_i:=E\cap\cyl{s_i}\IncludedIn U_{k_i}.$$
-    These relative cylinders cover $E$, since cylinders form a basis of Baire space. They are relatively clopen.
+    These relative cylinders cover $E$, since cylinders form a base for Baire space. They are relatively clopen.
     For each $q\in E$, let $\iota(q)$ be the least index with $q\in V_{\iota(q)}$, and put $h(q)=k_{\iota(q)}$.
     The nonempty sets
     $$C_i:=\SetDifference{V_i}{\bigcup_{j<i}V_j}$$
@@ -426,7 +426,7 @@ theorem restrictedBasisNames_eq_image (b : ℕ → D) (A : Set D) :
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    The remaining requirement that the supremum belong to $X$ is the inverse image of a generalized $\bPi^0_2$ set.
+    The remaining requirement that the supremum belong to $X$ is the preimage of a generalized $\bPi^0_2$ set.
     Closure of that class under continuous preimages, followed by passage from the closed name space to the ambient
     Baire space, shows that the domain of names is $\bPi^0_2$.
 -/

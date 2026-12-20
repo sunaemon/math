@@ -19,7 +19,7 @@ from viewer import compact_operator, digest, latest_snapshot, viewer_report
 class CorrespondenceViewerTests(unittest.TestCase):
     def test_original_lean_byte_positions_convert_unicode_to_utf16(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             (root / "tools").mkdir()
             (root / "tools/lean_source_ranges.lean").write_text("fixture")
             source = root / "A.lean"
@@ -91,7 +91,7 @@ class CorrespondenceViewerTests(unittest.TestCase):
 
     def test_stale_sources_rules_reviews_and_lean_never_get_a_current_ast(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             registry = root / "chapters"
             registry.mkdir()
             (registry / "fixture.json").write_text("{}")
@@ -175,7 +175,7 @@ class CorrespondenceViewerTests(unittest.TestCase):
 
     def test_snapshot_selection_does_not_hide_failed_or_partial_validation(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            root = Path(tmp).resolve()
             run = root / "build/validation/correspondence-fixture-1"
             run.mkdir(parents=True)
             self.assertIsNone(latest_snapshot(root, "chapter.md"))

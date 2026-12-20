@@ -33,7 +33,7 @@ def diagonalBody (H X N : AlphaTerm) : AlphaTerm :=
      H(\LambdaSpecializationCodeProgram\,x\,x)n}}.$$
     Choose a named representative of this closed term, let $d$ be its syntax code, and set
     $$e:=\LambdaSpecializationCode{d}{d}.$$
-    These are finite syntax constructions; no test of termination is involved.
+    These operations construct syntax codes; no test of termination is involved.
 -/
 def diagonalTerm (H : AlphaTerm) : AlphaTerm :=
   lam 80 (lam 81 (diagonalBody H (var 81) (var 80)))
@@ -79,7 +79,7 @@ theorem diagonalTerm_apply {H : AlphaTerm} (hH : H.Closed) (d : ℕ)
     One beta contraction supplies $N$, and two more supply $N$ and $\ChurchNumeral{d}$ to the diagonal term. Since
     $x_{81}$ is not free in $N$, this yields
     $$H(\LambdaSpecializationCodeProgram\,\ChurchNumeral{d}\,\ChurchNumeral{d})N.$$
-    The specialization-code program reduces its inner argument to $\ChurchNumeral{e}$. Every step is a beta reduction,
+    The specialization-code program reduces its inner argument to $\ChurchNumeral{e}$. Every step is a beta-reduction,
     and the code was fixed before $N$ was supplied.
     \end{proof}
 -/
@@ -97,7 +97,7 @@ theorem diagonalTerm_apply {H : AlphaTerm} (hH : H.Closed) (d : ℕ)
      H(\LambdaSpecializationCodeProgram\,x\,x)n}}.$$
     Choose a named representative of this closed term, let $d$ be its syntax code, and set
     $$e:=\LambdaSpecializationCode{d}{d}.$$
-    These are finite syntax constructions; no test of termination is involved.
+    These operations construct syntax codes; no test of termination is involved.
 -/
 theorem exists_self_reference (H : AlphaTerm) (hH : H.Closed) :
     ∃ e : ℕ, ∀ N : AlphaTerm, 81 ∉ N.fv →
@@ -221,7 +221,7 @@ theorem selfReferenceIndex_spec (S : Term) (hS : mk S = specializationCodeTerm)
     \end{aligned}$$
     The constants $243$ and $240$ are the variable codes of $x_{81}$ and $x_{80}$, respectively.
     Thus $d(u)$ is the code of the displayed diagonal term with the decoded input term inserted for $H$.
-    Application-code construction, abstraction-code construction and specialization compute $e(u)$ by beta reduction
+    Application-code construction, abstraction-code construction and specialization compute $e(u)$ by beta-reduction
     for every input. If the decoded term is closed, the preceding self-reference proof applies to this very
     representative and gives the asserted reduction. The representative $S$ is fixed before $u$ is supplied.
 -/
@@ -277,9 +277,10 @@ theorem curryCode_spec (B : Term) (hB : mk B = numericalPairTerm)
   source: polish-space-book/appendix-type-two-computation.md
   target: prose
   excerpt: |
-    Fix a named representative of $\LambdaNumericPair$ before the inputs are supplied. Abstraction and application
-    of syntax codes give the code $c(u)$ of $\lambdaab{v}{\lambdaab{n}{P_u(\LambdaNumericPair\,v\,n)}}$,
-    with the decoded input syntax inserted literally. If $\nu(a)$ is the code of $\ChurchNumeral{a}$, set
+    Fix a named representative of $\LambdaNumericPair$. On every input $u$, use the syntax constructors to
+    form the code $c(u)$ of $\lambdaab{v}{\lambdaab{n}{\LambdaSyntaxDecode{u}(\LambdaNumericPair\,v\,n)}}$.
+    Insert the raw decoded term literally. Only when it is closed do we identify its alpha-class with $P_u$.
+    If $\nu(a)$ is the code of $\ChurchNumeral{a}$, set
     $$p(u,a):=3\NatPair{c(u)}{\nu(a)}+1.$$
     Each code operation is computed by a closed numerical term on every input. For closed input syntax, the
     constructed term is closed and its alpha-class is the displayed application. Applying it to $\ChurchNumeral{n}$
@@ -338,11 +339,17 @@ of the original program. The numerical parameter can encode an entire finite tup
   target: prose
   excerpt: |
     *   **Parameterization.** If a computable procedure computes a partial function $\psi(\vec a,n)$ from parameters $\vec
-        a$ and input $n$, then there is a computable function producing an index $e_{\vec a}$ such that
+        a$ and input $n$, then there is a total computable function producing an index $e_{\vec a}$ such that
         $$
         \varphi_{e_{\vec a}}(n) \simeq \psi(\vec a,n).
         $$
-        This is the lambda-calculus form of the $s$--$m$--$n$ theorem.
+        This is the lambda-calculus form of the $s$--$m$--$n$ theorem. Encode the parameters as a number $a$
+        and let $u$ code a closed program for the function on paired inputs. Take $e_{\vec a}=p(u,a)$ from
+        §{sec:lambda-index-recursion}. For every $n$ we have
+        $$P_{p(u,a)}\ChurchNumeral{n}\to_\beta^*P_u\ChurchNumeral{\NatPair{a}{n}}.$$
+        Prepending this reduction preserves every output. Conversely, confluence and normality of numerals
+        force any numeral reached on the left to be reachable on the right. Thus the domains agree, and
+        generating the index is total since it never runs the supplied program.
 -/
 theorem uniform_partial_parameter_indices :
     ∃ S s, NumericalComputes S s ∧ ∀ u a,
@@ -367,9 +374,9 @@ theorem uniform_partial_parameter_indices :
   target: prose
   excerpt: |
     Fix a representative of numerical pairing. The syntax constructors compute from $u$ the code $c(u)$ of
-    $$\lambdaab{v}{\lambdaab{a}{P_u(\LambdaNumericPair\,v\,a)}}.$$
-    Here the syntax decoded from the input is inserted literally; when it is closed, the displayed expression
-    is its alpha-class. Set $q(u):=e(c(u))$. The preceding proposition gives the self-reference reduction,
+    $$\lambdaab{v}{\lambdaab{a}{\LambdaSyntaxDecode{u}(\LambdaNumericPair\,v\,a)}}.$$
+    Again insert the raw decoded term. For closed input syntax its alpha-class is $P_u$, and the constructed
+    term is closed as well. Set $q(u):=e(c(u))$. The preceding proposition gives the self-reference reduction,
     and numerical pairing followed by the computation of $f$ gives the required numeral output.
     Computing $c(u)$ and $q(u)$ never runs $P_u$.
 -/
@@ -530,7 +537,7 @@ theorem oracleRecursionOperator_apply {F : AlphaTerm} {f : ℕ → ℕ}
     Now use the closed term
     $$H:=\lambdaab{z}{\lambdaab{o}{\LambdaQueryOutputSearch\,o\,(Fz)}}.$$
     The self-reference construction fixes $e$ before $p$ is supplied. Apply its reduction to the argument $o=x_0$, then
-    supply $\ChurchNumeral{n}$. Beta reduction and the computation of $F\ChurchNumeral{e}$ give
+    supply $\ChurchNumeral{n}$. Beta-reduction and the computation of $F\ChurchNumeral{e}$ give
     $$P_eo\ChurchNumeral{n}\to_\beta^*
      \LambdaQueryOutputSearch\,o\,\ChurchNumeral{f(e)}\,\ChurchNumeral{n}.$$
     The exact evaluator theorem with input queries and confluence give both directions, just as above. Every query uses

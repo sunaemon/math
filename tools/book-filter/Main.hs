@@ -1143,7 +1143,10 @@ processDoc doc@(Pandoc meta blocks) = do
   graphOnly <- isJust <$> lookupEnv "DEPENDENCY_GRAPH_ONLY"
   graphTiming <- isJust <$> lookupEnv "DEPENDENCY_GRAPH_TIMING"
   cacheOverride <- lookupEnv "DEPENDENCY_GRAPH_CACHE"
-  let layoutCachePath =
+  previewHeadersPath <- lookupEnv "BOOK_FILTER_PREVIEW_HEADERS"
+  externalHeaders <- readPreviewHeaderMap previewHeadersPath
+  let previewSlice = isJust previewHeadersPath
+      layoutCachePath =
         fromMaybe
           (maybe dependencyLayoutCachePath T.unpack (lookupMeta "dependency-layout-cache" meta >>= metaText))
           cacheOverride
@@ -1151,7 +1154,7 @@ processDoc doc@(Pandoc meta blocks) = do
   disableRefinementSwaps <- isJust <$> lookupEnv "DEPENDENCY_GRAPH_DISABLE_REFINEMENT_SWAPS"
   newtonBlockOverride <- (>>= readMaybeInt) <$> lookupEnv "DEPENDENCY_GRAPH_NEWTON_BLOCKS"
   let watchSet = watchSetFromMeta meta
-      headerMap = collectHeaderMap doc
+      headerMap = Map.union (collectHeaderMap doc) externalHeaders
       graphConfig =
         OptimizationConfig
           { configTimingEnabled = graphTiming
@@ -1167,16 +1170,27 @@ processDoc doc@(Pandoc meta blocks) = do
       hPutStrLn stderr ("  duplicate id: " <> T.unpack hid)
     exitWith (ExitFailure 1)
   notationData <- maybe (return emptyNotationData) readNotationData (macrosFileFromMeta meta)
-  indexGlossary <- readIndexGlossary meta
-  notationRef <- newIORef initialNotationState
+  indexGlossary <- if previewSlice then return Map.empty else readIndexGlossary meta
+  notationRef <-
+    newIORef
+      ( if previewSlice
+          then initialNotationState{notationForwarded = watchSet}
+          else initialNotationState
+      )
   declRef <- newIORef initialDeclState
-  termRef <- newIORef initialTermState{termExternal = termForwardExternalFromMeta meta}
+  termRef <-
+    newIORef
+      initialTermState
+        { termExternal = termForwardExternalFromMeta meta
+        , termPreviewSlice = previewSlice
+        }
   pendingDeclRef <- newIORef []
   let env = Env notationData notationRef declRef termRef pendingDeclRef watchSet
   blocks' <- processBlockList env blocks
   checkDeclStateFinal declRef pendingDeclRef
-  checkNotationForwards notationRef watchSet
-  checkTermForwards termRef (termForwardExternalFromMeta meta)
+  unless previewSlice $ do
+    checkNotationForwards notationRef watchSet
+    checkTermForwards termRef (termForwardExternalFromMeta meta)
   -- Run the dependency-graph layout only when the rendered graph is actually
   -- needed (a \DependencyGraph marker, or the standalone graph-only mode), and
   -- do the layout-cache read/write here in IO rather than through
@@ -1202,7 +1216,7 @@ processDoc doc@(Pandoc meta blocks) = do
   blocks''' <- walkM (resolveRawBlockSecRefs headerMap unresolved) blocks''
   blocks'''' <- walkM (resolveRawInlineSecRefs headerMap unresolved) blocks'''
   bad <- readIORef unresolved
-  unless (Set.null bad) $ do
+  unless (previewSlice || Set.null bad) $ do
     hPutStrLn stderr "[ref-filter] dangling section reference(s):"
     forM_ (Set.toAscList bad) $ \name ->
       hPutStrLn stderr ("  unknown id: " <> T.unpack name)
@@ -1213,9 +1227,20 @@ processDoc doc@(Pandoc meta blocks) = do
   -- Keep the phases explicit rather than fusing stateful traversals blindly.
   let blocksStripped = walk stripHtmlCommentInline (walk stripHtmlCommentBlock blocks'''')
   citationCache <- newIORef Map.empty
+  warmCitationCache citationCache blocksStripped
   citationInlines <- walkM (expandRawCitationInlineSeq citationCache) blocksStripped
   citationBlocks <- walkM (expandRawCitationBlock citationCache) citationInlines
   return (Pandoc meta (walk (renderHeaderBookmarks (notationBookmarks notationData)) (localizeJapaneseIndex indexGlossary meta blocks citationBlocks)))
+
+readPreviewHeaderMap :: Maybe FilePath -> IO (Map Text SectionRefTarget)
+readPreviewHeaderMap Nothing = return Map.empty
+readPreviewHeaderMap (Just path) = do
+  raw <- BL.readFile path
+  case eitherDecode raw :: Either String (Map Text Text) of
+    Right entries ->
+      return (Map.map (\kind -> if kind == "title" then SectionTitle else SectionNumber) entries)
+    Left err ->
+      ioError (userError ("book-filter: invalid BOOK_FILTER_PREVIEW_HEADERS JSON: " <> err))
 
 readIndexGlossary :: Meta -> IO (Map Text Text)
 readIndexGlossary meta = case lookupMeta "index-glossary" meta >>= metaText of
@@ -1223,7 +1248,7 @@ readIndexGlossary meta = case lookupMeta "index-glossary" meta >>= metaText of
   Just path -> do
     yaml <- TIO.readFile (T.unpack path)
     pandoc <- pandocBinary
-    (code, out, err) <- readProcessWithExitCode pandoc ["-f", "markdown", "-t", "json"] (T.unpack ("---\n" <> yaml <> "\n---\n"))
+    (code, out, err) <- readProcessWithExitCode pandoc ["-f", "markdown-smart", "-t", "json"] (T.unpack ("---\n" <> yaml <> "\n---\n"))
     case (code, eitherDecode (BL.fromStrict (TE.encodeUtf8 (T.pack out)))) of
       (ExitSuccess, Right (Pandoc glossaryMeta _)) ->
         return $ Map.fromList $ case lookupMeta "terms" glossaryMeta of
@@ -1345,9 +1370,63 @@ bookmarkMathText labels = render
 -- locators, bibliography entries and links, just as for ordinary prose.
 type CitationCache = IORef (Map Text (Maybe Inline))
 
+warmCitationCache :: CitationCache -> [Block] -> IO ()
+warmCitationCache cache blocksList = do
+  let candidates = Set.toAscList (Set.fromList (concatMap collectRawCitationCandidates (query rawBlockTex blocksList ++ query rawInlineTex blocksList)))
+  unless (null candidates) $ do
+    parsed <- parseRawCitationsBatch candidates
+    forM_ parsed $ \batchMap ->
+      modifyIORef' cache (Map.union batchMap)
+ where
+  rawBlockTex (RawBlock fmt txt) | isTexFormat fmt && "@" `T.isInfixOf` txt = [txt]
+  rawBlockTex _ = []
+  rawInlineTex (RawInline fmt txt) | isTexFormat fmt && "@" `T.isInfixOf` txt = [txt]
+  rawInlineTex _ = []
+
+collectRawCitationCandidates :: Text -> [Text]
+collectRawCitationCandidates = go []
+ where
+  go acc txt
+    | T.null txt = reverse acc
+    | Just (_, rest) <- rawCitationLiteral txt = go acc rest
+    | Just (candidate, rest) <- balancedDelimited '[' ']' txt
+    , "@" `T.isInfixOf` candidate =
+        go (candidate : acc) rest
+    | otherwise =
+        let (_, rest) = T.span (`notElem` ("\\[%$" :: String)) (T.drop 1 txt)
+         in go acc rest
+
+parseRawCitationsBatch :: [Text] -> IO (Maybe (Map Text (Maybe Inline)))
+parseRawCitationsBatch candidates = do
+  let sepFence = "\n\n``````bookfiltercitesep\n``````\n\n"
+      joined = T.intercalate sepFence candidates
+  if "bookfiltercitesep" `T.isInfixOf` T.concat candidates
+    then return Nothing
+    else do
+      pandoc <- pandocBinary
+      (code, out, _) <- readProcessWithExitCode pandoc ["-f", "markdown", "-t", "json"] (T.unpack joined)
+      case (code, eitherDecode (BL.fromStrict (TE.encodeUtf8 (T.pack out)))) of
+        (ExitSuccess, Right (Pandoc _ parsedBlocks)) ->
+          let groups = splitCitationGroups parsedBlocks
+           in if length groups == length candidates
+                then return (Just (Map.fromList (zip candidates (map extractSingleCite groups))))
+                else return Nothing
+        _ -> return Nothing
+ where
+  isSepBlock (CodeBlock (_, classes, _) _) = "bookfiltercitesep" `elem` classes
+  isSepBlock _ = False
+  splitCitationGroups [] = [[]]
+  splitCitationGroups (b : bs)
+    | isSepBlock b = [] : splitCitationGroups bs
+    | otherwise = case splitCitationGroups bs of
+        g : gs -> (b : g) : gs
+        [] -> [[b]]
+  extractSingleCite [Para [cite@(Cite _ _)]] = Just cite
+  extractSingleCite _ = Nothing
+
 expandRawCitationBlock :: CitationCache -> Block -> IO Block
 expandRawCitationBlock cache block@(RawBlock fmt txt)
-  | isTexFormat fmt = do
+  | isTexFormat fmt && "@" `T.isInfixOf` txt = do
       (changed, inlines) <- rawCitationInlines cache fmt txt
       return $ if changed then Plain inlines else block
 expandRawCitationBlock _ block = return block
@@ -1356,30 +1435,36 @@ expandRawCitationInlineSeq :: CitationCache -> [Inline] -> IO [Inline]
 expandRawCitationInlineSeq cache = fmap concat . mapM expand
  where
   expand inline@(RawInline fmt txt)
-    | isTexFormat fmt = do
+    | isTexFormat fmt && "@" `T.isInfixOf` txt = do
         (changed, inlines) <- rawCitationInlines cache fmt txt
         return $ if changed then inlines else [inline]
   expand inline = return [inline]
 
 rawCitationInlines :: CitationCache -> Format -> Text -> IO (Bool, [Inline])
-rawCitationInlines cache fmt = go False "" []
+rawCitationInlines cache fmt startTxt
+  | not ("@" `T.isInfixOf` startTxt) = return (False, [RawInline fmt startTxt | not (T.null startTxt)])
+  | otherwise = go False [] [] startTxt
  where
-  flush raw = [RawInline fmt raw | not (T.null raw)]
-  go changed buffer acc txt
-    | T.null txt = return (changed, acc ++ flush buffer)
+  flushRev chunks
+    | null chunks = []
+    | otherwise =
+        let merged = T.concat (reverse chunks)
+         in [RawInline fmt merged | not (T.null merged)]
+  go changed bufRev accRev txt
+    | T.null txt = return (changed, reverse (reverse (flushRev bufRev) ++ accRev))
     | Just (literal, rest) <- rawCitationLiteral txt =
-        go changed (buffer <> literal) acc rest
+        go changed (literal : bufRev) accRev rest
     | Just (candidate, rest) <- balancedDelimited '[' ']' txt
     , "@" `T.isInfixOf` candidate = do
         citation <- cachedRawCitation cache candidate
         case citation of
-          Just cite -> go True "" (acc ++ flush buffer ++ [cite]) rest
-          Nothing -> copyOrdinary changed buffer acc txt
-    | otherwise = copyOrdinary changed buffer acc txt
+          Just cite -> go True [] (cite : (reverse (flushRev bufRev) ++ accRev)) rest
+          Nothing -> copyOrdinary changed bufRev accRev txt
+    | otherwise = copyOrdinary changed bufRev accRev txt
 
-  copyOrdinary changed buffer acc txt =
+  copyOrdinary changed bufRev accRev txt =
     let (ordinary, rest) = T.span (`notElem` ("\\[%$" :: String)) (T.drop 1 txt)
-     in go changed (buffer <> T.take 1 txt <> ordinary) acc rest
+     in go changed (ordinary : T.take 1 txt : bufRev) accRev rest
 
 -- Comments, math and literal TeX examples must never become bibliography items.
 rawCitationLiteral :: Text -> Maybe (Text, Text)
@@ -1554,10 +1639,11 @@ data TermState = TermState
   , termForwarded :: Set Text
   , termExternal :: Set Text
   , termAnchors :: Map Text Text
+  , termPreviewSlice :: Bool
   }
 
 initialTermState :: TermState
-initialTermState = TermState Set.empty Set.empty Set.empty Map.empty
+initialTermState = TermState Set.empty Set.empty Set.empty Map.empty False
 
 data NotationState = NotationState
   { notationForwarded :: Set Text
@@ -2273,7 +2359,7 @@ injectBooklinksMain args =
           Left err -> ioError (userError ("Invalid formula source configuration: " <> err))
       let formulaInsertions = [Insertion offset 4 marker | or registered, (offset, marker) <- formulaMarkers sourceIdentity sourceText]
       createDirectoryIfMissing True (parentDirectory outPath)
-      TIO.writeFile outPath (applyInsertions sourceText (booklinkInsertions sourceText injections <> skipInsertions skips <> formulaInsertions))
+      TIO.writeFile outPath (applyInsertions sourceText (booklinkInsertions sourceText injections <> skipInsertions sourceText skips <> formulaInsertions))
     _ -> do
       hPutStrLn stderr "usage: book-filter inject-booklinks --sourcemap MAP.json --source SOURCE.md --out OUT.md"
       exitWith (ExitFailure 2)
@@ -2461,9 +2547,54 @@ booklinkInsertions :: Text -> [BooklinkInjection] -> [Insertion]
 booklinkInsertions sourceText = concatMap toInsertions
  where
   toInsertions injection =
-    [ Insertion (booklinkInjectionStart injection) 3 (booklinkCommand "Start" injection)
+    [ Insertion
+        (startInsertionOffset sourceText (booklinkInjectionStart injection) (booklinkInjectionEnd injection))
+        3
+        (booklinkCommand "Start" injection)
     , Insertion (endInsertionOffset sourceText (booklinkInjectionEnd injection)) 0 (booklinkCommand "End" injection)
     ]
+
+{- | Where to physically drop a start anchor for a span whose start offset is
+@start@. When the span begins at column 0 of a Markdown list item (@*   @, @-  @,
+@1.  @, @1) @), inserting a raw LaTeX macro *before* the list marker hides the
+marker from Pandoc and turns the item into an ordinary paragraph starting with a
+literal @*@ or @1.@. Advancing past the marker and its trailing spaces places the
+anchor at the start of the item's content inside @\\item@, while leaving the
+source map's logical start offset untouched.
+-}
+startInsertionOffset :: Text -> Int -> Int -> Int
+startInsertionOffset sourceText start end
+  | atLineStart
+  , Just len <- leadingListMarkerLength line
+  , let shifted = start + len
+  , shifted < end
+  , not (insideInlineDollar sourceText shifted) =
+      shifted
+  | otherwise = start
+ where
+  prefix = T.take start sourceText
+  atLineStart = start == 0 || "\n" `T.isSuffixOf` prefix
+  line = T.takeWhile (/= '\n') (T.drop start sourceText)
+
+leadingListMarkerLength :: Text -> Maybe Int
+leadingListMarkerLength line = do
+  let (indent, rest) = T.span (\c -> c == ' ' || c == '\t') line
+  markerLen <- bulletMarker rest <|> orderedMarker rest
+  let afterMarker = T.drop markerLen rest
+      spaces = T.takeWhile (\c -> c == ' ' || c == '\t') afterMarker
+      content = T.drop (T.length spaces) afterMarker
+  guard (not (T.null spaces) && not (T.null content))
+  pure (T.length indent + markerLen + T.length spaces)
+ where
+  bulletMarker t = case T.uncons t of
+    Just (c, _) | c == '*' || c == '-' || c == '+' -> Just 1
+    _ -> Nothing
+  orderedMarker t = do
+    let digits = T.takeWhile isDigit t
+    guard (not (T.null digits))
+    (delim, _) <- T.uncons (T.drop (T.length digits) t)
+    guard (delim == '.' || delim == ')')
+    pure (T.length digits + 1)
 
 {- | Where to physically drop a booklink end anchor for a span whose end offset is
 @end@. When the span ends with an environment closer @\\end{env}@ — every
@@ -2495,11 +2626,14 @@ trailingEnvEndLength t = do
   _ <- T.stripSuffix "\\end{" (T.dropEnd (T.length name) withoutBrace)
   pure (T.length name + T.length "\\end{}")
 
-skipInsertions :: [SkipInjection] -> [Insertion]
-skipInsertions = concatMap toInsertions
+skipInsertions :: Text -> [SkipInjection] -> [Insertion]
+skipInsertions sourceText = concatMap toInsertions
  where
   toInsertions skip =
-    [ Insertion (skipInjectionStart skip) 2 ("\\SkipStart{" <> skipInjectionKey skip <> "}")
+    [ Insertion
+        (startInsertionOffset sourceText (skipInjectionStart skip) (skipInjectionEnd skip))
+        2
+        ("\\SkipStart{" <> skipInjectionKey skip <> "}")
     , Insertion (skipInjectionEnd skip) 1 ("\\SkipEnd{" <> skipInjectionKey skip <> "}")
     ]
 
@@ -2724,9 +2858,6 @@ hasRawTermMarker txt =
     , "\\termref{"
     , "\\termuseas{"
     , "\\termuse{"
-    , "\\TermDefine{"
-    , "\\TermRef{"
-    , "\\TermUse{"
     , "\\index{"
     ]
 
@@ -2834,14 +2965,11 @@ nextTermMarker = go ""
   candidates txt =
     [ candidate txt "\\termdefineas{" termDefineArgs
     , candidate txt "\\termdefine{" termDefineOneArg
-    , candidate txt "\\TermDefine{" termDefineOneArg
     , candidate txt "\\termforwardas{" termForwardAliasArgs
     , candidate txt "\\termforward{" termForwardArg
     , candidate txt "\\termref{" (oneArg TermRef)
-    , candidate txt "\\TermRef{" (oneArg TermRef)
     , candidate txt "\\termuseas{" termUseAliasArgs
     , candidate txt "\\termuse{" termUseArg
-    , candidate txt "\\TermUse{" termUseArg
     , candidate txt "\\index{" (oneArg TermIndex)
     ]
 
@@ -2952,12 +3080,8 @@ termIndexText termRef (TermDefine key rendered)
       markTermDefined termRef key
       return ("\\textbf{" <> rendered <> "}\\index{" <> key <> "}")
   | otherwise = do
-      st <- readIORef termRef
       markTermDefined termRef key
-      let anchor =
-            if key `Set.member` termDefined st
-              then ""
-              else "\\hypertarget{" <> termDefAnchorName key <> "}{}"
+      let anchor = "\\hypertarget{" <> termDefAnchorName key <> "}{}"
       return $
         anchor
           <> "\\hyperlink{"
@@ -3012,7 +3136,13 @@ termLink st key rendered
 markTermDefined :: IORef TermState -> Text -> IO ()
 markTermDefined termRef key = do
   claimTermAnchor termRef key
-  modifyIORef termRef $ \st -> st{termDefined = Set.insert key (termDefined st)}
+  st <- readIORef termRef
+  when (key `Set.member` termDefined st) $ do
+    hPutStrLn stderr "[term-filter] duplicate \\termdefine:"
+    hPutStrLn stderr ("  term: " <> T.unpack key)
+    hPutStrLn stderr "  each term key may be defined once; use \\termuse{...} or a distinct key for another concept"
+    exitWith (ExitFailure 1)
+  modifyIORef termRef $ \current -> current{termDefined = Set.insert key (termDefined current)}
 
 -- Subentries and explicit display aliases share their canonical index root.
 -- Distinct roots must never silently share the lossy hyperlink slug.
@@ -3034,7 +3164,7 @@ requireTermAvailable :: IORef TermState -> Text -> Text -> IO ()
 requireTermAvailable termRef key rendered = do
   claimTermAnchor termRef key
   st <- readIORef termRef
-  unless (key `Set.member` termDefined st || key `Set.member` termForwarded st) $ do
+  unless (termPreviewSlice st || key `Set.member` termDefined st || key `Set.member` termForwarded st) $ do
     hPutStrLn stderr "[term-filter] term used before \\termdefine or \\termforward:"
     hPutStrLn stderr ("  term: " <> T.unpack key)
     hPutStrLn stderr ("  rendered: " <> T.unpack rendered)
@@ -3170,6 +3300,10 @@ linkRawLatexMath notationData ref declRef watchSet = go
                 then ("\n", T.drop 1 rest)
                 else ("", rest)
          in ((line <> newline) <>) <$> go afterNewline
+    | "\\index{" `T.isPrefixOf` txt =
+        skipBalancedCommand "\\index{" txt
+    | "\\BookNotationIndex{" `T.isPrefixOf` txt =
+        skipBalancedCommand "\\BookNotationIndex{" txt
     | "\\$" `T.isPrefixOf` txt =
         ("\\$" <>) <$> go (T.drop 2 txt)
     | "\\%" `T.isPrefixOf` txt =
@@ -3198,6 +3332,11 @@ linkRawLatexMath notationData ref declRef watchSet = go
         let (ordinary, rest) = T.span (`notElem` ("\\%$" :: String)) (T.drop 1 txt)
             prefix = T.take 1 txt <> ordinary
          in (prefix <>) <$> go rest
+
+  skipBalancedCommand cmd rawTxt =
+    case takeBalancedArg (T.drop (T.length cmd) rawTxt) of
+      Just (inner, rest) -> ((cmd <> inner <> "}") <>) <$> go rest
+      Nothing -> (cmd <>) <$> go (T.drop (T.length cmd) rawTxt)
 
   isRawHeadingLine txt =
     let stripped = T.stripStart txt
@@ -3686,8 +3825,8 @@ linkDefinedNotationsExpr specs watchSet defined = go
   linkable = watchSet `Set.intersection` defined
 
   go (MathSeq items) =
-    let (items', nameSets) = unzip (map go items)
-     in (MathSeq items', Set.unions nameSets)
+    let (items', names) = linkItems items
+     in (MathSeq items', names)
   go cmd@(MathCommand "hyperlink" _ _) =
     (cmd, Set.empty)
   go cmd@(MathCommand name optionalArg args)
@@ -3715,6 +3854,24 @@ linkDefinedNotationsExpr specs watchSet defined = go
         (arg', argNames) = go arg
      in (MathScript base' marker arg', baseNames `Set.union` argNames)
   go expr = (expr, Set.empty)
+
+  -- unicode-math's \not takes a single symbol token. Link the whole
+  -- negated symbol so the hyperlink group cannot become its argument.
+  linkItems (MathCommand "not" Nothing [] : items)
+    | (spaces, cmd@(MathCommand name Nothing []) : rest) <- span isSpaceText items
+    , name `Set.member` linkable
+    , macroMandatoryArgs (Map.findWithDefault (MacroSpec 0 False Nothing) name specs) == 0 =
+        let body = "\\not" <> T.concat (map renderMathExpr spaces) <> renderMathExpr cmd
+            (rest', names) = linkItems rest
+         in (MathRaw (notationHyperlink specs name body) : rest', Set.insert name names)
+  linkItems (item : rest) =
+    let (item', itemNames) = go item
+        (rest', restNames) = linkItems rest
+     in (item' : rest', itemNames `Set.union` restNames)
+  linkItems [] = ([], Set.empty)
+
+  isSpaceText (MathText txt) = T.all isSpace txt
+  isSpaceText _ = False
 
   collectLinkedNotationNames optionalArg args =
     let optionalNames =
@@ -4347,7 +4504,11 @@ explicitExprSort st expr = exact <|> indexed expr
  where
   env = Map.mapKeys (sortDeclarationKey . parseMathExpr) (activeDeclEnv st)
   exact = Map.lookup (sortDeclarationKey expr) env >>= resolveDeclaredSort st
-  indexed (MathSeq [item]) = indexed item
+  isBlankMathText (MathText txt) = T.all isSpace txt
+  isBlankMathText _ = False
+  indexed (MathSeq items) = case filter (not . isBlankMathText) items of
+    [item] -> indexed item
+    _ -> Nothing
   indexed (MathGroup inner) = indexed inner
   indexed (MathScript base "_" _) =
     (Map.lookup (sortDeclarationKey base <> "_*") env >>= resolveDeclaredSort st)
@@ -5142,6 +5303,9 @@ dslInfixTable =
   , ("\\forces", (40, DslAssocNone))
   , ("\\dashv", (40, DslAssocNone))
   , ("\\parallel", (40, DslAssocNone))
+  , ("\\nparallel", (40, DslAssocNone))
+  , ("\\ForcingCompatible", (40, DslAssocNone))
+  , ("\\ForcingIncompatible", (40, DslAssocNone))
   , ("\\propto", (40, DslAssocNone))
   , ("\\asymp", (40, DslAssocNone))
   , ("\\land", (35, DslAssocLeft))
@@ -7015,12 +7179,14 @@ readMaybeInt input =
 dependencyLayoutCachePath :: FilePath
 dependencyLayoutCachePath = "build/dependency-graph-layout.cache"
 
-collectHeaderMap :: Pandoc -> Map Text [Inline]
+data SectionRefTarget = SectionNumber | SectionTitle
+
+collectHeaderMap :: Pandoc -> Map Text SectionRefTarget
 collectHeaderMap = Map.fromList . query getHeader
  where
-  getHeader :: Block -> [(Text, [Inline])]
-  getHeader (Header _ (hid, _, _) inlines)
-    | not (T.null hid) = [(hid, inlines)]
+  getHeader :: Block -> [(Text, SectionRefTarget)]
+  getHeader (Header _ (hid, classes, _) _)
+    | not (T.null hid) = [(hid, if "unnumbered" `elem` classes then SectionTitle else SectionNumber)]
   getHeader _ = []
 
 -- Header ids that appear more than once. collectHeaderMap silently keeps the
@@ -7036,23 +7202,23 @@ duplicateHeaderIds doc =
     | not (T.null hid) = [hid]
   getId _ = []
 
-resolveSecRefs :: Map Text [Inline] -> IORef (Set Text) -> [Inline] -> IO [Inline]
+resolveSecRefs :: Map Text SectionRefTarget -> IORef (Set Text) -> [Inline] -> IO [Inline]
 resolveSecRefs hmap ref = fmap concat . mapM resolveOne
  where
   resolveOne (Str t) = expandStr hmap ref t
   resolveOne i = return [i]
 
-resolveRawBlockSecRefs :: Map Text [Inline] -> IORef (Set Text) -> Block -> IO Block
+resolveRawBlockSecRefs :: Map Text SectionRefTarget -> IORef (Set Text) -> Block -> IO Block
 resolveRawBlockSecRefs hmap ref (RawBlock fmt txt)
   | isTexFormat fmt = RawBlock fmt <$> expandRawTexSecRefs hmap ref txt
 resolveRawBlockSecRefs _ _ block = return block
 
-resolveRawInlineSecRefs :: Map Text [Inline] -> IORef (Set Text) -> Inline -> IO Inline
+resolveRawInlineSecRefs :: Map Text SectionRefTarget -> IORef (Set Text) -> Inline -> IO Inline
 resolveRawInlineSecRefs hmap ref (RawInline fmt txt)
   | isTexFormat fmt = RawInline fmt <$> expandRawTexSecRefs hmap ref txt
 resolveRawInlineSecRefs _ _ inline = return inline
 
-expandStr :: Map Text [Inline] -> IORef (Set Text) -> Text -> IO [Inline]
+expandStr :: Map Text SectionRefTarget -> IORef (Set Text) -> Text -> IO [Inline]
 expandStr hmap ref = go
  where
   go t =
@@ -7060,11 +7226,14 @@ expandStr hmap ref = go
       Nothing -> return [Str t | not (T.null t)]
       Just (before, hid, after) -> do
         sub <- case Map.lookup hid hmap of
-          Just _ ->
+          Just target ->
             return
               [ Link
                   nullAttr
-                  [Str "\167", Space, RawInline (Format "latex") ("\\ref*{" <> hid <> "}")]
+                  ( case target of
+                      SectionTitle -> [RawInline (Format "latex") ("\\nameref*{" <> hid <> "}")]
+                      SectionNumber -> [Str "\167", Space, RawInline (Format "latex") ("\\ref*{" <> hid <> "}")]
+                  )
                   ("#" <> hid, "")
               ]
           Nothing -> do
@@ -7074,7 +7243,7 @@ expandStr hmap ref = go
         tailInlines <- go after
         return (preInlines ++ sub ++ tailInlines)
 
-expandRawTexSecRefs :: Map Text [Inline] -> IORef (Set Text) -> Text -> IO Text
+expandRawTexSecRefs :: Map Text SectionRefTarget -> IORef (Set Text) -> Text -> IO Text
 expandRawTexSecRefs hmap ref = go
  where
   go t =
@@ -7082,14 +7251,15 @@ expandRawTexSecRefs hmap ref = go
       Nothing -> return t
       Just (before, hid, after) -> do
         replacement <-
-          if Map.member hid hmap
-            then return (rawTexSecRef hid)
-            else do
+          case Map.lookup hid hmap of
+            Just target -> return (rawTexSecRef hid target)
+            Nothing -> do
               modifyIORef ref (Set.insert hid)
               return ("\167{" <> hid <> "}")
         tailText <- go after
         return (before <> replacement <> tailText)
 
-rawTexSecRef :: Text -> Text
-rawTexSecRef hid =
+rawTexSecRef :: Text -> SectionRefTarget -> Text
+rawTexSecRef hid SectionTitle = "\\nameref{" <> hid <> "}"
+rawTexSecRef hid SectionNumber =
   "\\hyperref[" <> hid <> "]{\167 \\ref*{" <> hid <> "}}"

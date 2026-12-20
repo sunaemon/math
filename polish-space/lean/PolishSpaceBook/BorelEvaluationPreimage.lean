@@ -15,7 +15,7 @@ open Set
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    Inverse images preserve the empty set and countable unions,
+    Preimages preserve the empty set and countable unions,
     and convert complements by
     $$i^{-1}(\SetDifference{\BaireSpace}{A})=\SetDifference{\CantorSpace}{i^{-1}(A)}.$$
     Thus $s\mapsto i^{-1}(A_s)$ satisfies exactly the node equations defining $D_s$.

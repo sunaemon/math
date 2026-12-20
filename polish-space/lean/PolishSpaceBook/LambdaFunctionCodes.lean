@@ -88,9 +88,18 @@ def lamCode (x a : ℕ) : ℕ := 3 * Nat.pair x a + 2
   target: proof
   excerpt: |
     The code constructors for application and abstraction are, respectively,
-    $$ (a,b)\longmapsto3\NatPair{a}{b}+1,
-    \qquad (i,a)\longmapsto3\NatPair{i}{a}+2.$$
-    They are primitive recursive and are computed by the closed terms $\LambdaTaggedCode{1}$ and $\LambdaTaggedCode{2}$. The variable codes of $x_1,x_2$ are $3,6$. The map $e\mapsto\LambdaSyntaxCode{\ChurchNumeral{e}}$ is primitive recursive and is computed by $\LambdaNumeralCodeProgram$, by §{sec:lambda-program-specialization}. For a composition template, attach $x_1$ to the inner program, apply the outer program to that result and $x_2$, then add the two abstractions. For a pairing template, apply each inserted program to $x_1,x_2$, apply numerical pairing to those two results, then add the abstractions. For a prefix template, insert the numeral code, form the zero test and predecessor-query branch, then add the abstractions. Applying these finite recipes to the nested uncurrying template gives the third transformation.
+    $$ \Pair{a}{b}\longmapsto3\NatPair{a}{b}+1,
+    \qquad \Pair{i}{a}\longmapsto3\NatPair{i}{a}+2.$$
+    They are primitive recursive and are computed by the closed terms $\LambdaTaggedCode{1}$ and $\LambdaTaggedCode{2}$. The
+    variable codes of $x_1,x_2$ are $3,6$. The map $e\mapsto\LambdaSyntaxCode{\ChurchNumeral{e}}$ is primitive recursive and
+    is computed by $\LambdaNumeralCodeProgram$, by §{sec:lambda-program-specialization}. For a composition template, attach
+    $x_1$ to the inner program, apply the outer program to that result and $x_2$, then add the two abstractions. For a
+    pairing template, apply each inserted program to $x_1,x_2$, apply numerical pairing to those two results, then add the
+    abstractions. For a prefix template, insert the numeral code, form the zero test and predecessor-query branch, then add
+    the abstractions. Applying these recipes to the nested uncurrying template gives the third transformation.
+    For example, take $E$ as evaluator and $L,R$ as projections. From a paired name the projections extract
+    names $z$ and $x$. The transformed program pairs $Q(z)$ with $x$ coordinate by coordinate and supplies
+    the resulting name to the evaluator.
 -/
 theorem CodeTransform.tagged {f g : ℕ → ℕ} (hf : CodeTransform f) (hg : CodeTransform g)
     (t : ℕ) : CodeTransform (fun n => 3 * Nat.pair (f n) (g n) + t) := by
@@ -370,7 +379,11 @@ specializing the already proved evaluator. This also handles open input syntax. 
   source: polish-space-book/appendix-type-two-computation.md
   target: proof
   excerpt: |
-    Finally, fix the code $u$ of a named representative of $\LambdaQueryOutputSearch$. On any enumeration index $e$, first compute $\LambdaSpecializationCode{u}{e}$. By §{sec:lambda-program-specialization}, it decodes to a closed term with exactly the same partial numerical behavior as $P_e$, even if the raw syntax decoded from $e$ is open. The preceding transformations therefore apply to this closed code. Composition preserves primitive recursiveness and the closed lambda implementations. No answers from an input name are placed in these finite codes.
+    Finally, fix the code $u$ of a named representative of $\LambdaQueryOutputSearch$. On any enumeration index $e$, first
+    compute $\LambdaSpecializationCode{u}{e}$. By §{sec:lambda-program-specialization}, it decodes to a closed term with
+    exactly the same partial numerical behavior as $P_e$, even if the raw syntax decoded from $e$ is open. The preceding
+    transformations therefore apply to this closed code. Composition preserves primitive recursiveness and the closed lambda
+    implementations. No answers from an input name are placed in these program codes.
 -/
 /-@ booklink:
   source: polish-space-book/computable-polish-spaces-tte.md

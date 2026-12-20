@@ -18,7 +18,7 @@ point, and separation makes the function constant on their intersection. -/
   target: prose
   excerpt: |
     To see this, take a countable point-separating Borel family in the target and
-    intersect the full-measure side of each inverse image; all points in this conull intersection have the same value.
+    intersect the full-measure side of each preimage; all points in this conull intersection have the same value.
 -/
 theorem measurable_zero_one_ae_constant
     {X : Type u} {Y : Type v} [MeasurableSpace X] [MeasurableSpace Y]
@@ -58,7 +58,7 @@ coordinate permutation. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    These three theorems explain several facts used elsewhere in the text. The non-smoothness of $\EventualEqualityER$
+    These three theorems explain several facts used elsewhere in the text. The nonsmoothness of $\EventualEqualityER$
     in §{sec:e0-glimm-effros} reduces to \termuseas{Hewitt--Savage 0-1 law}{Hewitt--Savage}: every
     $\EventualEqualityER$-invariant Borel set is invariant under finite-support permutations for the fair-coin product.
 -/

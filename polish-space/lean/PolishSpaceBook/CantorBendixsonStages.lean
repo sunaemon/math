@@ -44,8 +44,8 @@ theorem relativeDerivative_eq_derivedSet {A : Set X} (hA : IsClosed A) :
     points $x\in A$ such that every open neighborhood of $x$ meets $\SetDifference{A}{\{x\}}$. Thus it is $A$ with
     its isolated points removed. Some authors instead define $\cbderivative{A}$ as the set of \emph{all}
     limit points of $A$, including those outside $A$; the two definitions coincide when $A$ is closed, which is the only
-    case used here. In a $T_1$ space, if $A$ is closed then so is $\cbderivative{A}$, and $A$ is perfect precisely when $A =
-    \cbderivative{A}$.
+    case used here. In a $T_1$ space the derivative of a closed set $A$ is closed. For such a set,
+    $A$ is perfect precisely when $A = \cbderivative{A}$.
 -/
 /-- The common derivative is closed and detects perfectness for closed sets. -/
 theorem closed_relativeDerivative_spec [T1Space X] {A : Set X} (hA : IsClosed A) :
@@ -249,7 +249,7 @@ theorem exists_isolating_basic {B : Set (Set X)} (hB : IsTopologicalBasis B)
   excerpt: |
     The map $x \mapsto n(x)$ from $S$ to $\NN$ is injective: if $n(x) = n(y) = n$ with $\phi(x) \le \phi(y)$ (without loss
     of generality), then $y \in \cbderivative[\phi(y)]{F} \IncludedIn \cbderivative[\phi(x)]{F}$ and $y \in B_n$, so $y \in
-    B_n \cap \cbderivative[\phi(x)]{F} = \{x\}$, forcing $y = x$. Hence $|S| \le \alephNull$.
+    B_n \cap \cbderivative[\phi(x)]{F} = \{x\}$, forcing $y = x$. Hence $\Card{S} \le \alephNull$.
 -/
 /-@ booklink:
   source: polish-space-book/perfect-sets-standard-borel-coding.md
@@ -368,7 +368,8 @@ theorem strict_predecessors_countable [T1Space X] [SecondCountableTopology X]
   excerpt: |
     Set
     $$P \;=\; \cbderivative[\alpha_0]{F}, \qquad S \;=\; \SetDifference{F}{P}.$$
-    Then $P = \cbderivative{P}$, so $P$ is closed and has no isolated points — it is perfect (possibly empty).
+    Since each stage is closed, $P$ is closed. The equality $P = \cbderivative{P}$ says that it has no isolated points.
+    Thus it is perfect and may be empty.
 -/
 theorem exists_countable_rank [T1Space X] [SecondCountableTopology X]
     {F : Set X} (hF : IsClosed F) :

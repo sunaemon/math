@@ -415,10 +415,12 @@ def reductCodes (M : Term) : List ℕ := M.betaSuccessors.map Term.code
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    Let $\LambdaReductListCode{M}$ be the numerical code of the list of codes of the named reducts:
+    Let $\LambdaReductListCode{M}$ be the natural-number code of the list of codes of the named reducts:
     $$\LambdaReductListCode{M}:=
     \LambdaListCode{\ListMap{\LambdaSyntaxCode{\cdot}}{\LambdaBetaSuccessors{M}}}.$$
-    The list keeps the indicated order, including repeated entries if distinct redex positions yield the same term. A structural fold will carry the pair consisting of the original term code and this list code. Keeping the original code makes the body and binder of a potential root redex available to the application handler.
+    The list keeps the indicated order, including repeated entries if distinct redex positions yield the same term. A
+    structural fold will carry the pair consisting of the original term code and this list code. Keeping the original code
+    makes the body and binder of a potential root redex available to the application handler.
 -/
 def reductStateCode (M : Term) : ℕ := Nat.pair M.code (NatListCode.encode (reductCodes M))
 

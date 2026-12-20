@@ -111,8 +111,8 @@ theorem numericalPairBody_apply (m n : ℕ) :
     For numerical data use the \termdefine{square-shell pairing}
     $$\NatPair{a}{b}:=
     \begin{cases}
-    b^2+a,&a<b,\\
-    a^2+a+b,&b\le a.
+    b^2+a,&\CaseIf{a<b},\\
+    a^2+a+b,&\CaseIf{b\le a}.
     \end{cases}$$
     Pairs with $\max(a,b)=s$ occupy the consecutive integers from $s^2$ through $(s+1)^2-1$.
 -/
@@ -133,7 +133,13 @@ identity, not yet a lambda implementation of the inverse projections. -/
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    The square-root bounds give $s^2\le z<(s+1)^2$, hence $0\le d\le 2s$. If $d<s$, pairing $(d,s)$ gives $s^2+d=z$. If $s\le d$, then $d-s\le s$, and pairing $(s,d-s)$ gives $s^2+s+(d-s)=z$. Conversely, if $a<b$, the number $b^2+a$ has integer square root $b$ and remainder $a<b$, so decoding returns $(a,b)$. If $b\le a$, the number $a^2+a+b$ has integer square root $a$ and remainder $a+b$; the second inverse clause again returns $(a,b)$. Both round trips hold, including zero.
+    Conversely, if $a<b$, the number $b^2+a$
+    has
+    integer square root $b$ and remainder $a<b$, so decoding returns $\Pair{a}{b}$. If $b\le a$, the number $a^2+a+b$ has
+    integer
+    square root $a$ and remainder $a+b$; the second inverse clause again returns $\Pair{a}{b}$. Both round trips hold,
+    including
+    zero.
 -/
 theorem squarePair_decode_encode (a b : ℕ) : Nat.unpair (Nat.pair a b) = (a, b) := by
   dsimp only [Nat.pair]
@@ -151,6 +157,14 @@ theorem squarePair_decode_encode (a b : ℕ) : Nat.unpair (Nat.pair a b) = (a, b
   target: statement
   kind: proposition
   title: Inverse of square-shell pairing
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-lambda-calculus-computability.md
+  target: proof
+  excerpt: |
+    The square-root bounds give $s^2\le z<(s+1)^2$, hence $0\le d\le 2s$. If $d<s$, pairing $\Pair{d}{s}$ gives $s^2+d=z$.
+    If
+    $s\le d$, then $d-s\le s$, and pairing $\Pair{s}{d-s}$ gives $s^2+s+(d-s)=z$.
 -/
 theorem squarePair_encode_decode (n : ℕ) : Nat.pair (Nat.unpair n).1 (Nat.unpair n).2 = n := by
   dsimp only [Nat.unpair]

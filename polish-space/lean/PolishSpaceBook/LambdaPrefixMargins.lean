@@ -131,7 +131,8 @@ def allPrefixMarginsValue (approx : ℕ × (ℕ × ℕ) → RationalCode) (w : �
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    List access gives the entry $s(n)$ whenever $n<|s|$. The supplied term computes its distance-approximation code; the
+    List access gives the entry $s(n)$ whenever $n<\Length{s}$. The supplied term computes its distance-approximation code;
+    the
     dyadic terms and two additions give the left side of the inequality. Successor and dyadic coding give the right side.
     Rational comparison returns the correct zero-or-one value. The length term computes the exact number of entries, and the
     bounded-product lemma tests precisely those indices. Every ingredient is total and closed, so their composition has the

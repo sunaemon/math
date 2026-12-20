@@ -138,15 +138,18 @@ theorem measureFromBoundsProgram_closed {A B : AlphaTerm} {a b : ℕ → ℕ}
     Let $\LambdaTermName{candidateTest}$ be the total numerical term returning one on acceptance and zero otherwise.
     Numerical projections,
     equality, rational arithmetic, the dyadic term, and rational comparison construct
-    $\LambdaTermName{candidateTest}$ from $\LambdaTermName{lowerBound}, \LambdaTermName{complementBound}$. With
+    $\LambdaTermName{candidateTest}$ from $\LambdaTermName{lowerBound}$, $\LambdaTermName{complementBound}$. With
     $\LambdaTermName{reverseBit}:=\lambdaab{\tau}{\LambdaZeroTest\,\tau\,\ChurchNumeral{1}\,\ChurchNumeral{0}}$, put
-    $$\LambdaTermName{fromBounds}:=\lambdaab{z}{\LambdaResultSearch\,
+    $$\begin{aligned}
+    &\LambdaTermName{fromBounds}:=\\
+    &\quad \lambdaab{z}{\LambdaResultSearch\,
      ( \lambdaab{c}{ \LambdaTermName{reverseBit}( \LambdaTermName{candidateTest}( \LambdaNumericPair\,z\,c))})\,
-    \LambdaTermName{lowerBound}}.$$
+    \LambdaTermName{lowerBound}}.
+    \end{aligned}$$
     The test includes $j=i$, so evaluating $\LambdaTermName{lowerBound}$ on a successful candidate returns a lower
     bound for the correct
     family member. Since $1-u_{i,s}-v_{i,s}\to0$, an accepted candidate exists for every requested precision.
-    The result-search theorem gives the beta reduction to its output code.
+    The result-search theorem gives the beta-reduction to its output code.
 -/
 /-@ booklink:
   source: polish-space-book/computable-analysis.md

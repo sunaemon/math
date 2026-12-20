@@ -27,10 +27,13 @@ def jointCandidateBody (O Z : AlphaTerm) : AlphaTerm :=
   target: prose
   excerpt: |
     For totality, the jointly deciding program is
-    $$\LambdaTermName{totalityTrial}:=\lambdaab{o}{\lambdaab{z}{\LambdaQueryOutputCandidate\,o\,
+    $$\begin{aligned}
+    &\LambdaTermName{totalityTrial}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\LambdaQueryOutputCandidate\,o\,
      (\LambdaNumericProjection{1}z)\,
      (\LambdaNumericProjection{1}(\LambdaNumericProjection{2}z))\,
-     (\LambdaNumericProjection{2}(\LambdaNumericProjection{2}z))}}.$$
+     (\LambdaNumericProjection{2}(\LambdaNumericProjection{2}z))}}.
+    \end{aligned}$$
     Its numerical input is $\NatPair{e}{\NatPair{n}{k}}$.
 -/
 def jointCandidateProgram : AlphaTerm := lam 70 (lam 71 (jointCandidateBody (var 70) (var 71)))
@@ -64,16 +67,14 @@ theorem jointCandidateProgram_start (z : ℕ) :
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Two beta contractions expose the candidate tester. Numerical projections supply the three arguments
     $e,n,k$. The output-candidate theorem then gives one exactly when the finite trial succeeds and zero
     otherwise. In particular this program terminates even when the indexed program fails to return a
     numeral. Substituting $\LambdaTermName{totalityTrial}$ for $\LambdaTermName{numberPredicate}$ in the preceding
     row construction gives the two trees for totality
     and its complement without deciding an unbounded search.
-    \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -81,10 +82,13 @@ theorem jointCandidateProgram_start (z : ℕ) :
   target: prose
   excerpt: |
     For totality, the jointly deciding program is
-    $$\LambdaTermName{totalityTrial}:=\lambdaab{o}{\lambdaab{z}{\LambdaQueryOutputCandidate\,o\,
+    $$\begin{aligned}
+    &\LambdaTermName{totalityTrial}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\LambdaQueryOutputCandidate\,o\,
      (\LambdaNumericProjection{1}z)\,
      (\LambdaNumericProjection{1}(\LambdaNumericProjection{2}z))\,
-     (\LambdaNumericProjection{2}(\LambdaNumericProjection{2}z))}}.$$
+     (\LambdaNumericProjection{2}(\LambdaNumericProjection{2}z))}}.
+    \end{aligned}$$
     Its numerical input is $\NatPair{e}{\NatPair{n}{k}}$.
 -/
 theorem jointCandidateProgram_computes : UniformNumericalComputes jointCandidateProgram
@@ -147,6 +151,7 @@ theorem totalIndex_iff_candidates (ε : ℕ → ℕ) (e : ℕ) :
 theorem jointCandidate_decidable (ε : ℕ → ℕ) :
     LambdaRelative.DecidablePredicate ε (fun z : ℕ × (ℕ × ℕ) =>
       Term.oracleOutputCandidate ε z.1 z.2.1 z.2.2 = true) := by
+  apply LambdaRelative.decidablePredicate_iff_bits.mpr
   refine ⟨jointCandidateProgram,jointCandidateProgram_closed,fun z => ⟨?_,?_⟩⟩ <;> intro hz
   · simpa [Encodable.encode,Encodable.encodeSigma,hz]
       using jointCandidateProgram_computes.2 ε (Encodable.encode z)

@@ -14,7 +14,7 @@ open Set Topology
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    A subset $S\IncludedIn D$ of a poset $(D,\sqsubseteq)$ is \termdefine{directed} if it is nonempty and every finite
+    A subset $S\IncludedIn D$ of a poset $\Pair{D}{\sqsubseteq}$ is \termdefine{directed} if it is nonempty and every finite
     subset
     has an upper bound in $S$; equivalently, $S$ is nonempty and for every $s,t\in S$ there is $u\in S$ with
     $s\sqsubseteq u$ and $t\sqsubseteq
@@ -33,7 +33,7 @@ additionally supplies bottom and a chosen supremum, including for the empty set.
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    A subset $S\IncludedIn D$ of a poset $(D,\sqsubseteq)$ is \termdefine{directed} if it is nonempty and every finite
+    A subset $S\IncludedIn D$ of a poset $\Pair{D}{\sqsubseteq}$ is \termdefine{directed} if it is nonempty and every finite
     subset
     has an upper bound in $S$; equivalently, $S$ is nonempty and for every $s,t\in S$ there is $u\in S$ with
     $s\sqsubseteq u$ and $t\sqsubseteq
@@ -54,7 +54,7 @@ theorem isDomainDcpo_of_completePartialOrder (D : Type*) [CompletePartialOrder D
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    A subset $S\IncludedIn D$ of a poset $(D,\sqsubseteq)$ is \termdefine{directed} if it is nonempty and every finite
+    A subset $S\IncludedIn D$ of a poset $\Pair{D}{\sqsubseteq}$ is \termdefine{directed} if it is nonempty and every finite
     subset
     has an upper bound in $S$; equivalently, $S$ is nonempty and for every $s,t\in S$ there is $u\in S$ with
     $s\sqsubseteq u$ and $t\sqsubseteq
@@ -101,11 +101,11 @@ theorem domainDirected_iff_finite_upperBounds {D : Type*} [Preorder D] (S : Set 
   excerpt: |
     A dcpo $D$ is \termdefineas{continuous dcpo}{continuous} if, for every $b\in D$, the set
     $$\{a\in D:a\ll b\}$$
-    is directed and has supremum $b$. It is \termdefineas{omega-continuous}{$\omega$-continuous} if there is a countable
-    subset $B\IncludedIn D$ such that, for every $b\in D$, the set $\{a\in B:a\ll b\}$ is directed with supremum $b$. Such a
-    $B$ is a \termdefineas{domain-theoretic basis}{basis}. In this chapter, a \termdefineas{domain-theoretic domain}{domain}
-    means a continuous dcpo, and an \termdefineas{omega-continuous domain}{$\omega$-continuous domain} means a continuous
-    dcpo with a countable basis.
+    is directed and has supremum $b$. A subset $B\IncludedIn D$ is a \termdefineas{domain-theoretic basis}{basis}
+    if for every $x\in D$ the set $\{b\in B:b\ll x\}$ is directed with supremum $x$.
+    A dcpo is \termdefineas{omega-continuous}{$\omega$-continuous} if it has a countable basis.
+    In this chapter a \termdefineas{domain-theoretic domain}{domain} is a continuous dcpo, and an
+    \termdefineas{omega-continuous domain}{$\omega$-continuous domain} is a continuous dcpo with a countable basis.
 -/
 def IsContinuousDomain (D : Type*) [PartialOrder D] : Prop :=
   IsDomainDcpo D ∧ IsDomainBasis (Set.univ : Set D)
@@ -116,11 +116,11 @@ def IsContinuousDomain (D : Type*) [PartialOrder D] : Prop :=
   excerpt: |
     A dcpo $D$ is \termdefineas{continuous dcpo}{continuous} if, for every $b\in D$, the set
     $$\{a\in D:a\ll b\}$$
-    is directed and has supremum $b$. It is \termdefineas{omega-continuous}{$\omega$-continuous} if there is a countable
-    subset $B\IncludedIn D$ such that, for every $b\in D$, the set $\{a\in B:a\ll b\}$ is directed with supremum $b$. Such a
-    $B$ is a \termdefineas{domain-theoretic basis}{basis}. In this chapter, a \termdefineas{domain-theoretic domain}{domain}
-    means a continuous dcpo, and an \termdefineas{omega-continuous domain}{$\omega$-continuous domain} means a continuous
-    dcpo with a countable basis.
+    is directed and has supremum $b$. A subset $B\IncludedIn D$ is a \termdefineas{domain-theoretic basis}{basis}
+    if for every $x\in D$ the set $\{b\in B:b\ll x\}$ is directed with supremum $x$.
+    A dcpo is \termdefineas{omega-continuous}{$\omega$-continuous} if it has a countable basis.
+    In this chapter a \termdefineas{domain-theoretic domain}{domain} is a continuous dcpo, and an
+    \termdefineas{omega-continuous domain}{$\omega$-continuous domain} is a continuous dcpo with a countable basis.
 -/
 def IsOmegaContinuousDomain (D : Type*) [PartialOrder D] : Prop :=
   IsDomainDcpo D ∧ ∃ B : Set D, B.Countable ∧ IsDomainBasis B
@@ -131,11 +131,11 @@ def IsOmegaContinuousDomain (D : Type*) [PartialOrder D] : Prop :=
   excerpt: |
     A dcpo $D$ is \termdefineas{continuous dcpo}{continuous} if, for every $b\in D$, the set
     $$\{a\in D:a\ll b\}$$
-    is directed and has supremum $b$. It is \termdefineas{omega-continuous}{$\omega$-continuous} if there is a countable
-    subset $B\IncludedIn D$ such that, for every $b\in D$, the set $\{a\in B:a\ll b\}$ is directed with supremum $b$. Such a
-    $B$ is a \termdefineas{domain-theoretic basis}{basis}. In this chapter, a \termdefineas{domain-theoretic domain}{domain}
-    means a continuous dcpo, and an \termdefineas{omega-continuous domain}{$\omega$-continuous domain} means a continuous
-    dcpo with a countable basis.
+    is directed and has supremum $b$. A subset $B\IncludedIn D$ is a \termdefineas{domain-theoretic basis}{basis}
+    if for every $x\in D$ the set $\{b\in B:b\ll x\}$ is directed with supremum $x$.
+    A dcpo is \termdefineas{omega-continuous}{$\omega$-continuous} if it has a countable basis.
+    In this chapter a \termdefineas{domain-theoretic domain}{domain} is a continuous dcpo, and an
+    \termdefineas{omega-continuous domain}{$\omega$-continuous domain} is a continuous dcpo with a countable basis.
 -/
 theorem IsOmegaContinuousDomain.continuous {D : Type*} [PartialOrder D]
     (h : IsOmegaContinuousDomain D) : IsContinuousDomain D := by
@@ -180,8 +180,9 @@ theorem domain_scott_observable {U S : Set D} {s : D} (hU : IsOpen U)
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    Scott topologies are $T_0$. For a nontrivial dcpo with a least element, $\bot$ lies in the closure of every nonempty
-    subset. Such a space is not $T_1$, and hence is not Hausdorff.
+    The characterization by open neighborhoods in the preceding proof shows that the specialization order of the
+    Scott topology is the original order. Its antisymmetry gives $T_0$. In a nontrivial dcpo with a least element,
+    $\bot$ lies in the closure of every nonempty subset. Such a space is not $T_1$, and hence is not Hausdorff.
 -/
 theorem domain_scott_t0 : T0Space D := inferInstance
 
@@ -189,8 +190,9 @@ theorem domain_scott_t0 : T0Space D := inferInstance
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    Scott topologies are $T_0$. For a nontrivial dcpo with a least element, $\bot$ lies in the closure of every nonempty
-    subset. Such a space is not $T_1$, and hence is not Hausdorff.
+    The characterization by open neighborhoods in the preceding proof shows that the specialization order of the
+    Scott topology is the original order. Its antisymmetry gives $T_0$. In a nontrivial dcpo with a least element,
+    $\bot$ lies in the closure of every nonempty subset. Such a space is not $T_1$, and hence is not Hausdorff.
 -/
 theorem domain_scott_not_t1 [OrderBot D] [Nontrivial D] : ¬ T1Space D := by
   intro h
@@ -204,8 +206,9 @@ theorem domain_scott_not_t1 [OrderBot D] [Nontrivial D] : ¬ T1Space D := by
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    Scott topologies are $T_0$. For a nontrivial dcpo with a least element, $\bot$ lies in the closure of every nonempty
-    subset. Such a space is not $T_1$, and hence is not Hausdorff.
+    The characterization by open neighborhoods in the preceding proof shows that the specialization order of the
+    Scott topology is the original order. Its antisymmetry gives $T_0$. In a nontrivial dcpo with a least element,
+    $\bot$ lies in the closure of every nonempty subset. Such a space is not $T_1$, and hence is not Hausdorff.
 -/
 theorem domain_scott_not_t2 [OrderBot D] [Nontrivial D] : ¬ T2Space D := by
   intro h
@@ -273,7 +276,7 @@ end LinearScott
   target: prose
   excerpt: |
     *   $\IntervalDomain$ is an $\omega$-continuous dcpo with countable basis
-        $\{\bot\}\cup\{[a, b] : a, b \in \QQ,\ a\le b\}$
+        $\{\bot\}\cup\{\ClosedInterval{a}{b} : a, b \in \QQ,\ a\le b\}$
 -/
 theorem interval_omegaContinuousDomain : IsOmegaContinuousDomain IntervalInformation :=
   ⟨isDomainDcpo_of_completePartialOrder _, rationalIntervalBasis,

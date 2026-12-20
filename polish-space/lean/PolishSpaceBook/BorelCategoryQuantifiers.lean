@@ -59,7 +59,7 @@ theorem measurable_category_quantifiers_polish
     For the comeager quantifier, use the localized union rule: take the intersection over nonempty basic
     $W\IncludedIn U$ of the union of the non-meager quantifiers for $R_n$ on $W$.
     Each section is Borel and hence has the Baire property, as required for that rule. The induction hypothesis applies
-    to every such $W$, and the basis is countable, so this is again a Borel set.
+    to every such $W$, and the base is countable, so this is again a Borel set.
     This completes the Montgomery--Novikov category-quantifier argument.
     \end{proof}
 -/

@@ -219,6 +219,13 @@ theorem characteristic_isPullback {X : RealizerPER.{u}} (P : StrictPredicate X) 
   excerpt: |
     \begin{theorem*} $\EffCat$ is an elementary topos.
 -/
+/-@ booklink:
+  source: polish-space-book/appendix-category-theory-realizability.md
+  target: prose
+  excerpt: |
+    Its classifying property is proved in
+    §{sec:effective-topos-classifier}.
+-/
 theorem existsUnique_classifier {U X : RealizerPER.{u}} (m : U ⟶ X) [Mono m] :
     ∃! f : X ⟶ truthValues.{u},
       IsPullback (C := RealizerPER.{u}) m (toTerminal U).toHom f truthRelation.toHom := by

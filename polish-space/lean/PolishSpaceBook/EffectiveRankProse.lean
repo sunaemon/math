@@ -1,6 +1,7 @@
 module
 
 public import PolishSpaceBook.LambdaRankComparisons
+public import PolishSpaceBook.LambdaGenericTests
 public import PolishSpaceBook.BorelOrdinalRankLayers
 public import PolishSpaceBook.LusinRankSeparation
 
@@ -165,7 +166,7 @@ def LowerRankTruth (R : ℕ → ℕ → Prop) (hR : WellFounded R)
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    For a well-founded rooted tree $T$, write $\rho_T(t)$ for the rank of its node $t$ under strict extension,
+    For a well-founded rooted tree $T$, write $\rho_T(t)$ for the rank of its node $t$ under proper extension,
     and put $\rho(T):=\rho_T(\emptySeq)$. Thus terminal nodes have rank zero. The countability argument in
     §{sec:borel-codes-rank} shows $\rho(T)<\omegaOneOrd$ for every individual tree.
 -/
@@ -195,6 +196,42 @@ from each test. A carrier can describe points, coded pairs, or rectangles. -/
 def PointGeneric {X C : Type*} (carrier : C → Set X)
     (tests : Set (Set C)) (x : X) : Prop :=
   ∀ D ∈ tests, ∃ q ∈ D, x ∈ carrier q
+
+/-@ booklink:
+  source: polish-space-book/effective-dst-ranks-effective-refinements.md
+  target: prose
+  excerpt: |
+    Genericity for an arbitrary specified family alone need not
+    decide membership in every condition.
+-/
+/-- Take the chapter's analytic non-coanalytic example as input. If every point
+met every decision test for its parameter, the complement would be the countable
+union of the catalog conditions disjoint from the example. The empty specified
+family imposes no tests, and hence does not imply this stronger genericity. -/
+theorem pointGeneric_empty_not_decision_of_not_coanalytic {A : Set FusionReal}
+    (hA : AnalyticSet A) (hnot : ¬ CoanalyticSet A) :
+    ∃ (ε : ℕ → ℕ) (x : FusionReal),
+      PointGeneric (fun P : (parameterAnalyticCatalog ε).Condition => P.val.val) ∅ x ∧
+      ¬ ParameterDecisionGeneric ε x := by
+  obtain ⟨ε, hp⟩ := (analyticSet_iff_exists_parameter A).mp hA
+  suffices h : ∃ x, ¬ ParameterDecisionGeneric ε x by
+    obtain ⟨x, hx⟩ := h
+    exact ⟨ε, x, fun _ hd => False.elim hd, hx⟩
+  by_contra! h
+  let I := {P : (parameterAnalyticCatalog ε).Condition // Disjoint A P.val.val}
+  have he : Aᶜ = ⋃ P : I, P.val.val.val := by
+    ext x
+    rw [mem_iUnion]
+    constructor
+    · intro hx
+      obtain ⟨P, hxP, hd⟩ := (h x).avoiding hp hx
+      exact ⟨⟨P, hd⟩, hxP⟩
+    · rintro ⟨P, hxP⟩ hx
+      exact Set.disjoint_left.mp P.property hx hxP
+  apply hnot
+  change AnalyticSet Aᶜ
+  rw [he]
+  exact AnalyticSet.iUnion (fun P : I => (parameterCondition_projected ε P.val).analyticSet)
 
 /-@ booklink:
   source: polish-space-book/effective-dst-ranks-effective-refinements.md

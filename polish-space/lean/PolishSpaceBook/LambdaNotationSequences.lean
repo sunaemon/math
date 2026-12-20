@@ -230,12 +230,12 @@ theorem sequenceTemplate_start {C : AlphaTerm} (hC : C.Closed) (q a n : ℕ) :
     function $g$, its specialization with parameter $\NatPair{q}{a}$ has index $s(q,a)$ and computes
     $$\begin{aligned}
     b_a(n)&:=\begin{cases}
-     1,&\KleenePredMax{a}{n}=0,\\
-     g(b),&\KleenePredMax{a}{n}=b+1,
+     1,&\CaseIf{\KleenePredMax{a}{n}=0},\\
+     g(b),&\CaseIf{\KleenePredMax{a}{n}=b+1},
      \end{cases}\\
     c_a(n)&:=\KleeneSuccIter{b_a(n)}{n+1}.
     \end{aligned}$$
-    The map $(q,a)\mapsto s(q,a)$ constructs finite syntax and is total. Apply the self-reference construction to the
+    The map $\Pair{q}{a}\mapsto s(q,a)$ constructs a syntax code and is total. Apply the self-reference construction to the
     closed program computing $3\cdot5^{s(q,a)}$. It supplies a single index $q$ whose total numerical function is
     $$g(a):=3\cdot5^{s(q,a)}.$$
     This program returns a code without running the sequence it codes. Consequently there is no circular termination

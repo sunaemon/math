@@ -60,7 +60,7 @@ include hR
     The preceding theorem gives $e_D\in M[G]$, and check-name closure gives $D\in M[G]$.
     Apply Separation in the extension to obtain
     $$\begin{aligned}
-    U&:=\{\sigma\in D:\exists b\in x\ \langle\sigma,b\rangle\in e_D\}\\
+    U&:=\{\sigma\in D:\exists b\in x\ \Pair{\sigma}{b}\in e_D\}\\
      &=\{\sigma\in D:\sigma^G\in x\}\in M[G].
     \end{aligned}$$
     The first line uses an actual first-order formula with parameters $e_D,x$.
@@ -87,7 +87,7 @@ include hR
   source: polish-space-book/appendix-forcing.md
   target: proof
   excerpt: |
-    For every $b\in x$, the valuation equation supplies $\langle\sigma,r\rangle\in\tau$ with
+    For every $b\in x$, the valuation equation supplies $\Pair{\sigma}{r}\in\tau$ with
     $r\in G$ and $\sigma^G=b$. The child-name lemma gives $\sigma\in A\cap M^P=D$.
 -/
 /-@ booklink:

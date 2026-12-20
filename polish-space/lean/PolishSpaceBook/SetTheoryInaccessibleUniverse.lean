@@ -19,10 +19,10 @@ universe u
   target: proof
   excerpt: |
     \begin{proof}[Proof] \emph{$(\Leftarrow)$} First note the size bound: if $\kappa$ is inaccessible and
-    $\alpha<\kappa$, then $|V_\alpha|<\kappa$. Induct on $\alpha$. The zero stage is empty; a successor stage is a
+    $\alpha<\kappa$, then $\Card{V_\alpha}<\kappa$. Induct on $\alpha$. The zero stage is empty; a successor stage is a
     power set, so the strong-limit property applies. At a limit stage, regularity bounds the union of fewer than
     $\kappa$ sets of cardinality less than $\kappa$. Every $x\in V_\kappa$ is a subset of a stage below $\kappa$,
-    so $|x|<\kappa$ as well.
+    so $\Card{x}<\kappa$ as well.
 -/
 lemma card_vonNeumann_lt_inaccessible {κ : Cardinal.{u}} (hκ : κ.IsInaccessible)
     {α : Ordinal.{u}} (hα : α < κ.ord) : (ZFSet.vonNeumann α).card < κ := by
@@ -50,13 +50,13 @@ lemma card_mem_vonNeumann_lt_inaccessible {κ : Cardinal.{u}} (hκ : κ.IsInacce
   target: proof
   excerpt: |
     The set $V_\kappa$ is transitive. Pairing and power-set closure follow from the rank formulas
-    $$\mathrm{rk}(\{x,y\})=\max\{\mathrm{rk}(x)+1,\mathrm{rk}(y)+1\},\qquad
-    \mathrm{rk}(\PowerSet{x})=\mathrm{rk}(x)+1$$
+    $$\SetRank{\{x,y\}}=\max\{\SetRank{x}+1,\SetRank{y}+1\},\qquad
+    \SetRank{\PowerSet{x}}=\SetRank{x}+1$$
     and the fact that $\kappa$ is a limit ordinal. Also $\omega\in V_\kappa$, since $\omega<\kappa$.
-    For indexed unions, let $I\in V_\kappa$ and $f:I\to V_\kappa$. The size bound gives $|I|<\kappa$;
+    For indexed unions, let $I\in V_\kappa$ and $f:I\to V_\kappa$. The size bound gives $\Card{I}<\kappa$;
     regularity then gives
-    $$\mathrm{rk}\left(\bigcup_{i\in I}f(i)\right)
-    =\sup_{i\in I}\mathrm{rk}(f(i))<\kappa.$$
+    $$\SetRank{\bigcup_{i\in I}f(i)}
+    =\sup_{i\in I}\SetRank{f(i)}<\kappa.$$
     Thus the indexed union belongs to $V_\kappa$.
 -/
 theorem inaccessible_vonNeumann_isGrothendieckUniverse {κ : Cardinal.{u}} (hκ : κ.IsInaccessible) :

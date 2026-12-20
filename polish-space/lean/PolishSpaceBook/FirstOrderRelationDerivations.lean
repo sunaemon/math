@@ -46,7 +46,7 @@ theorem fv_eliminateContext_subset (Γ : Context (L.sum (relationSymbols ι))) :
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Now induct on the derivation. Translate each finite context by taking its image under elimination.
+    Now induct on the derivation. Translate each context by taking its image under elimination.
     Adding a hypothesis commutes with this operation, so discharged hypotheses remain the required hypotheses.
     The quantifier-instantiation and equality-elimination rules use the substitution identity. The free-variable
     bound for elimination implies the same bound for the union of the context's free-variable sets. Thus a fresh

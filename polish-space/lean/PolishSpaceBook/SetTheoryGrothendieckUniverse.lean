@@ -112,10 +112,10 @@ lemma rank_eq_union_predecessor_ranks (x : ZFSet.{u}) :
   source: polish-space-book/appendix-set-theory.md
   target: proof
   excerpt: |
-    For $x\in U$, induction on membership gives $\mathrm{rk}(x)\in U$.
+    For $x\in U$, induction on membership gives $\SetRank{x}\in U$.
     Indeed, each $y\in x$ belongs to $U$ by transitivity, so the induction hypothesis and successor closure give
-    $\mathrm{rk}(y)+1\in U$. Apply indexed-union closure over the index set $x$ to obtain
-    $$\mathrm{rk}(x)=\bigcup_{y\in x}\bigl(\mathrm{rk}(y)+1\bigr)\in U\cap\mathrm{Ord}=\kappa.$$
+    $\SetRank{y}+1\in U$. Apply indexed-union closure over the index set $x$ to obtain
+    $$\SetRank{x}=\bigcup_{y\in x}\bigl(\SetRank{y}+1\bigr)\in U\cap\mathrm{Ord}=\kappa.$$
     Thus $U\IncludedIn V_\kappa$.
 -/
 lemma rank_mem {x : ZFSet.{u}} (hx : x ∈ U) : x.rank.toZFSet ∈ U := by
@@ -149,7 +149,7 @@ lemma vonNeumann_eq_ordinal_union (α : Ordinal.{u}) :
     $$V_\alpha=\bigcup_{\beta<\alpha}\PowerSet{V_\beta}.$$
     The index set $\alpha$ belongs to $U$, and the induction hypothesis followed by power-set closure puts each
     term of this union in $U$. Now if $x\in V_\kappa$, its rank and the successor of its rank are below $\kappa$.
-    Hence $V_{\mathrm{rk}(x)+1}\in U$; since $x\in V_{\mathrm{rk}(x)+1}$, transitivity gives $x\in U$.
+    Hence $V_{\SetRank{x}+1}\in U$; since $x\in V_{\SetRank{x}+1}$, transitivity gives $x\in U$.
     Therefore $U=V_\kappa$.
 -/
 lemma vonNeumann_mem {α : Ordinal.{u}} (hα : α.toZFSet ∈ U) : ZFSet.vonNeumann α ∈ U := by
@@ -210,12 +210,12 @@ theorem eq_vonNeumann_height : U = ZFSet.vonNeumann (height U) := by
   source: polish-space-book/appendix-set-theory.md
   target: proof
   excerpt: |
-    We next show that $|x|<|\kappa|$ for every $x\in U$. Otherwise, choice gives a surjection
+    We next show that $\Card{x}<\Card{\kappa}$ for every $x\in U$. Otherwise, choice gives a surjection
     $f:x\to\kappa$. All values of this map belong to $U$, so indexed-union closure gives
     $$\bigcup_{i\in x}f(i)=\bigcup\kappa=\kappa\in U,$$
     contrary to the definition of $\kappa$. In particular, $\kappa$ is an initial ordinal: its initial ordinal
-    $\mu=|\kappa|$ satisfies $\mu\le\kappa$, and if $\mu<\kappa$, then $\mu\in U$ while $|\mu|=|\kappa|$,
-    contradicting the bound. Thus $\kappa$ is a cardinal and $|x|<\kappa$ for every $x\in U$.
+    $\mu=\Card{\kappa}$ satisfies $\mu\le\kappa$, and if $\mu<\kappa$, then $\mu\in U$ while $\Card{\mu}=\Card{\kappa}$,
+    contradicting the bound. Thus $\kappa$ is a cardinal and $\Card{x}<\kappa$ for every $x\in U$.
 -/
 theorem card_lt_height_card {x : ZFSet.{u}} (hx : x ∈ U) : x.card < (height U).card := by
   classical

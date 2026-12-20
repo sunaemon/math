@@ -168,11 +168,13 @@ have a conull fiber, but each of its fibers is a countable null class. -/
   excerpt: |
     Such a probability measure on $\R$ must be a point mass. Indeed, if some singleton had measure strictly between $0$ and
     $1$, the zero-one property would already fail. If every singleton had measure $0$, then the distribution function
-    $F(t)=\nu((-\infty,t])$ would be continuous, with limits $0$ and $1$ at $\pm\infty$; choosing $t$ with $0<F(t)<1$ again
+    $F(t)=\nu(\RightClosedInterval{-\infty}{t})$ would be continuous, with limits $0$ and $1$ at $\pm\infty$; choosing $t$
+    with $0<F(t)<1$
+    again
     contradicts the zero-one property. Therefore $\nu=\delta_c$ for some $c\in\R$, and
     $$\mu(f^{-1}(\{c\}))=1.$$
     The level set $f^{-1}(\{c\})$ is nonempty. Since a reduction identifies exactly equivalent points, it is one
-    $\EventualEqualityER$-class. Every such class is countable, and the fair-coin product measure is nonatomic, so
+    $\EventualEqualityER$-class. Every such class is countable, and the fair-coin product measure is non-atomic, so
     this level set has measure zero. This contradicts its measure being one. Hence $\EventualEqualityER$ is not smooth.
 -/
 theorem e0_not_smooth : ¬ Smooth E0 := by

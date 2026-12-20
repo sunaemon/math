@@ -48,8 +48,10 @@ lemma le_reachStep (p : Bool) (W : Set T.Position) : W ⊆ T.reachStep p W :=
     \begin{aligned}
     W_0&:=S,\\
     W_{\alpha+1}&:=W_\alpha
-      \cup\{s\in T: |s|\text{ is even and }s\concat(a)\in W_\alpha\text{ for some legal }a\}\\
-    &\hspace{2.8em}\cup\{s\in T: |s|\text{ is odd and }s\concat(a)\in W_\alpha\text{ for every legal }a\},\\
+      \cup\{s\in T: \Length{s}\text{ is even and }
+        s\concat\SingletonSeq{a}\in W_\alpha\text{ for some legal }a\}\\
+    &\hspace{2.8em}\cup\{s\in T: \Length{s}\text{ is odd and }
+        s\concat\SingletonSeq{a}\in W_\alpha\text{ for every legal }a\},\\
     W_\lambda&:=\bigcup_{\alpha<\lambda}W_\alpha\quad\text{for limit }\lambda.
     \end{aligned}
     $$

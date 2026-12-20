@@ -21,8 +21,8 @@ def Certificate {D : Set (ℕ → ℕ)} (F : D → (ℕ → ℕ)) (n : ℕ) (s :
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    Encode finite lists by $\LambdaListCode{[]}=0$ and $\LambdaListCode{a::s}=\NatPair{a}{\LambdaListCode{s}}+1$. Use
-    $\NatPair{n}{\NatPair{\LambdaListCode{s}}{v}}$ for the code of $(n,s,v)$. These numerical functions are primitive
+    Encode finite lists by $\LambdaListCode{[]}=0$ and $\LambdaListCode{j::s}=\NatPair{j}{\LambdaListCode{s}}+1$. Use
+    $\NatPair{n}{\NatPair{\LambdaListCode{s}}{v}}$ for the code of $\Tuple{n,s,v}$. These numerical functions are primitive
     recursive and have lambda implementations. Define a certificate relation by
     $$
     R(n,s,v)\quad\Longleftrightarrow\quad
@@ -51,7 +51,13 @@ theorem certificateName_code {D : Set (ℕ → ℕ)} (F : D → (ℕ → ℕ))
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Let $r$ have value one at the code of $(n,s,v)$ exactly when $F(q)(n)=v$ for all $q\in D\cap\cyl{s}$, and zero otherwise. Pairing and list coding are bijective, so this specifies a name on all coordinates. This name need not be computable. On valid input $p$, every successful trial gives the correct value because $p$ lies in the cylinder of its own prefix. Continuity of the coordinate map into discrete $\NN$ makes its fiber through $p$ open in $D$. Write this fiber as $D\cap U$ with $U$ open in Baire space, and choose a prefix cylinder containing $p$ and contained in $U$. Its length, together with $F(p)(n)$, gives a successful trial. The reader lemma now proves termination and the exact output identity. Certificates for cylinders disjoint from $D$ do not affect valid inputs.
+    Let $r$ have value one at the code of $\Tuple{n,s,v}$ exactly when $F(q)(n)=v$ for all $q\in D\cap\cyl{s}$, and zero
+    otherwise. Pairing and list coding are bijective, so this specifies a name on all coordinates. This name need not be
+    computable. On valid input $p$, every successful trial gives the correct value because $p$ lies in the cylinder of its
+    own prefix. Continuity of the coordinate map into discrete $\NN$ makes its fiber through $p$ open in $D$. Write this
+    fiber as $D\cap U$ with $U$ open in Baire space, and choose a prefix cylinder containing $p$ and contained in $U$. Its
+    length, together with $F(p)(n)$, gives a successful trial. The reader lemma now proves termination and the exact output
+    identity. Certificates for cylinders disjoint from $D$ do not affect valid inputs.
 -/
 theorem exists_certificate {D : Set (ℕ → ℕ)} {F : D → (ℕ → ℕ)}
     (hF : Continuous F) (p : D) (n : ℕ) :
@@ -90,8 +96,9 @@ theorem query_complete {D : Set (ℕ → ℕ)} {F : D → (ℕ → ℕ)} (hF : C
   excerpt: |
     If a trial succeeds on $p\in D$, its prefix satisfies $p\in\cyl{s}$, so the certificate implies $F(p)(n)=v$. Thus every
     successful trial gives the correct value. For termination, the coordinate map $q\mapsto F(q)(n)$ is continuous into the
-    discrete space $\NN$. Its fiber through $p$ is a neighborhood of $p$ in $D$, and the cylinder basis supplies a prefix
-    $s=\restrict{p}{N}$ on which this coordinate is constantly $F(p)(n)$ relative to $D$. The trial $(N,F(p)(n))$ therefore
+    discrete space $\NN$. Its fiber through $p$ is a neighborhood of $p$ in $D$, and the cylinder base supplies a prefix
+    $s=\restrict{p}{N}$ on which this coordinate is constantly $F(p)(n)$ relative to $D$. The trial $\Pair{N}{F(p)(n)}$
+    therefore
     succeeds. It occurs at a finite stage of the search; any earlier success has the same value. This proves both
     termination and correctness on the whole prescribed domain.
 -/
@@ -132,8 +139,8 @@ theorem continuous_parameter {D : Set (ℕ → ℕ)} (r : ℕ → ℕ) :
   target: prose
   excerpt: |
     Conversely, fix the auxiliary oracle $r$ and a program computing $F$ on $D$. A terminating computation of $F(p)(n)$ uses
-    only finitely many coordinates of $\langle r,p\rangle$. Keep $r$ fixed and require $q\in D$ to agree with $p$ below a
-    bound for those coordinates. The same computation then returns the same value on $\langle r,q\rangle$. Hence each output
+    only finitely many coordinates of $\NamePair{r}{p}$. Keep $r$ fixed and require $q\in D$ to agree with $p$ below a
+    bound for those coordinates. The same computation then returns the same value on $\NamePair{r}{q}$. Hence each output
     coordinate is locally constant on $D$, and $F$ is continuous in the product topology.
 -/
 theorem continuous_of_parameter {D : Set (ℕ → ℕ)} {F : D → (ℕ → ℕ)}
@@ -195,7 +202,7 @@ theorem continuous_iff_exists_parameter {D : Set (ℕ → ℕ)} (F : D → (ℕ 
   target: prose
   excerpt: |
     The infinite oracle in a function name is essential for representing arbitrary continuous realizers. The following
-    construction shows that a single finite reader suffices; all information about the particular realizer can be placed in
+    construction shows that a single fixed reader suffices; all information about the particular realizer can be placed in
     its auxiliary oracle.
 -/
 theorem exists_fixed_reader :

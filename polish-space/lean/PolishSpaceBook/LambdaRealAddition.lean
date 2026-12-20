@@ -85,9 +85,9 @@ noncomputable def realAdditionMap : Assembly.Hom
     $$q_{a(p_1,p_2)(n)}=q_{p_1(n+1)}+q_{p_2(n+1)}.$$
     For $m\ge n$, the two input bounds give
     $$\begin{aligned}
-    |q_{a(p_1,p_2)(n)}-q_{a(p_1,p_2)(m)}|
-    &\le |q_{p_1(n+1)}-q_{p_1(m+1)}|
-       +|q_{p_2(n+1)}-q_{p_2(m+1)}|\\
+    \Abs{q_{a(p_1,p_2)(n)}-q_{a(p_1,p_2)(m)}}
+    &\le \Abs{q_{p_1(n+1)}-q_{p_1(m+1)}}
+       +\Abs{q_{p_2(n+1)}-q_{p_2(m+1)}}\\
     &\le 2^{-(n+1)}+2^{-(n+1)}=2^{-n}.
     \end{aligned}$$
     Both summands converge to their respective represented reals. Thus $a(p_1,p_2)$ is a valid Cauchy name of $x+y$;
@@ -104,7 +104,7 @@ noncomputable def realAdditionMap : Assembly.Hom
     coordinate.
     Now let $s$ be the pairing-index function and let $t$ be the name-to-index transformation for $P$. The composite
     $z\mapsto t(s(z))$ is total and lambda-computable on every numerical input. On $z=\NatPair{e}{f}$ realizing
-    $(x,y)$, it returns an index for $a(\varphi_e,\varphi_f)$, hence a realizer of $x+y$. This is a tracker on
+    $\Pair{x}{y}$, it returns an index for $a(\varphi_e,\varphi_f)$, hence a realizer of $x+y$. This is a tracker on
     $A\times A$. The assembly embedding and its product calculation above then give the asserted morphism in
     $\EffCat$.
     \end{proof}

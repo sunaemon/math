@@ -126,15 +126,17 @@ theorem analytic_lusin_rank_separator {A₀ A₁ : Set (ℕ → ℕ)}
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: statement
   excerpt: |
-    \begin{statement*}[Effective Lusin separation from ranks] If $A_0,A_1\IncludedIn\BaireSpace$ are disjoint analytic
+    \begin{statement*}[Effective Lusin separation from ranks] If $A_0\IncludedIn\BaireSpace$ and
+    $A_1\IncludedIn\BaireSpace$ are disjoint analytic
     sets, then there is a Borel set $B$ with
     $$
     A_0\IncludedIn B\IncludedIn \SetDifference{\BaireSpace}{A_1}.
     $$
-    Moreover, if both sets have pair-tree presentations decidable relative to a real parameter $a$, one can take
+    Moreover, if both sets are represented by pair trees whose membership predicates are decidable relative to a real
+    parameter $a$, one can take
     $B$ to be a tree-rank layer at an ordinal with an $a$-recursive well-order presentation. The labels of a Borel
     code for this same $B$ are computable relative to $a$, so in particular $B$ is hyperarithmetic in $a$.
-    
+
     \end{statement*}
 -/
 theorem lusin_rank_separation {A₀ A₁ : Set (ℕ → ℕ)}

@@ -172,10 +172,10 @@ include h hle hM hinf hpair hunion hpower hsep hrep hcyl hη hpos hrepSet in
   excerpt: |
     Write $B:=\BorelInterpretation{c}{M}$.
     The valuation identities of §{sec:internal-random-union-tests} and §{sec:internal-random-filter-valuation},
-    together with the internal Borel truth theorem, give for every $M$-generic filter $G$
+    together with the preceding corollary on internal random Borel truth, give for every $M$-generic filter $G$
     $$\begin{aligned}
     \dot r^G\in\bigl(\BorelCodeName{c}\bigr)^G
-    &\quad\Longleftrightarrow\quad r_G\in\BorelInterpretation{c}{M[G]}\\
+    &\quad\Longleftrightarrow\quad g_{i(r_G)}\in\BorelInterpretation{c}{M[G]}\\
     &\quad\Longleftrightarrow\quad\exists t\in G\ (t\le q(B)).
     \end{aligned}$$
     If $p\le q(B)$, every generic filter containing $p$ satisfies this membership statement, with $p$ itself
@@ -192,7 +192,7 @@ include h hle hM hinf hpair hunion hpower hsep hrep hcyl hη hpos hrepSet in
     No positive condition can lie below both $r$ and $q(B)$, since their representatives are disjoint,
     as proved in the complement lemma above.
     External countability supplies an $M$-generic filter $G$ containing $r$; upward closure also puts $p$ in $G$.
-    If the displayed membership statement held, the truth identity would supply a condition $t\in G$ below $q(B)$.
+    If the displayed membership statement held, the membership equivalence above would give $t\in G$ below $q(B)$.
     A common strengthening of $r$ and $t$ would contradict disjointness.
     Thus this generic extension refutes membership, so $p$ does not force it.
     Finally, the null-difference criterion for the internal order proves the last assertion.

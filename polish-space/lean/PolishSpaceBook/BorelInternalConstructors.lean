@@ -86,8 +86,8 @@ include hM hinf hpair hunion hpower hsep hrep in
     For a union, take root label $1$ and use $H$ directly.
     Finite unions use a two-valued child table; complements and finite unions then give intersections,
     differences, and symmetric differences.
-    Their validity and interpretation equations follow from the complement and union equations
-    in §{sec:borel-codes-why}.
+    Use the interpretation equations for complement and union in §{sec:borel-codes-construction} and the
+    labeling rules of §{sec:borel-codes-encoding} to obtain validity and the claimed interpretations.
 -/
 lemma graft_labelGraph_mem (a : ℕ) (c : ℕ → BorelExpression)
     (hc : sequenceGraph (fun n => (c n).labelGraph) ∈ M) : (graft a c).labelGraph ∈ M := by

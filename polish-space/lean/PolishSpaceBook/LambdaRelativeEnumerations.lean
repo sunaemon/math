@@ -2,7 +2,7 @@ module
 
 public import PolishSpaceBook.LambdaRecursiveTrees
 public import PolishSpaceBook.LambdaRelativeSearch
-public import PolishSpaceBook.LambdaOracleOutputSearch
+public import PolishSpaceBook.LambdaTruthCertificates
 
 @[expose] public section
 
@@ -18,22 +18,21 @@ open NamedLambda NamedLambda.AlphaTerm
 namespace LambdaRelative
 universe u
 
-/-- Acceptance means reaching numeral one; other outputs do not accept. -/
+/-- An input is accepted exactly when the program reaches Church true. -/
 /-@ booklink:
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: prose
   excerpt: |
-    For a predicate on coded inputs, call a computation \emph{accepting} when it returns the numeral one.
+    A program \emph{accepts} a coded input if it returns $\LambdaTrue$ on that input.
     A predicate is \emph{semidecidable relative to $\varepsilon$} if a closed program accepts exactly its members.
-    Other outputs count as rejection. This gives the same predicates as requiring a program to have a numerical
-    output exactly on the members: search the finite computation certificates and return one only after a successful
-    test. The two directions, including exclusion of numerical outputs when no test succeeds, are proved in
-    §{sec:lambda-total-enumerations}. Thus an effectively open set relative to $\varepsilon$ may be specified by a
+    On other inputs the program may return $\LambdaFalse$, diverge, or produce some other result.
+    By §{sec:lambda-total-enumerations}, the members are equivalently the numerical halting domain of a closed program.
+    Thus an effectively open set relative to $\varepsilon$ may be specified by a
     semidecidable family $W$ of finite words and the union $\bigcup_{s\in W}\cyl{s}$. Its complement is effectively closed
     relative to the same parameter.
 -/
 def Semidecides {α : Type u} [Encodable α] (ε : ℕ → ℕ) (P : AlphaTerm) (R : α → Prop) : Prop :=
-  P.Closed ∧ ∀ a, R a ↔ OracleRuns ε P (Encodable.encode a) 1
+  P.Closed ∧ ∀ a, R a ↔ ReturnsBool ε P (Encodable.encode a) true
 
 def SemidecidablePredicate {α : Type u} [Encodable α] (ε : ℕ → ℕ) (R : α → Prop) : Prop :=
   ∃ P, Semidecides ε P R
@@ -42,13 +41,12 @@ theorem Decides.semidecides {α : Type u} [Encodable α] {ε : ℕ → ℕ} {P :
     {R : α → Prop} (h : Decides ε P R) : Semidecides ε P R := by
   refine ⟨h.1,fun a => ⟨(h.2 a).1,fun hr => ?_⟩⟩
   by_contra hn
-  have := hr.output_unique ((h.2 a).2 hn)
-  omega
+  exact ReturnsBool.incompatible h.1 hr ((h.2 a).2 hn)
 
 theorem DecidablePredicate.semidecidable {α : Type u} [Encodable α] {ε : ℕ → ℕ}
     {R : α → Prop} (h : DecidablePredicate ε R) : SemidecidablePredicate ε R := by
   obtain ⟨P,hP⟩ := h
-  exact ⟨P,hP.semidecides⟩
+  exact ⟨P,Decides.semidecides hP⟩
 
 end LambdaRelative
 namespace NamedLambda.AlphaTerm
@@ -99,13 +97,12 @@ theorem candidateTestProgram_computes (e : ℕ) :
     ((oracle_steps_app (oracle_steps_app_right _ (beta_steps_oracle ((projection_computes true).2 z)))
       (beta_steps_oracle ((projection_computes false).2 z))).trans hr)
 
-/-- Specialize the general candidate to the proposed output one. -/
-def acceptanceTestProgram (e : ℕ) : AlphaTerm := reindexProgram (candidateTestProgram e)
-  (pairNumerical (numericalProjectionTerm true)
-    (pairNumerical (numericalConstant 1) (numericalProjectionTerm false)))
+/-- Fix the program index and test for the syntax of Church true. -/
+def acceptanceTestProgram (e : ℕ) : AlphaTerm := reindexProgram truthCertificateProgram
+  (pairNumerical (pairNumerical (numericalConstant e) (numericalProjectionTerm true)) (numericalProjectionTerm false))
 
 def acceptanceTest (ε : ℕ → ℕ) (e z : ℕ) : Bool :=
-  Term.boundedInputTest ε (Term.oracleProgramInput e z.unpair.1) (Term.churchNumeral 1) z.unpair.2
+  Term.boundedInputTest ε (Term.oracleProgramInput e z.unpair.1) trueSyntax z.unpair.2
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -115,23 +112,23 @@ def acceptanceTest (ε : ℕ → ℕ) (e z : ℕ) : Bool :=
     $$\begin{aligned}
     a(z)&:=\LambdaNumericProjection{1}z,\qquad r(z):=\LambdaNumericProjection{2}z,\\
     \LambdaAcceptanceTest{e}&:=\lambdaab{o}{\lambdaab{z}{
-     \LambdaQueryOutputCandidate\,o\,\ChurchNumeral{e}\,a(z)
-     \,\bigl(\LambdaNumericPair\,\ChurchNumeral{1}\,r(z)\bigr)}},\\
+     \LambdaBoundedInputCheck\,o\,(\LambdaQueryInputCodeProgram\,\ChurchNumeral{e}\,a(z))
+     \,\ChurchNumeral{\LambdaSyntaxCode{\LambdaTrue}}\,r(z)}},\\
     \LambdaTotalEnumeration{e}{a_\ast}&:=\lambdaab{o}{\lambdaab{z}{
      \LambdaLeCase{\ChurchNumeral{1}}{\LambdaAcceptanceTest{e}\,o\,z}{a(z)}{\ChurchNumeral{a_\ast}}}}.
     \end{aligned}$$
     Expand the abbreviations inside the displayed abstractions. The acceptance test returns one exactly when the
-    finite bound certifies output one, and returns zero otherwise. Thus the comparison selects the candidate code
+    finite bound certifies output $\LambdaTrue$, and returns zero otherwise. Thus the comparison selects the candidate code
     on success and the fixed accepted code on failure. Every component computation terminates.
 -/
 theorem acceptanceTestProgram_computes (e : ℕ) :
     UniformNumericalComputes (acceptanceTestProgram e) (fun ε z => if acceptanceTest ε e z then 1 else 0) := by
-  have h := (candidateTestProgram_computes e).reindex
-    ((projection_computes true).pair ((numericalConstant_computes 1).pair (projection_computes false)))
+  have h := truthCertificate_computes.reindex
+    (((numericalConstant_computes e).pair (projection_computes true)).pair (projection_computes false))
   unfold acceptanceTestProgram
   convert h using 1
   funext ε z
-  simp only [candidateTest,acceptanceTest,Term.oracleOutputCandidate,Nat.unpair_pair,Bool.false_eq_true,ite_false,ite_true]
+  simp [truthCertificate, acceptanceTest]
 
 /-- The first component is a zero/one bit and the second is the candidate. -/
 def enumerationSelect (a₀ : ℕ) : AlphaTerm := numericalIfLe (numericalConstant 1)
@@ -189,7 +186,7 @@ theorem SemidecidablePredicate.total_enumeration {ε : ℕ → ℕ} {R : ℕ →
   have hspec (n : ℕ) : R n ↔ ∃ s, acceptanceTest ε e (Nat.pair n s) = true := by
     rw [hP.2 n]
     simp only [acceptanceTest,Nat.unpair_pair,Encodable.encode_nat]
-    rw [oracle_outputTest_exists_iff,he]
+    rw [true_certificate_iff,he]
   refine ⟨totalEnumeration ε e a₀,⟨totalEnumerationProgram e a₀,
     (totalEnumerationProgram_computes e a₀).1,(totalEnumerationProgram_computes e a₀).2 ε⟩,fun a => ⟨?_,?_⟩⟩
   · intro ha
@@ -224,12 +221,14 @@ theorem candidateTest_exists_iff (ε : ℕ → ℕ) (e n : ℕ) :
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: proof
   excerpt: |
-    Given an accepting program with index $e$, use the total candidate checker of §{sec:lambda-input-universal-evaluation}
-    to search bounds for a computation with output one. Conversely, for a program with a prescribed numerical halting
-    domain, search pairs consisting of a proposed output numeral and a certificate bound. Each candidate test is
-    total. Its soundness and completeness say that some test succeeds exactly when the specified output, or some
-    numerical output, respectively, exists. Apply the exact relative search lemma, which returns one on success and
-    has no numerical output otherwise. This proves both implications without deciding nontermination.
+    Given an accepting program, search bounds for a finite certificate with final term $\LambdaTrue$ using
+    §{sec:lambda-input-check-programs}. Return the numeral one at the first successful stage. Conversely, for a
+    numerical halting domain, search pairs of a proposed output numeral and a certificate bound using
+    §{sec:lambda-input-universal-evaluation}. Use $\lambdaab{j}{\LambdaTrue}$ as the result function in the
+    preceding search. Every candidate test terminates. Soundness and completeness give a successful stage exactly
+    on the desired inputs. If all tests fail, every search stage starts with a head step and reduces to the next.
+    The stronger assertion in the proof of the infinite-stage proposition in §{sec:lambda-input-head-exposure}
+    then rules out a reduction to any abstraction, including a numeral or $\LambdaTrue$.
 -/
 theorem semidecidable_iff_domain {α : Type u} [Encodable α] (ε : ℕ → ℕ) (R : α → Prop) :
     SemidecidablePredicate ε R ↔
@@ -243,15 +242,15 @@ theorem semidecidable_iff_domain {α : Type u} [Encodable α] (ε : ℕ → ℕ)
     have ha : R a ↔ ∃ k, acceptanceTest ε e (Nat.pair (Encodable.encode a) k) = true := by
       rw [hP.2 a]
       simp only [acceptanceTest,Nat.unpair_pair]
-      rw [oracle_outputTest_exists_iff,he]
+      rw [true_certificate_iff,he]
     simp only [relativeSearchProgram_runs_iff ht]
     simpa using ha
   · rintro ⟨P,hP,hR⟩
     obtain ⟨e,he⟩ := Term.closedProgram_surjective P hP
     have ht : Computes ε (candidateTestProgram e) (fun z => if candidateTest ε e z then 1 else 0) :=
       ⟨(candidateTestProgram_computes e).1,(candidateTestProgram_computes e).2 ε⟩
-    refine ⟨relativeSearchProgram (candidateTestProgram e),relativeSearchProgram_closed ht.1,fun a => ?_⟩
-    rw [relativeSearchProgram_runs_iff ht]
+    refine ⟨acceptSearch (candidateTestProgram e),acceptSearch_closed ht.1,fun a => ?_⟩
+    rw [acceptSearch_iff ht]
     have ha := candidateTest_exists_iff ε e (Encodable.encode a)
     rw [he,← hR a] at ha
     simpa using ha.symm
@@ -271,9 +270,9 @@ local instance : Encodable (List ℕ) := NatListCode.encodable
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    Choose $s_\ast\in W$ and an index for its accepting program. Decode the stage as a pair $(a,r)$, where $a$ is a
-    word code and $r$ bounds a finite search for a computation returning one on that code. Run the total certificate
-    test with parameter $\varepsilon$. If it succeeds, output the word coded by $a$; otherwise output $s_\ast$.
+    Choose $s_\ast\in W$ and an index for its accepting program. Decode the stage as a pair $\Pair{a}{r}$, where $a$ is a
+    word code and $r$ bounds a finite search for a computation returning $\LambdaTrue$ on that code. Run the total
+    certificate test with parameter $\varepsilon$. If it succeeds, output the word coded by $a$; otherwise output $s_\ast$.
     The explicit lambda programs for the test and selection are given in §{sec:lambda-total-enumerations}.
     Each stage terminates even when the original accepting computation does not. Soundness of the certificate test
     ensures that every output belongs to $W$. Conversely, every word in $W$ has a finite accepting computation,
@@ -289,7 +288,7 @@ theorem total_word_enumeration {ε : ℕ → ℕ} {W : Set (List ℕ)}
   have hR : LambdaRelative.SemidecidablePredicate ε (fun n : ℕ => NatListCode.decode n ∈ W) := by
     refine ⟨P,hP.1,fun n => ?_⟩
     have h := hP.2 (NatListCode.decode n)
-    change NatListCode.decode n ∈ W ↔ OracleRuns ε P (NatListCode.encode (NatListCode.decode n)) 1 at h
+    change NatListCode.decode n ∈ W ↔ LambdaRelative.ReturnsBool ε P (NatListCode.encode (NatListCode.decode n)) true at h
     simpa only [NatListCode.encode_decode,Encodable.encode_nat] using h
   obtain ⟨a,ha⟩ := hne
   obtain ⟨f,⟨Q,hQ⟩,hr⟩ := hR.total_enumeration ⟨NatListCode.encode a,by simpa using ha⟩

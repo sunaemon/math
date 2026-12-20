@@ -30,7 +30,7 @@ def reversePairFormula : ForcingFormulas.Formula 2 :=
   target: proof
   excerpt: |
     For complete first-order formulas, replace each displayed ordered pair by a variable $q$ and existentially
-    quantify its two coordinates, using the predicate $q=\langle x,y\rangle$ or $q=\langle x,a\rangle$.
+    quantify its two coordinates, using the predicate $q=\Pair{x}{y}$ or $q=\Pair{x}{a}$.
     Every coordinate of a pair in $j$ belongs to $\bigcup\bigcup j\in M$.
     Transitivity therefore puts all witnesses in $M$, and the internal formulas define exactly these sets.
 -/
@@ -84,7 +84,7 @@ def transportedMembershipFormula : ForcingFormulas.Formula 2 :=
   target: proof
   excerpt: |
     For complete first-order formulas, replace each displayed ordered pair by a variable $q$ and existentially
-    quantify its two coordinates, using the predicate $q=\langle x,y\rangle$ or $q=\langle x,a\rangle$.
+    quantify its two coordinates, using the predicate $q=\Pair{x}{y}$ or $q=\Pair{x}{a}$.
     Every coordinate of a pair in $j$ belongs to $\bigcup\bigcup j\in M$.
     Transitivity therefore puts all witnesses in $M$, and the internal formulas define exactly these sets.
 -/
@@ -182,10 +182,10 @@ lemma injection_ordinalIso {A W f : ZFSet.{u}}
     Range closure gives $D:=\GraphRange{j}\in M$ and $D\IncludedIn W$.
     Construct the transported relation and the inverse graph by
     $$\begin{aligned}
-    R:=\{\langle x,y\rangle\in D\times D:\exists a\,\exists b\,
-      (&\langle a,x\rangle\in j\land\langle b,y\rangle\in j\\
+    R:=\{\Pair{x}{y}\in D\times D:\exists a\,\exists b\,
+      (&\Pair{a}{x}\in j\land\Pair{b}{y}\in j\\
        &{}\land a\in b)\},\\
-    g:=\{\langle x,a\rangle\in D\times H:&\ \langle a,x\rangle\in j\}.
+    g:=\{\Pair{x}{a}\in D\times H:&\ \Pair{a}{x}\in j\}.
     \end{aligned}$$
     These sets belong to $M$ by product closure and Separation.
 -/

@@ -70,9 +70,9 @@ theorem all_mem_iff_no_ex_neg {φ : AlphaFormula L} {x : ℕ} (hφ : φ.fv ⊆ {
     Suppose $\FreeVars{\varphi}\IncludedIn\{x\}$. The quantifier rules are
     $$\begin{aligned}
     (\existsbind{x}{\varphi})\in T^*&\iff
-      \exists t\;\SubstFormula{\varphi}{x}{t}\in T^*,\\
+      \SubstFormula{\varphi}{x}{t}\in T^*\quad\text{for some }t,\\
     (\forallbind{x}{\varphi})\in T^*&\iff
-      \forall t\;\SubstFormula{\varphi}{x}{t}\in T^*,
+      \SubstFormula{\varphi}{x}{t}\in T^*\quad\text{for every }t,
     \end{aligned}$$
     where $t$ ranges over closed $L_H$-terms. In the existential clause, the Henkin axiom and modus ponens give a
     constant witnessing membership; the converse is existential introduction. Universal elimination gives the forward

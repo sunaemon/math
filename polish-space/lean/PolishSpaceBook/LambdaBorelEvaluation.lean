@@ -31,8 +31,8 @@ def rowLeaf (i : ℕ) : List ℕ := NatListCode.decode i.unpair.2
   excerpt: |
     Recall the finite certificate clauses of §{sec:edst-borel-validity}. A sequence $y\in\BaireSpace$ stores
     $\NatPair{u_s}{j_s}$ at coordinate $\LambdaListCode{s}$: $u_s$ is the truth bit and $j_s$ selects a child when a union
-    node is true. For the row $i=\NatPair{\LambdaListCode{s}}{k}$, put $t=s\concat(k)$ and
-    $$b(i):=\max\{\LambdaListCode{s}+1,\LambdaListCode{t}+1,1,|\LambdaListDecode{k}|\}.$$
+    node is true. For the row $i=\NatPair{\LambdaListCode{s}}{k}$, put $t=s\concat\SingletonSeq{k}$ and
+    $$b(i):=\max\{\LambdaListCode{s}+1,\LambdaListCode{t}+1,1,\Length{\LambdaListDecode{k}}\}.$$
 -/
 def certificatePrefixBound (i : ℕ) : ℕ :=
   max (NatListCode.encode (rowWord i) + 1) (max (NatListCode.encode (rowChild i) + 1)
@@ -53,21 +53,22 @@ def certificatePrefixBound (i : ℕ) : ℕ :=
     and $\theta$ the cylinder-test bit. Put
     $$\begin{aligned}
     &\LambdaTermName{evalArithmetic}(\alpha,\delta,\mu,\nu,j,k,\theta):=\\
-     &\LambdaLeCase{\mu}{\ChurchNumeral{1}}{\ChurchNumeral{1}}{\ChurchNumeral{0}}\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{0}), \LambdaTermName{equal}(
-    \mu, \ChurchNumeral{0}))\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
+    &\quad \LambdaLeCase{\mu}{\ChurchNumeral{1}}{\ChurchNumeral{1}}{\ChurchNumeral{0}} {} \cdot
+    \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{0}), \LambdaTermName{equal}(
+    \mu, \ChurchNumeral{0})) {} \cdot \LambdaTermName{implies}(\\
+    &\quad \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
     \LambdaTermName{implies}( \LambdaTermName{equal}( \mu, \ChurchNumeral{1}),
-     \LambdaTermName{implies}( \LambdaTermName{equal}(j,k), \LambdaTermName{zero}( \LambdaTermName{equal}( \delta,
-    \ChurchNumeral{0})) \cdot \LambdaTermName{equal}( \nu, \ChurchNumeral{1}))))\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
-    \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta, \ChurchNumeral{0})),
+     \LambdaTermName{implies}( \LambdaTermName{equal}(j,k), \LambdaTermName{zero}( \LambdaTermName{equal}( \delta,\\
+    &\quad \ChurchNumeral{0})) \cdot \LambdaTermName{equal}( \nu, \ChurchNumeral{1})))) {} \cdot
+    \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
+    \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta,\\
+    &\quad \ChurchNumeral{0})),
      \LambdaTermName{implies}( \LambdaTermName{equal}( \nu, \ChurchNumeral{1}), \LambdaTermName{equal}( \mu,
-    \ChurchNumeral{1}))))\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{2}),
-    \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta, \ChurchNumeral{0})),
-     \LambdaTermName{equal}(\LambdaAdd\,\mu\,\nu,\ChurchNumeral{1})))\\
-     &{}\cdot \LambdaTermName{implies}(\LambdaTermName{equal}(\alpha,\LambdaAdd\,k\,\ChurchNumeral{3}),
+    \ChurchNumeral{1})))) {} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{2}),\\
+    &\quad \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta, \ChurchNumeral{0})),
+     \LambdaTermName{equal}(\LambdaAdd\,\mu\,\nu,\ChurchNumeral{1}))) {}\cdot
+    \LambdaTermName{implies}(\LambdaTermName{equal}(\alpha,\\
+    &\quad \LambdaAdd\,k\,\ChurchNumeral{3}),
      \LambdaTermName{implies}( \LambdaTermName{equal}( \mu, \ChurchNumeral{1}), \theta) \cdot
     \LambdaTermName{implies}( \theta, \LambdaTermName{equal}( \mu, \ChurchNumeral{1}))).
     \end{aligned}$$
@@ -121,7 +122,7 @@ def rowChildTerm : AlphaTerm := numericalCombine listAppendTerm (numericalProjec
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    Use the list numbering from §{sec:lambda-finite-lists}. A finite word $s$ has natural-number code
+    Use the list coding from §{sec:lambda-finite-lists}. A finite word $s$ has natural-number code
     $\LambdaListCode{s}$; the corresponding closed lambda term is $\ChurchNumeral{\LambdaListCode{s}}$.
     We keep the word, its code, and its numeral distinct. On the row input
     $i=\NatPair{\LambdaListCode{s}}{k}$, the code of its child $s\concat(k)$ is computed by the closed term
@@ -129,9 +130,15 @@ def rowChildTerm : AlphaTerm := numericalCombine listAppendTerm (numericalProjec
      (\LambdaListCons\,(\LambdaNumericProjection{2}i)\,\ChurchNumeral{0})}.$$
     Maximum is computed by the body $\LambdaTermName{maximum}(a,b):=\LambdaLeCase{a}{b}{b}{a}$.
     Write $\upsilon(i)$ for the row bound from the Borel evaluation proposition. It is computed by
-    $$\LambdaTermName{evalBound}:=\lambdaab{i}{\LambdaTermName{maximum}(\LambdaSucc(\LambdaNumericProjection{1}i),
+    $$\begin{aligned}
+    &\LambdaTermName{evalBound}:=\\
+    &\quad \lambdaab{i}{\begin{aligned}[t]
+    &\LambdaTermName{maximum}(\LambdaSucc(\LambdaNumericProjection{1}i),
      \LambdaTermName{maximum}( \LambdaSucc( \LambdaTermName{rowChild}i), \LambdaTermName{maximum}(
-    \ChurchNumeral{1}, \LambdaListLength( \LambdaNumericProjection{2}i))))}.$$
+    \ChurchNumeral{1},\\
+    &\quad \LambdaListLength( \LambdaNumericProjection{2}i))))
+    \end{aligned}}.
+    \end{aligned}$$
     Expand the abbreviations and bind distinct fresh variables. List concatenation computes exactly the child
     code, and the maximum and successor equations prove that $\LambdaTermName{evalBound} \ChurchNumeral{i}$ returns
     $\ChurchNumeral{ \upsilon(i)}$.
@@ -157,7 +164,7 @@ def certificatePrefixBoundTerm := maxTerm (numericalCompose successorTerm (numer
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    Use the list numbering from §{sec:lambda-finite-lists}. A finite word $s$ has natural-number code
+    Use the list coding from §{sec:lambda-finite-lists}. A finite word $s$ has natural-number code
     $\LambdaListCode{s}$; the corresponding closed lambda term is $\ChurchNumeral{\LambdaListCode{s}}$.
     We keep the word, its code, and its numeral distinct. On the row input
     $i=\NatPair{\LambdaListCode{s}}{k}$, the code of its child $s\concat(k)$ is computed by the closed term
@@ -165,9 +172,15 @@ def certificatePrefixBoundTerm := maxTerm (numericalCompose successorTerm (numer
      (\LambdaListCons\,(\LambdaNumericProjection{2}i)\,\ChurchNumeral{0})}.$$
     Maximum is computed by the body $\LambdaTermName{maximum}(a,b):=\LambdaLeCase{a}{b}{b}{a}$.
     Write $\upsilon(i)$ for the row bound from the Borel evaluation proposition. It is computed by
-    $$\LambdaTermName{evalBound}:=\lambdaab{i}{\LambdaTermName{maximum}(\LambdaSucc(\LambdaNumericProjection{1}i),
+    $$\begin{aligned}
+    &\LambdaTermName{evalBound}:=\\
+    &\quad \lambdaab{i}{\begin{aligned}[t]
+    &\LambdaTermName{maximum}(\LambdaSucc(\LambdaNumericProjection{1}i),
      \LambdaTermName{maximum}( \LambdaSucc( \LambdaTermName{rowChild}i), \LambdaTermName{maximum}(
-    \ChurchNumeral{1}, \LambdaListLength( \LambdaNumericProjection{2}i))))}.$$
+    \ChurchNumeral{1},\\
+    &\quad \LambdaListLength( \LambdaNumericProjection{2}i))))
+    \end{aligned}}.
+    \end{aligned}$$
     Expand the abbreviations and bind distinct fresh variables. List concatenation computes exactly the child
     code, and the maximum and successor equations prove that $\LambdaTermName{evalBound} \ChurchNumeral{i}$ returns
     $\ChurchNumeral{ \upsilon(i)}$.
@@ -182,6 +195,7 @@ theorem certificatePrefixBound_computes : NumericalComputes certificatePrefixBou
 private theorem relative_eq {ε : ℕ → ℕ} {F G : AlphaTerm} {f g : ℕ → ℕ}
     (hf : LambdaRelative.Computes ε F f) (hg : LambdaRelative.Computes ε G g) :
     LambdaRelative.DecidablePredicate ε (fun n => f n = g n) := by
+  apply LambdaRelative.decidablePredicate_iff_bits.mpr
   classical
   have he := (projection_computes true).combine (projection_computes false)
     equalityTerm_closed (fun a b => if a = b then 1 else 0) equalityTerm_apply
@@ -193,6 +207,7 @@ private theorem relative_eq {ε : ℕ → ℕ} {F G : AlphaTerm} {f g : ℕ → 
 private theorem relative_le {ε : ℕ → ℕ} {F G : AlphaTerm} {f g : ℕ → ℕ}
     (hf : LambdaRelative.Computes ε F f) (hg : LambdaRelative.Computes ε G g) :
     LambdaRelative.DecidablePredicate ε (fun n => f n ≤ g n) := by
+  apply LambdaRelative.decidablePredicate_iff_bits.mpr
   classical
   have he := (projection_computes true).ifLe (projection_computes false)
     (numericalConstant_computes 1) (numericalConstant_computes 0)
@@ -216,21 +231,22 @@ private theorem relative_le {ε : ℕ → ℕ} {F G : AlphaTerm} {f g : ℕ → 
     and $\theta$ the cylinder-test bit. Put
     $$\begin{aligned}
     &\LambdaTermName{evalArithmetic}(\alpha,\delta,\mu,\nu,j,k,\theta):=\\
-     &\LambdaLeCase{\mu}{\ChurchNumeral{1}}{\ChurchNumeral{1}}{\ChurchNumeral{0}}\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{0}), \LambdaTermName{equal}(
-    \mu, \ChurchNumeral{0}))\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
+    &\quad \LambdaLeCase{\mu}{\ChurchNumeral{1}}{\ChurchNumeral{1}}{\ChurchNumeral{0}} {} \cdot
+    \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{0}), \LambdaTermName{equal}(
+    \mu, \ChurchNumeral{0})) {} \cdot \LambdaTermName{implies}(\\
+    &\quad \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
     \LambdaTermName{implies}( \LambdaTermName{equal}( \mu, \ChurchNumeral{1}),
-     \LambdaTermName{implies}( \LambdaTermName{equal}(j,k), \LambdaTermName{zero}( \LambdaTermName{equal}( \delta,
-    \ChurchNumeral{0})) \cdot \LambdaTermName{equal}( \nu, \ChurchNumeral{1}))))\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
-    \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta, \ChurchNumeral{0})),
+     \LambdaTermName{implies}( \LambdaTermName{equal}(j,k), \LambdaTermName{zero}( \LambdaTermName{equal}( \delta,\\
+    &\quad \ChurchNumeral{0})) \cdot \LambdaTermName{equal}( \nu, \ChurchNumeral{1})))) {} \cdot
+    \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
+    \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta,\\
+    &\quad \ChurchNumeral{0})),
      \LambdaTermName{implies}( \LambdaTermName{equal}( \nu, \ChurchNumeral{1}), \LambdaTermName{equal}( \mu,
-    \ChurchNumeral{1}))))\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{2}),
-    \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta, \ChurchNumeral{0})),
-     \LambdaTermName{equal}(\LambdaAdd\,\mu\,\nu,\ChurchNumeral{1})))\\
-     &{}\cdot \LambdaTermName{implies}(\LambdaTermName{equal}(\alpha,\LambdaAdd\,k\,\ChurchNumeral{3}),
+    \ChurchNumeral{1})))) {} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{2}),\\
+    &\quad \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta, \ChurchNumeral{0})),
+     \LambdaTermName{equal}(\LambdaAdd\,\mu\,\nu,\ChurchNumeral{1}))) {}\cdot
+    \LambdaTermName{implies}(\LambdaTermName{equal}(\alpha,\\
+    &\quad \LambdaAdd\,k\,\ChurchNumeral{3}),
      \LambdaTermName{implies}( \LambdaTermName{equal}( \mu, \ChurchNumeral{1}), \theta) \cdot
     \LambdaTermName{implies}( \theta, \LambdaTermName{equal}( \mu, \ChurchNumeral{1}))).
     \end{aligned}$$
@@ -266,9 +282,8 @@ private theorem relative_certificateArithmetic {ε : ℕ → ℕ} {A D U V J K :
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Verification]
     Every accessor terminates by the numerical pairing and list-program theorems. The label calls terminate
     by the hypothesis on the supplied program. Equality and comparison return zero or one; on such bits,
     $\LambdaTermName{implies}$ computes implication, $\LambdaTermName{zero}$ negation, and multiplication
@@ -277,7 +292,6 @@ private theorem relative_certificateArithmetic {ε : ℕ → ℕ} {A D U V J K :
     The additional root test specifies the required evaluation side. Composition preserves the parameter,
     and beta/query reduction gives the claimed answer on every finite input, including insufficient prefixes.
     The outer construction below ensures that only sufficiently long prefixes affect a branch.
-    \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -307,21 +321,22 @@ private theorem relative_certificateArithmetic {ε : ℕ → ℕ} {A D U V J K :
     and $\theta$ the cylinder-test bit. Put
     $$\begin{aligned}
     &\LambdaTermName{evalArithmetic}(\alpha,\delta,\mu,\nu,j,k,\theta):=\\
-     &\LambdaLeCase{\mu}{\ChurchNumeral{1}}{\ChurchNumeral{1}}{\ChurchNumeral{0}}\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{0}), \LambdaTermName{equal}(
-    \mu, \ChurchNumeral{0}))\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
+    &\quad \LambdaLeCase{\mu}{\ChurchNumeral{1}}{\ChurchNumeral{1}}{\ChurchNumeral{0}} {} \cdot
+    \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{0}), \LambdaTermName{equal}(
+    \mu, \ChurchNumeral{0})) {} \cdot \LambdaTermName{implies}(\\
+    &\quad \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
     \LambdaTermName{implies}( \LambdaTermName{equal}( \mu, \ChurchNumeral{1}),
-     \LambdaTermName{implies}( \LambdaTermName{equal}(j,k), \LambdaTermName{zero}( \LambdaTermName{equal}( \delta,
-    \ChurchNumeral{0})) \cdot \LambdaTermName{equal}( \nu, \ChurchNumeral{1}))))\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
-    \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta, \ChurchNumeral{0})),
+     \LambdaTermName{implies}( \LambdaTermName{equal}(j,k), \LambdaTermName{zero}( \LambdaTermName{equal}( \delta,\\
+    &\quad \ChurchNumeral{0})) \cdot \LambdaTermName{equal}( \nu, \ChurchNumeral{1})))) {} \cdot
+    \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{1}),
+    \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta,\\
+    &\quad \ChurchNumeral{0})),
      \LambdaTermName{implies}( \LambdaTermName{equal}( \nu, \ChurchNumeral{1}), \LambdaTermName{equal}( \mu,
-    \ChurchNumeral{1}))))\\
-     &{} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{2}),
-    \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta, \ChurchNumeral{0})),
-     \LambdaTermName{equal}(\LambdaAdd\,\mu\,\nu,\ChurchNumeral{1})))\\
-     &{}\cdot \LambdaTermName{implies}(\LambdaTermName{equal}(\alpha,\LambdaAdd\,k\,\ChurchNumeral{3}),
+    \ChurchNumeral{1})))) {} \cdot \LambdaTermName{implies}( \LambdaTermName{equal}( \alpha, \ChurchNumeral{2}),\\
+    &\quad \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{equal}( \delta, \ChurchNumeral{0})),
+     \LambdaTermName{equal}(\LambdaAdd\,\mu\,\nu,\ChurchNumeral{1}))) {}\cdot
+    \LambdaTermName{implies}(\LambdaTermName{equal}(\alpha,\\
+    &\quad \LambdaAdd\,k\,\ChurchNumeral{3}),
      \LambdaTermName{implies}( \LambdaTermName{equal}( \mu, \ChurchNumeral{1}), \theta) \cdot
     \LambdaTermName{implies}( \theta, \LambdaTermName{equal}( \mu, \ChurchNumeral{1}))).
     \end{aligned}$$
@@ -382,7 +397,7 @@ private theorem prefix_eq_iff_mem (x : ℕ → ℕ) (s : List ℕ) :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Let a witness $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
+    Let a candidate certificate $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
     coordinate $\LambdaListCode{s}$. Require $u_s\le1$ at every word. For every word $s$ and number $k$,
     put $t=s\concat(k)$ and impose the following clauses:
     $$\begin{aligned}
@@ -400,10 +415,10 @@ private theorem prefix_eq_iff_mem (x : ℕ → ℕ) (s : List ℕ) :
 
     Number the rows by $i=\NatPair{\LambdaListCode{s}}{k}$, and set
     $$b(i):=\max\{\LambdaListCode{s}+1,\LambdaListCode{t}+1,1,\Length{\LambdaListDecode{k}}\}.$$
-    The row reads the witness at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
+    The row reads the candidate certificate at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
     length $\Length{\LambdaListDecode{k}}$. Hence the first $b(i)$ entries of $x,w$ suffice, including the prescribed
     root bit. The bound is computed by list concatenation, length, pairing, successor, and maximum.
-    The clause tester runs the supplied label program at $s,t$, extracts the witness entries, compares
+    The clause tester runs the supplied label program at $s,t$, extracts the certificate entries, compares
     the indicated prefix with $\LambdaListDecode{k}$, and combines the resulting decision bits.
     The explicit lambda constructions are given in §{sec:lambda-recursive-borel-separation}.
 
@@ -442,7 +457,7 @@ theorem finiteCertificateClause_prefix (c : BorelExpression) (b : Bool)
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Let a witness $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
+    Let a candidate certificate $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
     coordinate $\LambdaListCode{s}$. Require $u_s\le1$ at every word. For every word $s$ and number $k$,
     put $t=s\concat(k)$ and impose the following clauses:
     $$\begin{aligned}
@@ -460,10 +475,10 @@ theorem finiteCertificateClause_prefix (c : BorelExpression) (b : Bool)
 
     Number the rows by $i=\NatPair{\LambdaListCode{s}}{k}$, and set
     $$b(i):=\max\{\LambdaListCode{s}+1,\LambdaListCode{t}+1,1,\Length{\LambdaListDecode{k}}\}.$$
-    The row reads the witness at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
+    The row reads the candidate certificate at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
     length $\Length{\LambdaListDecode{k}}$. Hence the first $b(i)$ entries of $x,w$ suffice, including the prescribed
     root bit. The bound is computed by list concatenation, length, pairing, successor, and maximum.
-    The clause tester runs the supplied label program at $s,t$, extracts the witness entries, compares
+    The clause tester runs the supplied label program at $s,t$, extracts the certificate entries, compares
     the indicated prefix with $\LambdaListDecode{k}$, and combines the resulting decision bits.
     The explicit lambda constructions are given in §{sec:lambda-recursive-borel-separation}.
 
@@ -502,7 +517,7 @@ parameter whenever a lambda program computes the external label function. -/
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Let a witness $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
+    Let a candidate certificate $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
     coordinate $\LambdaListCode{s}$. Require $u_s\le1$ at every word. For every word $s$ and number $k$,
     put $t=s\concat(k)$ and impose the following clauses:
     $$\begin{aligned}
@@ -520,10 +535,10 @@ parameter whenever a lambda program computes the external label function. -/
 
     Number the rows by $i=\NatPair{\LambdaListCode{s}}{k}$, and set
     $$b(i):=\max\{\LambdaListCode{s}+1,\LambdaListCode{t}+1,1,\Length{\LambdaListDecode{k}}\}.$$
-    The row reads the witness at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
+    The row reads the candidate certificate at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
     length $\Length{\LambdaListDecode{k}}$. Hence the first $b(i)$ entries of $x,w$ suffice, including the prescribed
     root bit. The bound is computed by list concatenation, length, pairing, successor, and maximum.
-    The clause tester runs the supplied label program at $s,t$, extracts the witness entries, compares
+    The clause tester runs the supplied label program at $s,t$, extracts the certificate entries, compares
     the indicated prefix with $\LambdaListDecode{k}$, and combines the resulting decision bits.
     The explicit lambda constructions are given in §{sec:lambda-recursive-borel-separation}.
 
@@ -554,7 +569,7 @@ evaluated set and complement at the same parameter. -/
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Let a witness $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
+    Let a candidate certificate $w\in\BaireSpace$ store the pair of a truth bit $u_s$ and a selected child number $j_s$ at
     coordinate $\LambdaListCode{s}$. Require $u_s\le1$ at every word. For every word $s$ and number $k$,
     put $t=s\concat(k)$ and impose the following clauses:
     $$\begin{aligned}
@@ -572,10 +587,10 @@ evaluated set and complement at the same parameter. -/
 
     Number the rows by $i=\NatPair{\LambdaListCode{s}}{k}$, and set
     $$b(i):=\max\{\LambdaListCode{s}+1,\LambdaListCode{t}+1,1,\Length{\LambdaListDecode{k}}\}.$$
-    The row reads the witness at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
+    The row reads the candidate certificate at the codes of $s,t$ and the root, and reads $x$ only through its prefix of
     length $\Length{\LambdaListDecode{k}}$. Hence the first $b(i)$ entries of $x,w$ suffice, including the prescribed
     root bit. The bound is computed by list concatenation, length, pairing, successor, and maximum.
-    The clause tester runs the supplied label program at $s,t$, extracts the witness entries, compares
+    The clause tester runs the supplied label program at $s,t$, extracts the certificate entries, compares
     the indicated prefix with $\LambdaListDecode{k}$, and combines the resulting decision bits.
     The explicit lambda constructions are given in §{sec:lambda-recursive-borel-separation}.
 

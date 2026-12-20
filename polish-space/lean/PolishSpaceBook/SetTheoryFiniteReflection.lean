@@ -63,7 +63,7 @@ lemma term_realize_stage {n : ℕ} (α : Ordinal.{u})
     to each element of $V_\alpha$. Conversely, suppose the formula holds in $V_\alpha$ but fails in $V$, with parameters
     $\vec a\in V_\alpha$. Since the tuple is finite and $\alpha$ is a limit, choose $\beta<\alpha$ with
     $\vec a\in V_\beta$. A least-rank counterexample $x$ satisfies
-    $$\mathrm{rank}(x)<F_\psi(\beta)\le F(\beta)<\alpha,$$
+    $$\SetRank{x}<F_\psi(\beta)\le F(\beta)<\alpha,$$
     so $x\in V_\alpha$. The induction hypothesis for the matrix makes this a counterexample inside $V_\alpha$ as well,
     a contradiction. Thus every formula in $\Phi$ is reflected.
 -/
@@ -136,6 +136,13 @@ theorem formula_le_finiteReflectionBound (Φ : List (Σ n, ForcingFormulas.Formu
   kind: theorem
   title: finite reflection
 -/
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  target: prose
+  excerpt: |
+    A class of ordinals is \termdefineas{closed unbounded class}{closed unbounded} if it contains the supremum of
+    each nonempty set of its members and has a member strictly above every ordinal.
+-/
 theorem finite_reflection (Φ : List (Σ n, ForcingFormulas.Formula n)) :
     ∃ C : Set Ordinal.{u}, IsClosed C ∧ (∀ γ, ∃ α ∈ C, γ < α) ∧
       ∀ α ∈ C, ∀ φ ∈ Φ, ∀ xs : Fin φ.1 → ZFSet.vonNeumann α,
@@ -164,9 +171,9 @@ theorem finite_reflection (Φ : List (Σ n, ForcingFormulas.Formula n)) :
   target: prose
   excerpt: |
     This is the theorem behind the common forcing convention "work in a sufficiently large finite fragment of ZFC."
-    Reflection supplies transitive sets $V_\alpha$ satisfying any prescribed finite fragment; compactness, downward
-    Löwenheim--Skolem, and Mostowski collapse then explain the countable-transitive-model reduction used in
-    §{sec:internal-model-closure}.
+    Reflection supplies a transitive $V_\alpha$ satisfying the prescribed finite fragment. The downward
+    Löwenheim–Skolem theorem and the Mostowski collapse give the countable transitive model as in
+    §{sec:internal-countable-reduction}.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
@@ -208,8 +215,8 @@ theorem finite_true_sentences_reflect (Φ : List membershipLanguage.Sentence)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Fix a transitive model $M$ of a sufficiently large finite fragment of ZFC. Here "sufficiently large" means: large enough
-    to include the particular ZFC axioms and schema instances used in the forcing construction under discussion. The finite
+    Fix a transitive model $M$ of a sufficiently large finite fragment of ZFC. For each construction this fragment
+    must contain the axioms and individual schema instances used in that construction and its proof. The finite
     reflection theorem in §{sec:zfc-cumulative-hierarchy} justifies this convention. Given any prescribed finite fragment,
     and any set of parameters that must be present, reflection gives some transitive $V_\alpha$ satisfying that fragment and
     containing those parameters.

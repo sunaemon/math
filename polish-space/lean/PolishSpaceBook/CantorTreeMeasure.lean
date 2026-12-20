@@ -26,7 +26,7 @@ open scoped ENNReal
     For a downward-closed binary tree $T$, put
     $$\begin{aligned}
     T_n&:=T\cap\funcspace{n}{2},\qquad C_n(T):=\bigcup_{s\in T_n}\cyl{s},\\
-    d_n(T)&:=\frac{|T_n|}{2^n}\in\QQ.
+    d_n(T)&:=\frac{\Card{T_n}}{2^n}\in\QQ.
     \end{aligned}$$
     We allow the empty tree and dead ends. The definition uses the entire finite level, not just nodes known to
     extend to infinite branches.
@@ -44,7 +44,7 @@ def level (T : Set (List Bool)) (n : ℕ) : Finset (Fin n → Bool) := by
     For a downward-closed binary tree $T$, put
     $$\begin{aligned}
     T_n&:=T\cap\funcspace{n}{2},\qquad C_n(T):=\bigcup_{s\in T_n}\cyl{s},\\
-    d_n(T)&:=\frac{|T_n|}{2^n}\in\QQ.
+    d_n(T)&:=\frac{\Card{T_n}}{2^n}\in\QQ.
     \end{aligned}$$
     We allow the empty tree and dead ends. The definition uses the entire finite level, not just nodes known to
     extend to infinite branches.
@@ -141,7 +141,7 @@ lemma measure_levelSet (T : Set (List Bool)) (n : ℕ) :
     For a downward-closed binary tree $T$, put
     $$\begin{aligned}
     T_n&:=T\cap\funcspace{n}{2},\qquad C_n(T):=\bigcup_{s\in T_n}\cyl{s},\\
-    d_n(T)&:=\frac{|T_n|}{2^n}\in\QQ.
+    d_n(T)&:=\frac{\Card{T_n}}{2^n}\in\QQ.
     \end{aligned}$$
     We allow the empty tree and dead ends. The definition uses the entire finite level, not just nodes known to
     extend to infinite branches.

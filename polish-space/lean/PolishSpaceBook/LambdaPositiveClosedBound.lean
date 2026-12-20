@@ -88,7 +88,7 @@ def positiveComplementRowProgram (Q : AlphaTerm) : AlphaTerm :=
     $$\mu(C\cap\cyl{\restrict{y}{k}})>0\qquad(k\in\NN).$$
     Every computable point fails Schnorr randomness, hence also Martin-Löf randomness.
     By universality, $y\in V_e$. The cylinder-search lemma computes a binary word $w$ with
-    $y\in\cyl{w}\IncludedIn V_e$. Since $w=\restrict{y}{|w|}$, the set
+    $y\in\cyl{w}\IncludedIn V_e$. Since $w=\restrict{y}{\Length{w}}$, the set
     $$L:=C\cap\cyl{w}$$
     has positive measure. It is effectively closed with computable measure by the cylinder-complement lemma.
     It is contained in $K\cap V_e$ and disjoint from $U_n$, as required.

@@ -48,7 +48,7 @@ namespace Derives
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Given a finite derivation in the expanded language, choose the replacement name outside the finitely many
+    Given a derivation in the expanded language, choose the replacement name outside the finitely many
     names used as quantifier binders, eigenvariables, or substitution variables in its rule instances.
     Induction on the derivation replaces it by a derivation in the old language. Assumptions and propositional rules
     are immediate. Quantifier instantiation and equality elimination use commutation with substitution.

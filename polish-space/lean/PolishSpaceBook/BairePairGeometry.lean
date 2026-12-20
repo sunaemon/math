@@ -20,12 +20,13 @@ namespace PolishSpaceBook
     \begin{mathmeta}
       \forward{NamePair,NameProjection}
       \define{WordPair}
+      \vars{p,q,u,x,y}{Name}
     \end{mathmeta}
     For sequences, use pointwise numerical pairing
     $\NamePair{p}{q}(n)=\NatPair{p(n)}{q(n)}$, and let $\NameProjection{1}{u}$ and
     $\NameProjection{2}{u}$ apply the two numerical inverse projections to every entry of $u$.
     They recover $p,q$ from their pair, and pairing the two projections recovers $u$.
-    For finite words, $\WordPair{s}{t}$ has length $|s|$ and pairs their entries in order, using zero for
+    For finite words, $\WordPair{s}{t}$ has length $\Length{s}$ and pairs their entries in order, using zero for
     an entry of $t$ beyond its length. On equal-length words, no default is needed. Pairing and both
     projections commute with taking equal-length prefixes.
 -/

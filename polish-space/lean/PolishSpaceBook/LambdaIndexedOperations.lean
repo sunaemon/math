@@ -66,7 +66,7 @@ theorem pairTreeBody_intersection {ε : ℕ → ℕ} (T S : PairTree ε) (x q : 
     Thus a joint tree decider $\LambdaTermName{familyPredicate}$ is reindexed by $\lambdaab{o}{ \lambdaab{z}{
     \LambdaTermName{familyPredicate}o( \LambdaTermName{keepIndex} \LambdaTermName{wordMap}z)}}$ without changing its
     parameter.
-    Apply this wrapper to the word operations for coordinatewise inverse images, witness intersections,
+    Apply this wrapper to the word operations for coordinatewise preimages, witness intersections,
     and coordinate projections. For projection, apply the finite-test construction after reindexing.
     This supplies the joint family deciders used for relational-image and invalid-code indices.
 -/

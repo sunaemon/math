@@ -81,12 +81,15 @@ theorem binaryRepresentation_not_equivalent_cauchy (q : ℕ → unitInterval) (h
   source: polish-space-book/cauchy-names-polish-representations.md
   target: prose
   excerpt: |
-    **The converse fails.** $\rho_{[0,1]} \NotContinuouslyReducesTo \rho_{\mathrm{bin}}$, so $\rho_{\mathrm{bin}}$ is not
+    **The converse fails.** $\rho_{\ClosedInterval{0}{1}} \NotContinuouslyReducesTo \rho_{\mathrm{bin}}$, so
+    $\rho_{\mathrm{bin}}$ is not
     admissible. By the \termuseas{Kreitz--Weihrauch admissibility theorem}{Kreitz–Weihrauch theorem}, this is equivalent to
-    $\rho_{[0,1]} \NotContinuouslyEquivalentTo \rho_{\mathrm{bin}}$. The obstruction sits at the dyadic rationals. Suppose
-    a continuous $f : \DomainOf{\rho_{[0,1]}} \to \CantorSpace$ satisfied
-    $\rho_{\mathrm{bin}} \circ f = \rho_{[0,1]}$. Any Cauchy name $p$ of
-    a point in $(1/2, 1]$ would force the leading binary digit $f(p)(0) = 1$, and any Cauchy name of a point in $[0, 1/2)$
+    $\rho_{\ClosedInterval{0}{1}} \NotContinuouslyEquivalentTo \rho_{\mathrm{bin}}$. The obstruction sits at the dyadic
+    rationals. Suppose
+    a continuous $f : \DomainOf{\rho_{\ClosedInterval{0}{1}}} \to \CantorSpace$ satisfied
+    $\rho_{\mathrm{bin}} \circ f = \rho_{\ClosedInterval{0}{1}}$. Any Cauchy name $p$ of
+    a point in $\RightClosedInterval{1/2}{1}$ would force the leading binary digit $f(p)(0) = 1$, and any Cauchy name of a
+    point in $\LeftClosedInterval{0}{1/2}$
     would force the leading binary digit $f(p)(0) = 0$.
 -/
 /-@ booklink:
@@ -94,7 +97,8 @@ theorem binaryRepresentation_not_equivalent_cauchy (q : ℕ → unitInterval) (h
   target: prose
   excerpt: |
     The \termuse{signed-digit representation} from §{sec:signed-digit-representation} illustrates why admissibility
-    matters. The \termuse{binary expansion} is a representation of $[0,1]$, but it is not admissible because dyadic
+    matters. The \termuse{binary expansion} is a representation of $\ClosedInterval{0}{1}$, but it is not admissible because
+    dyadic
     rationals force discontinuous choices of tails. Signed digits add redundancy, making enough room for continuous choices
     and restoring equivalence with the Cauchy representation.
 -/
@@ -198,11 +202,11 @@ theorem binaryPartialNameProgram_computes : UniformNumericalComputes binaryParti
     For an explicit realizer, let $\LambdaTermName{binaryStep}$ be a closed numerical term computing
     $\NatPair{m}{d}\mapsto2m+d$, obtained from multiplication, addition, and numerical projections. Set
     $$\begin{aligned}
-    \LambdaTermName{binaryBase}&:=\lambdaab{o}{\ChurchNumeral{0}},\\
-    \LambdaTermName{binaryUpdate}&:= \lambdaab{o}{ \lambdaab{n}{ \lambdaab{m}{ \LambdaTermName{binaryStep}(
+    &\LambdaTermName{binaryBase}:=\lambdaab{o}{\ChurchNumeral{0}},\\
+    &\LambdaTermName{binaryUpdate}:= \lambdaab{o}{ \lambdaab{n}{ \lambdaab{m}{ \LambdaTermName{binaryStep}(
     \LambdaNumericPair\,m\,(on))}}},\\
-    \LambdaTermName{binaryNumerator}&:=\LambdaParamRec{\LambdaTermName{binaryBase}}{\LambdaTermName{binaryUpdate}},\qquad
-    \LambdaTermName{binaryToCauchy}:= \lambdaab{o}{ \lambdaab{n}{ \LambdaNumericPair\,(
+    &\LambdaTermName{binaryNumerator}:=\LambdaParamRec{\LambdaTermName{binaryBase}}{\LambdaTermName{binaryUpdate}},\\
+    &\LambdaTermName{binaryToCauchy}:= \lambdaab{o}{ \lambdaab{n}{ \LambdaNumericPair\,(
     \LambdaTermName{binaryNumerator}on)\,n}}.
     \end{aligned}$$
     Recursion with an input name from §{sec:lambda-input-recursion} gives the numeral for $t_n$ from

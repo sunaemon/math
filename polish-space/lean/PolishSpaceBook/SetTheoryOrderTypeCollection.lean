@@ -18,7 +18,7 @@ universe u
   excerpt: |
     Use the internal ordinal-representation predicate $\iota$ from §{sec:internal-ordinal-representations} and define
     $$\tau(q,\alpha)\;:\equiv\;\exists D\,\exists R\,\exists g\,
-     \bigl(q=\langle D,R\rangle\land\iota(D,R,\alpha,g)\bigr).$$
+     \bigl(q=\Pair{D}{R}\land\iota(D,R,\alpha,g)\bigr).$$
 -/
 def ordinalCodeFormula : ForcingFormulas.Formula 2 :=
   (orderedPairFormula (0 : Fin 5) 2 3 ⊓ reindex ordinalIsoFormula ![2, 3, 1, 4]).ex.ex.ex
@@ -79,7 +79,7 @@ lemma internalOrderType_isOrdinal {M q : ZFSet.{u}} (hM : M.IsTransitive) {α : 
     In particular, whenever $D,R,\alpha,g\in M$ satisfy
     $$D\IncludedIn W,\qquad R\IncludedIn W\times W,\qquad
      M\models\iota(D,R,\alpha,g),$$
-    the code $\langle D,R\rangle$ belongs to $B$, so $\alpha\in T$.
+    the code $\Pair{D}{R}$ belongs to $B$, so $\alpha\in T$.
     The construction uses only internal power sets and a single-valued defining formula; it assumes neither
     that every external subset belongs to $M$ nor that witnesses can be chosen uniformly in $M$.
 -/

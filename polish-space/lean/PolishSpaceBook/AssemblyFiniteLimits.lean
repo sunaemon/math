@@ -33,7 +33,7 @@ def equalizerFork (f g : X ⟶ Y) : Fork f g :=
   target: proof
   excerpt: |
     For parallel morphisms $f,g:X\to Y$, take
-    $$E:=\{x\in|X|:f(x)=g(x)\},\qquad
+    $$E:=\{x\in\UnderlyingSet{X}:f(x)=g(x)\},\qquad
      a\Vdash_E x\quad\Longleftrightarrow\quad a\Vdash_X x.$$
     The identity combinator tracks the inclusion. Any morphism equalizing the two maps factors uniquely through this
     subset as a function. Its original tracker still works because restricting the underlying set does not change

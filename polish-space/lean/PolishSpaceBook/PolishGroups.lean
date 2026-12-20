@@ -104,7 +104,7 @@ universe u v
   excerpt: |
     For a Borel action of a Polish group $G$ on a standard Borel space $X$, the
     \termdefine{orbit equivalence relation} is
-    $$\OrbitER{G}{X} := \{(x, y) \in X \times X : y = g \cdot x \text{ for some } g \in G\}.$$
+    $$\OrbitER{G}{X} := \{\Pair{x}{y} \in X \times X : y = g \cdot x \text{ for some } g \in G\}.$$
 -/
 /-- The orbit-equivalence predicate in the orientation used by the book. -/
 def OrbitEquivalent (G : Type u) (X : Type v) [Group G] [MulAction G X]

@@ -12,13 +12,16 @@ namespace PolishSpaceBook.NamedLambda.AlphaTerm
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    Self-application allows a finite term to continue testing candidates without a prescribed iteration bound. For a test term $G$, choose $s,k$ fresh for $G$ and put
+    Self-application lets a single term test successive candidates without a prescribed iteration bound. For a test
+    term $G$, choose $s,k$ fresh for $G$ and put
     $$\LambdaSearchKernel{G}:=\lambdaab{s}{\lambdaab{k}{
     \LambdaZeroTest\,(Gk)\,k\,\bigl((ss)(\LambdaSucc\,k)\bigr)}}.$$
-    The zero branch returns the current candidate; the positive branch applies the duplicated self argument to the next candidate. Define one closed \termdefine{lambda search term} by
+    The zero branch returns the current candidate; the positive branch applies the duplicated self argument to the next
+    candidate. Define one closed \termdefine{lambda search term} by
     $$\LambdaSearch:=\lambdaab{g}{
     \bigl(\LambdaSearchKernel{g}\,\LambdaSearchKernel{g}\bigr)\ChurchNumeral{0}}.$$
-    Expand both occurrences of the kernel before abstraction, keeping their binders distinct from $g$. These are finite lambda terms; no numerical bound is an argument of the search.
+    Expand both occurrences of the kernel before abstraction, keeping their binders distinct from $g$. The search term
+    requires no bound on the number of trials as an argument.
 -/
 def searchKernel (G : AlphaTerm) : AlphaTerm :=
   lam 3 (lam 4 (app (app (app zeroTestTerm (app G (var 4))) (var 4))

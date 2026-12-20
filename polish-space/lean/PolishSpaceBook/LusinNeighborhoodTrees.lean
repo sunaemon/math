@@ -130,7 +130,7 @@ theorem treeFromCode_code (F : Set (X × baire_space)) (x : X) :
     T_x:=\{\emptySeq\}\cup\left\{s\in\finseq{\omega}:F\cap
     \left(\Ball{x}{2^{-\Length{s}}}\times\cyl{s}\right)\ne\emptyset\right\}.
     $$
-    These are trees: passing to an initial segment enlarges both the ball and the cylinder. The added root creates no
+    These are trees: passing to a prefix enlarges both the ball and the cylinder. The added root creates no
     infinite branch. For nonempty $s$, the membership set is open, since
     $$
     \{x:s\in T_x\}

@@ -13,13 +13,33 @@ namespace PolishSpaceBook.PolishGroupScopeFacts
 open Set Function Topology Filter TopologicalSpace MeasureTheory
 open scoped PointwisePerm
 
+/-@ booklink:
+  source: polish-space-book/polish-groups.md
+  target: prose
+  excerpt: |
+    For general Polish groups, the open subgroups need not form a neighborhood basis at the identity.
+    This is stronger than saying that some neighborhood is not a subgroup. For example, the additive group of
+    a nonzero separable Banach space is connected. Each open subgroup is also closed, so it is the whole group.
+    The complement of any nonzero point is a neighborhood of zero containing no open subgroup.
+-/
+/-- In a nonzero real normed space every open subgroup is clopen and hence the whole space.
+Completeness and separability in the book make the example Polish. -/
+theorem no_openSubgroup_basis (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E] :
+    ∃ U ∈ 𝓝 (0 : E), ∀ H : OpenAddSubgroup E, ¬ (H : Set E) ⊆ U := by
+  obtain ⟨x, hx⟩ := exists_ne (0 : E)
+  refine ⟨{x}ᶜ, isClosed_singleton.isOpen_compl.mem_nhds hx.symm, ?_⟩
+  intro H h
+  have he : (H : Set E) = univ := H.isClopen.eq_univ ⟨0, H.zero_mem⟩
+  exact h (show x ∈ (H : Set E) by rw [he]; exact mem_univ x) rfl
+
+
 /-- The canonical Boolean-ring addition is coordinatewise addition modulo two. -/
 /-@ booklink:
   source: polish-space-book/polish-groups.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The \termdefine{Cantor group}: $\CantorSpace$ with coordinate-wise addition modulo $2$ and the product topology.
+    The \termdefine{Cantor group}: $\CantorSpace$ with coordinatewise addition modulo $2$ and the product topology.
         It is a compact Polish abelian group. Requiring finitely many coordinates to be $0$ gives its basic open
         subgroups at the identity.
 -/
@@ -31,7 +51,7 @@ theorem cantor_add_apply (x y : ℕ → Bool) (n : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The \termdefine{Cantor group}: $\CantorSpace$ with coordinate-wise addition modulo $2$ and the product topology.
+    The \termdefine{Cantor group}: $\CantorSpace$ with coordinatewise addition modulo $2$ and the product topology.
         It is a compact Polish abelian group. Requiring finitely many coordinates to be $0$ gives its basic open
         subgroups at the identity.
 -/
@@ -46,7 +66,7 @@ theorem cantor_compact_polish_addGroup :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The \termdefine{Cantor group}: $\CantorSpace$ with coordinate-wise addition modulo $2$ and the product topology.
+    The \termdefine{Cantor group}: $\CantorSpace$ with coordinatewise addition modulo $2$ and the product topology.
         It is a compact Polish abelian group. Requiring finitely many coordinates to be $0$ gives its basic open
         subgroups at the identity.
 -/
@@ -71,7 +91,7 @@ def cantorZeroSubgroup (F : Finset ℕ) : OpenAddSubgroup (ℕ → Bool) where
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The \termdefine{Cantor group}: $\CantorSpace$ with coordinate-wise addition modulo $2$ and the product topology.
+    The \termdefine{Cantor group}: $\CantorSpace$ with coordinatewise addition modulo $2$ and the product topology.
         It is a compact Polish abelian group. Requiring finitely many coordinates to be $0$ gives its basic open
         subgroups at the identity.
 -/
@@ -96,7 +116,7 @@ theorem cantor_zeroSubgroups_nhds (U : Set (ℕ → Bool)) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The \termdefine{Cantor group}: $\CantorSpace$ with coordinate-wise addition modulo $2$ and the product topology.
+    The \termdefine{Cantor group}: $\CantorSpace$ with coordinatewise addition modulo $2$ and the product topology.
         It is a compact Polish abelian group. Requiring finitely many coordinates to be $0$ gives its basic open
         subgroups at the identity.
 -/
@@ -124,7 +144,7 @@ identity. This gives a genuinely finite-support permutation in each cylinder. -/
     The \termdefine{infinite symmetric group} $\InfiniteSymmetricGroup$ with the topology of pointwise convergence:
         $g_n \to g$
         iff for every $k$, $g_n(k) = g(k)$ eventually, and the same for $g_n^{-1}$. The finitary permutations are dense,
-        witnessing separability; a complete metric is built coordinate-wise.
+        witnessing separability; a complete metric is built coordinatewise.
 -/
 theorem exists_finitePermutation_agree (p : Equiv.Perm ℕ) (F : Finset ℕ) :
     ∃ (K : Finset ℕ) (r : Equiv.Perm K), ∀ n ∈ F, finitePermutation K r n = p n := by
@@ -155,7 +175,7 @@ def finitePermutationFamily (z : Σ F : Finset ℕ, Equiv.Perm F) : Equiv.Perm �
     The \termdefine{infinite symmetric group} $\InfiniteSymmetricGroup$ with the topology of pointwise convergence:
         $g_n \to g$
         iff for every $k$, $g_n(k) = g(k)$ eventually, and the same for $g_n^{-1}$. The finitary permutations are dense,
-        witnessing separability; a complete metric is built coordinate-wise.
+        witnessing separability; a complete metric is built coordinatewise.
 -/
 theorem finitePermutationFamily_countable : (range finitePermutationFamily).Countable :=
   Set.countable_range _
@@ -168,7 +188,7 @@ theorem finitePermutationFamily_countable : (range finitePermutationFamily).Coun
     The \termdefine{infinite symmetric group} $\InfiniteSymmetricGroup$ with the topology of pointwise convergence:
         $g_n \to g$
         iff for every $k$, $g_n(k) = g(k)$ eventually, and the same for $g_n^{-1}$. The finitary permutations are dense,
-        witnessing separability; a complete metric is built coordinate-wise.
+        witnessing separability; a complete metric is built coordinatewise.
 -/
 theorem finitePermutationFamily_dense : Dense (range finitePermutationFamily) := by
   intro p
@@ -186,7 +206,7 @@ theorem finitePermutationFamily_dense : Dense (range finitePermutationFamily) :=
     The \termdefine{infinite symmetric group} $\InfiniteSymmetricGroup$ with the topology of pointwise convergence:
         $g_n \to g$
         iff for every $k$, $g_n(k) = g(k)$ eventually, and the same for $g_n^{-1}$. The finitary permutations are dense,
-        witnessing separability; a complete metric is built coordinate-wise.
+        witnessing separability; a complete metric is built coordinatewise.
 -/
 theorem finitePermutationFamily_finite_support {p : Equiv.Perm ℕ}
     (hp : p ∈ range finitePermutationFamily) : {n | p n ≠ n}.Finite := by
@@ -204,7 +224,7 @@ theorem finitePermutationFamily_finite_support {p : Equiv.Perm ℕ}
     The \termdefine{infinite symmetric group} $\InfiniteSymmetricGroup$ with the topology of pointwise convergence:
         $g_n \to g$
         iff for every $k$, $g_n(k) = g(k)$ eventually, and the same for $g_n^{-1}$. The finitary permutations are dense,
-        witnessing separability; a complete metric is built coordinate-wise.
+        witnessing separability; a complete metric is built coordinatewise.
 -/
 theorem finitary_permutations_dense : Dense {p : Equiv.Perm ℕ | {n | p n ≠ n}.Finite} :=
   finitePermutationFamily_dense.mono (fun _ hp => finitePermutationFamily_finite_support hp)
@@ -217,7 +237,7 @@ theorem finitary_permutations_dense : Dense {p : Equiv.Perm ℕ | {n | p n ≠ n
     The \termdefine{infinite symmetric group} $\InfiniteSymmetricGroup$ with the topology of pointwise convergence:
         $g_n \to g$
         iff for every $k$, $g_n(k) = g(k)$ eventually, and the same for $g_n^{-1}$. The finitary permutations are dense,
-        witnessing separability; a complete metric is built coordinate-wise.
+        witnessing separability; a complete metric is built coordinatewise.
 -/
 theorem permutation_separable_from_finitary : SeparableSpace (Equiv.Perm ℕ) :=
   ⟨range finitePermutationFamily, finitePermutationFamily_countable, finitePermutationFamily_dense⟩
@@ -232,7 +252,7 @@ inversion is continuous for precisely this pointwise topology. -/
     The \termdefine{infinite symmetric group} $\InfiniteSymmetricGroup$ with the topology of pointwise convergence:
         $g_n \to g$
         iff for every $k$, $g_n(k) = g(k)$ eventually, and the same for $g_n^{-1}$. The finitary permutations are dense,
-        witnessing separability; a complete metric is built coordinate-wise.
+        witnessing separability; a complete metric is built coordinatewise.
 -/
 theorem permutation_sequence_converges_iff (s : ℕ → Equiv.Perm ℕ) (p : Equiv.Perm ℕ) :
     Tendsto s atTop (𝓝 p) ↔
@@ -261,7 +281,7 @@ theorem permutation_sequence_converges_iff (s : ℕ → Equiv.Perm ℕ) (p : Equ
     The \termdefine{infinite symmetric group} $\InfiniteSymmetricGroup$ with the topology of pointwise convergence:
         $g_n \to g$
         iff for every $k$, $g_n(k) = g(k)$ eventually, and the same for $g_n^{-1}$. The finitary permutations are dense,
-        witnessing separability; a complete metric is built coordinate-wise.
+        witnessing separability; a complete metric is built coordinatewise.
 -/
 theorem permutation_polish_from_inverse_pairs : PolishSpace (Equiv.Perm ℕ) :=
   PointwisePerm.isClosedEmbedding_pair.polishSpace

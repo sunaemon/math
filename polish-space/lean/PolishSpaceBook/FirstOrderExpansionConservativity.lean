@@ -25,13 +25,13 @@ variable {L : Language.{u,v}} {K : Language.{u',v'}}
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    **Semantics.** A \termdefineas{structure for a language}{structure} for a language $L$ is the data needed to interpret
-    the symbols of $L$. It consists of a nonempty set $M$, called the \termdefineas{domain of structure}{domain} or
+    **Semantics.** A \termdefineas{structure for a language}{structure} for a language $L$ specifies how to interpret the
+    non-logical symbols of $L$. It consists of a nonempty set $M$, called the \termdefineas{domain of structure}{domain} or
     \termdefineas{underlying set of structure}{underlying set}, together with interpretations of the non-logical symbols:
     each $n$-ary relation symbol $R$ is interpreted as a subset $R^{\mathcal M} \IncludedIn \seqPower{M}{n}$, and each
     $n$-ary
     function symbol $f$ as a function $f^{\mathcal M} : \seqPower{M}{n} \to M$. For a $0$-ary function symbol $c$, this is
-    equivalently an element $c^{\mathcal M} \in M$. For $L_\in$, a structure is just a pair $\mathcal M=(M,E)$ with
+    equivalently an element $c^{\mathcal M} \in M$. For $L_\in$, a structure is just a pair $\mathcal M=\Pair{M}{E}$ with
     $E\IncludedIn M\times M$ interpreting $\in$.
 -/
 theorem structure_ext {M : Type w} (A B : L.Structure M)
@@ -65,10 +65,9 @@ theorem AlphaFormula.mapLanguage_realize_expansion (f : L →ᴸ K) {M : Type w}
   target: prose
   excerpt: |
     A structure $\mathcal M$ is a \termdefineas{model of a theory}{model} of a theory $T$, written $\mathcal M\models T$,
-    when every axiom of $T$ is true in $\mathcal M$ under the satisfaction relation defined below. Thus every model is a
-    structure, but not every structure is a model of the theory under discussion. This is why model-theoretic theorems such
-    as downward Löwenheim--Skolem are stated for arbitrary structures, even though the forcing application in
-    §{sec:internal-model-closure} applies them to structures that are already models of a fragment of ZFC.
+    if every axiom of $T$ is true in $\mathcal M$. We define the satisfaction relation below.
+    Whether a structure is a model depends on the theory. The downward Löwenheim--Skolem theorem applies to arbitrary
+    structures. In §{sec:internal-model-closure} we apply it to models of a fragment of ZFC.
 -/
 def TheoryRealize {M : Type w} (A : L.Structure M) (T : Set (AlphaFormula L)) : Prop :=
   ∀ (s : ℕ → M) φ, φ ∈ T → @AlphaFormula.Realize L M A φ s
@@ -85,7 +84,7 @@ def TheoryRealize {M : Type w} (A : L.Structure M) (T : Set (AlphaFormula L)) : 
   target: proof
   excerpt: |
     Suppose an $L$-sentence $\sigma$ is provable from $T'$ but not from $T$.
-    Completeness gives a nonempty model $\mathcal M\models T$ with $\mathcal M\not\models\sigma$.
+    Completeness gives a model $\mathcal M\models T$ with $\mathcal M\not\models\sigma$.
     By hypothesis it has an expansion $\mathcal M'\models T'$ with the same domain and old interpretations.
     Induction on terms and formulas shows that the expansion and its reduct agree on $L$-formulas,
     so $\mathcal M'\not\models\sigma$. This contradicts soundness applied to the proof from $T'$.
@@ -106,13 +105,13 @@ def TheoryRealize {M : Type w} (A : L.Structure M) (T : Set (AlphaFormula L)) : 
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    **Semantics.** A \termdefineas{structure for a language}{structure} for a language $L$ is the data needed to interpret
-    the symbols of $L$. It consists of a nonempty set $M$, called the \termdefineas{domain of structure}{domain} or
+    **Semantics.** A \termdefineas{structure for a language}{structure} for a language $L$ specifies how to interpret the
+    non-logical symbols of $L$. It consists of a nonempty set $M$, called the \termdefineas{domain of structure}{domain} or
     \termdefineas{underlying set of structure}{underlying set}, together with interpretations of the non-logical symbols:
     each $n$-ary relation symbol $R$ is interpreted as a subset $R^{\mathcal M} \IncludedIn \seqPower{M}{n}$, and each
     $n$-ary
     function symbol $f$ as a function $f^{\mathcal M} : \seqPower{M}{n} \to M$. For a $0$-ary function symbol $c$, this is
-    equivalently an element $c^{\mathcal M} \in M$. For $L_\in$, a structure is just a pair $\mathcal M=(M,E)$ with
+    equivalently an element $c^{\mathcal M} \in M$. For $L_\in$, a structure is just a pair $\mathcal M=\Pair{M}{E}$ with
     $E\IncludedIn M\times M$ interpreting $\in$.
 -/
 theorem conservative_of_model_expansion (f : L →ᴸ K) {T : Set (AlphaFormula L)}

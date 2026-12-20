@@ -162,7 +162,7 @@ theorem name_le_codeBound (k n : ℕ) : k ≤ codeBound k n := by
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Induction on the syntax shows that a term with at most $m$ nodes and with every variable and binder index at most
+    Structural induction shows that a term with at most $m$ nodes and with every variable and binder index at most
     $k$ has code at most $\LambdaSyntaxSizeBound{k}{m}$. The variable case follows from its code being three times its
     index. The application and abstraction cases use the fact that pairing two numbers at most $d$ gives a number
     less than $(d+1)^2$.

@@ -21,7 +21,7 @@ attribute [local instance] Classical.propDecidable
 
 private theorem pure_bit_program {R : ℕ → Prop} (hR : DecidablePredicate (fun _ => 0) R) :
     ∃ P, NumericalComputes P (fun n => if R n then 1 else 0) := by
-  obtain ⟨P,hP⟩ := hR
+  obtain ⟨P,hP⟩ := decidablePredicate_iff_bits.mp hR
   have h : Computes (fun _ => 0) P (fun n : ℕ => if R n then 1 else 0) :=
     ⟨hP.1,fun n => by simpa only [Encodable.encode_nat] using hP.runs n⟩
   exact ⟨_,h.toNumerical (numericalConstant_computes 0)⟩
@@ -84,7 +84,7 @@ theorem recursive_rank_deciders (W : WellOrderPresentation (fun _ => 0)) (E : �
     (hE : DecidablePredicate (fun _ => 0) (fun z : ℕ => E z.unpair.1 z.unpair.2)) :
     ∃ (G Q : AlphaTerm) (g r : ℕ → ℕ), NumericalComputes G g ∧ NumericalComputes Q r ∧
       ∃ hv : ∀ a : W.Carrier, Valid (g a.val), ∀ (A : Set ℕ) (a : W.Carrier),
-        Decides (jumpName (jumpName (characteristic (iteratedJump A (g a.val) (hv a)))))
+        ComputesDecisionBit (jumpName (jumpName (characteristic (iteratedJump A (g a.val) (hv a)))))
           (Term.closedProgram (r a.val)) (StageHolds W E a) := by
   obtain ⟨P,hP⟩ := pure_bit_program hE
   have hd := W.domain_decidable.precompNumerical (projection_computes true)

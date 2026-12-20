@@ -110,7 +110,7 @@ theorem refinement_spec :
     $2^{-n}/2$. Its trace is a legal next move by Player I. The strategy responds with an open neighborhood of $x$
     in $X$. Lift this response to an ambient open set and intersect it with the chosen ball, obtaining $W_{i,x}$.
     These sets cover $X$. In their open union, take a locally finite open refinement indexed by the same pairs
-    $(i,x)$, each member contained in $W_{i,x}$. Apply §{sec:appendix-metric-paracompactness} in this open metric
+    $\Pair{i}{x}$, each member contained in $W_{i,x}$. Apply §{sec:appendix-metric-paracompactness} in this open metric
     subspace. The refined members
     are the next-level regions, tagged by the extended histories and their parent $i$. Let $G_n$ be the union of
     the regions at level $n$. Each $G_n$ is open and contains $X$, each child region lies in its parent, and only

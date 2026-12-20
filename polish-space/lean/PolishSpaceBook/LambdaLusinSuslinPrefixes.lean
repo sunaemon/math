@@ -36,7 +36,8 @@ set_option maxHeartbeats 800000
      \bigl(Po(\LambdaNumericPair\,e\,(\LambdaNumericPair\,u\,v))\bigr)\,\LambdaTermName{prefixGate}_\pm(j,v)}}.$$
     Expand the abbreviations with fresh binders. Check equal lengths and apply the finite-check-tree
     construction to this test: it checks every simultaneous prefix, including the empty pair.
-    This gives two jointly decidable tree families. Specializing their fixed joint deciders produces
+    This gives two families of trees with uniformly decidable node membership.
+    Specializing their fixed decision programs produces
     total index maps $\alpha_+(e,j),\alpha_-(e,j)$. If $\operatorname{sep},\operatorname{co}$ are the two separation
     index maps, use
     $$\begin{aligned}
@@ -84,7 +85,8 @@ theorem all_witnessPrefixGate_iff (positive : Bool) (s : List ℕ) (x : ℕ → 
      \bigl(Po(\LambdaNumericPair\,e\,(\LambdaNumericPair\,u\,v))\bigr)\,\LambdaTermName{prefixGate}_\pm(j,v)}}.$$
     Expand the abbreviations with fresh binders. Check equal lengths and apply the finite-check-tree
     construction to this test: it checks every simultaneous prefix, including the empty pair.
-    This gives two jointly decidable tree families. Specializing their fixed joint deciders produces
+    This gives two families of trees with uniformly decidable node membership.
+    Specializing their fixed decision programs produces
     total index maps $\alpha_+(e,j),\alpha_-(e,j)$. If $\operatorname{sep},\operatorname{co}$ are the two separation
     index maps, use
     $$\begin{aligned}
@@ -125,7 +127,8 @@ def witnessSliceTest (ε : ℕ → ℕ) (positive : Bool) (i : ℕ) (z : List �
      \bigl(Po(\LambdaNumericPair\,e\,(\LambdaNumericPair\,u\,v))\bigr)\,\LambdaTermName{prefixGate}_\pm(j,v)}}.$$
     Expand the abbreviations with fresh binders. Check equal lengths and apply the finite-check-tree
     construction to this test: it checks every simultaneous prefix, including the empty pair.
-    This gives two jointly decidable tree families. Specializing their fixed joint deciders produces
+    This gives two families of trees with uniformly decidable node membership.
+    Specializing their fixed decision programs produces
     total index maps $\alpha_+(e,j),\alpha_-(e,j)$. If $\operatorname{sep},\operatorname{co}$ are the two separation
     index maps, use
     $$\begin{aligned}
@@ -239,7 +242,8 @@ theorem witnessSliceTree_disjoint (ε : ℕ → ℕ) (e s : ℕ)
      \bigl(Po(\LambdaNumericPair\,e\,(\LambdaNumericPair\,u\,v))\bigr)\,\LambdaTermName{prefixGate}_\pm(j,v)}}.$$
     Expand the abbreviations with fresh binders. Check equal lengths and apply the finite-check-tree
     construction to this test: it checks every simultaneous prefix, including the empty pair.
-    This gives two jointly decidable tree families. Specializing their fixed joint deciders produces
+    This gives two families of trees with uniformly decidable node membership.
+    Specializing their fixed decision programs produces
     total index maps $\alpha_+(e,j),\alpha_-(e,j)$. If $\operatorname{sep},\operatorname{co}$ are the two separation
     index maps, use
     $$\begin{aligned}
@@ -368,11 +372,11 @@ theorem sequence_of_prefix_family (s : ℕ → List ℕ) (hl : ∀ n, (s n).leng
   target: prose
   excerpt: |
     If $\Pair{y}{x}\in[T_e]$, choose $s=\restrict{x}{n}$ at every length. The graph-prefix equivalence gives
-    $y\in H_s$, and the branch condition gives membership of the finite pair.
+    $y\in H_s$, and the branch condition gives membership of the corresponding pair of prefixes.
     Conversely, choose a word $s_n$ at every length on the right-hand side. For $n\le m$, the word
     $\restrict{s_m}{n}$ has length $n$, and the output belongs to its coherent test. Disjointness at that
     length forces $s_n=\restrict{s_m}{n}$. These compatible words define a sequence $x$ with
-    $\restrict{x}{n}=s_n$ for all $n$. Every finite pair belongs to the tree, so $\Pair{y}{x}\in[T_e]$.
+    $\restrict{x}{n}=s_n$ for all $n$. Every such pair of prefixes belongs to the tree, so $\Pair{y}{x}\in[T_e]$.
     The argument includes the empty-graph case: satisfying the right-hand side would produce a branch.
 -/
 theorem projection_iff_coherent_prefix_tests (T : Set (List ℕ × List ℕ))
@@ -402,7 +406,7 @@ theorem projection_iff_coherent_prefix_tests (T : Set (List ℕ × List ℕ))
     The inverse prefix sets satisfy the exact identity
     $$\{y:\exists x\ (\Pair{y}{x}\in[T_e]\land x\in\cyl{s})\}
        =\pi_0([T_e])\cap C_s.$$
-    For a graph of an injection, the left-hand side is the inverse image of the domain cylinder under
+    For a graph of an injection, the left-hand side is the preimage of the domain cylinder under
     the inverse map. The separated test supplies its restriction to the image; the image formula
     supplies the additional condition that the output actually has a preimage.
 -/

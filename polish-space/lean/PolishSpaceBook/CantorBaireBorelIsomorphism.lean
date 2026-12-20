@@ -41,7 +41,7 @@ theorem R_eq_range : R = range zeroPad := by
   target: prose
   excerpt: |
     Each element of $R$ is a finite word followed by zeros, so $R$ is countable.
-    The sequences $(k,0,0,\ldots)$ for $k\in\omega$ are distinct elements, so it is countably infinite.
+    The sequences $\Tuple{k,0,0,\ldots}$ for $k\in\omega$ are distinct elements, so it is countably infinite.
 -/
 theorem R_countable : R.Countable := R_eq_range ▸ countable_range zeroPad
 
@@ -119,7 +119,7 @@ theorem E_infinite : E.Infinite := by
     $$
     The complement
     $$
-    \mathrm{Fin}:=\{A\IncludedIn\omega:|A|<\omega\}
+    \mathrm{Fin}:=\{A\IncludedIn\omega:\Card{A}<\omega\}
     $$
 -/
 /-@ booklink:
@@ -176,8 +176,8 @@ noncomputable def e : L ≃ R :=
     $$
     \Phi(A)=
     \begin{cases}
-    e(A), & A\in \mathrm{Fin}\internalDisjointUnion E,\\
-    \mathrm{gap}(A), & A\in \SetDifference{\infiniteSubsets{\omega}}{E}.
+    e(A), & \CaseIf{A\in \mathrm{Fin}\internalDisjointUnion E},\\
+    \mathrm{gap}(A), & \CaseIf{A\in \SetDifference{\infiniteSubsets{\omega}}{E}}.
     \end{cases}
     $$
 -/
@@ -216,8 +216,8 @@ theorem phi_large {A : powersetOmega} (hA : A ∉ L) :
     $$
     \Phi^{-1}(p)=
     \begin{cases}
-    e^{-1}(p), & p\in R,\\
-    \mathrm{gap}^{-1}(p), & p\notin R.
+    e^{-1}(p), & \CaseIf{p\in R},\\
+    \mathrm{gap}^{-1}(p), & \CaseIf{p\notin R}.
     \end{cases}
     $$
 -/
@@ -304,7 +304,8 @@ theorem large_pieces_isGdelta : IsGδ (infiniteSubsetsOmegaSet \ E) ∧ IsGδ R�
     The first term is a subset of the countable set $\mathrm{Fin}\internalDisjointUnion E$, hence Borel in
     $\CantorSpace$. The second term is Borel because $\SetDifference{B}{R}$ is Borel and the gap map is continuous on
     $\infiniteSubsets{\omega}$, with
-    $\infiniteSubsets{\omega}$ itself Borel in $\CantorSpace$.
+    $\infiniteSubsets{\omega}$ itself Borel in $\CantorSpace$. Indeed, the Borel subsets of a subspace are the
+    intersections of that subspace with ambient Borel sets.
 -/
 theorem phi_preimage_measurable_iff (B : Set baire_space) :
     MeasurableSet (phi ⁻¹' B) ↔ MeasurableSet B := phi.measurableSet_preimage
@@ -316,9 +317,34 @@ theorem phi_preimage_measurable_iff (B : Set baire_space) :
     The first term is countable, hence Borel in $\BaireSpace$. The second term is Borel because
     $A\cap(\SetDifference{\infiniteSubsets{\omega}}{E})$ is Borel in the Polish space $\infiniteSubsets{\omega}$, and the
     gap map is
-    a homeomorphism $\infiniteSubsets{\omega}\cong\BaireSpace$. Thus $\Phi$ is an isomorphism of Borel $\sigma$-algebras.
+    a homeomorphism $\infiniteSubsets{\omega}\cong\BaireSpace$.
 -/
 theorem phi_image_measurable_iff (A : Set powersetOmega) :
     MeasurableSet (phi '' A) ↔ MeasurableSet A := phi.measurableSet_image
+
+/-@ booklink:
+  source: polish-space-book/perfect-sets-standard-borel-coding.md
+  target: prose
+  excerpt: |
+    Thus $\Phi$ is a Borel isomorphism of the point spaces.
+    Taking preimages $B\mapsto\Phi^{-1}(B)$ gives an isomorphism of their Borel $\sigma$-algebras.
+-/
+/-- On measurable sets the inverse of pullback is direct image. -/
+noncomputable def phiBorelSets :
+    {B : Set baire_space // MeasurableSet B} ≃ {A : Set powersetOmega // MeasurableSet A} where
+  toFun B := ⟨phi ⁻¹' B.val, (phi_preimage_measurable_iff _).mpr B.property⟩
+  invFun A := ⟨phi '' A.val, (phi_image_measurable_iff _).mpr A.property⟩
+  left_inv B := Subtype.ext (Set.image_preimage_eq B.val phi.surjective)
+  right_inv A := Subtype.ext (Set.preimage_image_eq A.val phi.injective)
+
+/-@ booklink:
+  source: polish-space-book/perfect-sets-standard-borel-coding.md
+  target: prose
+  excerpt: |
+    Its inverse takes direct images, and preimages commute with complements and countable unions.
+-/
+theorem phi_preimage_operations (B : Set baire_space) (U : ℕ → Set baire_space) :
+    phi ⁻¹' Bᶜ = (phi ⁻¹' B)ᶜ ∧ phi ⁻¹' (⋃ n, U n) = ⋃ n, phi ⁻¹' U n :=
+  ⟨rfl, Set.preimage_iUnion⟩
 
 end PolishSpaceBook.CantorBaireBorel

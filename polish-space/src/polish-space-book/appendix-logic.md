@@ -4,55 +4,65 @@
 formalization: skip-begin (引用・背景説明・読書案内:
 付録の目的と、古典的意味論と内部論理の取り扱いの違いを案内する導入文。新規の論理体系や翻訳を構成する段落ではない。)
 -->
-This appendix collects the first-order logical background used throughout the text. The point is to separate syntactic
-proof from classical semantic truth in a model, because §{sec:forcing} and §{sec:appendix-set-theory} use that relation
-constantly. Internal intuitionistic and realizability truth are different ambient readings of formulas; they are treated
-with the categorical machinery in Appendix §{sec:appendix-category-realizability}.<!--
+This appendix collects the first-order logical background used throughout the text. We distinguish provability
+from truth in a structure under classical semantics. The relation between the two recurs throughout §{sec:forcing}
+and §{sec:appendix-set-theory}. Appendix §{sec:appendix-category-realizability} uses category theory to explain
+how to interpret formulas in intuitionistic internal logic and in realizability.<!--
 formalization: skip-end
 -->
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 構文・証明体系・完全性・モデル理論・不完全性・定義拡張への節案内。各局所証明は参照先で別途対象となる。)
---> The development starts with syntax and capture-avoiding substitution in §{sec:fol-language}, then separates the
+--> The development starts with syntax and capture-free substitution in §{sec:fol-language}, then separates the
 proof calculus of §{sec:fol-deduction} from the structures and soundness theorem of §{sec:fol-semantics}.
-§{sec:fol-completeness} constructs Henkin models and proves completeness; §{sec:fol-model-theory} derives compactness
-and the elementary-substructure results. The final sections prove the first incompleteness theorem and justify
-extension by definition. §{sec:appendix-set-theory} specializes this logic to $L_\in$ and ZFC.<!--
+§{sec:fol-completeness} constructs Henkin models and proves completeness. In §{sec:fol-model-theory} we prove
+compactness twice, study elementary substructures, and eliminate quantifiers over the rational order.
+§{sec:fol-interpolation} returns to proofs to extract a propositional interpolant. The final sections prove
+the first incompleteness theorem and justify definitional extensions.
+§{sec:appendix-set-theory} specializes this logic to $L_\in$ and ZFC.<!--
 formalization: skip-end
 -->
 
 \begin{mathmeta}
   \vars{x,y,z,t,t_0,t_1,t_i,f}{fo-term}
-  \vars{\varphi,\psi,\chi}{fo-formula}
+  \vars{\varphi,\psi,\chi,\theta}{fo-formula}
   \vars{\Gamma,\Delta}{fo-context}
 \end{mathmeta}
 
 ## First-order Syntax and Substitution {#sec:fol-language}
 
 ZFC is a theory in \termdefine{first-order logic} over the \termdefineas{language of set theory}{language $L_\in$}, and
-this is the \termdefine{logic} used throughout the set-theoretic development. The language has one non-logical symbol,
-the binary relation $\in$; equality $=$ is a logical primitive. It is useful to define first-order syntax for a general
-language first, because later sections use definitional extensions of $L_\in$ and category/realizability sections use
-other first-order languages.
+this is the \termdefine{logic} used throughout the set-theoretic development. Later sections use definitional
+extensions of $L_\in$, and the sections on category theory and realizability use other first-order languages.
+We therefore begin by defining terms and formulas for an arbitrary first-order language.
 
 ### Languages, Terms, and Formulas {#sec:fol-syntax}
 
-**Languages.** A first-order language is a tuple
+**Languages.** The \termdefineas{logical symbol}{logical symbols} are common to all the first-order languages
+considered here. They are equality $=$, falsum $\bot$, the connectives $\land$, $\lor$, $\to$, and the quantifiers
+$\forall$, $\exists$. We use the parentheses $($ and $)$ to group expressions and the comma $,$ to separate
+arguments. We call them \termdefineas{auxiliary symbol}{auxiliary symbols}. Variables form a separate class.
+
+Each language specifies its own relation symbols and function symbols. Together these are its
+\termdefineas{non-logical symbol}{non-logical symbols}. A first-order language is a tuple
 $$L=\Tuple{\mathrm{Rel}_L,\mathrm{Fun}_L,\mathrm{ar}_L},$$
-where $\mathrm{Rel}_L$ is a set of relation symbols, $\mathrm{Fun}_L$ is a set of function symbols, disjoint
-from the relation symbols and from the logical symbols and variables, and
+where $\mathrm{Rel}_L$ is a set of relation symbols and $\mathrm{Fun}_L$ is a set of function symbols.
+These sets are disjoint from each other and contain no logical symbols, auxiliary symbols, or variables. The map
 $$\mathrm{ar}_L : \mathrm{Rel}_L \cup \mathrm{Fun}_L \to \omega$$
-assigns each symbol its \termdefine{arity}. Syntactically, an $n$-ary symbol is one that expects $n$ input terms. A
-constant symbol is just a $0$-ary function symbol. Equality $=$ is logical, not part of $L$. The language of set theory
-is the special case $L_\in=\Tuple{\{\in\},\emptyset,\mathrm{ar}}$, where $\mathrm{ar}(\in)=2$. The definitional
-extensions
-used to add symbols such as $\emptyset$, $\cup$, and $\mathrm{dom}$ are formalized in §{sec:definitional-extensions}.
+assigns each symbol its \termdefine{arity}. An $n$-ary symbol takes $n$ terms as arguments.
+A $0$-ary function symbol is called a *constant symbol*. The cardinality of $L$ is
+$\Card{L}:=\Card{\mathrm{Rel}_L\cup\mathrm{Fun}_L}$.
+
+The only non-logical symbol of $L_\in$ is the binary relation symbol $\in$. Thus
+$$L_\in=\Tuple{\{\in\},\emptyset,\mathrm{ar}},\qquad \mathrm{ar}(\in)=2.$$
+Equality $=$ is available in every language as a logical symbol.
+We formalize the addition of symbols such as $\emptyset$, $\cup$, and $\mathrm{dom}$ in §{sec:definitional-extensions}.
 
 **Syntax.** Fix a countably infinite set of \termdefineas{variable}{variables} $\mathrm{Var}=\{x_0,x_1,x_2,\ldots\}$,
 indexed by $\omega$ and well-ordered by the index — so phrases like "the first variable not in a given finite set $S
 \IncludedIn \mathrm{Var}$" pick out a unique $x_n$, namely the one with smallest index. We usually write elements as
-$x,y,z,\ldots$. The \termdefineas{term}{terms} of a language $L$ are defined recursively:
+$x,y,z,\ldots$. The \termdefineas{term}{terms} of a language $L$ are defined inductively:
 
 *   Every variable $x$ is a term.
 *   If $f$ is an $n$-ary function symbol and $t_1,\ldots,t_n$ are terms, then $f(t_1,\ldots,t_n)$ is a term.
@@ -61,52 +71,31 @@ $x,y,z,\ldots$. The \termdefineas{term}{terms} of a language $L$ are defined rec
 For $n=0$ the second clause gives a constant term, usually written $c$ rather than $c()$. For pure $L_\in$, the only
 terms are variables.
 
-Equivalently, in EBNF summary form,
-$$
-\textit{Term} ::= \textit{Var} \mid f(\textit{Term},\ldots,\textit{Term}),
-$$
-where $f$ ranges over function symbols and the number of displayed arguments is the arity of $f$. The case of arity $0$
-gives a constant symbol.
-
 The \termdefineas{atomic formula}{atomic formulas} are:
 
-*   $\bot$, called \termdefine{falsum}, satisfied in no interpretation.
+*   $\bot$, called \termdefine{falsum}.
 *   $t_0=t_1$, where $t_0,t_1$ are terms.
 *   $R(t_1,\ldots,t_n)$, where $R$ is an $n$-ary relation symbol and $t_1,\ldots,t_n$ are terms.
 
 In $L_\in$, the relation-symbol atomic formulas are exactly $t_0 \in t_1$; $\bot$ and equalities $t_0=t_1$ are still
 atomic formulas.
 
-The \termdefineas{formula}{formulas} are defined recursively:
+Throughout this section, $\star\in\{\land,\lor,\to\}$ denotes a binary connective and $Q\in\{\forall,\exists\}$
+a quantifier.
+Within a rule, all occurrences of $\star$ denote the same connective and all occurrences of $Q$ the same quantifier.
+We define \termdefineas{formula}{formulas} inductively by the following rules.
 
 *   Every atomic formula is a formula.
-*   If $\varphi$ and $\psi$ are formulas, then $(\varphi \land \psi)$, $(\varphi \lor \psi)$, and $(\varphi \to \psi)$
-    are formulas.
-*   If $\varphi$ is a formula and $x$ is a variable, then $(\forallbind{x}{\varphi})$ and $(\existsbind{x}{\varphi})$
-    are formulas.
+*   If $\varphi$ and $\psi$ are formulas, then $(\varphi\star\psi)$ is a formula.
+*   If $\varphi$ is a formula and $x$ is a variable, then $(\Qbind{x}{\varphi})$ is a formula.
 *   Nothing else is a formula.
-
-Equivalently, in EBNF summary form,
-$$
-\begin{aligned}
-\textit{Atom} &::= \bot\\
-&\mid \textit{Term}=\textit{Term}\\
-&\mid R(\textit{Term},\ldots,\textit{Term}),\\
-\textit{Formula} &::= \textit{Atom}\\
-&\mid (\textit{Formula}\land\textit{Formula})\\
-&\mid (\textit{Formula}\lor\textit{Formula})\\
-&\mid (\textit{Formula}\to\textit{Formula})\\
-&\mid (\forallbind{\textit{Var}}{\textit{Formula}})\\
-&\mid (\existsbind{\textit{Var}}{\textit{Formula}}).
-\end{aligned}
-$$
-Here $R$ ranges over relation symbols, again with the arity determining the number of arguments.
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 完全な括弧付き構文と、通常の文章での括弧省略に関する表記規約。新規の構文解析器の正当性や一意性を証明する箇所ではない。)
 -->
-Thus a formal formula built with binary connectives or quantifiers is fully parenthesized: for example $((\varphi \land
+In this syntax, we enclose each binary connective with its operands and each quantified formula in parentheses.
+For example, we write $((\varphi \land
 \psi) \land \chi)$ and $((\forallbind{x}{\varphi}) \land \psi)$, not the raw strings $\varphi \land \psi \land \chi$ or
 $\forallbind{x}{\varphi} \land \psi$. In ordinary prose we omit parentheses when associativity or precedence makes the
 intended parse clear.<!--
@@ -135,262 +124,450 @@ with $\land$ and $\lor$ parsed left-associatively and $\to$ parsed right-associa
   \notationtype{\subst}{lambda-term}{SubstLambda}
   \inferbinder{\forallbind}{fo-formula}
   \inferbinder{\existsbind}{fo-formula}
+  \inferbinder{\Qbind}{fo-formula}
   \inferatom{\bot}{fo-formula}
   % Infix levels increase as binding strength decreases.
   \inferinfix{=}{fo-formula}{70}{non}
   \inferinfix{\land}{fo-formula}{80}{left}
   \inferinfix{\lor}{fo-formula}{85}{left}
   \inferinfix{\to}{fo-formula}{90}{right}
+  \inferinfix{\star}{fo-formula}{90}{non}
   \inferhead{upper}{fo-formula}
   \inferhead{lower}{fo-term}
   \inferpostfix{\subst}
   \vars{x,y,z,t,t_0,t_1,t_i,f}{fo-term}
-  \vars{\varphi,\psi,\chi}{fo-formula}
+  \vars{\varphi,\psi,\chi,\theta}{fo-formula}
   \vars{\Gamma,\Delta}{fo-context}
   \define{FreeVarsTerm}
 \end{mathmeta}
 
-An occurrence of a variable $x$ inside the scope of a binding $\forall x$ or $\exists x$ is
-\termdefineas{bound variable occurrence}{bound}; an occurrence not so bound is
+In the formula $(\Qbind{x}{\varphi})$, we call $\varphi$ the \termdefineas{scope of a quantifier}{scope} of $Qx$.
+We count only occurrences of variables as terms. The $x$ in $Qx$ specifies which variable the quantifier binds.
+An occurrence of $x$ in the scope of some $\forall x$ or $\exists x$ is
+\termdefineas{bound variable occurrence}{bound}. All other occurrences of $x$ are
 \termdefineas{free variable occurrence}{free}. A variable is
-\termdefineas{free variable}{free in} a term or formula when it has at least one free occurrence there. The set
-$\FreeVars{t}$ of free variables of a term $t$ is defined by induction on $t$:
+\termdefineas{free variable}{free in} a term or formula if it has at least one free occurrence there.
+
+Write $\FreeVars{t}$ for the set of all variables that occur freely in the term $t$.
+Since terms contain no quantifiers, every variable occurrence in a term is free.
+A variable occurs in a function application exactly when it occurs in at least one argument.
+Thus we can compute this set by structural recursion on $t$.
 $$\begin{aligned}
 \FreeVars{x} &= \{x\}, \\
 \FreeVars{f(t_1,\ldots,t_n)} &= \bigcup_i \FreeVars{t_i},
 \end{aligned}$$
-where $x$ is a variable and $f$ is an $n$-ary function symbol; the $n=0$ case covers constants, for which the empty
-union gives $\emptyset$.
+where $x$ is a variable and $f$ is an $n$-ary function symbol.
 
 \begin{mathmeta}
   \define{FreeVarsFormula}
 \end{mathmeta}
 
-The set $\FreeVars{\varphi}$ of free variables of a formula $\varphi$ is then defined by induction on $\varphi$:
+Likewise, $\FreeVars{\varphi}$ denotes the set of all variables that occur freely in the formula $\varphi$.
+The definition by free occurrences gives the following recursive equations.
 $$\begin{aligned}
 \FreeVars{\bot} &= \emptyset, \\
 \FreeVars{R(t_1,\ldots,t_n)} &= \bigcup_i \FreeVars{t_i}, \\
 \FreeVars{t_0=t_1} &= \FreeVars{t_0} \cup \FreeVars{t_1}, \\
-\FreeVars{\varphi \land \psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
-\FreeVars{\varphi \lor \psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
-\FreeVars{\varphi \to \psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
-\FreeVars{\forallbind{x}{\varphi}} &= \SetDifference{\FreeVars{\varphi}}{\{x\}}, \\
-\FreeVars{\existsbind{x}{\varphi}} &= \SetDifference{\FreeVars{\varphi}}{\{x\}}.
+\FreeVars{\varphi\star\psi} &= \FreeVars{\varphi} \cup \FreeVars{\psi}, \\
+\FreeVars{\Qbind{x}{\varphi}} &= \SetDifference{\FreeVars{\varphi}}{\{x\}}.
 \end{aligned}$$
-A \termdefine{sentence}, also called a \termdefineas{logical proposition}{proposition}, is a formula with
-$\FreeVars{\varphi} = \emptyset$ — its truth value depends only on the interpretation of the non-logical symbols of $L$,
-not on a variable assignment. For $L_\in$, the only such symbol is $\in$.
 
-### Capture-Avoiding Substitution and Bound Names {#sec:fol-substitution}
+Indeed, $\bot$ contains no variables. In a relation or an equality, all variable occurrences come from its terms.
+A variable occurs freely in a binary combination of formulas exactly when it occurs freely on at least one side.
+In $\Qbind{x}{\varphi}$, the quantifier binds exactly the occurrences of $x$ that were free in $\varphi$.
+Thus $y$ occurs freely in $\Qbind{x}{\varphi}$ if and only if $y$ occurs freely in $\varphi$ and $y\ne x$.
+
+A formula with no free variables, that is, with $\FreeVars{\varphi} = \emptyset$, is called a
+\termdefine{sentence} or a \termdefine{closed formula}.
+
+### Substitution and Bound Names {#sec:fol-substitution}
 
 \begin{mathmeta}
-  \define{SubstTerm,SubstFormula}
+  \define{SubstTerm,SubstFormula,FormulaLength}
 \end{mathmeta}
 
 **Substitution.** Fix a variable $x$ and a term $t$. The \termdefine{substitution} $t_0\subst{x}{t}$ of $t$ for $x$ in a
-term $t_0$ is defined by induction on $t_0$:
+term $t_0$ is defined by structural recursion on $t_0$:
 $$\begin{aligned}
 y\subst{x}{t} &:= \begin{cases}
-t & \text{if } y = x, \\
-y & \text{if } y \ne x,
+t & \CaseIf{y = x}, \\
+y & \CaseIf{y \ne x},
 \end{cases}\\
 f(t_1,\ldots,t_n)\subst{x}{t} &:= f(t_1\subst{x}{t},\ldots,t_n\subst{x}{t}),
 \end{aligned}$$
 where $y$ is a variable and $f$ is an $n$-ary function symbol; the $n=0$ case covers constants.
 
-The \termuse{substitution} $\varphi\subst{x}{t}$ of $t$ for $x$ in a formula $\varphi$ replaces every free occurrence of
-$x$ by $t$, defined by induction on $\varphi$:
+\begin{example*}[Variable capture]
+In $\exists y\,\neg(y=x)$, replacing $x$ by $y$ literally gives $\exists y\,\neg(y=y)$, which is always false.
+The quantifier has captured the new occurrence of $y$. Renaming the binder first gives
+$\exists z\,\neg(z=y)$, which is true for every assignment in a domain with at least two elements.
+\end{example*}
+
+To replace each free occurrence of $x$ in $\varphi$ by $t$, first define an auxiliary \termuse{substitution}
+$\varphi\subst{x}{t}_n$ by recursion on the natural number $n$.
+The subscript $n$ bounds the depth of recursion on formulas.
+At $n=0$ we leave the formula unchanged. Substitution into terms is already defined and needs no subscript.
 $$\begin{aligned}
-\bot\subst{x}{t} &:= \bot, \\
-R(t_1,\ldots,t_n)\subst{x}{t} &:= R(t_1\subst{x}{t},\ldots,t_n\subst{x}{t}), \\
-(t_0=t_1)\subst{x}{t} &:= t_0\subst{x}{t}=t_1\subst{x}{t}, \\
-(\varphi \land \psi)\subst{x}{t} &:= \varphi\subst{x}{t} \land \psi\subst{x}{t}, \\
-(\varphi \lor \psi)\subst{x}{t} &:= \varphi\subst{x}{t} \lor \psi\subst{x}{t}, \\
-(\varphi \to \psi)\subst{x}{t} &:= \varphi\subst{x}{t} \to \psi\subst{x}{t}, \\
-(\forallbind{y}{\varphi})\subst{x}{t} &:= \begin{cases}
-\forallbind{y}{\varphi} & \text{if } y = x, \\
-\forallbind{y}{(\varphi\subst{x}{t})} & \text{if } y \ne x \text{ and } y \notin \FreeVars{t}, \\
-\forallbind{z}{(\varphi\subst{y}{z}\subst{x}{t})} & \text{if } y \ne x \text{ and } y \in \FreeVars{t},
-\end{cases}\\
-(\existsbind{y}{\varphi})\subst{x}{t} &:= \begin{cases}
-\existsbind{y}{\varphi} & \text{if } y = x, \\
-\existsbind{y}{(\varphi\subst{x}{t})} & \text{if } y \ne x \text{ and } y \notin \FreeVars{t}, \\
-\existsbind{z}{(\varphi\subst{y}{z}\subst{x}{t})} & \text{if } y \ne x \text{ and } y \in \FreeVars{t},
+\varphi\subst{x}{t}_0 &:= \varphi, \\
+\bot\subst{x}{t}_{n+1} &:= \bot, \\
+R(t_1,\ldots,t_k)\subst{x}{t}_{n+1} &:= R(t_1\subst{x}{t},\ldots,t_k\subst{x}{t}), \\
+(t_0=t_1)\subst{x}{t}_{n+1} &:= t_0\subst{x}{t}=t_1\subst{x}{t}, \\
+(\varphi\star\psi)\subst{x}{t}_{n+1} &:= \varphi\subst{x}{t}_n\star\psi\subst{x}{t}_n.
+\end{aligned}$$
+$$\begin{aligned}
+&(\Qbind{y}{\varphi})\subst{x}{t}_{n+1}\\
+&\quad:= \begin{cases}
+\Qbind{y}{\varphi} & \CaseIf{y = x}, \\
+\Qbind{y}{(\varphi\subst{x}{t}_n)} & \CaseIf{y \ne x \text{ and } y \notin \FreeVars{t}}, \\
+\Qbind{z}{(\varphi\subst{y}{z}_n\subst{x}{t}_n)} & \CaseIf{y \ne x \text{ and } y \in \FreeVars{t}}.
 \end{cases}
 \end{aligned}$$
-where in the renaming clauses $z$ is the first variable (in the well-order on $\mathrm{Var}$) not in $\FreeVars{\varphi}
-\cup \FreeVars{t} \cup \{x\}$. By construction, substitution is \termdefine{capture-avoiding}: a bound variable $y$ that
-would otherwise capture a free occurrence in $t$ is first renamed to a fresh $z$, so $\varphi\subst{x}{t}$ is defined
-for every $\varphi$, $x$, $t$.
+In the last case, let $z$ be the first variable in the well-order on $\mathrm{Var}$ outside
+$\FreeVars{\varphi}\cup\FreeVars{t}\cup\{x\}$. First rename $y$ to $z$ to prevent the quantifier from capturing
+a free occurrence of $y$ in $t$. Then substitute $t$ for $x$ in the renamed body. Both steps use subscript $n$.
 
-To justify the recursion in the renaming clauses, count formula constructors, counting each atomic formula as one
-regardless of the sizes of its terms. Substitution preserves this count. More precisely, first evaluate the displayed
-clauses with a finite recursion budget: at budget zero return the original formula, and at each recursive call
-use one less unit. Induction on the budget proves that the formula-constructor count is unchanged, including through
-both calls in a renaming clause. A second induction shows that any two budgets at least the original formula's count
-give the same result. In the renaming case, the intermediate body has the same count as the original body, so both
-recursive calls have sufficient smaller budgets. Taking the original count as budget therefore defines a total
-operation satisfying the displayed clauses.
+How large must $n$ be for the substitution to finish? Define the \termdefine{length of a formula}
+$\FormulaLength{\varphi}$ as follows.
+$$\begin{aligned}
+\FormulaLength{\bot}&:=1,\\
+\FormulaLength{R(t_1,\ldots,t_k)}&:=1,\\
+\FormulaLength{t_0=t_1}&:=1,\\
+\FormulaLength{\varphi\star\psi}&:=\FormulaLength{\varphi}+\FormulaLength{\psi}+1,\\
+\FormulaLength{\Qbind{x}{\varphi}}&:=\FormulaLength{\varphi}+1.
+\end{aligned}$$
+The terms inside an atomic formula do not contribute to its length.
+
+Induction on $n$ shows that $\FormulaLength{\varphi\subst{x}{t}_n}=\FormulaLength{\varphi}$.
+For $n=0$ the formula is unchanged. Assume the equality holds for $n$ and consider $n+1$.
+The cases of atomic formulas and binary connectives are immediate.
+When we rename $y$ to $z$, the induction hypothesis gives the following two equalities in turn.
+$$\begin{aligned}
+\FormulaLength{\varphi\subst{y}{z}_n}
+&=\FormulaLength{\varphi},\\
+\FormulaLength{\varphi\subst{y}{z}_n\subst{x}{t}_n}
+&=\FormulaLength{\varphi\subst{y}{z}_n}=\FormulaLength{\varphi}.
+\end{aligned}$$
+Thus in all three cases for the quantifier we have
+$$\FormulaLength{(\Qbind{y}{\varphi})\subst{x}{t}_{n+1}}
+=\FormulaLength{\varphi}+1=\FormulaLength{\Qbind{y}{\varphi}}.$$
+
+If $n\ge\FormulaLength{\varphi}$ and $m\ge\FormulaLength{\varphi}$, then
+$$\varphi\subst{x}{t}_n=\varphi\subst{x}{t}_m.$$
+We prove this by induction on $n$ for all formulas, variables, terms and $m$.
+Every formula has positive length, so both indices are positive. Write them as $k+1$ and $\ell+1$.
+For an atom the two evaluations use the same term substitutions. At a binary connective,
+both $k$ and $\ell$ suffice for each subformula, so the induction hypothesis applies to each.
+At a quantifier, substitution either stops or proceeds into the body with indices $k$ and $\ell$.
+If the binder stays in place, one application of the induction hypothesis suffices.
+If it must change, both evaluations choose the same $z$, since the choice is independent of the index.
+Apply the induction hypothesis first to the renaming. The two renamed bodies are identical and have
+the same length as the original body. Thus $k$ and $\ell$ still suffice, and a second application
+of the induction hypothesis gives the same result for the substitution into that body.
+
+Henceforth we write $\varphi\subst{x}{t}$ for $\varphi\subst{x}{t}_{\FormulaLength{\varphi}}$.
+We call this operation \termdefine{capture-free substitution}. It preserves formula length.
+$$\FormulaLength{\varphi\subst{x}{t}}=\FormulaLength{\varphi}.$$
+
+\begin{lemma*}[\termdefineas{substitution for a variable absent from a term}{Substitution into a term}]
+If $x\notin\FreeVars{t_0}$, then $t_0\subst{x}{t}=t_0$.
+\end{lemma*}
+
+\begin{proof}
+This is immediate from the definition of substitution into a term.
+\end{proof}
 
 \begin{lemma*}[\termdefineas{free variables of first-order substitution}{Free variables of substitution}]
 For a formula $\varphi$, variable $x$, and term $t$,
 $$\FreeVars{\varphi\subst{x}{t}}=
 \begin{cases}
-(\SetDifference{\FreeVars{\varphi}}{\{x\}})\cup\FreeVars{t} & \text{if } x\in\FreeVars{\varphi},\\
-\FreeVars{\varphi} & \text{if } x\notin\FreeVars{\varphi}.
+(\SetDifference{\FreeVars{\varphi}}{\{x\}})\cup\FreeVars{t} & \CaseIf{x\in\FreeVars{\varphi}},\\
+\FreeVars{\varphi} & \CaseIf{x\notin\FreeVars{\varphi}}.
 \end{cases}$$
-The same formula holds for substitution into a term.
+The same equality holds if we replace the formula $\varphi$ throughout by an arbitrary term $t_0$.
 \end{lemma*}
 
 \begin{proof}
-For terms, use structural induction: substituting for a variable gives the stated alternatives, and a function
-application takes the union of the free-variable sets of its arguments. For formulas, use strong induction on the
-number of formula constructors. The atomic and Boolean cases take unions of the corresponding free-variable sets.
-At a quantifier binding $x$, substitution stops and $x$ is absent from the quantified formula's free variables.
-At a different binder $y\notin\FreeVars{t}$, apply the induction hypothesis to the body and remove $y$.
-In the remaining case, first rename $y$ to the prescribed fresh $z$. The induction hypothesis replaces free occurrences
-of $y$ in the body by occurrences of $z$. Apply it again to substitution of $t$ for $x$ in that renamed body.
-Since $z\notin\FreeVars{\varphi}\cup\FreeVars{t}\cup\{x\}$ for the original body $\varphi$, removing $z$ at the new
-quantifier removes precisely the renamed occurrences. This gives the displayed formula in both quantifier cases.
+Fix a variable $x$ and a term $t$. For a set $A$ of variables, put
+$$D(A):=\bigcup_{y\in A}\FreeVars{y\subst{x}{t}}
+=\begin{cases}
+(\SetDifference{A}{\{x\}})\cup\FreeVars{t} & \CaseIf{x\in A},\\
+A & \CaseIf{x\notin A}.
+\end{cases}$$
+In terms of $D$, the lemma asserts that for every term $t_0$ and every formula $\varphi$,
+$$\begin{aligned}
+\FreeVars{t_0\subst{x}{t}}&=D(\FreeVars{t_0}),\\
+\FreeVars{\varphi\subst{x}{t}}&=D(\FreeVars{\varphi}).
+\end{aligned}$$
+By definition, $D$ preserves arbitrary unions, so $D(\bigcup_{i\in I} A_i)=\bigcup_{i\in I}D(A_i)$
+for every family of sets of variables.
+
+The claim for terms is immediate by structural induction on $t_0$.
+
+We prove the claim for formulas by induction on formula length.
+Assume the claim holds for every shorter formula and every substitution.
+For $\bot$ we have $D(\emptyset)=\emptyset$. The term case gives
+$$\begin{aligned}
+\FreeVars{R(t_1,\ldots,t_n)\subst{x}{t}}
+&=\bigcup_{i=1}^n D(\FreeVars{t_i})\\
+&=D(\FreeVars{R(t_1,\ldots,t_n)}),\\
+\FreeVars{(t_0=t_1)\subst{x}{t}}
+&=D(\FreeVars{t_0})\cup D(\FreeVars{t_1})\\
+&=D(\FreeVars{t_0=t_1}).
+\end{aligned}$$
+For a binary connective the induction hypotheses give
+$$\begin{aligned}
+\FreeVars{(\varphi\star\psi)\subst{x}{t}}
+&=D(\FreeVars{\varphi})\cup D(\FreeVars{\psi})\\
+&=D(\FreeVars{\varphi\star\psi}).
+\end{aligned}$$
+
+Consider $\Qbind{y}{\varphi}$. If $y=x$, substitution stops, so
+$$\begin{aligned}
+\FreeVarsFormula{(\Qbind{x}{\varphi})\subst{x}{t}}
+&=\SetDifference{\FreeVars{\varphi}}{\{x\}}\\
+&=D(\SetDifference{\FreeVars{\varphi}}{\{x\}})\\
+&=D(\FreeVars{\Qbind{x}{\varphi}}).
+\end{aligned}$$
+If $y\ne x$ and $y\notin\FreeVars{t}$, only $y$ itself can contribute $y$ to $D(\FreeVars{\varphi})$. Hence
+$$\begin{aligned}
+\FreeVarsFormula{(\Qbind{y}{\varphi})\subst{x}{t}}
+&=\SetDifference{\FreeVars{\varphi\subst{x}{t}}}{\{y\}}\\
+&=\SetDifference{D(\FreeVars{\varphi})}{\{y\}}\\
+&=D(\SetDifference{\FreeVars{\varphi}}{\{y\}})\\
+&=D(\FreeVars{\Qbind{y}{\varphi}}).
+\end{aligned}$$
+
+Finally, suppose $y\ne x$ and $y\in\FreeVars{t}$. Let $z$ be the prescribed fresh variable.
+Since $z\notin\FreeVars{\varphi}$, the induction hypothesis for the renaming gives
+$$\SetDifference{\FreeVars{\varphi\subst{y}{z}}}{\{z\}}=\SetDifference{\FreeVars{\varphi}}{\{y\}}.$$
+Since $\FormulaLength{\varphi\subst{y}{z}}=\FormulaLength{\varphi}$, we can apply the induction hypothesis again
+to the substitution of $t$ for $x$ in $\varphi\subst{y}{z}$.
+Using $z\ne x$ and $z\notin\FreeVars{t}$ as in the preceding case, we obtain
+$$\begin{aligned}
+\FreeVarsFormula{(\Qbind{y}{\varphi})\subst{x}{t}}
+&=\SetDifference{\FreeVars{\varphi\subst{y}{z}\subst{x}{t}}}{\{z\}}\\
+&=\SetDifference{D(\FreeVars{\varphi\subst{y}{z}})}{\{z\}}\\
+&=D(\SetDifference{\FreeVars{\varphi\subst{y}{z}}}{\{z\}})\\
+&=D(\SetDifference{\FreeVars{\varphi}}{\{y\}})\\
+&=D(\FreeVars{\Qbind{y}{\varphi}}).
+\end{aligned}$$
 \end{proof}
 
-**$\alpha$-equivalence.** The choice of bound-variable name is a syntactic accident: $\forall x\, (x = x)$ and $\forall
-y\, (y = y)$ express the same proposition. We define \termdefineas{alpha-equivalence}{$\alpha$-equivalence}
-$\equiv_\alpha$ on formulas as the smallest equivalence relation such that
-$$\forall y\, \varphi \;\equiv_\alpha\; \forall z\, (\varphi\subst{y}{z}), \qquad \exists y\, \varphi \;\equiv_\alpha\;
-\exists z\, (\varphi\subst{y}{z})$$
-whenever $z \notin \FreeVars{\varphi}$, and which is a congruence with respect to all formula constructors. Atomic
-formulas are $\alpha$-equivalent only to themselves, and $\varphi \star \psi \equiv_\alpha \varphi' \star \psi'$
-whenever $\varphi \equiv_\alpha \varphi'$ and $\psi \equiv_\alpha \psi'$.
-Quantifiers obey the corresponding congruence rule.
+<!--
+formalization: skip-begin (引用・背景説明・読書案内:
+束縛変数の改名に閉包を使う動機を述べる。閉包の帰納法とα同値の定義は後続の本文で扱う。)
+-->
+To define $\alpha$-equivalence, we will allow a single renaming of a bound variable anywhere in a formula
+and then take the equivalence closure. We first describe how to reason by induction over such a closure.<!--
+formalization: skip-end
+-->
+
+\begin{mathmeta}
+  \define{TransitiveClosure,EquivalenceClosure}
+\end{mathmeta}
+
+**Transitive and equivalence closures.** Let $X$ be a set. The \termdefineas{graph of a binary relation}{graph}
+of a binary relation $S$ on $X$ is the set of all ordered pairs $\Pair{a}{b}$ such that $a\,S\,b$.
+We order binary relations on $X$ by inclusion of their graphs.
+Let $R\IncludedIn X\times X$ and write $a\,R\,b$ for $\Pair{a}{b}\in R$.
+The \termdefine{transitive closure} $\TransitiveClosure{R}$ of $R$ is the least transitive relation on $X$
+whose graph contains $R$. The \termdefine{equivalence closure} $\EquivalenceClosure{R}$ of $R$ is the least
+equivalence relation on $X$ whose graph contains $R$.
+
+\begin{lemma*}[\termdefineas{finite derivations for closures}{Finite derivations for closures}]
+For $a,b\in X$, we have $a\TransitiveClosure{R}b$ if and only if $\Pair{a}{b}$ can be derived from pairs in $R$
+by finitely many applications of transitivity. For $a\EquivalenceClosure{R}b$ we also allow reflexivity and symmetry.
+The same characterization holds if we require closure under additional rules, each with finitely many premises,
+and allow those rules in the derivations.
+\end{lemma*}
+
+\begin{proof}
+A derivation is a finite tree of pairs. At each node the pair either belongs to $R$ and labels a leaf,
+or follows by a rule from the pairs at its children. Reflexivity gives a leaf $\Pair{a}{a}$ for each $a\in X$.
+Let $S$ be the relation on $X$ whose graph consists of the pairs at the roots of such trees.
+One-node trees show that the graph of $S$ contains $R$.
+Given trees for the premises of a rule, join them under a new root labeled by its conclusion.
+There are only finitely many premises, so the resulting tree is finite. Thus $S$ is closed under the rules.
+Conversely, take any relation on $X$ that is closed under the rules and whose graph contains $R$.
+Induction on the tree shows that the pair at its root belongs to this graph.
+Thus the graph of $S$ is contained in every such graph, so $S$ is the least such relation.
+\end{proof}
+
+\begin{corollary*}[Finite sequences and closures]
+Let $a,b\in X$. Then $a\TransitiveClosure{R}b$ if and only if there exist an integer $n\ge 1$ and
+a sequence $\Sequence{x_i}{0\le i\le n}$ in $X$ with $x_0=a$ and $x_n=b$ such that
+$$x_i\,R\,x_{i+1}\qquad(0\le i<n).$$
+We have $a\EquivalenceClosure{R}b$ if and only if $a=b$ or there exist an integer $n\ge 1$ and
+a sequence $\Sequence{x_i}{0\le i\le n}$ in $X$ with $x_0=a$ and $x_n=b$ such that
+$$x_i\,R\,x_{i+1}\quad\lor\quad x_{i+1}\,R\,x_i\qquad(0\le i<n).$$
+The direction may be chosen separately at each step.
+\end{corollary*}
+
+\begin{proof}
+By the lemma on \termuse{finite derivations for closures}, we may induct on a derivation.
+A pair in $R$ gives a sequence with one step. At a transitivity step, concatenate the two sequences,
+counting their common endpoint only once. For the equivalence closure, reflexivity gives a sequence with
+no steps, and symmetry reverses a sequence.
+Conversely, each step gives a pair in $R$ or, for the equivalence closure, the reverse of such a pair.
+In the latter case apply symmetry. Repeated transitivity relates the endpoints of any sequence with at least
+one step. In the case $a=b$ for the equivalence closure, use reflexivity.
+\end{proof}
+
+**$\alpha$-equivalence.** Changing a bound variable's name can change the written formula without changing its meaning.
+For example, $\forall x\, (x = x)$ and $\forall y\, (y = y)$ have the same truth value in every structure.
+We define \termdefineas{first-order alpha-equivalence}{$\alpha$-equivalence} $\equiv_\alpha$ as the smallest
+equivalence relation on formulas satisfying the following rules.
+First, we may rename a bound variable $y$ to $z$ provided $z\notin\FreeVars{\varphi}$.
+$$\Qbind{y}{\varphi}\equiv_\alpha\Qbind{z}{(\varphi\subst{y}{z})}.$$
+Next, if $\varphi\equiv_\alpha\varphi'$ and $\psi\equiv_\alpha\psi'$, then
+$$\varphi\star\psi\equiv_\alpha\varphi'\star\psi'.$$
+If $\varphi\equiv_\alpha\varphi'$, we may also bind the same variable $x$ on both sides.
+$$\Qbind{x}{\varphi}\equiv_\alpha\Qbind{x}{\varphi'}.$$
+These last two rules are called \termdefine{congruence rules}.
+Replacing a subformula by an $\alpha$-equivalent one gives an $\alpha$-equivalent formula.
+An atomic formula is $\alpha$-equivalent only to itself.
+
+By the lemma on \termuse{finite derivations for closures}, we can induct on a finite derivation of
+$\varphi\equiv_\alpha\psi$. Take the renaming pairs as $R$ and the two congruence rules as additional rules.
+The last step is therefore a renaming, reflexivity, symmetry, transitivity, or one of the two congruence rules.
 
 \begin{lemma*}[\termdefineas{first-order alpha invariance lemma}{Free variables and binder renaming}]
 If $\varphi\equiv_\alpha\psi$, then $\FreeVars{\varphi}=\FreeVars{\psi}$.
+\end{lemma*}
+
+\begin{proof}
+Induct on a derivation of $\alpha$-equivalence.
+Reflexivity, symmetry and transitivity follow from the same properties of set equality.
+For a binary connective, take the union of the two free-variable sets on each side.
+For quantification over the same variable, remove that variable from both sets.
+In each case the induction hypotheses give equal sets.
+It remains to check renaming $y$ to $z$. The renaming rule requires $z\notin\FreeVars{\varphi}$.
+By the \termuseas{free variables of first-order substitution}{free-variable lemma}, if $y\in\FreeVars{\varphi}$, then
+$\FreeVars{\varphi\subst{y}{z}}=(\SetDifference{\FreeVars{\varphi}}{\{y\}})\cup\{z\}$.
+If $y\notin\FreeVars{\varphi}$, the set remains $\FreeVars{\varphi}$.
+In either case, removing $z$ leaves $\SetDifference{\FreeVars{\varphi}}{\{y\}}$.
+$$\FreeVars{\Qbind{z}{(\varphi\subst{y}{z})}}
+=\SetDifference{\FreeVars{\varphi}}{\{y\}}
+=\FreeVars{\Qbind{y}{\varphi}}.$$
+\end{proof}
+
+\begin{lemma*}[\termdefineas{fresh bound names lemma}{Fresh bound names}]
+For every formula $\varphi$ and finite set $S$ of variable names, there is an $\alpha$-equivalent formula
+whose bound names all lie outside $S$.
+\end{lemma*}
+
+\begin{proof}
+Use induction on formula length. Atomic formulas have no binders, and binary
+connectives follow by applying induction to both subformulas. At a quantifier with bound name $x$ and body
+$\psi$, choose $z\notin\FreeVars{\psi}\cup S$ and rename the binder to $z$. Apply induction to
+$\psi\subst{x}{z}$, which has the same length as $\psi$. The resulting body has no bound names in
+$S$, and the outer name $z$ also lies outside $S$. The same construction works for both quantifiers.
+\end{proof}
+
+\begin{lemma*}[\termdefineas{substitution for a variable not free in a formula}{Substitution without free occurrences}]
 If $x\notin\FreeVars{\varphi}$, then $\varphi\subst{x}{t}\equiv_\alpha\varphi$.
 \end{lemma*}
 
 \begin{proof}
-For the first assertion, induct on a derivation of $\alpha$-equivalence. The equivalence and congruence rules preserve
-the equality of free-variable sets. For a generating renaming, the preceding lemma and $z\notin\FreeVars{\varphi}$ give
-$$\FreeVars{\forallbind{z}{(\varphi\subst{y}{z})}}
-=\SetDifference{\FreeVars{\varphi}}{\{y\}}
-=\FreeVars{\forallbind{y}{\varphi}},$$
-and the existential case is identical.
-
-For the second assertion, use strong induction on the number of formula constructors. Terms with no occurrence of $x$
-are unchanged, which settles the atomic cases; the Boolean cases follow by congruence. Under a quantifier binding $x$,
-substitution stops. Under a different binder $y$, the body still has no free occurrence of $x$.
-If no renaming is needed, apply the induction hypothesis to the body.
-Otherwise the rule renames $y$ to a fresh $z\ne x$. The preceding lemma
-shows that $x$ remains absent from the renamed body, so the induction hypothesis removes the subsequent substitution
-up to $\alpha$-equivalence. The remaining formula is a generating renaming of the original quantified formula.
+We argue by induction on formula length.
+The \termuseas{substitution for a variable absent from a term}{lemma on substitution into a term}
+settles the atomic cases. Binary connectives follow by congruence.
+At a quantifier binding $x$, substitution stops. At a quantifier binding $y\ne x$, the body has no free
+occurrence of $x$. If the binder stays the same, apply the induction hypothesis to the body.
+If the rule renames $y$ to $z\ne x$, the \termuseas{free variables of first-order substitution}{free-variable lemma}
+shows that $x$ is still not free in the renamed body. Its length is unchanged, so the induction hypothesis
+applies to it. Congruence and the renaming rule give the desired $\alpha$-equivalence.
 \end{proof}
 
-The second assertion need not be literal equality of named formulas: the substitution rule may rename a binder
-even when $x$ is absent.
-
-\begin{mathmeta}
-  \define{FirstOrderNameCorrespondence,FirstOrderBoundNames}
-\end{mathmeta}
-
-To prove that substitution respects $\alpha$-equivalence, compare expressions under a relation $R$ between variable
-names. Write $\FirstOrderNameCorrespondence{R}{t}{t'}$ when corresponding variables satisfy $R$ and function
-symbols and argument positions agree. For formulas, write $\FirstOrderNameCorrespondence{R}{\varphi}{\psi}$ when
-the outer constructors agree and their components compare. At an atomic formula, require the same relation symbol
-or equality sign and compare corresponding terms. At a binary connective, compare its two pairs of subformulas.
-The formula $\bot$ compares with itself.
-At quantifiers of the same kind with binders $x,y$, compare their bodies under the relation defined by
-$$\begin{aligned}
-\FirstOrderBoundNames{R}{x}{y}(a,b)\quad\Longleftrightarrow\quad
-&(a=x\land b=y)\\
-&{}\lor(a\ne x\land b\ne y\land R(a,b)).
-\end{aligned}$$
-Thus the new binders replace any earlier correspondence involving either bound name.
-
-\begin{lemma*}[\termdefineas{comparison of named first-order formulas}{Comparison of named formulas}]
-For named formulas, $\varphi\equiv_\alpha\psi$ if and only if
-$\FirstOrderNameCorrespondence{=}{\varphi}{\psi}$.
-\end{lemma*}
-
-\begin{proof}
-Structural induction shows that a comparison depends only on the relation on the two free-variable sets,
-and that each free name on either side has a corresponding free name on the other.
-Comparison with equality is reflexive and symmetric. Comparisons compose by induction on constructors:
-under two quantifiers, the intermediate name is either bound in both comparisons or free in both.
-In particular, comparison with equality is transitive.
-
-The key renaming fact is that $\FirstOrderNameCorrespondence{R}{\varphi}{\psi}$ implies
-$\FirstOrderNameCorrespondence{S}{\varphi\subst{x}{z}}{\psi}$ whenever, for corresponding free names $a,b$,
-$$\begin{aligned}
-R(a,b)\land a=x&\ \Longrightarrow\ S(z,b),\\
-R(a,b)\land a\ne x&\ \Longrightarrow\ S(a,b).
-\end{aligned}$$
-Prove this by strong induction on the number of formula constructors, allowing both relations to vary.
-Terms follow by structural induction; atomic formulas and binary connectives follow componentwise.
-At a binder for $x$, substitution stops and the binder correspondence masks that name.
-At any other binder different from $z$, apply the induction hypothesis to the body.
-If the binder is $z$, the substitution rule first renames it to a fresh name.
-Apply the induction hypothesis to this renaming and then to the remaining substitution.
-Both calls concern bodies of the original body's size. Freshness ensures that only the intended correspondence changes.
-The same assertion holds on the right by symmetry.
-
-It follows that renaming a binder and updating its recorded name preserve comparison.
-Every generating $\alpha$-renaming therefore preserves comparison with equality, and the equivalence and
-congruence rules preserve it as well. Conversely, induct on the number of formula constructors.
-Atomic formulas that compare with equality are identical, and binary connectives reduce to their components.
-For quantifiers, rename both binders to one name fresh for both bodies.
-The renaming fact makes the two renamed bodies compare with equality, so induction gives their $\alpha$-equivalence.
-Restore the common quantifier and undo the two renamings to obtain the original formulas' $\alpha$-equivalence.
-\end{proof}
+The two formulas need not be identical, since substitution may rename a bound variable even when $x$ is absent.
 
 \begin{lemma*}[\termdefineas{alpha compatibility of first-order substitution}{Substitution and bound-variable names}]
 If $\varphi\equiv_\alpha\psi$, then
 $$\varphi\subst{x}{t}\equiv_\alpha\psi\subst{x}{t}.$$
-If $\forallbind{x}{\varphi}\equiv_\alpha\forallbind{y}{\psi}$, then
+If $\Qbind{x}{\varphi}\equiv_\alpha\Qbind{y}{\psi}$, then
 $$\varphi\subst{x}{t}\equiv_\alpha\psi\subst{y}{t}.$$
-The second assertion also holds with both universal quantifiers replaced by existential quantifiers.
 \end{lemma*}
 
 \begin{proof}
-Prove the following stronger assertion about comparison. Suppose
-$\FirstOrderNameCorrespondence{R}{\varphi}{\psi}$ and $\FirstOrderNameCorrespondence{S}{t}{t'}$, and assume that
+When substituting $t$ for $x$ under a quantifier binding $y$, we may have to rename $y$ to $z$.
+We must then compute $\varphi\subst{y}{z}\subst{x}{t}$, but $\varphi\subst{y}{z}$ need not be a subformula.
+To apply structural induction to the original body, we include the renaming in the sequence of substitutions
+still to be performed. Given a finite sequence $\sigma$ of substitutions and a term or formula $A$,
+write $A\sigma$ for the result of applying them in order. We allow the empty sequence.
+Two sequences $\sigma$ and $\tau$ agree on a variable $a$ if $a\sigma=a\tau$.
+By structural induction on a term, sequences agreeing on its variables give identical terms.
+
+We will prove that if $\varphi\equiv_\alpha\psi$ and the sequences agree on the free variables of $\varphi$, then
+$$\varphi\sigma\equiv_\alpha\psi\tau.$$
+These are also the free variables of $\psi$. The point of allowing two different sequences is that
+substitutions on the two sides may choose different bound names.
+
+Write $(\Qbind{x}{\varphi})\sigma=\Qbind{u}{\theta}$.
+If we now rename $u$ to a fresh $w$, the resulting body is obtained from the original body by a sequence $\rho$.
+$$\theta\subst{u}{w}=\varphi\rho,\qquad
+a\rho=\begin{cases}
+w & \CaseIf{a=x},\\
+a\sigma & \CaseIf{a\ne x}
+\end{cases}
+\quad\text{for each }a\in\FreeVars{\varphi}.$$
+Let $\sigma_i$ consist of the first $i$ substitutions of $\sigma$, where $0\le i\le n$ and $n$ is its length.
+Write $u_i$ for the bound variable after these steps and $\rho_i$ for the sequence applied to the body.
+Initially $u_0=x$ and $\rho_0$ is empty. At each step we have
+$$(\Qbind{x}{\varphi})\sigma_i=\Qbind{u_i}{(\varphi\rho_i)},\qquad x\rho_i=u_i.$$
+For each $a\in\SetDifference{\FreeVars{\varphi}}{\{x\}}$ we also have
+$$a\rho_i=a\sigma_i,\qquad u_i\notin\FreeVarsTerm{a\rho_i}.$$
+Indeed, a substitution for $u_i$ is omitted from the sequence on the body, and
+$(a\rho_i)\subst{u_i}{t}=a\rho_i$ for every term $t$.
+In particular, a renaming $\subst{u_i}{z}$ changes $x\rho_i=u_i$ to $z$ and leaves $a\rho_i$ unchanged.
+The new $z$ does not occur in $a\rho_i$, since the free-variable lemma gives
+$\FreeVarsTerm{a\rho_i}\IncludedIn\FreeVarsFormula{\varphi\rho_i}$.
+Every substitution retained after any necessary renaming acts on both $a\rho_i$ and $a\sigma_i$ in the same way.
+It neither replaces the resulting bound variable nor introduces it into the term.
+Thus the identities hold by induction on $i$. Appending $\subst{u}{w}$ to $\rho_n$ gives the required $\rho$, since
+$$x\rho=u\subst{u}{w}=w,\qquad a\rho=(a\rho_n)\subst{u}{w}=a\sigma.$$
+
+First take $\psi=\varphi$ and argue by structural induction on $\varphi$.
+The term result handles atoms, and binary connectives follow by congruence.
+For $\Qbind{x}{\theta}$ choose a common $w$ fresh for both resulting bodies.
+Let $\rho$ and $\rho'$ be the sequences on $\theta$ obtained above from $\sigma$ and $\tau$, respectively.
+For each $a\in\FreeVars{\theta}$ the hypothesis on the free variables of $\Qbind{x}{\theta}$ gives
 $$\begin{aligned}
-R(a,b)&\ \Longrightarrow\ (a=x\Longleftrightarrow b=y),\\
-R(a,b)\land a\ne x&\ \Longrightarrow\ S(a,b).
+a\rho&=w=a\rho' && \CaseIf{a=x},\\
+a\rho&=a\sigma=a\tau=a\rho' && \CaseIf{a\ne x}.
 \end{aligned}$$
-Then $\FirstOrderNameCorrespondence{S}{\varphi\subst{x}{t}}{\psi\subst{y}{t'}}$.
-Induct on the number of formula constructors. If $x$ is not free on the left, the correspondence of free names
-shows that $y$ is not free on the right. Substitution for these absent variables changes each formula only up to
-$\alpha$-equivalence, as proved above. Comparison with equality on each side and the second hypothesis
-then give the required comparison under $S$.
+Apply the induction hypothesis to $\theta$, restore the common quantifier and undo the two renamings.
 
-Otherwise both variables occur freely. The term cases follow by structural induction, using the comparison of
-the replacements at the variables being replaced and the second hypothesis at all other variables.
-Atomic formulas and binary connectives follow componentwise.
-Under quantifiers, neither binder is the variable being replaced. On each side use the binder prescribed by
-the substitution rule: keep it if it is absent from the replacement's free variables, and otherwise rename it.
-The preceding renaming fact transports the body comparison to this pair of binders.
-The replacement terms still compare under the extended relation because the new binders are absent from them.
-The two hypotheses on the relations also hold under this extension: the bound names correspond and are not replaced,
-and every remaining pair satisfies the original hypotheses. Apply induction to the prepared bodies and restore
-the quantifiers. The bodies have unchanged size, so the induction applies.
+Now induct on the derivation of $\varphi\equiv_\alpha\psi$.
+The preceding argument gives reflexivity. Symmetry interchanges the sequences.
+For transitivity apply the first induction hypothesis with $\sigma$ and $\tau$ and the second with $\tau$ on both sides.
+Congruence uses the same argument as in the structural induction.
+For a generating renaming from $\Qbind{x}{\theta}$ to $\Qbind{z}{(\theta\subst{x}{z})}$, take the same fresh $w$
+on both sides.
+Prepend $\subst{x}{z}$ to the sequence on the right body.
+Both sequences on $\theta$ send $x$ to $w$ if it occurs freely, and they agree on all other free variables
+since $z\notin\FreeVars{\theta}$. The reflexive case applies to $\theta$.
+Taking the same single substitution on both sides proves the first assertion.
 
-For the first assertion, take both relations to be equality, use the same variable on both sides, and set $t'=t$.
-For the second, the bodies compare under $\FirstOrderBoundNames{=}{x}{y}$.
-Take this as the input relation and equality as the output relation, again with $t'=t$.
-The two hypotheses hold by the definition of the binder correspondence.
-The comparison lemma converts both conclusions to $\alpha$-equivalence.
+For the second assertion, observe that if $z\notin\FreeVars{\varphi}$, then
+$$\varphi\subst{x}{t}\equiv_\alpha\varphi\subst{x}{z}\subst{z}{t}.$$
+The two sequences agree on every free variable of $\varphi$, so this follows from the reflexive case.
+Induct on the derivation of $\alpha$-equivalence between the quantified formulas.
+The displayed identity handles a generating renaming. For congruence under a common quantifier and bound name,
+apply the first assertion to the bodies. Reflexivity, symmetry and transitivity pass directly to the instances.
 \end{proof}
 
 Consequently, substitution and the free-variable operation are well defined on $\alpha$-equivalence classes.
 From here on, we identify $\alpha$-equivalent formulas: "the formula $\varphi$" means its $\alpha$-class, and a
 bound variable can always be renamed to any fresh choice without changing $\varphi$.
+To define satisfaction we first return to formulas with named binders. The substitution lemma then lets us
+prove invariance under $\alpha$-equivalence and hence pass to classes.
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
 φ(x)とφ(t)の用法を定める略記規約。代入そのものの定義・正当性は別途接続済みの対象で、この一文に新規の主張はない。)
 -->
-We write $\varphi(x)$ for a formula with the free variable $x$ singled out, and $\varphi(t) := \varphi\subst{x}{t}$.<!--
+In $\varphi(x)$ we designate $x$ for substitution. It need not occur free, and other variables may occur free.
+We write $\varphi(t) := \varphi\subst{x}{t}$.<!--
 formalization: skip-end
 -->
 
@@ -398,23 +575,26 @@ formalization: skip-end
 
 ### Proof Trees and Primitive Rules {#sec:fol-proof-calculus}
 
-**Deduction.** The formal derivability relation is the syntactic side of the later comparison with classical semantic
-truth. A \termdefine{sequent} in a language $L$ is a pair $\Gamma \vdash \varphi$ in which the
+**Deduction.** We first define derivability in terms of formal proofs. Later we compare it with truth in all
+models of a theory. A \termdefine{sequent} in a language $L$ is a pair $\Gamma \vdash \varphi$ in which the
 \termdefineas{hypothesis}{hypotheses} $\Gamma$ form a finite set of $L$-formulas and the \termdefine{conclusion}
-$\varphi$ is an $L$-formula. We write $\Gamma,\varphi$ for $\Gamma \cup \{\varphi\}$. Thus an assumption may be used
-repeatedly inside a proof; this is contraction, built into the finite-set convention. Each \termdefine{inference rule}
-below — one or two rules per connective, plus an axiom (Ax) for assumption, equality rules ($=$I, $=$E), and classically
-the law of excluded middle (LEM) — is a syntactic relation between a finite list of premise sequents and a conclusion
-sequent: given a candidate $\Tuple{S_1, \ldots, S_n; S}$, one checks whether the tuple matches the rule schema and
-satisfies
-its side condition. \termdefineas{introduction rule}{Introduction} rules (I) build a connective into the conclusion;
-\termdefineas{elimination rule}{elimination} rules (E) decompose a connective in a hypothesis or premise. A
+$\varphi$ is an $L$-formula. We write $\Gamma,\varphi$ for $\Gamma \cup \{\varphi\}$. We call the set of assumptions the
+context. Each \termdefine{inference rule} relates a finite list of sequents, its premises, to a single sequent,
+its conclusion. The rules below cover the connectives, the quantifiers, the assumption rule (Ax), equality
+($=$I, $=$E), and, in classical logic, the law of excluded middle (LEM). To check a proposed rule instance
+$\Tuple{S_1, \ldots, S_n; S}$, check that it matches the rule schema and satisfies its side conditions.
+\termdefineas{introduction rule}{Introduction} rules (I) introduce a connective or quantifier in the conclusion.
+The corresponding \termdefineas{elimination rule}{elimination}
+rules (E) use a premise whose principal connective or quantifier is the one being eliminated. A
 \termdefine{proof} is a finite rooted tree whose nodes are labeled by sequents such that, at each non-leaf node $S$, the
 labels of its children are the premises of some rule instance with conclusion $S$, and each leaf is the conclusion of a
-nullary rule. For effectively presented languages such as $L_\in$, the set of proofs is decidable. Since hypotheses are
-finite sets, exchange and contraction are built in. A sequent $\Gamma \vdash\varphi$ is
-\termdefine{derivable} iff some proof has it as root. The renaming and weakening lemma below justifies enlarging
-the hypothesis set, including the necessary changes of eigenvariables.
+nullary rule. For effectively presented languages such as $L_\in$, §{sec:fol-proof-checking}
+shows how to decide whether a given tree is a proof.
+Since contexts are sets, the order and repetition of assumptions do not matter. This accounts for exchange and
+contraction. A sequent $\Gamma \vdash\varphi$ is
+\termdefine{derivable} iff it labels the root of some proof tree. Checking a given tree is different from deciding
+whether such a tree exists. The renaming and weakening lemma below allows us to enlarge the context, renaming
+eigenvariables as needed.
 
 For a finite set of formulas $\Gamma$, write
 $$\FreeVars{\Gamma} := \bigcup_{\varphi \in \Gamma}\FreeVars{\varphi}.$$
@@ -471,110 +651,12 @@ formalization: skip-begin (引用・背景説明・読書案内:
 内部意味論の実際の展開先をcat-internal-logicとrealizability-triposに指定する読書案内。
 古典的Derivesを直観主義の実装と扱わない。)
 --> For \termdefine{intuitionistic} first-order logic, LEM is dropped from the primitive rules; the others above remain.
-This sentence records only the proof-theoretic variant. The Heyting-valued and topos-internal semantics used for
+Here we specify only the change to the proof system. The Heyting-valued and topos-internal semantics used for
 realizability are developed in §{sec:cat-internal-logic} and §{sec:realizability-tripos}.<!--
 formalization: skip-end
 -->
 
-\begin{lemma*}[\termdefineas{finite equality-template lemma}{Finite equality-template search}]
-In $L_\in$, fix formulas $A,B$ and variables $t,r$. Choose a representative of $A$ and a variable $z$
-that does not occur in it, even as a binder. Form a finite list of candidate formulas by replacing
-an arbitrary subset of the free occurrences of $t$ in this representative by $z$.
-There are a formula $\theta$ and a variable $x$ such that
-$$A=\theta\subst{x}{t},\qquad B=\theta\subst{x}{r}$$
-if and only if some candidate $\psi$ satisfies $B=\psi\subst{z}{r}$.
-All equalities are equalities of $\alpha$-classes.
-\end{lemma*}
-
-\begin{proof}
-For every candidate, substituting $t$ back for $z$ recovers $A$, since $z$ was absent from the
-chosen representative and no bound occurrence was replaced. Thus a successful candidate gives
-the required template by taking $\theta=\psi$ and $x=z$.
-
-Conversely, suppose a template $\theta$ and a variable $x$ give the two displayed instances.
-Compare formulas by the positions of their binders, so changes of bound names are ignored.
-Each free occurrence of $x$ in the template becomes a free occurrence of $t$ in $A$.
-Select exactly those occurrences in the candidate construction. Every other free name of the
-template survives in $A$, so the fresh name $z$ cannot be one of these other names.
-The selected candidate therefore represents the template with its distinguished free name replaced by $z$.
-Substituting $r$ for $z$ gives $B$, by compatibility of capture-avoiding substitution with
-$\alpha$-equivalence. The empty subset is included, so the argument also covers vacuous templates
-and the case $t=r$.
-\end{proof}
-
-\begin{proposition*}[\termdefineas{effective proof-tree checking}{Effective proof-tree checking}]
-Suppose the function and relation symbols of $L$ have injective numerical codes, with given closed lambda programs
-that return $n+1$ for a valid symbol of arity $n$ and zero for an invalid code.
-There is a closed lambda program that halts on every numerical
-input with $0$ or $1$ and returns $1$ exactly for codes of finite sequent-labelled trees satisfying the primitive rules
-above. The input contains no rule names, substitution terms, or equality templates. A sequent is derivable exactly
-when it is the root of some accepted code.
-\end{proposition*}
-
-\begin{proof}
-Use the named lambda syntax codes of §{sec:lambda-syntax-codes} as finite data. Encode a source variable by the
-corresponding lambda variable and a quantifier by a tagged lambda abstraction with the same binder. Function and
-relation applications carry a constructor tag, a closed tag for the symbol code, and a finite argument list.
-Logical constructors have fixed closed tags. All binders inside canonical tags have index zero. Compare tags
-structurally up to $\alpha$-equivalence. The given symbol programs check arities, including zero, so a structural
-syntax fold recognizes exactly the term and formula data. Comparison of names through corresponding binders shows
-that this encoding preserves and reflects $\alpha$-equivalence, preserves free variables, and commutes with
-capture-avoiding substitution up to $\alpha$-equivalence. Thus the lambda programs for these operations in
-§{sec:appendix-lambda-computability} apply to the encoded first-order syntax.
-
-Here are explicit finite bounds for the witnesses that the input does not supply. For a raw syntax code $a$, the
-decoded term has at most $2a+1$ nodes, and every free variable index is at most $a$. Define
-\begin{mathmeta}
-  \define{LambdaSyntaxSizeBound}
-\end{mathmeta}
-$$
-\LambdaSyntaxSizeBound{k}{0}=3k+3,\qquad
-\LambdaSyntaxSizeBound{k}{m+1}=3\bigl(\LambdaSyntaxSizeBound{k}{m}+1\bigr)^2+3.
-$$
-Induction on the syntax shows that a term with at most $m$ nodes and with every variable and binder index at most
-$k$ has code at most $\LambdaSyntaxSizeBound{k}{m}$. The variable case follows from its code being three times its
-index. The application and abstraction cases use the fact that pairing two numbers at most $d$ gives a number
-less than $(d+1)^2$. The displayed recurrence is implemented by the numerical lambda recursor.
-
-For $(\forall\mathrm E)$ and $(\exists\mathrm I)$, suppose the displayed instance has raw code $b$ and the
-designated variable occurs freely in the quantified body. Such a substitution inserts the whole replacement
-syntax, so its node count is at most that of the instance; every free name of the replacement also survives.
-The canonical encoding of that replacement
-has at most $2b+1$ nodes and all its names at most $b$, since its tag binders have index zero.
-It therefore suffices to search codes through $\LambdaSyntaxSizeBound{b}{2b+1}$, retaining only term codes and
-testing the actual substitution up to $\alpha$-equivalence. If the designated variable is absent, the variable of
-index zero supplies an instance whenever any term does. For the eigenvariable rules, an effective witness is
-either bounded by a free occurrence in the displayed data or can be replaced by a name fresh for all those data.
-Finite searches therefore also decide the free-variable side conditions of $(\forall\mathrm I)$ and
-$(\exists\mathrm E)$, including vacuous quantifiers.
-
-For $(=\mathrm E)$ with compound terms, let $a$ be the code of the first displayed instance and put $z=a+1$.
-If an unknown formula and distinguished variable give the two required instances, rename that distinguished free
-name to $z$ in its encoding. Every other free name survives in the first instance, so this renaming is fresh for
-the other free names. The resulting template has at most $2a+1$ nodes and free names at most $a+1$.
-Normalize its bound names without changing its $\alpha$-class, starting with an index above all free names and
-increasing it on descent. At an abstraction, retain the binder if it already has the chosen index; otherwise rename
-it to that index, which is then fresh for the body. This keeps the node count fixed and bounds all
-names by $3a+3$. Hence a suitable raw formula template has code at most
-$\LambdaSyntaxSizeBound{3a+3}{2a+1}$. Search this finite range, check the formula grammar, and compare both actual
-substitutions with the two displayed instances. A successful candidate supplies the required rule instance;
-the bound proves that every possible rule instance is found. This includes vacuous templates and equal replacement
-terms. The existence of a bounded representative justifies the exhaustive search and does not require selecting
-an unknown template in advance.
-
-Encode a context as a finite list of formula codes. Test equality of contexts by mutual membership up to
-$\alpha$-equivalence, so neither ordering nor repetition changes the test. Check all seventeen primitive rule
-alternatives, their exact numbers of premises, and their context conditions using the preceding finite searches.
-Finally apply a structural lambda fold to the proposed tree, carrying the root labels of its children and their
-acceptance bits. Reject malformed labels, malformed tree structure, or any failed local test. Each numerical
-subroutine is total, and the fold descends through proper syntax subtrees, so it halts on every numerical input.
-Induction on an accepted tree turns its verified local rules into a derivation. Conversely, induction on a
-derivation produces a finite sequent-labelled tree; choose representatives of its finitely many formula classes
-and contexts and encode them. The local equivalences show that every node is accepted. This proves the stated
-equivalence with existence of an accepted code, while deciding only each supplied finite tree.
-\end{proof}
-
-### Derived Rules, Renaming, and Weakening {#sec:fol-derived-rules}
+### Derived Rules, Variable Renaming, and Weakening {#sec:fol-derived-rules}
 
 **Derived rules.** A rule is \termdefine{derived} if every instance can be obtained by a fixed combination of primitive
 rules. Since $\neg\varphi$ abbreviates $\varphi\to\bot$, the usual negation rules are derived:
@@ -583,22 +665,37 @@ $$\dfrac{\Gamma, \varphi \vdash \bot}{\Gamma \vdash \neg \varphi}\,(\neg\text{I}
 $(\neg\text{I})$ is $(\to\text{I})$ with $\psi := \bot$. For $(\neg\text{E})$, expand $\neg\varphi$ to $\varphi\to\bot$,
 apply $(\to\text{E})$ to obtain $\Gamma \vdash \bot$, then $(\bot\text{E})$ delivers $\Gamma \vdash \chi$.
 
+\begin{example*}[Double-negation elimination]
+Put $\Gamma=\{\neg\neg\varphi\}$ and $\Delta=\Gamma\cup\{\neg\varphi\}$.
+The leftmost leaf is LEM. The other leaves are assumptions.
+$$\dfrac{\Gamma\vdash\varphi\lor\neg\varphi\qquad \Gamma,\varphi\vdash\varphi\qquad
+\frac{\frac{\Delta\vdash\neg\neg\varphi\quad\Delta\vdash\neg\varphi}{\Delta\vdash\bot}
+\,(\to\text{E})}{\Delta\vdash\varphi}\,(\bot\text{E})}
+{\Gamma\vdash\varphi}\,(\lor\text{E}).$$
+\end{example*}
+
+\begin{example*}[The side condition on universal introduction]
+Without $x\notin\FreeVars{\Gamma}$ we could infer $\{x=y\}\vdash\forall x\,(x=y)$ from $\{x=y\}\vdash x=y$.
+Assign both variables the value $a$. The assumption holds, but any $b\ne a$ refutes the universal conclusion.
+\end{example*}
+
 For a permutation $e$ of the variable set, extend $e$ to terms and formulas by changing every variable name,
 including bound names, and leaving function symbols, relation symbols, and logical operations unchanged.
-For a finite context, put $e(\Gamma):=\{e(\psi):\psi\in\Gamma\}$.
+For a context, put $e(\Gamma):=\{e(\psi):\psi\in\Gamma\}$.
 This operation respects $\alpha$-equivalence. Moreover,
 $$\begin{aligned}
 \FreeVars{e(\varphi)}&=e[\FreeVars{\varphi}],\\
 e(\varphi\subst{x}{t})&=e(\varphi)\subst{e(x)}{e(t)}.
 \end{aligned}$$
-These are identities of $\alpha$-classes. To verify them, compare each free name $a$ with $e(a)$ using
-\termuse{comparison of named first-order formulas}. At a binder, injectivity preserves the distinction between
-its bound name and the other names. The free-variable identity follows in both directions from this comparison;
-the substitution identity follows from the substitution compatibility lemma. In particular, if $e$ fixes all
-free variables of a formula, it fixes its $\alpha$-class. No equivariance of the least-fresh-name choice is required.
+Since $e$ is injective, each bound occurrence retains its quantifier, and each free occurrence of $a$ becomes
+a free occurrence of $e(a)$. This proves invariance under $\alpha$-equivalence and the free-variable identity.
+Both sides of the substitution identity insert $e(t)$ at precisely the free occurrences of $e(x)$ in $e(\varphi)$.
+No inserted variable becomes bound. The resulting trees thus agree up to bound names, even if the two
+substitutions choose different fresh names. In particular, if $e$ fixes all free variables, it fixes the
+$\alpha$-class of the formula.
 
 \begin{lemma*}[\termdefineas{renaming and weakening lemma}{Renaming and weakening}]
-If $\Gamma\vdash\varphi$, $e$ is a permutation of the variables, and $\Delta$ is a finite context with
+If $\Gamma\vdash\varphi$, $e$ is a permutation of the variables, and $\Delta$ is a context with
 $e(\Gamma)\IncludedIn\Delta$, then $\Delta\vdash e(\varphi)$.
 Consequently, variable permutations preserve derivability, and
 $\Gamma\IncludedIn\Delta$ implies that $\Gamma\vdash\varphi$ entails $\Delta\vdash\varphi$.
@@ -634,13 +731,59 @@ Taking $\Delta=e(\Gamma)$ proves invariance under variable permutations. Taking 
 weakening.
 \end{proof}
 
-A \termdefine{theory} in a language $L$ is a set $T$ of $L$-sentences, called its \termdefineas{axiom}{axioms}; the
-notation $T\vdash\varphi$ means that $\Gamma\vdash\varphi$ for some finite $\Gamma\IncludedIn T$. The
-consequences of $T$ are the sentences in its \termdefine{deductive closure} $\{\varphi : T \vdash \varphi\}$. When an
-axiom schema is written using an open formula, each instance is its universal closure: all free variables not explicitly
+### Theories, the Deduction Theorem, and Consistency {#sec:fol-theories}
+
+For any set $S$ of formulas, possibly open, write $S\vdash\varphi$ if $\Gamma\vdash\varphi$ for some finite
+$\Gamma\IncludedIn S$. A \termdefine{theory} in a language $L$ is a set $T$ of $L$-sentences, called its
+\termdefineas{axiom}{axioms}.
+The \termdefine{deductive closure} of $T$ consists of the sentences $\varphi$ such that $T\vdash\varphi$.
+We call these sentences theorems of $T$ or deductive consequences of $T$.
+When we write an axiom schema using an open formula, we take its universal closure. All free variables not explicitly
 bound in the displayed formula are universally quantified outside the displayed expression. In schemas with parameters,
 such as Replacement and Separation, the parameters are precisely those additional free variables before this universal
 closure is applied. \termdefine{ZFC} is the $L_\in$-theory whose axioms are listed in §{sec:zfc-axioms}.
+
+\begin{mathmeta}
+  \define{ConsistentTheory}
+\end{mathmeta}
+
+For a theory $T$, write $\ConsistentTheory{T}$ for the metatheoretic assertion that $T$ is syntactically consistent,
+meaning that $T\nvdash\bot$. The completeness theorem below will show that this is equivalent to having a model.
+
+\begin{lemma*}[\termdefineas{first-order deduction and consistency lemma}{Deduction theorem and consistency}]
+For a theory $T$ and sentences $\sigma,\tau$,
+$$T\cup\{\sigma\}\vdash\tau\quad\Longleftrightarrow\quad T\vdash\sigma\to\tau.$$
+A derivation may also use previously derived consequences of $T$ as assumptions.
+Consequently:
+
+- If $\ConsistentTheory{T}$ and $T\vdash\sigma$, then $\ConsistentTheory{T\cup\{\sigma\}}$.
+- If $T\nvdash\sigma$, then $\ConsistentTheory{T\cup\{\neg\sigma\}}$.
+- If $T\cup\{\sigma\to\tau\}\vdash\bot$, then $T\vdash\sigma$ and $T\vdash\neg\tau$.
+
+\end{lemma*}
+
+\begin{proof}
+For the forward implication, take the finite context used in the derivation. If necessary, use weakening to add the
+assumption.
+Discharge $\sigma$ by implication introduction. The remaining context lies in $T$. For the reverse implication,
+use weakening to combine a derivation of the implication with the additional assumption, then apply
+modus ponens. To replace derived assumptions in a derivation, induct on their number: discharge one
+assumption by implication introduction, apply induction to the remaining assumptions, and apply modus ponens
+to a derivation of the discharged assumption. The empty case is weakening.
+
+For the first consequence, the deduction theorem turns a derivation of falsity from the enlarged theory into a
+derivation of the negation of the added sentence. Applying
+modus ponens to both derivations contradicts consistency. For the second, a contradiction after adjoining
+the negation would yield the double negation of the sentence. Double-negation elimination follows by splitting
+into the sentence and its negation using LEM: the latter case contradicts the double negation, and falsity
+elimination finishes. This would contradict non-derivability.
+
+For the third consequence, the deduction theorem gives $T\vdash\neg(\sigma\to\tau)$.
+Under the additional assumption $\neg\sigma$, one derives $\sigma\to\tau$ by assuming $\sigma$, obtaining
+falsity, and using falsity elimination. This contradicts the negated implication, so double-negation elimination
+gives $T\vdash\sigma$. Under the additional assumption $\tau$, implication introduction again gives
+$\sigma\to\tau$, hence a contradiction; discharging this assumption gives $T\vdash\neg\tau$.
+\end{proof}
 
 ## Semantics and Soundness {#sec:fol-semantics}
 
@@ -650,8 +793,8 @@ closure is applied. \termdefine{ZFC} is the $L_\in$-theory whose axioms are list
   \vars{L,T,M}{Set}
 \end{mathmeta}
 
-**Semantics.** A \termdefineas{structure for a language}{structure} for a language $L$ is the data needed to interpret
-the symbols of $L$. It consists of a nonempty set $M$, called the \termdefineas{domain of structure}{domain} or
+**Semantics.** A \termdefineas{structure for a language}{structure} for a language $L$ specifies how to interpret the
+non-logical symbols of $L$. It consists of a nonempty set $M$, called the \termdefineas{domain of structure}{domain} or
 \termdefineas{underlying set of structure}{underlying set}, together with interpretations of the non-logical symbols:
 each $n$-ary relation symbol $R$ is interpreted as a subset $R^{\mathcal M} \IncludedIn \seqPower{M}{n}$, and each
 $n$-ary
@@ -660,10 +803,9 @@ equivalently an element $c^{\mathcal M} \in M$. For $L_\in$, a structure is just
 $E\IncludedIn M\times M$ interpreting $\in$.
 
 A structure $\mathcal M$ is a \termdefineas{model of a theory}{model} of a theory $T$, written $\mathcal M\models T$,
-when every axiom of $T$ is true in $\mathcal M$ under the satisfaction relation defined below. Thus every model is a
-structure, but not every structure is a model of the theory under discussion. This is why model-theoretic theorems such
-as downward Löwenheim--Skolem are stated for arbitrary structures, even though the forcing application in
-§{sec:internal-model-closure} applies them to structures that are already models of a fragment of ZFC.
+if every axiom of $T$ is true in $\mathcal M$. We define the satisfaction relation below.
+Whether a structure is a model depends on the theory. The downward Löwenheim--Skolem theorem applies to arbitrary
+structures. In §{sec:internal-model-closure} we apply it to models of a fragment of ZFC.
 
 *Set-sized convention.* "Model" always means \termdefine{set-sized}: the domain $M$ is a set, so quantifying over models
 stays within ZFC's class of sets — and the Henkin construction below shows this is no real restriction, since every
@@ -677,16 +819,21 @@ interpreted by relativizing formulas in the metatheory of §{sec:zfc-absolutenes
 
 A \termdefine{variable assignment} is a function $s : \mathrm{Var} \to M$; write $s[x \mapsto a]$ for the assignment
 defined by
-$$s[x \mapsto a](y) = \begin{cases} a & \text{if } y = x, \\ s(y) & \text{if } y \ne x. \end{cases}$$ Terms are
-interpreted recursively:
+$$s[x \mapsto a](y) = \begin{cases} a & \CaseIf{y = x}, \\ s(y) & \CaseIf{y \ne x}. \end{cases}$$ We define the
+value of a term by structural recursion:
 $$\begin{aligned}
 x^{\mathcal M,s} &= s(x),\\
 f(t_1,\ldots,t_n)^{\mathcal M,s} &= f^{\mathcal M}(t_1^{\mathcal M,s},\ldots,t_n^{\mathcal M,s}),
 \end{aligned}$$
 where $x$ is a variable and $f$ is an $n$-ary function symbol; the $n=0$ case covers constants, giving $c^{\mathcal
 M,s}=c^{\mathcal M}$.
-In pure $L_\in$, every term is a variable, so $t^{\mathcal M,s}=s(t)$. Satisfaction $\mathcal M,s \models \varphi$ is
-defined by induction on formulas:
+In pure $L_\in$, every term is a variable, so $t^{\mathcal M,s}=s(t)$.
+
+We evaluate a formula $\varphi$ in a structure $\mathcal M$ under an assignment $s$.
+Each free occurrence of $x$ takes the value $s(x)$. For example,
+$$\mathcal M,s\models x=y\quad\Longleftrightarrow\quad s(x)=s(y).$$
+The free variables are not implicitly universally quantified.
+We first define satisfaction $\mathcal M,s \models \varphi$ by structural recursion on formulas with named variables.
 $$\begin{aligned}
 \mathcal M,s &\nvDash \bot,\\
 \mathcal M,s \models t = u &\iff t^{\mathcal M,s} = u^{\mathcal M,s},\\
@@ -736,9 +883,9 @@ $$\mathcal M,s \models \varphi\subst{x}{t}
 
 \begin{proof}[Proof]
 The term statement follows by induction on terms: interpreting $t_0\subst{x}{t}$ under $s$ gives the same element as
-interpreting $t_0$ under $s[x\mapsto t^{\mathcal M,s}]$. Use strong induction on the number of formula constructors
+interpreting $t_0$ under $s[x\mapsto t^{\mathcal M,s}]$. Use induction on formula length
 for the formula statement. This applies to each renamed body as well as to each literal subformula, since renaming
-does not change that number. The atomic and Boolean cases follow from the term statement and the semantic clauses.
+preserves length. The atomic and Boolean cases follow from the term statement and the semantic clauses.
 
 Write $a=t^{\mathcal M,s}$. For $\forall y\,\psi$, if $y=x$, substitution leaves the formula unchanged, and
 $s[x\mapsto a][x\mapsto b]=s[x\mapsto b]$ for every $b\in M$. If $y\ne x$ and $y\notin\FreeVars{t}$,
@@ -774,11 +921,16 @@ $$\mathcal M,s[z\mapsto a]\models\varphi\subst{y}{z}
 \mathcal M,s[z\mapsto a][y\mapsto a]\models\varphi.$$
 The assignment locality lemma removes the update at $z$, leaving $\mathcal M,s[y\mapsto a]\models\varphi$.
 Quantifying over $a$ proves the universal and existential renaming cases.
+Satisfaction therefore descends to equivalence classes.
 \end{proof}
 
-If $\varphi$ is a sentence, its truth does not depend on $s$, and we write $\mathcal M \models \varphi$. A model
-$\mathcal M$ satisfies a theory $T$, written $\mathcal M \models T$, if $\mathcal M \models \sigma$ for every sentence
-$\sigma \in T$.
+When distinct variables $x_1,\ldots,x_n$ include $\FreeVars{\varphi}$, written $\varphi(x_1,\ldots,x_n)$, and
+$a_1,\ldots,a_n \in M$, \termuseas{assignment locality lemma}{assignment locality} makes the truth value of
+$\mathcal M,s \models \varphi$ independent of the assignment $s$ provided $s(x_i)=a_i$ for each $i$. We write
+$\mathcal M \models \varphi(a_1,\ldots,a_n)$, or $\mathcal M \models \varphi(\vec a)$ for the tuple $\vec a$, and call
+$a_1,\ldots,a_n$ *parameters* in $M$. In particular, if $\varphi$ is a sentence, its truth does not depend on $s$, and
+we write $\mathcal M \models \varphi$. A structure $\mathcal M$ satisfies a theory $T$, written $\mathcal M \models T$,
+if $\mathcal M \models \sigma$ for every sentence $\sigma \in T$.
 
 \begin{theorem*}[\termdefineas{first-order soundness theorem}{Soundness}]
 If $\Gamma\vdash\varphi$, then, in every structure $\mathcal M$, any assignment $s$ satisfying every formula
@@ -818,13 +970,6 @@ $\varphi\subst{x}{t_0}$ and $\varphi\subst{x}{t_1}$ are evaluated under the same
 so the truth of the first implies the truth of the second.
 \end{proof}
 
-\begin{mathmeta}
-  \define{ConsistentTheory}
-\end{mathmeta}
-
-For a theory $T$, write $\ConsistentTheory{T}$ for the metatheoretic assertion that $T$ is syntactically consistent,
-meaning that $T\nvdash\bot$. The completeness theorem below will show that this is equivalent to having a model.
-
 \begin{corollary*}[Models imply consistency]
 If a theory $T$ has a model, then $\ConsistentTheory{T}$.
 \end{corollary*}
@@ -838,39 +983,6 @@ $\bot$ true, a contradiction.
 ## Henkin Models and Completeness {#sec:fol-completeness}
 
 ### Consistent Theories and Language Extensions {#sec:fol-consistent-extensions}
-
-\begin{lemma*}[\termdefineas{first-order deduction and consistency lemma}{Deduction and consistency}]
-For a theory $T$ and sentences $\sigma,\tau$,
-$$T\cup\{\sigma\}\vdash\tau\quad\Longleftrightarrow\quad T\vdash\sigma\to\tau.$$
-A finite derivation may also use previously derived consequences of $T$ as assumptions.
-Consequently:
-
-- If $\ConsistentTheory{T}$ and $T\vdash\sigma$, then $\ConsistentTheory{T\cup\{\sigma\}}$.
-- If $T\nvdash\sigma$, then $\ConsistentTheory{T\cup\{\neg\sigma\}}$.
-- If $T\cup\{\sigma\to\tau\}\vdash\bot$, then $T\vdash\sigma$ and $T\vdash\neg\tau$.
-
-\end{lemma*}
-
-\begin{proof}
-For the forward implication, choose the finite context used in the derivation, remove $\sigma$ from that context,
-and discharge it by implication introduction. The remaining context lies in $T$. For the reverse implication,
-use weakening to combine a finite derivation of the implication with the additional assumption, then apply
-modus ponens. To replace derived assumptions in a finite derivation, induct on their number: discharge one
-assumption by implication introduction, apply induction to the remaining assumptions, and apply modus ponens
-to a derivation of the discharged assumption. The empty case is weakening.
-
-For the first consequence, a contradiction after adjoining the sentence would yield its negation by deduction;
-modus ponens with its existing derivation contradicts consistency. For the second, a contradiction after adjoining
-the negation would yield the double negation of the sentence. Double-negation elimination follows by splitting
-into the sentence and its negation using LEM: the latter case contradicts the double negation, and falsity
-elimination finishes. This would contradict non-derivability.
-
-For the third consequence, deduction gives $T\vdash\neg(\sigma\to\tau)$.
-Under the additional assumption $\neg\sigma$, one derives $\sigma\to\tau$ by assuming $\sigma$, obtaining
-falsity, and using falsity elimination. This contradicts the negated implication, so double-negation elimination
-gives $T\vdash\sigma$. Under the additional assumption $\tau$, implication introduction again gives
-$\sigma\to\tau$, hence a contradiction; discharging this assumption gives $T\vdash\neg\tau$.
-\end{proof}
 
 \begin{lemma*}[\termdefineas{Lindenbaum extension lemma}{Lindenbaum extension}]
 Every consistent theory $S$ in a fixed language has a maximal consistent extension $T^*$ in that language.
@@ -905,30 +1017,19 @@ $i(\Gamma):=\{i(\psi):\psi\in\Gamma\}$. The same holds for derivations from a th
 \begin{proof}
 The inclusion changes only the ambient language of function and relation symbols, leaving their arities and
 all variable names unchanged. Induction on terms proves preservation of free variables and commutation with
-term substitution. Induction on formulas preserves their free-variable sets and constructor counts.
-To check formula substitution, induct on the recursion budget in its definition. At a quantifier, the test for
-capture is unchanged, and a renaming clause chooses the same least fresh variable in both languages.
-Apply induction to both recursive calls in that clause. Since the constructor count is unchanged, this proves
-the substitution identity for the total operation. The generators of $\alpha$-equivalence are therefore preserved.
+term substitution. Induction on formulas preserves their free-variable sets and lengths.
+For the auxiliary substitution, induction on $n$ gives
+$$i(\varphi\subst{x}{t}_n)=i(\varphi)\subst{x}{i(t)}_n.$$
+At a quantifier, the test for capture is unchanged, and both languages choose the same least fresh variable.
+Apply the induction hypothesis first to the renaming and then to substitution into the renamed body.
+Since inclusion preserves formula length, taking $n=\FormulaLength{\varphi}$ gives the stated substitution identity.
+The generators of $\alpha$-equivalence are therefore preserved.
 
 Now induct on the derivation. Each rule maps to the same rule in the larger language. Implication introduction,
 disjunction elimination, and existential elimination map an added hypothesis to its image. Quantifier
 instantiation and equality elimination use the substitution identity. The free-variable identity, also for
-finite contexts, preserves every eigenvariable condition. Finally, a theory derivation uses a finite context,
+contexts, preserves every eigenvariable condition. Finally, a theory derivation uses a finite context,
 whose image is still a finite subset of the image theory.
-\end{proof}
-
-\begin{lemma*}[\termdefineas{fresh bound names lemma}{Fresh bound names}]
-For every formula $\varphi$ and finite set $S$ of variable names, there is an $\alpha$-equivalent formula
-whose bound names all lie outside $S$.
-\end{lemma*}
-
-\begin{proof}
-Use strong induction on the number of formula constructors. Atomic formulas have no binders, and binary
-connectives follow by applying induction to both subformulas. At a quantifier with bound name $x$ and body
-$\psi$, choose $z\notin\FreeVars{\psi}\cup S$ and rename the binder to $z$. Apply induction to
-$\psi\subst{x}{z}$, whose constructor count equals that of $\psi$. The resulting body has no bound names in
-$S$, and the outer name $z$ also lies outside $S$. The same construction works for both quantifiers.
 \end{proof}
 
 \begin{lemma*}[\termdefineas{constant extension lemma}{Adjoining constants is conservative}]
@@ -940,9 +1041,9 @@ In particular, interpreting an $L$-theory in $K$ preserves its consistency.
 \begin{proof}
 Fix a variable $y$. To replace every added constant in a formula by $y$, first use the
 \termuse{fresh bound names lemma} to choose a representative with no binder named $y$, then perform the
-literal replacement. This operation is well-defined on $\alpha$-classes. Indeed, compare two such representatives
-using \termuse{comparison of named first-order formulas}. At a new constant, both replacements are the same
-variable; at each quantifier, that variable is different from either bound name, so it remains paired with itself.
+literal replacement. This operation is well-defined on $\alpha$-classes. In two representatives with no binder
+named $y$, the same constant positions become free occurrences of $y$. All other occurrences retain their
+free names or their binding quantifiers, so the resulting formulas are $\alpha$-equivalent.
 The operation adds no free variable other than $y$, and on old-language formulas it is the identity.
 
 Replacement commutes with substitution for a variable $x\ne y$. To see this for substitution of a term $t$,
@@ -952,7 +1053,7 @@ to avoid capture. Induction on terms and formulas now proves commutation, includ
 stops at a binder for the substituted variable. Independence of the representative gives the identity on
 $\alpha$-classes.
 
-Given a finite derivation in the expanded language, choose the replacement name outside the finitely many
+Given a derivation in the expanded language, choose the replacement name outside the finitely many
 names used as quantifier binders, eigenvariables, or substitution variables in its rule instances.
 Induction on the derivation replaces it by a derivation in the old language. Assumptions and propositional rules
 are immediate. Quantifier instantiation and equality elimination use commutation with substitution.
@@ -963,6 +1064,11 @@ preservation of consistency. The reverse transport of old derivations is the \te
 \end{proof}
 
 ### Adjoining Henkin Witnesses {#sec:fol-henkin-witnesses}
+
+A maximal consistent theory can contain $\exists x\,(x=x)$ even when the language has no closed terms.
+In $L_\in$, for instance, every term is a variable. To prove the existential clause of the truth lemma in
+§{sec:fol-term-model}, we first add constants and axioms that supply witnesses whenever the corresponding
+existential sentences hold. Only then do we take a maximal consistent extension.
 
 \begin{lemma*}[\termdefineas{single Henkin witness lemma}{One fresh Henkin witness}]
 Let $T$ be a consistent $L$-theory and let $\psi$ be an $L$-formula with
@@ -1004,13 +1110,14 @@ $$T_F\cup\{(\existsbind{x_a}{\psi_a})\to\psi_a\subst{x_a}{d}\}.$$
 Map symbols from $K$ into this further language by sending $c_a$ to $d$ and keeping every other symbol fixed.
 The rule-by-rule proof of the \termuse{language inclusion lemma} applies to this map as well:
 arities and variable names are unchanged, and the map commutes with substitution.
-It fixes every axiom of $T_F$, since each witness formula belongs to the old language and each witness
-axiom uses only its own new constant. It sends $H_a$ to the newly adjoined axiom.
+It fixes every axiom of $T_F$, since each witness formula belongs to the old language and the only new
+constant that can occur in a witness axiom is its own. It sends $H_a$ to the newly adjoined axiom.
 Thus a derivation of falsity from $T_{F\cup\{a\}}$ would give one from the displayed consistent theory,
 a contradiction. This completes the induction.
 
-A derivation from the whole family uses only finitely many axioms, hence only finitely many witness labels.
-It is therefore already a derivation from some $T_F$ in the same language $K$.
+A derivation from the whole family uses only finitely many axioms. For each Henkin axiom used, choose one
+index giving that axiom. With $F$ the finite set of chosen indices, the derivation already works over $T_F$
+in the same language $K$.
 The consistency just proved rules out a derivation of falsity.
 \end{proof}
 
@@ -1072,8 +1179,8 @@ $$f^{\mathcal M_{T^*}}(\TermModelClass{t_1},\ldots,\TermModelClass{t_n})
 $$R^{\mathcal M_{T^*}}(\TermModelClass{t_1},\ldots,\TermModelClass{t_n})
 \quad\Longleftrightarrow\quad R(t_1,\ldots,t_n)\in T^*.$$
 In particular, a constant $c$ is interpreted by $\TermModelClass{c}$.
-This is a well-defined nonempty structure. An atomic formula is true under an assignment of term classes
-exactly when the closed instance obtained by substituting representatives belongs to $T^*$.
+This is a well-defined structure. An atomic formula is true under an assignment of term classes
+exactly when the sentence obtained by substituting representatives belongs to $T^*$.
 \end{lemma*}
 
 \begin{proof}
@@ -1098,8 +1205,9 @@ Again replace the finitely many arguments in succession. Since these atomic form
 deductive closure identifies their provability with membership in the theory.
 This proves that the relation interpretation also does not depend on the representatives.
 
-The domain is nonempty: the Henkin axiom for $\existsbind{x}{\bot}$ includes a constant, whose class is an element.
-Its existence does not require the existential sentence to hold.
+Apply the Henkin witness condition to $x$ and $\bot$ to obtain a constant $c$.
+The class of the closed term $c$ belongs to the domain, so the domain is nonempty.
+The axiom for $\existsbind{x}{\bot}$ need not mention the constant, since substitution leaves falsity unchanged.
 
 Induction on terms shows that a term evaluated at classes of closed terms is the class of the closed term
 obtained by substitution. The variable case is the assignment itself, and the function case is the defining
@@ -1139,9 +1247,9 @@ introduction gives $A\to B$. The negation and falsity clauses follow from maxima
 Suppose $\FreeVars{\varphi}\IncludedIn\{x\}$. The quantifier rules are
 $$\begin{aligned}
 (\existsbind{x}{\varphi})\in T^*&\iff
-  \exists t\;\SubstFormula{\varphi}{x}{t}\in T^*,\\
+  \SubstFormula{\varphi}{x}{t}\in T^*\quad\text{for some }t,\\
 (\forallbind{x}{\varphi})\in T^*&\iff
-  \forall t\;\SubstFormula{\varphi}{x}{t}\in T^*,
+  \SubstFormula{\varphi}{x}{t}\in T^*\quad\text{for every }t,
 \end{aligned}$$
 where $t$ ranges over closed $L_H$-terms. In the existential clause, the Henkin axiom and modus ponens give a
 constant witnessing membership; the converse is existential introduction. Universal elimination gives the forward
@@ -1159,11 +1267,11 @@ contradicting consistency.
 Thus $\existsbind{x}{\neg\varphi}\notin T^*$, and the negation clause and this syntactic equivalence give
 $(\forallbind{x}{\varphi})\in T^*$.
 
-Now prove the truth lemma for sentences by strong induction on the number of formula constructors, without counting
-constructors inside terms. The atomic cases are the \termuse{term-model construction lemma}; the Boolean cases
+Now prove the truth lemma for sentences by induction on formula length, counting
+each atomic formula as one. The atomic cases are the \termuse{term-model construction lemma}; the Boolean cases
 follow from the membership rules above. For a quantified sentence, substitute a closed term for the quantified
-variable in its body. The result is a sentence, and substitution leaves its number of formula constructors unchanged,
-so it is smaller than the original quantified formula. Apply the induction hypothesis to every such instance.
+variable in its body. The result is a sentence, and substitution leaves its length unchanged,
+so it is shorter than the original quantified formula. Apply the induction hypothesis to every such instance.
 The substitution lemma and evaluation of closed terms identify the truth of the instance with truth of the body
 under the assignment of that term's class to the quantified variable. Every element of the model is represented
 by a closed term, so the displayed membership rules give exactly the semantic quantifier clauses.
@@ -1200,8 +1308,8 @@ term evaluation is unchanged, and the logical clauses use the same domain and as
 It is therefore an $L$-model of $T$ falsifying $\varphi$, which proves the contrapositive.
 \end{proof}
 
-Thus syntactic and semantic consequence coincide for models; the proper-class case is handled informally as noted in the
-Semantics paragraph.
+Thus syntactic and semantic consequence coincide: a sentence is provable from a theory if and only if it is true
+in every set-sized model of that theory. As explained under Semantics, we discuss proper classes only informally.
 
 ## Compactness and Elementary Substructures {#sec:fol-model-theory}
 
@@ -1215,24 +1323,106 @@ from $T$. Hence the finite theory $\{\sigma_1,\ldots,\sigma_n\}$ would prove $\b
 has no model. This contradicts the finite satisfiability hypothesis.
 \end{proof}
 
-Equivalently, a theory is consistent iff every finite fragment is consistent. This is the form used behind the forcing
-convention of working with "a sufficiently large finite fragment of ZFC": compactness lets finite-fragment consistency
-be checked one fragment at a time, while downward Löwenheim--Skolem and Mostowski collapse then turn suitable transitive
-models into countable transitive ones.
+A theory is consistent if and only if each of its finite fragments is consistent.
+Indeed, a derivation of a contradiction uses only finitely many axioms, and a derivation from those axioms
+is also a derivation from the whole theory.
+In forcing arguments we also need the model of a given finite fragment of ZFC to be transitive.
+Compactness alone gives no such guarantee. For each fixed fragment, reflection in §{sec:zfc-cumulative-hierarchy}
+provides a transitive model. The construction in §{sec:internal-countable-reduction} then applies downward
+Löwenheim--Skolem and the Mostowski collapse to obtain a countable transitive model of that fragment.
+
+### Ultraproducts and a Second Proof of Compactness {#sec:fol-ultraproducts}
+
+Can we assemble models of the finite fragments directly? Call a subset of an index set $I$ large if it belongs
+to a fixed \termdefine{ultrafilter} $U$ on $I$. Thus $I$ is large, the empty set is not, supersets and finite
+intersections of large sets are large, and exactly one of each set and its complement is large.
+
+Given nonempty $L$-structures $\mathcal M_i$ for $i\in I$, form the \termdefine{ultraproduct}
+$\prod_U\mathcal M_i$ by identifying two elements of $\prod_{i\in I}M_i$ when they agree on a large set.
+Interpret functions coordinatewise. A relation holds of classes if it holds of representatives on a large set.
+These definitions are independent of representatives because each symbol has finite arity and the finitely
+many agreement sets have large intersection.
+
+\begin{theorem*}[\termdefineas{Łoś's theorem}{Łoś's theorem}]
+For any formula $\varphi$ and tuple of representatives $\vec a$,
+$$\prod_U\mathcal M_i\models\varphi([\vec a])
+\quad\Longleftrightarrow\quad
+\{i\in I:\mathcal M_i\models\varphi(\vec a_i)\}\in U.$$
+\end{theorem*}
+
+\begin{proof}
+Induct on the formula. Terms evaluate coordinatewise, so the atomic cases follow from the quotient and
+relation definitions. Finite intersections and the complement decision give the Boolean steps.
+If the universal formula holds on a large set, any sequence of arguments satisfies the body there.
+Conversely, if it fails on a large set, use choice to select a counterexample at each such index and any element
+elsewhere. The class of this sequence refutes the universal formula in the product by induction.
+Existential quantification follows by negation.
+\end{proof}
+
+\begin{corollary*}[Compactness by ultraproducts]
+If each finite part of $T$ has a model, an ultraproduct of such models satisfies $T$.
+\end{corollary*}
+
+\begin{proof}
+Let $I$ consist of the finite subsets $s$ of $T$ and choose $\mathcal M_s\models s$.
+The cones $C_s=\{r\in I:s\IncludedIn r\}$ are nonempty and satisfy $C_s\cap C_t=C_{s\cup t}$.
+Thus $\{A\IncludedIn I:\exists s\in I\; C_s\IncludedIn A\}$ is the proper filter they generate.
+Unions of nonempty chains of proper filters are proper filters, so Zorn's lemma gives a maximal proper
+extension $U$. If $A\notin U$, some $B\in U$ misses $A$, since otherwise adjoining $A$ would still
+generate a proper filter. Thus $\SetDifference{I}{A}\in U$, proving that $U$ is an ultrafilter.
+For each $\sigma\in T$, all indices in $C_{\{\sigma\}}$
+satisfy the axiom in their chosen models. Apply \termuse{Łoś's theorem} separately to each axiom.
+We never intersect the cones for all axioms at once.
+\end{proof}
+
+\begin{proposition*}[A nonmeasurable ultrafilter]
+Let $U$ be an ultrafilter on $\NN$ containing every cofinite set. Then
+$$H=\{x\in\CantorSpace:\{n:x(n)=1\}\in U\}$$
+is not measurable even for the completion of the fair-coin product measure $\mu$.
+\end{proposition*}
+
+\begin{proof}
+Flipping every bit preserves $\mu$ and exchanges $H$ with its complement. If $H$ were measurable in the
+completion, it would have measure $1/2$. Choose a Borel subset of $H$ of the same measure and close it under
+finite changes. This saturation is Borel. It is the countable union of preimages of the subset under the
+continuous maps that overwrite a finite initial segment with a fixed binary word. Removing finitely many
+indices preserves largeness, so the saturation lies inside $H$. It contains the original Borel subset,
+so its measure is still $1/2$. Yet invariance under finite changes implies invariance under finite
+permutations, so the Hewitt–Savage law of §{sec:zero-one-laws} gives measure $0$ or $1$.
+\end{proof}
+
+<!--
+formalization: skip-begin (引用・背景説明・読書案内:
+直前のŁośの定理をBoole値解釈と比較するための案内。後者の構成はトライポスの節で扱う。)
+-->
+The set of indices where a formula holds is a truth value in the Boolean algebra $\PowerSet{I}$.
+The ultrafilter turns each such value into a yes or no answer. Compare the Boolean-valued interpretation in
+§{sec:localic-tripos-forcing-extensions}, where one retains the Boolean value itself.<!--
+formalization: skip-end
+-->
 
 ### Elementary Substructures and the Tarski–Vaught Test {#sec:fol-elementary-substructures}
 
-**Elementary substructure.** A structure $\mathcal B$ is an \termdefine{elementary substructure} of $\mathcal A$,
-written
-$\mathcal B \prec \mathcal A$, if $B \IncludedIn A$, the interpretations of relation and function symbols on $B$ are the
-restrictions of those on $A$, and for every formula $\varphi(\vec x)$ and every $\vec b \in B$,
+**Elementary substructure.** Let $\mathcal B$ be a substructure of $\mathcal A$. Thus $B\IncludedIn A$,
+and the interpretations of the relation and function symbols on $B$ are the restrictions of those on $A$.
+We call $\mathcal B$ an \termdefine{elementary substructure} of $\mathcal A$ and write $\mathcal B\prec\mathcal A$
+if, for every formula $\varphi(\vec x)$ with $n$ displayed variables and every tuple $\vec b\in\seqPower{B}{n}$,
 $$\mathcal B \models \varphi(\vec b) \iff \mathcal A \models \varphi(\vec b).$$
+We allow $n=0$, in which case the tuple is empty and the formula is a sentence.
 
-\begin{theorem*}[\termdefineas{Tarski--Vaught test}{Tarski–Vaught test}] A subset $B \IncludedIn A$ closed under the
-function-symbol interpretations of $\mathcal A$ is
-the domain of an elementary substructure $\mathcal B \prec \mathcal A$ iff for every formula $\varphi(y, \vec x)$ and
-every $\vec b \in B$, whenever $\mathcal A \models \exists y\,\varphi(y, \vec b)$, some witness $a \in B$ satisfies
-$\mathcal A \models \varphi(a, \vec b)$.
+\begin{example*}[An isomorphism and an inclusion]
+The map $n\mapsto n+1$ is an isomorphism from $(\NN,\le)$ onto its substructure on $\{1,2,\ldots\}$,
+so the two orders satisfy the same sentences. The inclusion fixes the parameter $1$, whereas the isomorphism
+sends it to $2$. With that parameter, $\exists y\,(y<1)$ has the witness $0$ in the larger order and no witness
+in the smaller one. Thus the inclusion is not elementary.
+\end{example*}
+
+\begin{theorem*}[\termdefineas{Tarski--Vaught test}{Tarski–Vaught test}]
+Suppose $B\IncludedIn A$ is closed under the interpretations of the function symbols of $\mathcal A$.
+Then $B$ is the domain of an elementary substructure $\mathcal B\prec\mathcal A$ if and only if the
+following condition holds for every formula $\varphi(y,\vec x)$ with $n$ parameter variables
+and every $\vec b\in\seqPower{B}{n}$. If $\mathcal A\models\exists y\,\varphi(y,\vec b)$,
+there is an $a\in B$ such that $\mathcal A\models\varphi(a,\vec b)$.
 \end{theorem*}
 
 \begin{proof}
@@ -1263,7 +1453,7 @@ substructure $\mathcal B \prec \mathcal A$ with $X \IncludedIn B$.
 Fix $a_0\in A$. For each formula $\exists y\,\varphi(y,\vec x)$, choose a
 \termdefine{Skolem function} $F_\varphi$ that returns a witness when one exists and $a_0$ otherwise.
 Let $\mathcal F$ consist of these functions and the interpretations of the original function symbols.
-The language is countable and formulas are finite strings, so $\mathcal F$ is countable.
+The language is countable and each formula is a finite string of symbols, so $\mathcal F$ is countable.
 Each $F\in\mathcal F$ has a finite arity $r(F)$, which may be zero. Define
 $$\begin{aligned}
 B_0&:=X\cup\{a_0\},\\
@@ -1274,12 +1464,13 @@ Each finite power of a countable set is countable, including its zeroth power, w
 Thus each successor step adds a countable union of countable images. Induction shows that every $B_n$ is countable,
 and their union $B$ is countable. It contains $X$ and is nonempty.
 
-Every finite tuple from $B$ lies in one $B_n$: choose a stage for each entry and take the maximum, or use stage zero
-for the empty tuple. Applying any $F\in\mathcal F$ to this tuple gives an element of $B_{n+1}$.
+All entries of a finite tuple from $B$ belong to a common stage $B_n$. Choose a stage for each entry and
+take the maximum, using stage zero for the empty tuple. Applying a function $F\in\mathcal F$ of the
+corresponding arity to this tuple gives an element of $B_{n+1}$.
 Consequently $B$ is closed under the original function interpretations and under the chosen Skolem functions.
-If $\mathcal A\models\exists y\,\varphi(y,\vec b)$ with $\vec b\in B$, the value $F_\varphi(\vec b)$ belongs to
-$B$ and satisfies the body in $\mathcal A$. The \termuse{Tarski--Vaught test} therefore makes the restricted
-structure on $B$ an elementary substructure of $\mathcal A$.
+Suppose $\mathcal A\models\exists y\,\varphi(y,\vec b)$ for a tuple $\vec b\in\seqPower{B}{r(F_\varphi)}$.
+Then $F_\varphi(\vec b)$ belongs to $B$ and satisfies the body in $\mathcal A$.
+By the \termuse{Tarski--Vaught test}, the restricted structure on $B$ is an elementary substructure of $\mathcal A$.
 \end{proof}
 
 ### Cardinal Bounds for Substructures and Models {#sec:fol-model-cardinality}
@@ -1290,12 +1481,12 @@ structure on $B$ an elementary substructure of $\mathcal A$.
 
 \begin{lemma*}[\termdefineas{elementary substructure cardinal bound}{Cardinal bound for elementary substructures}]
 Let $\kappa$ be an infinite cardinal and let $L$ be a language with $\Card{L}\le\kappa$.
-For any nonempty $L$-structure $\mathcal A$ and any $X\IncludedIn A$ with $\Card{X}\le\kappa$, the preceding
+For any $L$-structure $\mathcal A$ and any $X\IncludedIn A$ with $\Card{X}\le\kappa$, the preceding
 construction gives an elementary substructure $\mathcal B\prec\mathcal A$ with $X\IncludedIn B$ and $\Card{B}\le\kappa$.
 \end{lemma*}
 
 \begin{proof}
-The symbols of $L$, the variable names, and the logical constructors form an alphabet of size at most $\kappa$.
+The non-logical symbols of $L$, the variable names, and logical constructors form an alphabet of size at most $\kappa$.
 Finite expressions over this alphabet also number at most $\kappa$. In particular, there are at most $\kappa$
 formulas and hence at most $\kappa$ chosen Skolem functions. Adding the original function interpretations still
 leaves $\Card{\mathcal F}\le\kappa$.
@@ -1319,8 +1510,8 @@ For every consistent $L$-theory $T$, the Henkin construction above gives an $L$-
 
 \begin{proof}
 At a stage with $\Card{L_n}\le\kappa$, there are at most $\kappa$ formulas with named variables, by the same
-finite-syntax
-count. Passing to $\alpha$-classes cannot increase this number. A Henkin request consists of a variable and such a
+count of finite strings of symbols. Passing to $\alpha$-classes cannot increase this number.
+A Henkin request consists of a variable and such a
 formula, subject to the free-variable condition, so there are at most $\alephNull\cdot\kappa=\kappa$ requests.
 Adding their constants gives $\Card{L_{n+1}}\le\kappa+\kappa=\kappa$.
 Starting with $L_0=L$, induction therefore bounds all stage languages by $\kappa$.
@@ -1333,7 +1524,8 @@ provable equality does not increase cardinality. Thus the term model has size at
 The truth lemma makes it a model of the extended theory; its reduct to $L$ has the same domain and satisfies $T$.
 \end{proof}
 
-Taking $\kappa=\max(\Card{L},\Card{X},\alephNull)$ gives the general downward bound. For a consistent $L$-theory,
+Taking $\kappa=\max(\Card{L},\Card{X},\alephNull)$ gives the general downward Löwenheim–Skolem theorem:
+this cardinal bounds the size of the elementary substructure from above. For a consistent $L$-theory,
 $\kappa=\max(\Card{L},\alephNull)$ already suffices. A separate factor for $\Card{T}$ is unnecessary: a theory is a set
 of
 sentences, and the total number of $L$-sentences is at most this same bound.
@@ -1344,6 +1536,145 @@ formalization: skip-begin (引用・背景説明・読書案内:
 ここで新しいcountable-transitive-modelの存在を主張・証明する箇所ではない。)
 --> This is the model-theoretic engine behind the countable-transitive-model convention used in forcing arguments; see
 §{sec:internal-model-closure}.<!--
+formalization: skip-end
+-->
+
+### Quantifier Elimination for the Rational Order {#sec:fol-order-elimination}
+
+Which pairs of rationals admit a third rational strictly between them? In the pure order language,
+$$\exists z\,(x<z\land z<y)\quad\Longleftrightarrow\quad x<y.$$
+Projecting away $z$ leaves a single comparison.
+For the general argument we can take either $<$ or $\le$ as primitive. In a linear order each has a
+quantifier-free definition in terms of the other.
+$$x<y\ \longleftrightarrow\ x\le y\land\neg(y\le x),\qquad
+x\le y\ \longleftrightarrow\ x<y\lor x=y.$$
+
+\begin{theorem*}[\termdefineas{quantifier elimination}{Quantifier elimination for dense linear orders}]
+Every formula in the pure order language is equivalent, in all nonempty dense linear orders without endpoints,
+to a quantifier-free formula in the same displayed variables.
+\end{theorem*}
+
+\begin{proof}
+Record the truth of every comparison $x_i\le x_j$ in a finite table. Two tuples with the same table
+match their distinct entries in increasing order. If we add an entry on either side, we can match it on the
+other. Copy an existing entry, choose a point between consecutive entries by density, or go beyond an extreme
+using the absence of endpoints. For empty tuples choose any point.
+
+By induction, tuples with the same table satisfy the same formulas, even in different orders.
+The table decides atoms including equality, and the Boolean steps are immediate. For an existential formula
+match a witness by the extension just described and apply induction to the body. The reverse direction uses
+the same argument with the orders exchanged. Negation handles universal quantifiers.
+
+Every finite table arising this way occurs over $\QQ$, by mapping the distinct entries in order to successive
+integers. Take the disjunction over the tables of rational tuples satisfying the formula. Describe each table by
+the conjunction of its comparisons or their negations according to its entries. There are finitely many tables,
+and the induction proves the required equivalence. Empty conjunctions and disjunctions mean $\top$ and $\bot$.
+\end{proof}
+
+\begin{corollary*}[The rational order inside the real order]
+In the pure order language, $(\QQ,<)\prec(\R,<)$.
+\end{corollary*}
+
+\begin{proof}
+The inclusion preserves the comparison table of each tuple of rational parameters. Both orders are dense
+without endpoints, so the preceding proof gives agreement on every formula with those parameters.
+\end{proof}
+
+Every order automorphism preserves these tables. Thus the action of $\mathrm{Aut}(\QQ,<)$ in
+§{sec:polish-groups-defn} preserves each parameter-free definable relation. <!--
+formalization: skip-begin (引用・背景説明・読書案内:
+稠密全順序での射影と解析集合の節で証明した射影の性質を比較する。自己同型による不変性は直前の文で扱う。)
+-->
+The projection result depends on
+the class of sets considered. In §{sec:analytic-sets}, projections of closed sets can already be non-Borel,
+while analytic sets remain analytic under projection.<!--
+formalization: skip-end
+-->
+
+## Cut Elimination and Craig Interpolation {#sec:fol-interpolation}
+
+<!--
+formalization: skip-begin (引用・背景説明・読書案内:
+補間の問題と証明の方針を紹介する。カット除去と補間式の構成は以下の定理と前原の補題で扱う。)
+-->
+If $A$ implies $B$, how much of the vocabulary of $A$ is needed to explain why $B$ follows?
+We answer this for propositional logic. A proof of the implication may use auxiliary letters.
+Removing cuts lets us read a formula in the common letters off the proof.<!--
+formalization: skip-end
+-->
+
+\begin{mathmeta}
+  \define{turnpose}
+\end{mathmeta}
+
+Use a one-sided form of Gentzen's classical sequent calculus LK. Formulas in negation normal form are built
+from literals $p,\neg p$ and constants $\top,\bot$ by $\land$ and $\lor$. Write $\bar A$ for the dual obtained
+by complementing literals and constants and interchanging the connectives. It expresses $\neg A$.
+In the one-sided sequent $\turnpose \Gamma\mid\Delta$, both finite sets of formulas stand to the right of
+the turnstile. The vertical bar marks the partition used for interpolation. The sequent is valid if every
+valuation makes at least one formula in either block true.
+
+To read a two-sided sequent $\Gamma\turnpose\Delta$, move each assumption across the turnstile and take
+its dual. This gives $\turnpose \overline{\Gamma}\mid\Delta$, where
+$\overline{\Gamma}=\{\bar A:A\in\Gamma\}$. Thus whenever all formulas in $\Gamma$ are true, at least one
+formula in $\Delta$ must be true for the sequent to be valid. For example, $A\turnpose B$ abbreviates
+$\turnpose \{\bar A\}\mid\{B\}$ and is valid exactly when $A$ implies $B$.
+
+Each block is a set. We may exchange the blocks. A sequent is initial if it contains $\top$ or a complementary
+pair of literals anywhere. The logical rules acting on the first block are
+$$\dfrac{\turnpose \Gamma,A,B\mid\Delta}{\turnpose \Gamma,A\lor B\mid\Delta}
+\qquad
+\dfrac{\turnpose \Gamma,A\mid\Delta\quad\turnpose \Gamma,B\mid\Delta}{\turnpose \Gamma,A\land B\mid\Delta}.$$
+The \termdefineas{cut rule}{cut} allows us to infer $\turnpose \Gamma\mid\Delta$ from
+$\turnpose \Gamma,A\mid\Delta$ and $\turnpose \Gamma,\bar A\mid\Delta$.
+The auxiliary formula $A$ disappears from the conclusion.
+
+\begin{theorem*}[\termdefineas{propositional cut elimination}{Propositional cut elimination}]
+Every derivable sequent has a cut-free derivation.
+\end{theorem*}
+
+\begin{proof}
+Each rule preserves validity. For cut, a valuation falsifying the conclusion would have to make both $A$
+and $\bar A$ true to satisfy both premises. Conversely, start from any valid sequent. Read either logical rule
+backwards at a compound formula, removing that formula. Every resulting premise is valid, by distributivity
+for the conjunction rule. The number of connectives decreases along each branch. At a leaf only literals
+and constants remain. If the leaf were not initial, assigning true exactly to the letters occurring negatively
+would falsify it. Hence all leaves are initial. Reading the tree upwards from its leaves gives a cut-free proof.
+\end{proof}
+
+\begin{lemma*}[\termdefineas{Maehara's lemma}{Maehara's lemma}]
+For a cut-free proof of $\turnpose \Gamma\mid\Delta$ there is a formula $C$ using only letters occurring in both blocks
+such that $(\bigvee\Gamma)\lor C$ and $(\bigvee\Delta)\lor\bar C$ are valid. The empty disjunction is $\bot$.
+\end{lemma*}
+
+\begin{proof}
+Induct on the proof. If the first block alone is initial, take $C=\bot$. For the second take $C=\top$.
+If a complementary pair straddles the partition, take its literal in the second block. Exchanging blocks
+dualizes the interpolant. A disjunction step leaves it unchanged. For a conjunction step in the first block,
+take $C=C_1\lor C_2$ from the two premises. If the rest of the first block and $C$ are false, both conjuncts
+must be true. If the second block is false, the induction hypotheses make both interpolants false,
+so $\bar C$ is true. Every letter of a decomposed formula remains on its own side in the conclusion,
+so the vocabulary condition persists.
+\end{proof}
+
+\begin{theorem*}[\termdefineas{Craig interpolation}{Craig interpolation}]
+If $A$ implies $B$, some formula $C$ in their common letters satisfies $A\Rightarrow C$ and $C\Rightarrow B$.
+\end{theorem*}
+
+\begin{proof}
+Build a cut-free proof of $A\turnpose B$ by the validity argument above. Apply
+\termuse{Maehara's lemma} to $\turnpose \{\bar A\}\mid\{B\}$. Its two valid disjunctions express the validity
+of $A\turnpose C$ and $C\turnpose B$. The same construction gives cut-free proofs of both sequents.
+\end{proof}
+
+In the space of assignments to the common letters, $C$ separates the projections of the assignments satisfying
+$A$ and those falsifying $B$. <!--
+formalization: skip-begin (引用・背景説明・読書案内:
+共通の命題変数への射影による分離を、Lusin分離とLópez–Escobarの定理に結び付ける読書案内。)
+-->
+Compare §{sec:lusin-separation}, where a Borel set separates disjoint analytic sets.
+For countable structures, §{sec:lopez-escobar-theorem} answers a related question. When can an invariant Borel
+class itself be described by a sentence? There the syntax allows countable conjunctions and disjunctions.<!--
 formalization: skip-end
 -->
 
@@ -1360,6 +1691,136 @@ $T$; it does not say that all models of $T$ agree on every sentence. We now prov
 arithmetic theories with effective axioms cannot decide every sentence. All programs below use the lambda calculus of
 §{sec:appendix-lambda-computability}.
 
+### Checking Proof Trees {#sec:fol-proof-checking}
+
+<!--
+formalization: skip-begin (引用・背景説明・読書案内:
+等号除去の判定で何が問題になるかを述べ、直後の集合論言語の補題と一般の判定法の違いを案内する。)
+-->
+To search for proofs we need to recognize a proposed proof tree. The delicate rule is $(=\mathrm E)$,
+since the tree need not record which occurrences were replaced. In $L_\in$ every term is a variable,
+so there is a short alternative to the numerical bound used in the general proof.<!--
+formalization: skip-end
+-->
+
+\begin{lemma*}[\termdefineas{finite equality-template lemma}{Finite equality-template search}]
+In $L_\in$, fix formulas $A,B$ and variables $t,r$. Choose a representative of $A$ and a variable $z$
+that does not occur in it, even as a binder. Form a finite list of candidate formulas by replacing
+an arbitrary subset of the free occurrences of $t$ in this representative by $z$.
+There are a formula $\theta$ and a variable $x$ such that
+$$A=\theta\subst{x}{t},\qquad B=\theta\subst{x}{r}$$
+if and only if some candidate $\psi$ satisfies $B=\psi\subst{z}{r}$.
+All equalities are equalities of $\alpha$-classes.
+\end{lemma*}
+
+\begin{proof}
+To recognize $\alpha$-equivalent formulas, keep the name at each free occurrence and record at each bound
+occurrence the position of its quantifier in the syntax tree. Omit the names on the quantifiers themselves.
+Two formulas are $\alpha$-equivalent exactly when the resulting trees agree.
+Indeed, renaming a binder preserves these data. Conversely, if the trees agree, choose a distinct new name
+for each quantifier position, avoiding all names in both formulas. Rename the binders from the outside in,
+using the same names at matching positions. The resulting formulas are identical.
+For every candidate, substituting $t$ back for $z$ recovers $A$, since $z$ was absent from the
+chosen representative and no bound occurrence was replaced. Thus a successful candidate gives
+the required template by taking $\theta=\psi$ and $x=z$.
+
+Conversely, suppose a template $\theta$ and a variable $x$ give the two displayed instances.
+Compare formulas by the positions of their binders, so changes of bound names are ignored.
+Each free occurrence of $x$ in the template becomes a free occurrence of $t$ in $A$.
+Select exactly those occurrences in the candidate construction. Every other free name of the
+template survives in $A$, so the fresh name $z$ cannot be one of these other names.
+The selected candidate therefore represents the template with its distinguished free name replaced by $z$.
+Substituting $r$ for $z$ gives $B$, by compatibility of capture-free substitution with
+$\alpha$-equivalence. The empty subset is included, so the argument also covers vacuous templates
+and the case $t=r$.
+\end{proof}
+
+<!--
+formalization: skip-begin (引用・背景説明・読書案内:
+直前の特殊な場合から一般の証明木判定への移行。項の種類によらない探索の正当性は直後の命題で扱う。)
+-->
+We now give a uniform test for arbitrary terms. It uses the same bounded search for variables and compound
+terms, independently of the preceding lemma.<!--
+formalization: skip-end
+-->
+
+\begin{proposition*}[\termdefineas{effective proof-tree checking}{Effective proof-tree checking}]
+Suppose the function and relation symbols of $L$ have injective natural-number codes, with given closed lambda programs
+that return $n+1$ for a valid symbol of arity $n$ and $0$ for an invalid code.
+There is a closed lambda program that halts on every numerical
+input with $0$ or $1$ and returns $1$ exactly for codes of finite sequent-labeled trees satisfying the primitive rules
+of §{sec:fol-proof-calculus}. The input contains no rule names, substitution terms, or equality templates.
+A sequent is derivable exactly when it is the root of some accepted code.
+\end{proposition*}
+
+\begin{proof}
+Use the named lambda syntax codes of §{sec:lambda-syntax-codes} as finite data. Encode a source variable by the
+corresponding lambda variable and a quantifier by a tagged lambda abstraction with the same binder. Function and
+relation applications carry a constructor tag, a closed tag for the symbol code, and a finite argument list.
+Logical constructors have fixed closed tags. All binders inside canonical tags have index $0$. Compare tags
+structurally up to $\alpha$-equivalence. The given symbol programs check arities, including $0$, so a traversal
+of the syntax tree recognizes exactly the codes of terms and formulas.
+Each bound occurrence is bound by the abstraction encoding its quantifier, and free names are unchanged.
+The tags recover every symbol and argument position. Thus the encoding
+preserves and reflects $\alpha$-equivalence, preserves free variables, and commutes with
+capture-free substitution up to $\alpha$-equivalence. Thus the lambda programs for these operations in
+§{sec:appendix-lambda-computability} apply to the encoded first-order syntax.
+
+Here are explicit finite bounds for the witnesses that the input does not supply. For a raw syntax code $a$, the
+decoded term has at most $2a+1$ nodes, and every free variable index is at most $a$. Define
+\begin{mathmeta}
+  \define{LambdaSyntaxSizeBound}
+\end{mathmeta}
+$$
+\LambdaSyntaxSizeBound{k}{0}=3k+3,\qquad
+\LambdaSyntaxSizeBound{k}{m+1}=3\bigl(\LambdaSyntaxSizeBound{k}{m}+1\bigr)^2+3.
+$$
+Structural induction shows that a term with at most $m$ nodes and with every variable and binder index at most
+$k$ has code at most $\LambdaSyntaxSizeBound{k}{m}$. The variable case follows from its code being three times its
+index. The application and abstraction cases use the fact that pairing two numbers at most $d$ gives a number
+less than $(d+1)^2$. The displayed recurrence is implemented by the numerical lambda recursor.
+
+For $(\forall\mathrm E)$ and $(\exists\mathrm I)$, suppose the displayed instance has raw code $b$ and the
+designated variable occurs freely in the quantified body. The entire replacement term occurs as a subtree of
+the resulting formula, so it has at most as many nodes as the formula. All its free variables remain free.
+The canonical encoding of that replacement
+has at most $2b+1$ nodes and all its names at most $b$, since its tag binders have index $0$.
+It therefore suffices to search codes through $\LambdaSyntaxSizeBound{b}{2b+1}$, retaining only term codes and
+testing the actual substitution up to $\alpha$-equivalence. If the designated variable is absent, the variable of
+index $0$ supplies an instance whenever any term does. For the eigenvariable rules, an effective witness is
+either bounded by a free occurrence in the displayed data or can be replaced by a name fresh for all those data.
+Finite searches therefore also decide the free-variable side conditions of $(\forall\mathrm I)$ and
+$(\exists\mathrm E)$, including vacuous quantifiers.
+
+For $(=\mathrm E)$ with arbitrary terms, let $a$ be the code of the first displayed instance and put $z=a+1$.
+If an unknown formula and distinguished variable give the two required instances, rename that distinguished free
+name to $z$ in its encoding. Every other free name survives in the first instance, so this renaming is fresh for
+the other free names. The resulting template has at most $2a+1$ nodes and free names at most $a+1$.
+Normalize its bound names without changing its $\alpha$-class, starting with an index above all free names and
+increasing it on descent. At an abstraction, retain the binder if it already has the chosen index; otherwise rename
+it to that index, which is then fresh for the body. This keeps the node count fixed and bounds all
+names by $3a+3$. Hence a suitable raw formula template has code at most
+$\LambdaSyntaxSizeBound{3a+3}{2a+1}$. Search this finite range, check that each candidate codes a formula,
+and compare both substitution results with the two displayed instances.
+A successful candidate supplies the required rule instance;
+the bound proves that every possible rule instance is found. This includes vacuous templates and equal replacement
+terms. The existence of a bounded representative justifies the exhaustive search and does not require selecting
+an unknown template in advance.
+
+Encode a context as a finite list of formula codes. Test equality of contexts by mutual membership up to
+$\alpha$-equivalence, so neither ordering nor repetition changes the test. Check all seventeen primitive rule
+alternatives, their exact numbers of premises, and their context conditions using the preceding finite searches.
+Finally apply a structural lambda fold to the proposed tree, carrying the root labels of its children and their
+acceptance bits. Reject malformed labels, malformed tree structure, or any failed local test. Each numerical
+subroutine is total, and each recursive call descends to a proper subtree, so it halts on every numerical input.
+Induction on an accepted tree turns its verified local rules into a derivation. Conversely, induction on a
+derivation produces a finite sequent-labeled tree; choose representatives of its finitely many formula classes
+and contexts and encode them. The local equivalences show that every node is accepted. This proves the stated
+equivalence with existence of an accepted code, while deciding only each supplied finite tree.
+\end{proof}
+
+### Arithmetic and Proof Certificates {#sec:fol-arithmetic-certificates}
+
 \begin{mathmeta}
   \define{ArithmeticNumeral,RobinsonArithmetic}
   \forward{LambdaZeroTest,LambdaSyntaxCode}
@@ -1375,33 +1836,41 @@ x\cdot0&=0,& x\cdot Sy&=x\cdot y+x.
 \end{aligned}$$
 Use $x\le y$ as an abbreviation for $\exists z\,(z+x=y)$. No induction scheme is part of
 $\RobinsonArithmetic$. A theory is \termdefineas{effectively axiomatized theory}{effectively axiomatized} here if its
-axioms form a computably enumerable set of finite formula codes.
+axioms form a recursively enumerable set of formula codes.
 
 <!-- formalization: skip-begin (standard external arithmetization and finite-numeral facts for Robinson arithmetic) -->
 
-We use the standard arithmetization of finite syntax and the numeralwise representability of computable relations in
+We use the standard arithmetization of syntax and the numeralwise representability of computable relations in
 $\RobinsonArithmetic$ [@Zach2025, §§3.6, 4.7, 4.9, 6.13]. The precise arithmetic input is as follows. There is an
 arithmetic formula $B(x,y,z)$ such that, for standard $e,b,s$, $\RobinsonArithmetic$ proves
-$B(\ArithmeticNumeral{e},\ArithmeticNumeral{b},\ArithmeticNumeral{s})$ if $s$ is an accepted finite certificate for
-$\varphi_e(e)=b$, and proves its negation otherwise. Use the finite lambda-reduction certificates from
-§{sec:lambda-output-search}; their acceptance test is total. Also, in any model of $\RobinsonArithmetic$, the elements
-below a fixed numeral are exactly the finitely many preceding numerals, and every element is comparable with that
-fixed numeral. These finite-numeral facts follow by finitely many predecessor decompositions; they do not assert
+$B(\ArithmeticNumeral{e},\ArithmeticNumeral{b},\ArithmeticNumeral{s})$ if $s$ is an accepted certificate for
+$\varphi_e(e)=b$, and proves its negation otherwise. For the records of §{sec:lambda-reduction-certificates},
+the program in §{sec:lambda-certificate-programs} checks the endpoints and every step of a given finite
+record and always halts. Hence numeralwise representability applies to acceptance. Searching for an accepted
+record in §{sec:lambda-output-search} need not halt. In any model of $\RobinsonArithmetic$, the elements
+at most a fixed numeral are exactly the numerals up to it, and every element is comparable with that
+fixed numeral. These facts about numerals follow by finitely many predecessor decompositions; they do not assert
 induction or a global linear-order theorem in $\RobinsonArithmetic$.
 
-For an effectively axiomatized theory, a proof certificate records the finite derivation together with finite
-computations confirming every axiom used. Thus a proposed certificate can be checked by a total lambda program even
+For an effectively axiomatized theory, use \termuse{effective proof-tree checking} to verify the derivation.
+A proof certificate also records finite computations confirming every axiom used. Thus a total lambda program
+can check a proposed certificate even
 when membership in the axiom set itself is undecidable. Every proof has such a certificate. Substituting a numeral in a
-fixed formula and forming its negation are effective operations on finite syntax. These are the proof-coding facts used
-below; the diagonal search itself is constructed explicitly.
+fixed formula and forming its negation are effective syntactic operations. We take two inputs from the cited
+arithmetization results. The first supplies the representing formula and the facts about numerals. The second
+supplies the proof checker from an enumeration of the axioms. We construct the diagonal search below.
 
 <!-- formalization: skip-end -->
 
 Define the following computable family of arithmetic sentences:
 $$\sigma_e:=\exists u\,\bigl(B(\ArithmeticNumeral{e},\ArithmeticNumeral{0},u)
   \land\forall v\,(v\le u\to\neg B(\ArithmeticNumeral{e},\ArithmeticNumeral{1},v))\bigr).$$
-The comparison of certificate sizes is a Rosser comparison: a certificate for output $0$ is accepted only if no
-certificate for output $1$ has appeared at or below its size. We need only the following two implications.
+Why compare certificate codes? If the output is $1$, ruling out each standard certificate for output $0$
+does not by consistency alone rule out a nonstandard witness to
+$\exists u\,B(\ArithmeticNumeral{e},\ArithmeticNumeral{0},u)$.
+Rosser's comparison closes this gap. Given a standard certificate $t$ for output $1$, any $u\ge\ArithmeticNumeral{t}$
+fails the comparison at $v=\ArithmeticNumeral{t}$, and every $u\le\ArithmeticNumeral{t}$ is standard.
+Thus we need no assumption of $\omega$-consistency.
 
 \begin{lemma*}[\termdefineas{Rosser separation of computation outputs}{Rosser separation of computation outputs}]
 For every standard index $e$,
@@ -1473,13 +1942,24 @@ by Gödel completeness. The models disagree on $G$, which explains why completen
 incompleteness of $T$ coexist. The second incompleteness theorem concerns the additional claim that $T$ cannot prove
 its own formalized consistency statement; that requires a separate analysis of the proof predicate inside $T$.
 
+<!--
+formalization: skip-begin (引用・背景説明・読書案内:
+対角的な証明探索文による一般の不完全性と、強制法・内部モデルで特定の記述集合論的命題の独立性・同無矛盾性を扱う本文側の議論を接続する読書案内。
+新たな数学的主張をここで証明する段落ではない。)
+-->
+§{sec:forcing-independence-metamathematics} contrasts this general diagonal incompleteness with independence and
+equiconsistency results for specific regularity and determinacy principles, and §{sec:inaccessible-universes} records
+how second incompleteness separates finite-fragment reflection from large-cardinal assumptions.<!--
+formalization: skip-end
+-->
+
 ## Definitional Extensions {#sec:definitional-extensions}
 
 Mathematical writing almost never stays in the bare language in which a theory is first stated. Set theory is the main
 example in this book. Officially ZFC is written in $L_\in$, whose only non-logical symbol is $\in$, but ordinary
 set-theoretic prose uses $\emptyset$, $\{a,b\}$, $\bigcup x$, ordered pairs, functions, domains, restrictions, products,
 and many other notations. The mechanism that justifies this practice is
-\termdefineas{definitional extension}{extension by definition}. It adds names for objects, operations, or relations
+\termdefine{definitional extension}. It adds names for objects, operations, or relations
 that the old theory already
 defines uniquely, and it does not create new theorems in the old language.
 
@@ -1507,7 +1987,7 @@ When several variables are replaced, the substitution is simultaneous: a later r
 inserted by an earlier one. Number the pairwise distinct formal input variables as $x_1,\ldots,x_n$.
 
 \begin{lemma*}[\termdefineas{simultaneous substitution}{Simultaneous substitution}]
-For a formula $\varphi$ and terms $\vec{t}$, there is a capture-avoiding formula $\varphi\subst{\vec{x}}{\vec{t}}$
+For a formula $\varphi$ and terms $\vec{t}$, capture-free substitution gives a formula $\varphi\subst{\vec{x}}{\vec{t}}$
 such that
 $$\mathcal M,s\models\varphi\subst{\vec{x}}{\vec{t}}
 \quad\Longleftrightarrow\quad
@@ -1520,7 +2000,7 @@ of one of the replacement terms.
 \begin{proof}
 Choose pairwise distinct temporary variables $z_1,\ldots,z_n$ outside the input variables and the free variables
 of the original formula and all replacement terms. Such names exist by taking their indices above all indices
-in these finite sets. Carry out two passes of the already defined capture-avoiding single-variable substitution:
+in these finite sets. Carry out two passes of the already defined capture-free single-variable substitution:
 $$\begin{aligned}
 \varphi_0&:=\varphi,&
 \varphi_i&:=\varphi_{i-1}\subst{x_i}{z_i},\\
@@ -1541,20 +2021,6 @@ replacement term. After the first pass, the only possible extra free variables a
 second pass removes all of them and introduces only free variables of the replacement terms.
 \end{proof}
 
-When the language contains a binary relation symbol $\in$, we also use **bounded quantifiers** as abbreviations:
-$$
-(\exists u \in v)\,\varphi
-\quad:\equiv\quad
-\exists u\,(u\in v \land \varphi),
-\qquad
-(\forall u \in v)\,\varphi
-\quad:\equiv\quad
-\forall u\,(u\in v \to \varphi).
-$$
-The variable $u$ is bound in $\varphi$, and $v$ is the bounding term, in which $u$ must not occur freely. Thus
-bounded quantification is not an additional
-logical primitive; it is notation available in set-theoretic languages such as $L_\in$.
-
 ### Relation Definitions and Proof Translation {#sec:definition-relations}
 
 **Relation symbols.**
@@ -1565,7 +2031,7 @@ $$
 $$
 
 \begin{lemma*}[\termdefineas{unique expansion by relation definitions}{Unique expansion by relation definitions}]
-Every nonempty $L$-structure $\mathcal M$ has a unique expansion satisfying the defining axiom for $R$.
+Every $L$-structure $\mathcal M$ has a unique expansion satisfying the defining axiom for $R$.
 The same holds for any family of fresh relation symbols defined by old-language formulas.
 \end{lemma*}
 
@@ -1618,25 +2084,20 @@ an inserted variable. Composing the steps sends each $x_i$ to its argument term 
 occurring in the representative. Thus both constructions are represented by literal simultaneous replacement,
 even if their temporary names differ.
 
-Let $R$ be any relation on names, and suppose $\FirstOrderNameCorrespondence{R}{t_i}{u_i}$ for every input position.
-Structural induction on the common representative gives
-$$\FirstOrderNameCorrespondence{R}
-{\varphi\subst{\vec{x}}{\vec{t}}}{\varphi\subst{\vec{x}}{\vec{u}}}.$$
-At a quantifier with bound name $y$, both replacements fix $y$, and no replacement of another name contains $y$.
-Consequently the compared terms remain related under $\FirstOrderBoundNames{R}{y}{y}$, as required for the body.
-Atoms and connectives follow componentwise. Comparison is unchanged by replacing either representative by an
-$\alpha$-equivalent one: compose with comparison under equality using the comparison lemma above.
+In particular, each free occurrence of an input variable marks a position at which to insert its argument.
+The binders of the defining formula capture no variable of an argument. Renaming the bound variables of the
+definition therefore changes only bound names in the instance.
 
-Now induct on a comparison of two formulas in the expanded language, allowing its relation on names to vary.
-Old atoms preserve the comparison. At a new relation atom, apply the preceding instance comparison to its defining
-formula. Connectives preserve the induction hypotheses; under a quantifier, apply the hypothesis with the updated
-bound-name relation. Taking equality as the initial relation proves the assertion by the comparison lemma.
-Hence the recursive translation descends to $\alpha$-classes. Its truth and free-variable assertions follow from
-those already proved for representatives.
+Now take two $\alpha$-equivalent formulas in the expanded language. They have the same relation symbols
+at the same positions. At each occurrence of a defined relation, insert the same defining formula with
+fresh bound names on both sides. Each copied argument variable retains its free name or is bound by the
+same surrounding quantifier as before. The new bound occurrences belong to the same quantifiers inside
+the two copies. Thus the translated trees agree up to bound names. The truth and free-variable assertions
+on $\alpha$-classes follow from those for representatives.
 \end{proof}
 
 \begin{lemma*}[\termdefineas{proof translation for relation definitions}{Proof translation for relation definitions}]
-Eliminating defined relations commutes with capture-avoiding substitution, up to $\alpha$-equivalence.
+Eliminating defined relations commutes with capture-free substitution, up to $\alpha$-equivalence.
 Moreover, every natural-deduction derivation translates to a derivation of its translated conclusion from
 its translated context.
 \end{lemma*}
@@ -1658,7 +2119,7 @@ substitution target nor a variable of the inserted term, so substitution passes 
 The induction hypothesis completes this case. Independence of representatives gives the assertion on
 $\alpha$-classes.
 
-Now induct on the derivation. Translate each finite context by taking its image under elimination.
+Now induct on the derivation. Translate each context by taking its image under elimination.
 Adding a hypothesis commutes with this operation, so discharged hypotheses remain the required hypotheses.
 The quantifier-instantiation and equality-elimination rules use the substitution identity. The free-variable
 bound for elimination implies the same bound for the union of the context's free-variable sets. Thus a fresh
@@ -1701,7 +2162,7 @@ $$\exists!y\,\theta(\vec{x},y)
 \quad:\equiv\quad
 \exists y\,\bigl(\theta(\vec{x},y)\land
 \forall z\,(\theta(\vec{x},z)\to z=y)\bigr),$$
-where $z$ is fresh, and $\theta(\vec{x},z)$ is obtained by capture-avoiding substitution for $y$.
+where $z$ is fresh, and $\theta(\vec{x},z)$ is obtained by capture-free substitution for $y$.
 The substitution lemma and assignment locality show that this formula says exactly that there is one and only one
 possible value of $y$. The comparison variable introduces no additional free parameter.
 
@@ -1711,9 +2172,9 @@ $$
 $$
 
 \begin{lemma*}[\termdefineas{unique expansion by function definitions}{Unique expansion by function definitions}]
-Under the displayed unique-existence hypothesis, each nonempty model of $T$ has a unique expansion satisfying
+Under the displayed unique-existence hypothesis, each model of $T$ has a unique expansion satisfying
 the defining axiom for $f$. This also holds for a family of fresh function symbols defined by old-language graphs,
-including constants as the $0$-ary case.
+including constant symbols as the $0$-ary case.
 \end{lemma*}
 
 \begin{proof}
@@ -1776,8 +2237,9 @@ nor the added existential assumption, so existential elimination applies. Discha
 Conjunction introduction combines the two implications, which is the stated biconditional.
 \end{proof}
 
-To eliminate a chosen occurrence of $f(\vec{t})$, replace it by a variable fresh for the original formula,
-rename bound variables to avoid capture, and apply this equivalence with the graph at $\vec{t}$. For example,
+To eliminate a chosen occurrence of $f(\vec{t})$ in an atomic formula, or in any subformula that binds no variable of
+$\vec{t}$, replace it by a variable fresh for that formula, rename bound variables to avoid capture, and apply this
+equivalence with the graph at $\vec{t}$. For example,
 one truth-preserving elimination of
 $$
 P(f(x),z)
@@ -1797,13 +2259,22 @@ $$
 Unique existence makes this translation independent of the chosen fresh witnesses, so the expanded notation has the same
 truth conditions as its old-language expansion.
 
-Constants are the $0$-ary function case. If $T \vdash \exists! y\,\theta(y)$, a new constant $c$ may be added with axiom
+Constant symbols are $0$-ary function symbols. If $T \vdash \exists! y\,\theta(y)$, we may add a constant symbol $c$
+with axiom
 $\theta(c)$, and each occurrence of $c$ can be eliminated by replacing it with a fresh witness satisfying $\theta$.
 
-#### Recursive Term Graphs and Formula Elimination {#sec:definition-term-graphs}
+#### Term Graphs and Formula Elimination {#sec:definition-term-graphs}
 
-The following recursion handles arbitrary nesting of function terms. Enumerate variable names as
-$v_0,v_1,\ldots$. Choose $B$ larger than the index of every variable in a term $t$ and of its output variable $y$.
+There are two questions about a proof that uses a defined function. How can we translate its individual
+inferences? Given proofs of unique existence, §{sec:definition-function-proofs} transforms the finite derivation
+rule by rule without appealing to choice. The result still has translated assumptions, and even an old term
+such as $f(x)$ acquires a graph witness. To recover the original sequent directly we would have to discharge
+the translated defining axioms and prove the old formulas equivalent to their translations over $T$.
+If we ask only whether an old sentence has a proof in $T$, §{sec:definition-conservativity} gives a shorter
+argument by model expansion and classical completeness. Our proof of completeness uses Zorn's lemma.
+
+To handle nested function terms, write $v_i$ for the variable $x_i$ of §{sec:fol-syntax}, reserving $x$ for
+an arbitrary variable. Choose $B$ larger than the index of every variable in a term $t$ and of its output variable $y$.
 
 \begin{mathmeta}
   \define{FirstOrderOperationGraph,FirstOrderTermGraph}
@@ -1811,7 +2282,7 @@ $v_0,v_1,\ldots$. Choose $B$ larger than the index of every variable in a term $
 
 For an old function symbol $f$, let $\FirstOrderOperationGraph{f}{\vec{z}}{y}$ be the equality $y=f(\vec{z})$.
 For a new symbol, let it be $\theta_f(\vec{z},y)$, obtained from its defining graph by simultaneous substitution
-at every input and the output. Define the old-language formula $\FirstOrderTermGraph{t}{y}{B}$ recursively.
+at every input and the output. Define the old-language formula $\FirstOrderTermGraph{t}{y}{B}$ by structural recursion.
 For a variable,
 $$\FirstOrderTermGraph{v_i}{y}{B}\quad:\equiv\quad y=v_i.$$
 For $t=f(t_0,\ldots,t_{n-1})$, put $z_i:=v_{B+i}$ and set
@@ -1825,7 +2296,7 @@ The conjunction over an empty family is true, and an empty block of quantifiers 
 Thus the rule includes constants. Each child graph starts its internal names at $B+n$; those names can be reused
 in different child graphs because their quantifiers have separate scopes.
 
-\begin{lemma*}[\termdefineas{recursive graphs of function terms}{Recursive graphs of terms}]
+\begin{lemma*}[\termdefineas{recursive graphs of function terms}{Graphs of terms}]
 Let $\mathcal M'$ satisfy the function defining axioms and the unique-existence hypotheses, and let $\mathcal M$
 be its old-language reduct. With $B$ and $y$ as above,
 $$\mathcal M,s\models\FirstOrderTermGraph{t}{y}{B}
@@ -1867,8 +2338,8 @@ hypothesis at its original input variables and discard the uniqueness conjunct u
 The resulting existential formula can be renamed to the desired inputs and output: their names are distinct,
 so the finite bijection extends to a permutation by pairing the remaining names in the union of its domain and
 range. Apply the renaming rule to the derivation. The assumptions from $T$ are sentences and hence are fixed
-as $\alpha$-classes. Comparison of simultaneous instances identifies the renamed defining graph with the required
-operation graph.
+as $\alpha$-classes. The permutation sends the free occurrences of the input and output variables
+to the prescribed names, exactly as simultaneous substitution does. This gives the required operation graph.
 
 We use a finite witness argument. Suppose $\Gamma\vdash\exists z_i\,\rho_i$ for each $i<n$, the names
 $z_i$ are distinct and absent from the free variables of $\Gamma$ and $\chi$, and $z_i$ is not free in
@@ -1909,7 +2380,7 @@ For an equality, use two witnesses in the same construction and put their equali
 Leave falsity unchanged, and translate recursively through connectives and quantifiers while retaining their
 constructors and bound variables.
 
-The recursive-graph lemma forces the witnesses of an atom to be exactly its argument values. Conversely, these
+The lemma on term graphs forces the witnesses of an atom to be exactly its argument values. Conversely, these
 values supply witnesses, so the original and translated atoms have the same truth value. The free-variable
 inclusion follows because all witness variables are bound. Structural induction now proves both assertions
 for every formula: connectives combine their subformulas, and quantifiers apply the induction hypothesis under
@@ -1924,28 +2395,26 @@ free-variable assertions above.
 \end{lemma*}
 
 \begin{proof}
-Compare two terms under an arbitrary relation $R$ on names, with output names also related by $R$.
-Choose fresh starting indices $B,C$ on the two sides. At an application with $n$ arguments, pair the witnesses
-$v_{B+i}$ and $v_{C+i}$ for each $i<n$. Under their existential quantifiers, repeatedly update the name relation
-by the bound-name rule used in the comparison lemma. Each pair of witnesses then corresponds.
-A name outside the left block and a name outside the right block retain their original relation.
-The original term variables and output names are outside their respective blocks by freshness.
+Fix a term and its output variable. We prove independence of the starting index by induction on the term.
+For a variable the graph is an equality with no auxiliary variables. At an application with $n$ arguments,
+let $B,C$ be two admissible starting indices. Choose $n$ distinct names absent from both graphs.
+In each graph rename the existentially bound witnesses to these common names in argument order.
 
-Induct on the compared terms. Variables give corresponding equalities. At an application, compare each pair of
-child graphs under the updated relation. Their outputs are the paired witnesses, their internal names start at
-$B+n$ and $C+n$, and the original variables remain below those indices. Thus induction applies. For an old
-operation, its value equation compares componentwise. For a new operation, use the comparison of simultaneous
-instances of its defining graph proved above, including the output among the arguments. Combine the child
-graphs by conjunction and close each paired existential quantifier. This yields comparison under the original
-relation. Applying this result to identical terms and outputs with equality as the relation proves independence
-of the fresh starting index up to $\alpha$-equivalence.
+For this step, prove a second assertion at the same time. If the output variable does not occur in the term,
+renaming it to a fresh variable gives the graph with that output, up to bound names. We may also raise the
+starting index above the new output. For a variable this just renames one side of the equality.
+At an application, an output absent from the term occurs freely only in the final operation graph.
+For an old function this graph is an equation. For a defined function it is a simultaneous instance of
+the defining graph, so changing the output changes exactly the occurrences inserted for that parameter.
+In either case the final conjuncts now agree up to bound names. For each argument use induction with
+the same new output and a common starting index above all the chosen names. This identifies the child
+graphs obtained from $B+n$ and $C+n$. Conjunction and existential quantification give the result.
 
-The same argument compares translations of atoms: pair their argument witnesses, compare the recursive term
-graphs, and compare the final relation or equality at those witnesses. Now induct on formula comparison.
-Connectives preserve comparison, and at a quantifier the induction hypothesis uses the updated relation on
-bound names. Taking equality as the initial relation and applying the comparison lemma proves that elimination
-respects $\alpha$-equivalence. The translation consequently descends to $\alpha$-classes, and its truth and
-free-variable properties follow from those already proved for representatives.
+The same choice of common witnesses works for atoms, whose last conjunct is a relation or an equality.
+In the translation, an occurrence from an argument term retains its free name or its original binding
+quantifier. All other variable occurrences in the inserted graphs are bound internally. Hence translating
+two $\alpha$-equivalent formulas gives the same tree up to bound names. The translation is well defined
+on $\alpha$-classes, with the truth and free-variable properties proved above.
 \end{proof}
 
 #### Substitution and Proof Translation {#sec:definition-function-proofs}
@@ -1961,7 +2430,8 @@ This applies to operation graphs, including the output as the last input positio
 \begin{proof}
 Change one position at a time. For the current position, replace its argument by a variable absent from all
 current arguments. Substituting the old or new argument into this hole yields precisely the corresponding
-simultaneous instance: the substitution composition lemma shows that every other argument stays unchanged.
+simultaneous instance. Indeed, the composition identity at the start of the proof of
+\termuse{proof translation for relation definitions} leaves every other argument unchanged.
 Equality elimination therefore transports the current instance to the one with this argument changed.
 Induction on the finite set of positions yet to be changed gives the conclusion. No assumption on the free
 variables of the context is needed. For an old operation, use the formula equating the output slot to its
@@ -1994,7 +2464,7 @@ all graph values. Instantiate it at the second value and use its graph assumptio
 second value with the first; symmetry gives the desired orientation. The auxiliary names are not free in the
 added graph assumptions, so all eigenvariable conditions remain valid.
 
-The output variable of a recursive graph can also be replaced directly:
+The output variable of a term graph can also be replaced directly:
 $$\bigl(\FirstOrderTermGraph{t}{y}{B}\bigr)\subst{y}{z}
 \equiv_\alpha\FirstOrderTermGraph{t}{z}{B}.$$
 For a variable term this is substitution into equality. At an application, the child graphs contain no free
@@ -2031,7 +2501,7 @@ Let $\psi$ be the translation of $\varphi$ obtained by eliminating the defined f
 The translation of $\varphi\subst{x}{y}$ is $\psi\subst{x}{y}$ up to $\alpha$-equivalence,
 even if $y$ already occurs freely in $\varphi$.
 The same holds for simultaneous replacement of all free variables by variables, with repeated names allowed.
-For recursive term graphs, if $w\ne x$, then
+For term graphs, if $w\ne x$, then
 $$\bigl(\FirstOrderTermGraph{t}{w}{B}\bigr)\subst{x}{y}
 \equiv_\alpha\FirstOrderTermGraph{t\subst{x}{y}}{w}{C},$$
 where each starting index exceeds the indices of its term variables and its output variable.
@@ -2039,18 +2509,19 @@ If the output variable is also replaced, use its replacement on the right.
 \end{lemma*}
 
 \begin{proof}
-Let $r$ send $x$ to $y$ and fix every other name, and put $R(a,b)$ if and only if $a=r(b)$.
-The substitution comparison lemma compares the substituted formula with the original under $R$.
-Function elimination preserves this comparison, by the proof of bound-name invariance above.
-Independently, substitution in the translated formula compares with that same original translation under $R$.
-Compose the first comparison with the reverse of the second. A right-hand name determines its left-hand name
-uniquely, so the resulting comparison is equality of names and gives $\alpha$-equivalence.
-This does not require the replacement map to be injective.
+First consider term graphs. By independence of the starting index we can use the same index on both
+sides, above the indices of $x$, $y$, the output and all term variables. Induct on the term. For a variable,
+substitute in the equality, including its output if that is replaced. At a function application the witness
+variables are distinct from $x$ and $y$, so substitution passes through their quantifiers. Apply induction
+to the argument graphs. In the final conjunct the witnesses stay fixed, and the output is replaced as
+prescribed, by literal substitution in the equation or by composition of simultaneous instances.
 
-For simultaneous variable replacement, use the finite replacement map and the comparison lemma for simultaneous
-instances. The free-variable inclusion for elimination ensures that the translated formula has no extra input
-positions. The same comparison argument applies to term graphs, including the output in the name relation
-and choosing admissible internal starting indices independently on the two sides.
+Choose a representative of $\varphi$ whose bound names avoid $x$ and $y$. Induct on this formula.
+At an atom use common fresh witnesses and the term result. Connectives act componentwise, and substitution
+passes under each quantifier on both sides because its binder is neither $x$ nor $y$. This proves the
+identity even if $y$ already occurs freely. Finally, apply it successively to the two passes defining
+simultaneous substitution, choosing temporary names fresh for both formulas. The translation introduces
+no new free variables, so the same temporary names work on both sides even when inputs have repeated images.
 \end{proof}
 
 \begin{lemma*}[\termdefineas{substitution in term graphs}{Substitution in term graphs}]
@@ -2198,10 +2669,11 @@ The same conclusion holds for arbitrary sets of assumptions, since proofs have f
 \end{theorem*}
 
 \begin{proof}
-Induct on the given natural-deduction derivation. Translate each finite context pointwise and add the old
+Induct on the given natural-deduction derivation. Translate each context pointwise and add the old
 sentence theory. If translated subderivations use different finite subsets of that theory, take their union.
-Adding an assumption commutes with translation of contexts, so assumption discharge is preserved by the
-deduction lemma. A free variable of the translated context already occurred in the original context.
+Adding an assumption commutes with translation of contexts. Thus each rule that discharges an assumption can
+discharge its translation in the corresponding premise. A free variable of the translated context already occurred
+in the original context.
 The added sentence assumptions have no free variables.
 
 The connective rules, falsity elimination, and excluded middle retain their constructors. Universal introduction
@@ -2227,9 +2699,11 @@ from the old theory and then applied to the translated premises of the derivatio
 For equality elimination, choose $B$ above all free-variable indices in $\theta$ and all variable indices in
 $t,r$. By bound-name invariance, the translated equality can use the value names $u=v_B$ and $v=v_{B+1}$,
 with internal graph indices $B+2$. Open its two value graphs and their final equality $u=v$.
-The conditional substitution lemma for the first graph turns the translated $\theta\subst{x}{t}$ into
-$\eta\subst{x}{u}$. Ordinary equality elimination gives $\eta\subst{x}{v}$, and the conditional lemma for the
-second graph gives the translation of $\theta\subst{x}{r}$. Discharge the two value assumptions
+Use the implication proved under the graph assumption in the proof of
+\termuse{relational substitution for function elimination}. For the first graph it turns the translation of
+$\theta\subst{x}{t}$ into
+$\eta\subst{x}{u}$. Ordinary equality elimination gives $\eta\subst{x}{v}$. Using the reverse implication for
+the second graph gives the translation of $\theta\subst{x}{r}$. Discharge the two value assumptions
 by existential elimination.
 Their names are not free in either original translated premise or in the final conclusion: all such free-variable
 indices are below $B$. This proves the equality-elimination implication in the old theory, ready to be applied
@@ -2249,12 +2723,12 @@ of model expansions.
 
 \begin{lemma*}[\termdefineas{model-expansion criterion for conservativity}{Model-expansion criterion}]
 Let $L'$ extend $L$, let $T$ be a theory of $L$-sentences, and let $T'$ be a theory of $L'$-sentences containing $T$.
-If every nonempty model of $T$ admits an expansion to a model of $T'$, then $T'$ is conservative over $T$.
+If every model of $T$ admits an expansion to a model of $T'$, then $T'$ is conservative over $T$.
 \end{lemma*}
 
 \begin{proof}
 Suppose an $L$-sentence $\sigma$ is provable from $T'$ but not from $T$.
-Completeness gives a nonempty model $\mathcal M\models T$ with $\mathcal M\not\models\sigma$.
+Completeness gives a model $\mathcal M\models T$ with $\mathcal M\not\models\sigma$.
 By hypothesis it has an expansion $\mathcal M'\models T'$ with the same domain and old interpretations.
 Induction on terms and formulas shows that the expansion and its reduct agree on $L$-formulas,
 so $\mathcal M'\not\models\sigma$. This contradicts soundness applied to the proof from $T'$.
@@ -2270,7 +2744,7 @@ For relation symbols, use \termuse{unique expansion by relation definitions}.
 For function symbols and constants, use \termuse{unique expansion by function definitions}.
 In each case every old model admits an expansion satisfying the new axioms, so the
 \termuse{model-expansion criterion for conservativity} applies. To combine relation definitions with function
-definitions, first add the relations and then the functions, including constants as the nullary case.
+definitions, first add the relation symbols and then the function symbols, including constant symbols.
 The defining graphs may use the relations already added, provided the intermediate theory proves their
 unique-existence assertions. A sentence of the original language provable in the final theory is first
 provable in the intermediate theory, by conservativity of the function definitions, and then in $T$,
@@ -2294,7 +2768,7 @@ every model admits such a \termuse{Skolem function}, so the model-expansion crit
 by the old structure. In
 §{sec:appendix-set-theory}, total term notations such as $\emptyset$, $\{a,b\}$, and $\bigcup x$ are
 introduced only where
-ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as total function
+ZFC proves unique existence. Partial notations such as $f(a)$ are treated contextually rather than as function
 symbols.
 
 ### Complexity After Unfolding Definitions {#sec:definition-complexity}
@@ -2302,6 +2776,30 @@ symbols.
 \begin{mathmeta}
   \vars{u}{Set}
 \end{mathmeta}
+
+When the language contains a binary relation symbol $\in$, we also use **bounded quantifiers** as abbreviations:
+$$
+\exists u \in v\,\varphi
+\quad:\equiv\quad
+\exists u\,(u\in v \land \varphi),
+\qquad
+\forall u \in v\,\varphi
+\quad:\equiv\quad
+\forall u\,(u\in v \to \varphi).
+$$
+The variable $u$ is bound in $\varphi$, and $v$ is the bounding term, in which $u$ must not occur freely. Thus
+bounded quantification is not an additional
+logical primitive; it is notation available in set-theoretic languages such as $L_\in$.
+
+An $L_\in$-formula in which every quantifier is bounded is called $\Delta_0$. Prefixing a block of unbounded
+existential quantifiers to such a formula gives a $\Sigma_1$ formula. <!--
+formalization: skip-begin (引用・背景説明・読書案内:
+Lévy階層の一般の段階の定義を集合論付録に案内する。直前の二つの構文的定義は対象に残す。)
+-->
+§{sec:zfc-absoluteness} defines
+the levels $\Sigma_n$ and $\Pi_n$ of the \termforwardas{Levy hierarchy}{Lévy hierarchy} in full.<!--
+formalization: skip-end
+-->
 
 **Complexity bookkeeping.**
 Elimination is a proof-theoretic translation, not by itself a promise about the Lévy hierarchy. The complexity level
@@ -2381,10 +2879,10 @@ As a sample relation abbreviation, $y \IncludedIn x$ unfolds to
 $$\forall z \in y\; z \in x,$$
 so $\IncludedIn$ is $\Delta_0$-safe. As a sample function abbreviation, the graph of binary union can be written
 $$
-\theta_\cup\Tuple{x,y,u} \;:\equiv\;
-(\forall z \in u)(z\in x \lor z\in y)
-\land (\forall z \in x)\,z\in u
-\land (\forall z \in y)\,z\in u.
+\theta_\cup(x,y,u) \;:\equiv\;
+\bigl(\forall z \in u\,(z\in x \lor z\in y)\bigr)
+\land (\forall z \in x\,z\in u)
+\land (\forall z \in y\,z\in u).
 $$
 This graph is $\Delta_0$. <!--
 formalization: skip-begin (引用・背景説明・読書案内:

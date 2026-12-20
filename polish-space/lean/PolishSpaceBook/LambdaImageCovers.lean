@@ -50,11 +50,11 @@ def imageBallListCovers (q : ℕ → Y) (f : X → Y) (b : ℕ) : Prop :=
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The effective inverse-image criterion in §{sec:tte-polish-as-represented} supplies a closed numerical term $F$
+    The effective preimage criterion in §{sec:tte-polish-as-represented} supplies a closed numerical term $F$
     computing $e(c,k)$, an enumeration of the preimage of the target ball coded by $c$. For an input list
     $C=(c_j)_{j<\ell}$ with code $b$, merge these enumerations by pairing the ball position and its enumeration stage:
     $$\widehat e(b,\NatPair{j}{k}):=
-    \begin{cases}e(c_j,k),&j<\ell,\\0,&j\ge\ell.\end{cases}$$
+    \begin{cases}e(c_j,k),&\CaseIf{j<\ell},\\0,&\CaseIf{j\ge\ell}.\end{cases}$$
     Write $V(v)$ for the source ball represented by enumeration value $v$, with $V(0)=\varnothing$, and $W(c)$ for
     the target ball coded by $c$. Then
     $$\bigcup_t V(\widehat e(b,t))

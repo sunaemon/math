@@ -38,11 +38,11 @@ theorem closedPairTreeCode_downward (K : Set (FusionReal × FusionReal)) :
   excerpt: |
     \begin{proof}[Proof]
     Choose closed sets $K_i\IncludedIn\BaireSpace\times\BaireSpace$ with $A_i=\pi_0(K_i)$, and set
-    $$T_i=\{(s,t):|s|=|t|,\quad K_i\cap(\cyl{s}\times\cyl{t})\ne\emptyset\}.$$
-    These sets of nodes are synchronized and downward closed. If $(x,y)\in K_i$, every pair of its equal-length
+    $$T_i=\{\Pair{s}{t}:\Length{s}=\Length{t},\quad K_i\cap(\cyl{s}\times\cyl{t})\ne\emptyset\}.$$
+    These sets of nodes are synchronized and downward closed. If $\Pair{x}{y}\in K_i$, every pair of its equal-length
     prefixes belongs to $T_i$. Conversely, if all those prefix pairs belong to $T_i$, choose a point of $K_i$
-    in each corresponding cylinder. These points converge to $(x,y)$, since both coordinates agree with
-    it on increasingly long prefixes. Closedness gives $(x,y)\in K_i$. Hence $[T_i]=K_i$, including when
+    in each corresponding cylinder. These points converge to $\Pair{x}{y}$, since both coordinates agree with
+    it on increasingly long prefixes. Closedness gives $\Pair{x}{y}\in K_i$. Hence $[T_i]=K_i$, including when
     $K_i$ is empty.
 -/
 theorem pairTreeBody_closedPairTreeCode (K : Set (FusionReal × FusionReal)) (hK : IsClosed K) :

@@ -47,7 +47,7 @@ theorem isClopen_cantor_immediate_subcylinder (s : finseq Bool) (ε : Bool) :
   excerpt: |
     For $s\in\finseq{2}$, the usual cylinder in $\CantorSpace$ is
     $\cyl{s}=\{x\in\CantorSpace:s\prefixOf x\}$. These cylinders split into two immediate
-    subcylinders at each node and form the standard clopen basis.
+    subcylinders at each node and form the standard clopen base.
 -/
 /-- A Cantor-space cylinder is the union of its two immediate subcylinders. -/
 theorem cantor_cyl_eq_union_immediate_subcylinders (s : finseq Bool) :
@@ -100,8 +100,8 @@ abbrev powersetOmega : Type :=
     \qquad
     \chi(E)(n)=
     \begin{cases}
-    1,&n\in E,\\
-    0,&n\notin E.
+    1,&\CaseIf{n\in E},\\
+    0,&\CaseIf{n\notin E}.
     \end{cases}
     $$
     The inverse sends $x\in2^\omega$ to $\{n\in\omega:x(n)=1\}$.
@@ -143,10 +143,10 @@ noncomputable def powersetOmegaEquivCantorSpace : powersetOmega ≃ cantor_space
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    The inverse image of a cylinder is
+    The preimage of a cylinder is
     $$
     \chi^{-1}(\cyl{s})=
-    \left\{E\IncludedIn\omega:\forall n<|s|,\quad
+    \left\{E\IncludedIn\omega:\forall n<\Length{s},\quad
     \begin{aligned}
     s(n)=1&\implies n\in E,\\
     s(n)=0&\implies n\notin E
@@ -189,7 +189,7 @@ theorem powersetOmega_compact :
   target: prose
   excerpt: |
     More generally, a \termuse{cylinder} is a set obtained by prescribing values at finitely many positions of a sequence.
-    Under the characteristic-function identification, for finite sets $F,G\IncludedIn\omega$, define the cylinder
+    Under the characteristic-function identification, for finite sets $F\IncludedIn\omega$ and $G\IncludedIn\omega$, define the cylinder
     $$
     \relax[F;G]:=
     \left\{E\IncludedIn\omega:\forall n\in\omega,\quad
@@ -326,7 +326,7 @@ theorem isTopologicalBasis_membershipDecisionSet :
     \relax[F;G]=\bigcup\left\{\chi^{-1}(\cyl{s}):
     s\in\funcspace{k}{2},\;F\IncludedIn F_s,\;G\IncludedIn G_s\right\}.
     $$
-    The right-hand side is a finite union, so the sets $[F;G]$ also form a clopen basis.
+    The right-hand side is a finite union, so the sets $[F;G]$ also form a clopen base.
     If $F\cap G\ne\emptyset$, then $[F;G]=\emptyset$.
 -/
 /-- Book-facing package for the power-set Cantor model: characteristic functions
@@ -344,7 +344,7 @@ exactly when the positive and negative requirements are disjoint. -/
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    These inverse images form a clopen basis.
+    These preimages form a clopen base.
 -/
 theorem concretePowerSetModelFacts :
     Nonempty (powersetOmega ≃ₜ cantor_space) ∧
@@ -395,7 +395,8 @@ theorem membershipDecisionSet_agree_below {A E : powersetOmega} {N : ℕ}
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    \item \emph{Middle-thirds Cantor set.} Let $C\IncludedIn[0,1]$ be the set of reals with a ternary expansion using only
+    \item \emph{Middle-thirds Cantor set.} Let $C\IncludedIn\ClosedInterval{0}{1}$ be the set of reals with a ternary
+    expansion using only
     the digits $0$ and $2$.
 -/
 /-- The classical middle-thirds Cantor set. This is mathlib's ternary Cantor set. -/
@@ -1460,7 +1461,7 @@ theorem exists_tendsto_simpleCFConvergent_of_positive {a : ℕ → ℤ}
     $c_{n+3}$ lie strictly between the endpoints of $I_n$. The lengths $1/(q_{n+1}q_{n+2})$ tend to $0$, so the
     intervals have a unique common point $\beta$, and $c_n\to\beta$. Moreover,
     $\beta\in I_{n+2}\IncludedIn\operatorname{int}I_n$ for every $n$. For $n\ge1$, the $c_n$ are the finite convergents
-    $[0;a_1,\ldots,a_n]$. Since $c_0=0$ and $c_1=1/a_1\le1$, it follows that $\beta\in(0,1)$.
+    $[0;a_1,\ldots,a_n]$. Since $c_0=0$ and $c_1=1/a_1\le1$, it follows that $\beta\in\OpenInterval{0}{1}$.
 -/
 theorem SimpleCFInfiniteExpressionConvergesToReal (a₀ : ℤ) (a : ℕ → ℤ)
     (ha : SimpleCFPositivePartials a) :
@@ -1534,10 +1535,10 @@ theorem simpleCFLimitInOpenUnitInterval_of_positive (a : ℕ → ℤ) :
   excerpt: |
     The limit is moreover irrational. If $\beta=p/q$ with $q \ge 1$, then $\beta$ lies strictly between $c_n$ and $c_{n+1}$
     for every $n$, so
-    $$\left|\frac{p}{q}-\frac{p_{n+1}}{q_{n+1}}\right|<\left|c_{n+1}-c_n\right|=\frac{1}{q_{n+1}q_{n+2}}.$$
+    $$\Abs{\frac{p}{q}-\frac{p_{n+1}}{q_{n+1}}}<\Abs{c_{n+1}-c_n}=\frac{1}{q_{n+1}q_{n+2}}.$$
     On the other hand, $p/q\ne p_{n+1}/q_{n+1}$, so
-    $$\left|\frac{p}{q}-\frac{p_{n+1}}{q_{n+1}}\right|
-    =\frac{|p q_{n+1}-q p_{n+1}|}{q q_{n+1}}
+    $$\Abs{\frac{p}{q}-\frac{p_{n+1}}{q_{n+1}}}
+    =\frac{\Abs{p q_{n+1}-q p_{n+1}}}{q q_{n+1}}
     \ge \frac{1}{q q_{n+1}}.$$
     Hence $q_{n+2}<q$ for every $n$, contradicting $q_n \to \infty$. Thus every infinite expression $[a_0; a_1, a_2,
     \ldots]$ converges to the irrational real $a_0+\beta$.
@@ -1846,7 +1847,7 @@ theorem simpleCFAlgorithmPartials_succ_continuousAt
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    For a nonempty prefix $s = (a_1,\ldots,a_n)$, let
+    For a nonempty prefix $s = \Tuple{a_1,\ldots,a_n}$, let
     $$\frac{p_{n+1}}{q_{n+1}} := [0; a_1,\ldots,a_n],
     \qquad
     \frac{p_n}{q_n} := [0; a_1,\ldots,a_{n-1}]$$
@@ -2641,12 +2642,12 @@ theorem simpleCFCompleteQuotientValue_succ_sub_convergent {a : ℕ → ℤ}
   excerpt: |
     Combining the tail formula at level $n + 1$ with (ii):
     $$\begin{aligned}
-    \left| \alpha_0 - \frac{p_{n+1}}{q_{n+1}} \right|
-    &\;\overset{\text{tail}}{=}\; \left|
+    \Abs{\alpha_0 - \frac{p_{n+1}}{q_{n+1}}}
+    &\;\overset{\text{tail}}{=}\; \Abs{
     \frac{p_{n+2} + \alpha_{n+1} p_{n+1}}{q_{n+2} + \alpha_{n+1} q_{n+1}}
     - \frac{p_{n+1}}{q_{n+1}}
-    \right| \\
-    &\;=\; \frac{|p_{n+2} q_{n+1} - p_{n+1} q_{n+2}|}{q_{n+1}(q_{n+2} + \alpha_{n+1} q_{n+1})} \\
+    } \\
+    &\;=\; \frac{\Abs{p_{n+2} q_{n+1} - p_{n+1} q_{n+2}}}{q_{n+1}(q_{n+2} + \alpha_{n+1} q_{n+1})} \\
     &\;\overset{\text{(ii)}}{=}\; \frac{1}{q_{n+1}(q_{n+2} + \alpha_{n+1} q_{n+1})} \\
     &\;<\; \frac{1}{q_{n+1} q_{n+2}}.
     \end{aligned}$$
@@ -3080,8 +3081,10 @@ theorem simpleCFExpansionData_iterate_shift_pair {x : ℝ} {a₀ b₀ : ℤ}
   target: proof
   excerpt: |
     \emph{Uniqueness.} Suppose $\alpha = [a_0; a_1, a_2, \ldots] = [b_0; b_1, b_2, \ldots]$ with $a_0, b_0 \in \ZZ$ and
-    $a_n, b_n \in \RestrictedSet{\NN}{\ge 1}$ for $n \ge 1$. By the converse, $\alpha - a_0 = [0; a_1, a_2, \ldots] \in (0,
-    1)$ and $\alpha - b_0 = [0; b_1, b_2, \ldots] \in (0, 1)$, forcing $a_0 = b_0 = \lfloor \alpha \rfloor$ and equating the
+    $a_n, b_n \in \RestrictedSet{\NN}{\ge 1}$ for $n \ge 1$. By the converse, $\alpha - a_0 = [0; a_1, a_2, \ldots] \in
+    \OpenInterval{0}{
+    1}$ and $\alpha - b_0 = [0; b_1, b_2, \ldots] \in \OpenInterval{0}{1}$, forcing $a_0 = b_0 = \Floor{\alpha}$ and
+    equating the
     tails. For finite truncations,
     $$[0;a_1,\ldots,a_n]^{-1}=[a_1;\ldots,a_n],$$
     and continuity of reciprocation at the positive limit lets this identity pass to the limit. Hence
@@ -4595,7 +4598,8 @@ theorem simpleCFFractionalCylinderCode_subset_iff_subset_openCylinderCode
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    The \termuse{Gauss map} $T$ on $\SetDifference{(0, 1)}{\QQ}$ is the left shift in continued-fraction coordinates,
+    The \termuse{Gauss map} $T$ on $\SetDifference{\OpenInterval{0}{1}}{\QQ}$ is the left shift in continued-fraction
+    coordinates,
     $$[0; a_1, a_2, a_3, \ldots] \longmapsto [0; a_2, a_3, \ldots],$$
 -/
 noncomputable def gaussMap (x : ℝ) : ℝ :=
@@ -4690,13 +4694,15 @@ theorem gaussMapShiftCorrespondenceFact :
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    \emph{Existence.} Set $a_0 := \lfloor \alpha \rfloor$ and $\alpha_0 := \{\alpha\}$, and for $n \ge 0$ define $a_{n+1}
-    := \lfloor 1/\alpha_n \rfloor$ and $\alpha_{n+1} := \{1/\alpha_n\}$. The fractional part of any irrational is itself
-    irrational and lies in $(0, 1)$, so $\alpha_0 \in \SetDifference{(0, 1)}{\QQ}$; inductively, if $\alpha_n \in
-    \SetDifference{(0, 1)}{\QQ}$ then $1/\alpha_n$ is irrational and greater than $1$, giving $a_{n+1} \in
+    \emph{Existence.} Set $a_0 := \Floor{\alpha}$ and $\alpha_0 := \{\alpha\}$, and for $n \ge 0$ define $a_{n+1}
+    := \Floor{1/\alpha_n}$ and $\alpha_{n+1} := \{1/\alpha_n\}$. The fractional part of any irrational is itself
+    irrational and lies in $\OpenInterval{0}{1}$, so $\alpha_0 \in \SetDifference{\OpenInterval{0}{1}}{\QQ}$; inductively,
+    if $\alpha_n \in
+    \SetDifference{\OpenInterval{0}{1}}{\QQ}$ then $1/\alpha_n$ is irrational and greater than $1$, giving $a_{n+1} \in
     \RestrictedSet{\NN}{\ge 1}$ and
-    $\alpha_{n+1} \in \SetDifference{(0, 1)}{\QQ}$. Define $p_n, q_n$ by the seed values $(p_0, q_0) := (1, 0)$ and $(p_1,
-    q_1) := (0, 1)$ and the recurrence
+    $\alpha_{n+1} \in \SetDifference{\OpenInterval{0}{1}}{\QQ}$. Define $p_n, q_n$ by the seed values $\Pair{p_0}{q_0} :=
+    \Pair{1}{0}$ and $\Pair{p_1}{
+    q_1} := \Pair{0}{1}$ and the recurrence
     \begin{equation*}
     \begin{aligned}
     p_{n+1} &\;:=\; a_n p_n + p_{n-1}, \\
@@ -4755,36 +4761,40 @@ theorem gaussMapShiftCorrespondenceFact :
     $$
     \SetDifference{\R}{\QQ}
     =
-    \InternalDisjointUnion_{n \in \ZZ} (\SetDifference{(n, n+1)}{\QQ}).
+    \InternalDisjointUnion_{k \in \ZZ} (\SetDifference{\OpenInterval{k}{k+1}}{\QQ}).
     $$
-    It has value $n$ on the $n$-th piece, hence is continuous to $\ZZ$ with the
+    It has value $k$ on the $k$-th piece, hence is continuous to $\ZZ$ with the
     discrete topology.
     To compute a basic cylinder, fix $a_1, \ldots, a_n$ and let the remaining tail vary. Formula (i) gives, for the next
-    complete quotient $x \in \SetDifference{(1,\infty)}{\QQ}$,
+    complete quotient $x \in \SetDifference{\OpenInterval{1}{\infty}}{\QQ}$,
     $$\alpha
     \;=\;
     a_0 + \frac{x p_{n+1} + p_n}{x q_{n+1} + q_n}.$$
     The derivative of this fractional-linear function has the sign of
     $$p_{n+1} q_n - p_n q_{n+1} = (-1)^{n+1},$$
     by (ii), so it is decreasing when $n$ is even and increasing when $n$ is odd. As $x$ ranges over
-    $\SetDifference{(1,\infty)}{\QQ}$, the two endpoint limits are obtained at $x \to \infty$ and $x \to 1^+$, giving
-    $p_{n+1}/q_{n+1}$ and
-    $(p_{n+1}+p_n)/(q_{n+1}+q_n)$. Hence
+    $\SetDifference{\OpenInterval{1}{\infty}}{\QQ}$, the two endpoint limits are obtained at $x \to \infty$ and $x \to 1^+$,
+    giving $a_0+p_{n+1}/q_{n+1}$ and $a_0+(p_{n+1}+p_n)/(q_{n+1}+q_n)$.
+    The map and its inverse have rational coefficients and preserve rationality wherever defined.
+    Thus the image of the irrational tails consists precisely of the irrationals between the two endpoints. Hence
     $$
-    \theta_{a_0}^{-1}\!\left(\cyl{(a_1, \ldots, a_n)}\right)
+    \theta_{a_0}^{-1}\!\left(\cyl{\Tuple{a_1, \ldots, a_n}}\right)
     \;=\;
     \begin{cases}
-    \SetDifference{\left(a_0 + \dfrac{p_{n+1}}{q_{n+1}},\; a_0 + \dfrac{p_{n+1} + p_n}{q_{n+1} + q_n}\right)}{\QQ}, & n
-    \text{ even},
+    \SetDifference{\OpenInterval{a_0 + \dfrac{p_{n+1}}{q_{n+1}}}{a_0 + \dfrac{p_{n+1} + p_n}{q_{n+1} + q_n}}}{\QQ}, &
+    \CaseIf{n
+    \text{ is even}},
     \\[1.2em]
-    \SetDifference{\left(a_0 + \dfrac{p_{n+1} + p_n}{q_{n+1} + q_n},\; a_0 + \dfrac{p_{n+1}}{q_{n+1}}\right)}{\QQ},
-    & n \text{ odd},
+    \SetDifference{\OpenInterval{a_0 + \dfrac{p_{n+1} + p_n}{q_{n+1} + q_n}}{a_0 + \dfrac{p_{n+1}}{q_{n+1}}}}{\QQ},
+    & \CaseIf{n \text{ is odd}},
     \end{cases}
     $$
-    an open subinterval of $\SetDifference{(a_0,a_0+1)}{\QQ}$, so $\theta_{a_0}$ is continuous. For the inverse, the
+    an open subinterval of $\SetDifference{\OpenInterval{a_0}{a_0+1}}{\QQ}$, so $\theta_{a_0}$ is continuous. For the
+    inverse, the
     determinant identity shows that these subintervals have length
     $1/(q_{n+1}(q_{n+1}+q_n))\le 1/q_{n+1}^2\to0$, so they form a neighborhood base for the subspace
-    topology. Hence $\theta_{a_0}^{-1}$ is continuous. The clopen partition into intervals between consecutive integers then shows that $\theta$ is a
+    topology. Hence $\theta_{a_0}^{-1}$ is continuous. The clopen partition into intervals between consecutive integers
+    then shows that $\theta$ is a
     homeomorphism.
 -/
 /-@ booklink:
@@ -4801,7 +4811,7 @@ theorem gaussMapShiftCorrespondenceFact :
   excerpt: |
     Under the homeomorphism $\theta_0$, the shift on
     $\funcspace{\omega}{\RestrictedSet{\NN}{\ge 1}}$ corresponds to the \termdefine{Gauss map}
-    $T(x):=\{1/x\}$ on $\SetDifference{(0,1)}{\QQ}$. This is the iteration
+    $T(x):=\{1/x\}$ on $\SetDifference{\OpenInterval{0}{1}}{\QQ}$. This is the iteration
     $\alpha_n\mapsto\alpha_{n+1}$ of fractional remainders used above. The corresponding complete quotient is
     $1/\alpha_n=[a_{n+1};a_{n+2},\ldots]$. Thus shifting the partial quotients describes the Gauss map.
 -/
@@ -4824,13 +4834,13 @@ theorem gaussMapShiftCorrespondenceFact :
     &= \frac{p_{n+1} + p_n}{q_{n+1} + q_n}
      = \frac{p_{n+1}}{q_{n+1}} \oplus \frac{p_n}{q_n}.
     \end{aligned}$$
-    Thus, in the integer cell $(a_0,a_0+1)$, the continued-fraction interval formula above becomes
+    Thus, in the integer cell $\OpenInterval{a_0}{a_0+1}$, the continued-fraction interval formula above becomes
     $$
     \theta_{a_0}^{-1}(\cyl{s})
     \;=\;
     \begin{cases}
-    \SetDifference{\left(a_0 + F_s(\infty), a_0 + F_s(1)\right)}{\QQ}, & n \text{ even}, \\[0.8em]
-    \SetDifference{\left(a_0 + F_s(1), a_0 + F_s(\infty)\right)}{\QQ}, & n \text{ odd}.
+    \SetDifference{\OpenInterval{a_0 + F_s(\infty)}{a_0 + F_s(1)}}{\QQ}, & \CaseIf{n \text{ is even}}, \\[0.8em]
+    \SetDifference{\OpenInterval{a_0 + F_s(1)}{a_0 + F_s(\infty)}}{\QQ}, & \CaseIf{n \text{ is odd}}.
     \end{cases}
     $$
 -/
@@ -5406,9 +5416,10 @@ theorem sternBrocotNodeLabel_eq_of_mem_same_cylinder
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    The mediant endpoint gives each continued-fraction cylinder its rational label. The node $\theta_{a_0}^{-1}(\cyl{s})$ has label
+    The mediant endpoint gives each continued-fraction cylinder its rational label. The node
+    $\theta_{a_0}^{-1}(\cyl{s})$ has label
     $$[a_0; a_1,\ldots,a_n,1],
-    \qquad \text{where } s=(a_1,\ldots,a_n),\;\; a_0 \in \NN.$$
+    \qquad \text{where } s=\Tuple{a_1,\ldots,a_n},\;\; a_0 \in \NN.$$
 -/
 /-- The rational label of the finite continued-fraction cylinder
 `θ_{a₀}^{-1}(cyl(pref))`. The auxiliary infinite tail is the canonical extension
@@ -6505,9 +6516,9 @@ def ConcreteSternBrocotCylinderGeometryStatement : Prop :=
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    Pairs $\tfrac{a}{b}, \tfrac{c}{d}$ with $|bc - ad| = 1$ are \termdefineas{Farey neighbor}{Farey neighbors}. The
-    determinant identity $|p_{n+1} q_n - p_n q_{n+1}| = 1$ implies
-    $$\left|p_{n+1}(k q_{n+1} + q_n) - q_{n+1}(k p_{n+1} + p_n)\right| = 1,$$
+    Pairs $\tfrac{a}{b}, \tfrac{c}{d}$ with $\Abs{bc - ad} = 1$ are \termdefineas{Farey neighbor}{Farey neighbors}. The
+    determinant identity $\Abs{p_{n+1} q_n - p_n q_{n+1}} = 1$ implies
+    $$\Abs{p_{n+1}(k q_{n+1} + q_n) - q_{n+1}(k p_{n+1} + p_n)} = 1,$$
     so every semiconvergent $F_s(k)$ is Farey-adjacent to $\tfrac{p_{n+1}}{q_{n+1}}$ and is therefore in lowest terms.
 -/
 /-- Book-facing package proving the Stern--Brocot cylinder geometry statement. -/
@@ -6661,7 +6672,8 @@ theorem sternBrocotLSubtreeLabel_treeLabel {q : ℚ}
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    The L-subtree, rooted at $\tfrac{1}{2}$, is the \termdefine{Farey tree}; its nodes are the rationals in $(0,1)$ in
+    The L-subtree, rooted at $\tfrac{1}{2}$, is the \termdefine{Farey tree}; its nodes are the rationals in
+    $\OpenInterval{0}{1}$ in
     lowest terms.
 -/
 /-- The `L`-subtree of the Stern--Brocot tree consists exactly of the rational
@@ -7427,22 +7439,24 @@ theorem sternBrocotInitialTreeDiagram_labels_and_words :
     This labeling is a bijection from positive continued-fraction cylinders to $\RestrictedSet{\QQ}{>0}$. Surjectivity is
     exactly the terminating expansion convention: if
     $$r = [a_0; a_1,\ldots,a_{n-1},1],$$
-    then $r$ is the label of $\theta_{a_0}^{-1}(\cyl{(a_1,\ldots,a_{n-1})})$, with the empty prefix covering the integer
+    then $r$ is the label of $\theta_{a_0}^{-1}(\cyl{\Tuple{a_1,\ldots,a_{n-1}}})$, with the empty prefix covering the
+    integer
     case $m=[m-1;1]$. Injectivity follows from uniqueness of the chosen terminating expansion.
 -/
 /-@ booklink:
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    Assign to the same cylinder $\theta_{a_0}^{-1}(\cyl{(a_1,\ldots,a_n)})$ a finite L/R word by run-length coding the label
+    Assign to the same cylinder $\theta_{a_0}^{-1}(\cyl{\Tuple{a_1,\ldots,a_n}})$ a finite L/R word by run-length coding the
+    label
     $[a_0; a_1,\ldots,a_n,1]$ and omitting the final $1$-block. For $n \ge 1$, this word is
     $$
     \wordRepeat{R}{a_0}\wordRepeat{L}{a_1}\wordRepeat{R}{a_2}\cdots\wordRepeat{D_n}{a_n},
     \qquad
     D_n =
     \begin{cases}
-    R, & n \text{ even}, \\
-    L, & n \text{ odd}.
+    R, & \CaseIf{n \text{ is even}}, \\
+    L, & \CaseIf{n \text{ is odd}}.
     \end{cases}
     $$
     For $s=\emptyset$ this gives $\wordRepeat{R}{a_0}$; in particular $1=[0;1]$ gets the empty word. Thus $\tfrac{1}{2} =
@@ -9710,11 +9724,11 @@ theorem infiniteSubsetsOmegaNth_eq_of_agree_below {A B : infiniteSubsetsOmega} {
   excerpt: |
     If $A=\{a_0<a_1<a_2<\cdots\}$, the \termforward{gap map} sends
     $$
-    A\longmapsto(a_0,\;a_1-a_0-1,\;a_2-a_1-1,\ldots)\in\BaireSpace
+    A\longmapsto\Tuple{a_0,\;a_1-a_0-1,\;a_2-a_1-1,\ldots}\in\BaireSpace
     $$
     and has inverse
     $$
-    (g_0,g_1,g_2,\ldots)\longmapsto\{g_0,\;g_0+g_1+1,\;g_0+g_1+g_2+2,\ldots\}.
+    \Tuple{g_0,g_1,g_2,\ldots}\longmapsto\{g_0,\;g_0+g_1+1,\;g_0+g_1+g_2+2,\ldots\}.
     $$
 -/
 /-- The book's gap map from an infinite subset to Baire space. -/
@@ -10308,9 +10322,9 @@ theorem infiniteSubsetsOmegaBaireHomeomorph_symm_mem_iff_exists_sum_add
   excerpt: |
     The concrete homeomorphism with Baire space sends an infinite set to the gaps between its successive elements. For $A
     \in \infiniteSubsets{\omega}$ with increasing enumeration $a_0 < a_1 < a_2 < \cdots$, the \termdefine{gap map} is
-    $$A \;\longmapsto\; (a_0,\; a_1 - a_0 - 1,\; a_2 - a_1 - 1, \ldots) \in \BaireSpace,$$
+    $$A \;\longmapsto\; \Tuple{a_0,\; a_1 - a_0 - 1,\; a_2 - a_1 - 1, \ldots} \in \BaireSpace,$$
     with inverse
-    $$(g_0, g_1, g_2, \ldots) \;\longmapsto\; \{g_0,\; g_0 + g_1 + 1,\; g_0 + g_1 + g_2 + 2, \ldots\}.$$
+    $$\Tuple{g_0, g_1, g_2, \ldots} \;\longmapsto\; \{g_0,\; g_0 + g_1 + 1,\; g_0 + g_1 + g_2 + 2, \ldots\}.$$
 -/
 /-- Book-level gap-map homeomorphism existence for `\infiniteSubsets{\omega} \cong \BaireSpace`. -/
 theorem infiniteSubsetsOmegaBaireHomeomorphismFact :
@@ -10427,7 +10441,7 @@ theorem concreteBaireSpaceModelFacts :
   source: polish-space-book/concrete-cantor-baire-models.md
   target: prose
   excerpt: |
-    The gap map is the run-length encoding of §{sec:boundary-mediant-limit-map} in another guise. For $b \in S$, let $r_0,
+    The gap map is the run-length coding of §{sec:boundary-mediant-limit-map} in another guise. For $b \in S$, let $r_0,
     r_1, r_2, \ldots$ denote its alternating run lengths starting at position $0$, each $r_i \ge 1$. Then $\Delta(b)$ has
     $i$-th element $r_0 + r_1 + \cdots + r_i - 1$, so applying the gap map to $\Delta(b)$ recovers the run lengths shifted
     down by one to land in $\NN$: $g_i = r_i - 1$.
@@ -10636,7 +10650,7 @@ theorem cantorNonEventuallyConstantBranchesBaireHomeomorphismFact :
     This run-length map
     $$S \longrightarrow \NN \times \funcspace{\omega}{\RestrictedSet{\NN}{\ge 1}}$$
     is a homeomorphism. Indeed, at a point of $S$, any finite list of run lengths is determined by a finite L/R prefix long
-    enough to include the next change of letter, so the coordinate maps are continuous. Conversely, the inverse image of a
+    enough to include the next change of letter, so the coordinate maps are continuous. Conversely, the preimage of a
     binary cylinder under the inverse run-length map only asks for finitely many completed run lengths and possibly a finite
     lower bound on the next run length; this is open in the product of discrete coordinate spaces.
 -/
@@ -11946,7 +11960,7 @@ def ConcreteSternBrocotBoundaryRunLengthStatement : Prop :=
     $$\alpha = [a_0; a_1,a_2,\ldots]$$
     corresponds to
     $$\wordRepeat{R}{a_0}\,\wordRepeat{L}{a_1}\,\wordRepeat{R}{a_2}\,\wordRepeat{L}{a_3}\,\cdots,$$
-    with $\wordRepeat{R}{0}$ the empty word, so numbers in $(0,1)$ correspond to branches of the L-subtree.
+    with $\wordRepeat{R}{0}$ the empty word, so numbers in $\OpenInterval{0}{1}$ correspond to branches of the L-subtree.
 -/
 
 /-- Book-facing package proving the Stern--Brocot boundary run-length statement. -/

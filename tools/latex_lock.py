@@ -8,15 +8,28 @@ Makefile runs.
 """
 
 import argparse
+import fcntl
 import os
 import secrets
 import shutil
-import subprocess
 import sys
 import time
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
 
-LOCK_DIR = Path("build/.latex-build.lock")
+BUILD_LOCK = Path("build/.latex-build.flock")
+
+
+@contextmanager
+def build_lock(lock_path: Path = BUILD_LOCK):
+    """Keep one stable inode across containers, whose PID namespaces differ."""
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with lock_path.open("a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        yield handle
+
+
+# Directory locks below are used by the validation runners.
 MALFORMED_LOCK_GRACE_SECONDS = 30
 
 
@@ -158,9 +171,24 @@ def release_lock(lock_dir: Path) -> None:
         shutil.rmtree(staged, ignore_errors=True)
 
 
+def _needs_cold_texmfvar_guard(lock_path: Path) -> bool:
+    texmfvar = os.environ.get("TEXMFVAR")
+    if not texmfvar:
+        return False
+    if (Path(texmfvar) / "luatex-cache").exists():
+        return False
+    return lock_path.resolve() != BUILD_LOCK.resolve()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="Serialize LuaLaTeX/makeindex commands that share the build directory."
+        description="Serialize LuaLaTeX/makeindex commands that share a build output directory."
+    )
+    parser.add_argument(
+        "--lock",
+        type=Path,
+        default=BUILD_LOCK,
+        help="Lock file path (defaults to build/.latex-build.flock).",
     )
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
@@ -171,12 +199,17 @@ def main() -> int:
     if not command:
         parser.error("missing command to run")
 
-    acquire_lock(LOCK_DIR, command)
-    try:
-        proc = subprocess.run(command, check=False)
-        return proc.returncode
-    finally:
-        release_lock(LOCK_DIR)
+    # Hand the lock(s) to the command itself so killing the wrapper cannot
+    # leave an unprotected writer. The kernel releases them on exit.
+    # On a cold checkout where TEXMFVAR/luatex-cache has not been populated yet,
+    # also take BUILD_LOCK first so luaotfload font-cache initialization cannot race.
+    with ExitStack() as stack:
+        if _needs_cold_texmfvar_guard(args.lock):
+            global_lock = stack.enter_context(build_lock(BUILD_LOCK))
+            os.set_inheritable(global_lock.fileno(), True)
+        scoped_lock = stack.enter_context(build_lock(args.lock))
+        os.set_inheritable(scoped_lock.fileno(), True)
+        os.execvp(command[0], command)
 
 
 if __name__ == "__main__":

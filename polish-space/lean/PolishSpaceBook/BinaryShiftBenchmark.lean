@@ -161,7 +161,7 @@ theorem freeTwo_shiftSpace_compact_polish :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Its orbit relation $\UniversalCountableER$
+    Its orbit equivalence relation $\UniversalCountableER$
 -/
 def universalCountableER : (FreeTwo → Bool) → (FreeTwo → Bool) → Prop := relation FreeTwo
 
@@ -170,7 +170,7 @@ def universalCountableER : (FreeTwo → Bool) → (FreeTwo → Bool) → Prop :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Its orbit relation $\UniversalCountableER$
+    Its orbit equivalence relation $\UniversalCountableER$
 -/
 theorem universalCountableER_equivalence : Equivalence universalCountableER :=
   relation_equivalence FreeTwo
@@ -180,7 +180,7 @@ theorem universalCountableER_equivalence : Equivalence universalCountableER :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Its orbit relation $\UniversalCountableER$
+    Its orbit equivalence relation $\UniversalCountableER$
 -/
 theorem universalCountableER_borel :
     MeasurableSet {p : (FreeTwo → Bool) × (FreeTwo → Bool) | universalCountableER p.1 p.2} :=
@@ -191,7 +191,7 @@ theorem universalCountableER_borel :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Its orbit relation $\UniversalCountableER$
+    Its orbit equivalence relation $\UniversalCountableER$
 -/
 theorem universalCountableER_countable (x : FreeTwo → Bool) :
     {y | universalCountableER x y}.Countable :=

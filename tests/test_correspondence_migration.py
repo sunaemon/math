@@ -50,6 +50,19 @@ class CorrespondenceMigrationTests(unittest.TestCase):
     def test_complete_evidence_passes(self):
         self.assertEqual(validate.coverage_findings(*reports()), [])
 
+    def test_pending_formula_fails_the_gate_without_losing_verified_rows(self):
+        formulas, evidence = reports()
+        formulas["reviewStatus"] = "stale"
+        formulas["reviewCoverage"] = {"reused": 1, "pending": [1], "removed": 0}
+        formulas["formulas"][0]["reviewStatus"] = "reviewed"
+        formulas["formulas"].append(dict(formulas["formulas"][0], index=1, reviewStatus="stale"))
+        evidence["formulas"].append(dict(evidence["formulas"][0], formulaIndex=1, untracedOperators=[{}]))
+        findings, complete = validate.coverage_result(formulas, evidence)
+        self.assertTrue(findings)
+        self.assertEqual(complete, 1)
+        evidence["formulas"].reverse()
+        self.assertEqual(validate.coverage_result(formulas, evidence)[1], 0)
+
     def test_partial_evidence_cannot_hide_behind_successful_summary(self):
         for field, value in [
             ("targetStatus", "mismatch"),
@@ -95,8 +108,22 @@ class CorrespondenceMigrationTests(unittest.TestCase):
         evidence["sourceHash"] = "another-source"
         self.assertTrue(validate.coverage_findings(formulas, evidence))
 
+    def test_pilot_uses_its_own_configuration_and_requires_complete_review(self):
+        pilot = config.load_chapter("cantor-baire-space")
+        self.assertTrue(pilot.pilot)
+        self.assertFalse(config.load_chapter().pilot)
+        self.assertIn("finite-words", pilot.profiles)
+        self.assertIn("PolishSpaceBook.CantorBaireSpace", pilot.modules)
+        self.assertEqual(pilot.levels(), "universe u\n")
+        formulas, evidence = reports()
+        formulas["formulas"][0]["reviewStatus"] = "stale"
+        self.assertTrue(validate.coverage_findings(formulas, evidence))
+        formulas, evidence = reports()
+        formulas["reviewCoverage"] = {"pending": [], "removed": 1}
+        self.assertTrue(validate.coverage_findings(formulas, evidence))
+
     def test_unregistered_chapters_fail_instead_of_using_polish(self):
-        for name in ("cantor-baire-space", "../polish-spaces", ""):
+        for name in ("not-registered", "../polish-spaces", ""):
             with self.assertRaises(ValueError):
                 config.load_chapter(name)
 

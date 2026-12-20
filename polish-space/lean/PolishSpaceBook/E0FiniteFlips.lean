@@ -151,7 +151,7 @@ theorem e0_iff_orbit (x y : cantor_space) :
   target: prose
   excerpt: |
     Every class is countable: it is the orbit of $x$ under the action of
-    $G = \bigoplus_n\ZZ/2\ZZ$ on $\CantorSpace$ by coordinate-wise XOR.
+    $G = \bigoplus_n\ZZ/2\ZZ$ on $\CantorSpace$ by coordinatewise XOR.
 -/
 theorem class_eq_countable_flip_orbit (x : cantor_space) :
     {y | E0 x y} = MulAction.orbit flipGroup x ∧

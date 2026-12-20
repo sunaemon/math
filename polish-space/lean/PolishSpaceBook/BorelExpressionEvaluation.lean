@@ -75,6 +75,13 @@ def Valid (c : BorelExpression) : Prop :=
   WellFounded c.Child
 
 /-- Nodewise clauses, formulated for arbitrary candidate set assignments. -/
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    To evaluate a record, apply the three evaluation rules from §{sec:borel-codes} to its subcodes.
+    Writing $A_s$ for the set represented at a present position $s$, we have:
+-/
 def SetEvaluation {X : Type*} (c : BorelExpression) (U : ℕ → Set X)
     (A : List ℕ → Set X) : Prop :=
   ∀ s, A s = if c s = 0 then ∅ else
@@ -96,6 +103,55 @@ theorem evaluate_isEvaluation {X : Type*} (c : BorelExpression) (hw : WellFounde
   rw [evaluate, hw.fix_eq]
   unfold evalStep
   by_cases hs : c s = 0 <;> simp only [hs, dite_true, dite_false, ite_true, ite_false]
+
+section
+variable {X : Type*} {c : BorelExpression} {U : ℕ → Set X} {A : List ℕ → Set X}
+  {s : List ℕ}
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    *   If $c(\FiniteSequenceCode{s})=n+3$, set $A_s:=U_n$.
+-/
+theorem SetEvaluation.at_leaf (h : c.SetEvaluation U A) {n : ℕ} (hs : c s = n + 3) :
+    A s = U n := by
+  rw [h s, hs]
+  simp
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    *   If $c(\FiniteSequenceCode{s})=1$, set
+        $$A_s:=\bigcup\{A_{s\concat(k)}:c(\FiniteSequenceCode{s\concat(k)})\ne0\}.$$
+-/
+theorem SetEvaluation.at_union (h : c.SetEvaluation U A) (hs : c s = 1) :
+    A s = ⋃ (k : ℕ) (_ : c (s ++ [k]) ≠ 0), A (s ++ [k]) := by
+  rw [h s, hs]
+  simp
+
+/-@ booklink:
+  source: polish-space-book/borel-structure.md
+  target: prose
+  excerpt: |
+    *   If $c(\FiniteSequenceCode{s})=2$, with its unique subcode at $s\concat(k)$, set
+        $$A_s:=\SetDifference{X}{A_{s\concat(k)}}.$$
+-/
+theorem SetEvaluation.at_complement (h : c.SetEvaluation U A) (hc : c.Valid)
+    (hs : c s = 2) {k : ℕ} (hk : c (s ++ [k]) ≠ 0) :
+    A s = (A (s ++ [k]))ᶜ := by
+  rw [h s, hs]
+  simp only [show (2 : ℕ) ≠ 0 by decide, show (2 : ℕ) ≠ 1 by decide, ite_false, ite_true]
+  congr 1
+  ext x
+  simp only [Set.mem_iUnion]
+  constructor
+  · rintro ⟨i, hi, hx⟩
+    rwa [← (hc.2.2.2.2.1 s hs).unique hi hk]
+  · exact fun hx => ⟨k, hk, hx⟩
+
+end
 
 theorem SetEvaluation.unique {X : Type*} {c : BorelExpression} (hw : WellFounded c.Child)
     {U : ℕ → Set X} {A B : List ℕ → Set X}

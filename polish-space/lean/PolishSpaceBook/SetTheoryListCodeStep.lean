@@ -62,7 +62,7 @@ lemma realize_listCodeStepFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
   target: proof
   excerpt: |
     Here $e([])=0$ as sets. The graph $P$ and the preceding lemma identify the step with adjoining
-    $\langle e(a::s),p(a,n)+1\rangle$ whenever $\langle e(s),n\rangle\in C$.
+    $\Pair{e(a::s)}{p(a,n)+1}$ whenever $\Pair{e(s)}{n}\in C$.
 -/
 lemma listCodeStep_natural (C p : ZFSet.{u}) :
     listCodeStep Ordinal.omega0.toZFSet finiteSequences (naturalBinaryGraph Nat.pair) (natOrdinal 0) C p ↔

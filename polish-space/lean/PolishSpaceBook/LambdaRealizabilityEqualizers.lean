@@ -163,7 +163,7 @@ open RealizerPER
   target: proof
   excerpt: |
     For equalizers, choose functional relations $F,G:X\to Y$ representing the two arrows and put
-    $$D(x):=\bigcup_{y\in|Y|}\bigl(F(x,y)\land G(x,y)\bigr).$$
+    $$D(x):=\bigcup_{y\in\UnderlyingSet{Y}}\bigl(F(x,y)\land G(x,y)\bigr).$$
     Strictness of $F$ proves $D(x)\le E_X(x)$. Given realizers of $x\sim_X x'$ and $D(x)$, apply extensionality of
     $F$ and $G$ at the common output $y$, using their strictness outputs to realize $y\sim_Y y$.
     This proves $(x\sim_X x')\land D(x)\le D(x')$ uniformly. The restriction lemma therefore gives the PER

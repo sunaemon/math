@@ -7,7 +7,7 @@ public import PolishSpaceBook.FirstOrderRelationElimination
 /-!
 # Literal substitution after choosing fresh binders
 
-This is a syntactic normal form for capture-avoiding substitution. The free
+This is a syntactic normal form for capture-free substitution. The free
 term algebra reflects term substitution as term equality; no equivalence of
 formula truth values is used to identify alpha-classes.
 -/

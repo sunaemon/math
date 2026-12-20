@@ -3,9 +3,12 @@
 
 import argparse
 import difflib
+import hashlib
 import json
+import os
 import re
 import sys
+import tempfile
 from bisect import bisect_right
 from dataclasses import dataclass
 from functools import cached_property
@@ -1055,16 +1058,98 @@ def build_sourcemap(
     }
 
 
+def _sourcemap_tool_hash() -> str:
+    digest = hashlib.sha256(b"booklink-sourcemap-cache-v1\0")
+    digest.update(Path(__file__).read_bytes() + b"\0")
+    digest.update(Path(__file__).with_name("formalization_annotations.py").read_bytes() + b"\0")
+    digest.update(Path(__file__).with_name("book_manifest.py").read_bytes() + b"\0")
+    return digest.hexdigest()
+
+
+def _cached_build_sourcemap(
+    root: Path,
+    lean_file: Path,
+    *,
+    cache: SourceCache,
+    chapter_rank: dict[str, int],
+    cache_dir: Path | None,
+    tool_hash: str,
+    bytes_memo: dict[Path, str],
+) -> dict[str, Any]:
+    if cache_dir is None or os.environ.get("VALIDATE_CACHE", "1") == "0":
+        return build_sourcemap(root, lean_file, cache=cache, chapter_rank=chapter_rank)
+
+    def sha(path: Path) -> str:
+        if path not in bytes_memo:
+            bytes_memo[path] = hashlib.sha256(path.read_bytes()).hexdigest()
+        return bytes_memo[path]
+
+    lean_bytes = lean_file.read_bytes()
+    lean_sha = hashlib.sha256(lean_bytes).hexdigest()
+    # Quick scan of referenced `source:` lines to build the exact input key
+    # without running difflib/statement matching when cached.
+    referenced_rel = sorted(
+        set(re.findall(r"^\s*source:\s*(\S+)\s*$", lean_bytes.decode("utf-8", errors="replace"), re.MULTILINE))
+    )
+    src_prefix = root / book_src_root(lean_file)
+    key_hasher = hashlib.sha256(tool_hash.encode() + b"\0")
+    key_hasher.update(str(root).encode() + b"\0" + str(lean_file).encode() + b"\0" + lean_sha.encode() + b"\0")
+    for rel in referenced_rel:
+        src_path = src_prefix / rel
+        rank = chapter_rank.get(str(src_path), -1)
+        exists_hash = sha(src_path) if src_path.is_file() else "missing"
+        key_hasher.update(f"{src_path}\0{rank}\0{exists_hash}\0".encode())
+    key = key_hasher.hexdigest()
+    cache_file = cache_dir / key[:2] / f"{key}.json"
+    if cache_file.is_file():
+        try:
+            loaded = json.loads(cache_file.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict) and loaded.get("key") == key and isinstance(loaded.get("map"), dict):
+                return loaded["map"]
+        except (OSError, ValueError):
+            pass
+
+    built = build_sourcemap(root, lean_file, cache=cache, chapter_rank=chapter_rank)
+    try:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp_name = tempfile.mkstemp(prefix=".sm-", dir=cache_file.parent)
+        tmp = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump({"key": key, "map": built}, stream, ensure_ascii=False, separators=(",", ":"))
+            tmp.chmod(0o644)
+            tmp.replace(cache_file)
+        finally:
+            tmp.unlink(missing_ok=True)
+    except OSError:
+        pass
+    return built
+
+
 def build_combined_sourcemap(
     root: Path,
     lean_files: list[Path],
     extra_skip_sources: list[Path] | None = None,
     *,
     cache: SourceCache | None = None,
+    cache_dir: Path | None = None,
 ) -> dict[str, Any]:
     cache = cache if cache is not None else SourceCache()
     ranks = chapter_rank_map(root, lean_files)
-    maps = [build_sourcemap(root, lean_file, cache=cache, chapter_rank=ranks) for lean_file in lean_files]
+    tool_hash = _sourcemap_tool_hash() if cache_dir is not None else ""
+    bytes_memo: dict[Path, str] = {}
+    maps = [
+        _cached_build_sourcemap(
+            root,
+            lean_file,
+            cache=cache,
+            chapter_rank=ranks,
+            cache_dir=cache_dir,
+            tool_hash=tool_hash,
+            bytes_memo=bytes_memo,
+        )
+        for lean_file in lean_files
+    ]
     # Re-sort across Lean files: two files formalizing the same chapter must
     # interleave by book position, not stay grouped per Lean file.
     entries = order_entries_by_book(
@@ -1135,6 +1220,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--tex-file", type=Path)
     parser.add_argument("--injection-map", type=Path, help="Exact sourcemap passed to inject-booklinks")
     parser.add_argument("--skip-source", type=Path, nargs="*", default=[])
+    parser.add_argument("--cache-dir", type=Path, help="Content-addressed per-Lean-file match cache")
+    parser.add_argument("--compact", action="store_true", help="Emit compact single-line JSON")
     args = parser.parse_args(argv[1:])
 
     root = args.root.resolve()
@@ -1143,8 +1230,11 @@ def main(argv: list[str]) -> int:
     # emitted sources book-local rather than following the link to the owner.
     lean_files = [lean_file if lean_file.is_absolute() else (root / lean_file) for lean_file in args.lean_file]
     skip_sources = [source if source.is_absolute() else (root / source) for source in args.skip_source]
+    cache_dir = (
+        ((root / args.cache_dir) if not args.cache_dir.is_absolute() else args.cache_dir) if args.cache_dir else None
+    )
     try:
-        source_map = build_combined_sourcemap(root, lean_files, skip_sources)
+        source_map = build_combined_sourcemap(root, lean_files, skip_sources, cache_dir=cache_dir)
     except ValueError as exc:
         print(f"booklink_sourcemap.py: {exc}", file=sys.stderr)
         return 2
@@ -1162,11 +1252,23 @@ def main(argv: list[str]) -> int:
             print(f"booklink_sourcemap.py: {exc}", file=sys.stderr)
             return 2
 
-    output = json.dumps(source_map, indent=2, ensure_ascii=False) + "\n"
+    output = (
+        json.dumps(source_map, separators=(",", ":"), ensure_ascii=False) + "\n"
+        if args.compact
+        else json.dumps(source_map, indent=2, ensure_ascii=False) + "\n"
+    )
     if args.out:
         out = (root / args.out).resolve() if not args.out.is_absolute() else args.out
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(output, encoding="utf-8")
+        fd, tmp_name = tempfile.mkstemp(prefix=f".{out.name}.", dir=out.parent)
+        tmp = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                stream.write(output)
+            tmp.chmod(0o644)
+            tmp.replace(out)
+        finally:
+            tmp.unlink(missing_ok=True)
         print(
             f"wrote {out} ({source_map['entryCount']} entries; {source_map['counts']}"
             + f"; {len(source_map.get('skips', []))} skips"

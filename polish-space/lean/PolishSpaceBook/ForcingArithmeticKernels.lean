@@ -27,8 +27,17 @@ open Set
     $$
     \exists x\,\forall y\,\psi(x,y,a),
     $$
-    where $a$ is the real parameter and $\psi$ is arithmetic. For fixed $x$ and $a$, the assertion $\forall y\,\psi(x,y,a)$
-    is coanalytic. Equivalently, there is a tree $T_{x,a}$, recursive from $x\oplus a$, such that
+    where $a$ is the real parameter and $\psi$ is arithmetic. Before choosing $x$, apply the normal form of
+    §{sec:edst-arithmetic-normal-form} to $\exists y\,\neg\psi(x,y,a)$. This gives a single pair tree $T$
+    recursive in $a$.
+-/
+/-@ booklink:
+  source: polish-space-book/forcing-polish-spaces.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    For each $x$, its section
+    $T_{x,a}$ is recursive in $x\oplus a$, and
     $$
     \forall y\,\psi(x,y,a)
     \quad\Longleftrightarrow\quad
@@ -54,8 +63,17 @@ theorem arithmetic_forall_coanalytic {a : ℕ → ℕ} {B : Set (ℕ → ℕ)}
     $$
     \exists x\,\forall y\,\psi(x,y,a),
     $$
-    where $a$ is the real parameter and $\psi$ is arithmetic. For fixed $x$ and $a$, the assertion $\forall y\,\psi(x,y,a)$
-    is coanalytic. Equivalently, there is a tree $T_{x,a}$, recursive from $x\oplus a$, such that
+    where $a$ is the real parameter and $\psi$ is arithmetic. Before choosing $x$, apply the normal form of
+    §{sec:edst-arithmetic-normal-form} to $\exists y\,\neg\psi(x,y,a)$. This gives a single pair tree $T$
+    recursive in $a$.
+-/
+/-@ booklink:
+  source: polish-space-book/forcing-polish-spaces.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    For each $x$, its section
+    $T_{x,a}$ is recursive in $x\oplus a$, and
     $$
     \forall y\,\psi(x,y,a)
     \quad\Longleftrightarrow\quad

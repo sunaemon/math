@@ -14,17 +14,17 @@ open Filter Metric Set Topology
   source: polish-space-book/preface.md
   target: prose
   excerpt: |
-    For a subset $A\IncludedIn\R$, consider its \termforward{indicator function} $u_A$:
+    For a subset $A\IncludedIn\R$, consider its \termforward{indicator function} $\IndicatorFunction{A}$:
     $$
-    u_A(x)=\begin{cases}
-    1 & x\in A, \\
-    0 & x\notin A.
+    \IndicatorFunction{A}(x)=\begin{cases}
+    1 & \CaseIf{x\in A}, \\
+    0 & \CaseIf{x\notin A}.
     \end{cases}
     $$
-    Can continuous real-valued functions approximate $u_A$ pointwise? For a nonempty
+    Can continuous real-valued functions approximate $\IndicatorFunction{A}$ pointwise? For a nonempty
     closed set $F$, the answer is yes:
     $$
-    u_{F,n}(x)=\max\{0,1-n d(x,F)\}\longrightarrow u_F(x).
+    f_{F,n}(x)=\max\{0,1-n d(x,F)\}\longrightarrow \IndicatorFunction{F}(x).
     $$
     The distance to $F$ is continuous. At a point of $F$ each approximant equals $1$; outside $F$, the positive
     distance makes the approximants eventually $0$.
@@ -61,9 +61,7 @@ theorem closed_indicator_distance_approximants {X : Type*} [MetricSpace X]
     \SetDifference{\R}{\QQ} = \bigcap_{q\in\QQ}(\SetDifference{\R}{\{q\}}).
     $$
     Each singleton is closed, so the first expression displays the rationals as a countable union of closed sets,
-    an $\Fsigma$ set. Its complement is a countable intersection of open sets, a $\Gdelta$ set. These descriptions
-    illustrate how operations used to build or define a set measure its descriptive complexity. A set can have
-    many descriptions; we ask how simple a description it admits.
+    an $\Fsigma$ set. Its complement is a countable intersection of open sets, a $\Gdelta$ set.
 -/
 theorem preface_rational_complexity :
     IsFsigma (Set.range ((↑) : ℚ → ℝ)) ∧ IsGδ {x : ℝ | Irrational x} :=
@@ -74,27 +72,68 @@ theorem preface_rational_complexity :
   target: prose
   excerpt: |
     The indicator of the rationals behaves differently: no sequence of continuous real-valued functions
-    converges to it at every point. The obstruction comes from the complexity of inverse images. For any
-    pointwise limit of continuous functions, the inverse image of an open set is $\Fsigma$. But
+    converges to it at every point. The obstruction comes from the complexity of preimages. For any
+    pointwise limit of continuous functions, the preimage of an open set is $\Fsigma$. But
     $$
-    u_{\QQ}^{-1}\bigl((-1/2,1/2)\bigr)=\SetDifference{\R}{\QQ},
+    \IndicatorFunction{\QQ}^{-1}\bigl(\OpenInterval{-1/2}{1/2}\bigr)=\SetDifference{\R}{\QQ},
     $$
-    and the irrationals are not $\Fsigma$, as the Baire category theorem shows. Thus the complexity of a set can
+    and the irrationals are not $\Fsigma$, by the Baire category theorem. In the form needed here, the theorem
+    says that a countable intersection of dense open subsets of a complete metric space is dense. If the
+    irrationals were a countable union of closed sets, each of those sets would have empty interior. Their
+    complements, together with the complements of all rational singletons, would then be dense open sets with
+    empty intersection. Thus the complexity of a set can
     rule out a proposed continuous approximation.
 -/
+theorem preface_irrationals_not_fsigma :
+    ¬ IsFsigma {x : ℝ | Irrational x} := by
+  rintro ⟨S, hcount, hclosed, heq⟩
+  let : Countable S := hcount.to_subtype
+  let G : S ⊕ ℚ → Set ℝ := Sum.elim (fun F => F.valᶜ) (fun q => ({(q : ℝ)} : Set ℝ)ᶜ)
+  have hopen : ∀ i, IsOpen (G i) := by
+    rintro (F | q)
+    · exact (hclosed F.val F.property).isOpen_compl
+    · exact isClosed_singleton.isOpen_compl
+  have hdense : ∀ i, Dense (G i) := by
+    rintro (F | q)
+    · apply (Rat.denseRange_cast : Dense (Set.range ((↑) : ℚ → ℝ))).mono
+      intro x hx hxF
+      have hirr : x ∈ {x : ℝ | Irrational x} := by
+        rw [heq]
+        exact ⟨F.val, F.property, hxF⟩
+      exact hirr hx
+    · exact dense_compl_singleton (q : ℝ)
+  obtain ⟨x, hx⟩ := (baire_category_dense_iInter_countable hopen hdense).nonempty
+  have hi : x ∈ {x : ℝ | Irrational x} := by
+    change x ∉ Set.range ((↑) : ℚ → ℝ)
+    rintro ⟨q, rfl⟩
+    exact (Set.mem_iInter.mp hx (.inr q)) rfl
+  rw [heq] at hi
+  obtain ⟨F, hF, hxF⟩ := Set.mem_sUnion.mp hi
+  exact Set.mem_iInter.mp hx (.inl ⟨F, hF⟩) hxF
+
 /-@ booklink:
   source: polish-space-book/preface.md
   target: prose
   excerpt: |
     Two successive stages of pointwise limits do suffice. Enumerate the rationals and let $F_n$ consist of the
-    first $n+1$ of them. Each $u_{F_n}$ is a pointwise limit of continuous functions by the closed-set
-    construction, and $u_{F_n}$ in turn converges pointwise to $u_{\QQ}$. The number of successive limit stages
-    is recorded by the Baire classes of functions: $u_{\QQ}$ has class $2$ and cannot have class $1$.
-    §{sec:baire-class-functions} proves these claims and relates the Baire classes to the Borel complexity of
-    inverse images. The distinction between one limit and two is a concrete consequence of that complexity.
+    first $n+1$ of them. Each $\IndicatorFunction{F_n}$ is a pointwise limit of continuous functions by the closed-set
+    construction, and $\IndicatorFunction{F_n}$ in turn converges pointwise to $\IndicatorFunction{\QQ}$. Call
+    continuous functions Baire class zero. A function is of Baire class one if it is a pointwise limit of a
+    sequence of continuous functions, and of class two if it is a pointwise limit of a sequence of class-one
+    functions. Thus $\IndicatorFunction{\QQ}$ has class $2$ and cannot have class $1$.
+    §{sec:baire-class-functions} proves these claims and relates the Baire classes to the number of stages needed
+    to construct preimages from open sets. The distinction between one limit and two is a concrete consequence of
+    that complexity.
 -/
 theorem preface_dirichlet_complexity :
-    IsBaireClass (2 : Ordinal.{0}) dirichlet ∧ ¬ IsBaireClass (1 : Ordinal.{0}) dirichlet :=
-  dirichlet_exact_baire_two
+    IsBaireClass (2 : Ordinal.{0}) dirichlet ∧ ¬ IsBaireClass (1 : Ordinal.{0}) dirichlet := by
+  classical
+  refine ⟨isBaireClass_two_countable_indicator (Set.countable_range _), ?_⟩
+  intro h
+  have hpre := h.one_preimage_isFsigma_and_measurable.1 (Set.Ioo (-1 / 2) (1 / 2)) isOpen_Ioo
+  have heq : dirichlet ⁻¹' Set.Ioo (-1 / 2) (1 / 2) = {x : ℝ | Irrational x} := by
+    ext x
+    by_cases hx : x ∈ Set.range ((↑) : ℚ → ℝ) <;> norm_num [dirichlet, Irrational, hx, -Set.mem_range]
+  exact preface_irrationals_not_fsigma (heq ▸ hpre)
 
 end PolishSpaceBook

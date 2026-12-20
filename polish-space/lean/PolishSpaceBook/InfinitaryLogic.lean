@@ -95,7 +95,7 @@ def Formula.all {n} (φ : Formula L (n + 1)) : Formula L n := .neg (.ex (.neg φ
     An isomorphism preserves term values and atomic truth. Structural induction extends this to negation and countable
     conjunction. At an existential quantifier, transport a witness by the isomorphism; the reverse implication uses
     its surjectivity. Hence truth is preserved when the assignment is transported by an isomorphism.
-    Sentences have no assigned free variables, so their satisfaction sets are isomorphism-invariant.
+    A sentence has no free variables, so the set of structures satisfying it is isomorphism-invariant.
 -/
 /-- Isomorphisms preserve infinitary satisfaction, including all finite contexts. -/
 theorem Formula.realize_equiv {M N : Type*} [L.Structure M] [L.Structure N]
@@ -211,7 +211,7 @@ theorem isClopen_rel {n k} (r : L.Relations k) (ts : Fin k → L.Term (Fin n))
     Now use structural induction on formulas. Falsity gives the empty set, negation gives complement,
     and countable conjunction gives countable intersection. Existential quantification gives a countable union:
     for each $b\in\NN$, extend the fixed assignment by assigning $b$ to the last variable and apply the induction
-    hypothesis to the body. Thus each satisfaction set is Borel.
+    hypothesis to the body. Thus the set of structures satisfying the formula under the given assignment is Borel.
 -/
 /-- Each formula with a fixed finite assignment defines a Borel set of structures. -/
 /-@ booklink:

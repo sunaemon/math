@@ -17,7 +17,8 @@ variable {A : Type u} {K : PartialCombinatoryAlgebra A} {X : Assembly.{u,v} K}
     **Modest sets.** A \termdefine{modest set} is an assembly $X$ in which distinct elements have disjoint realizer sets:
     $$x \ne x' \;\Longrightarrow\; \Vdash_X x \cap \Vdash_X x' = \emptyset.$$
     Equivalently, each realizer realizes at most one element. This implies that the map
-    $|X| \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply disjointness.
+    $\UnderlyingSet{X} \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply
+    disjointness.
     \begin{mathmeta}
       \define{ModCat}
     \end{mathmeta}
@@ -38,7 +39,8 @@ theorem Modest.realization_injective (hX : Modest X) :
     **Modest sets.** A \termdefine{modest set} is an assembly $X$ in which distinct elements have disjoint realizer sets:
     $$x \ne x' \;\Longrightarrow\; \Vdash_X x \cap \Vdash_X x' = \emptyset.$$
     Equivalently, each realizer realizes at most one element. This implies that the map
-    $|X| \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply disjointness.
+    $\UnderlyingSet{X} \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply
+    disjointness.
     \begin{mathmeta}
       \define{ModCat}
     \end{mathmeta}
@@ -57,7 +59,8 @@ def overlapping (K : PartialCombinatoryAlgebra ℕ) : Assembly.{0,0} K where
     **Modest sets.** A \termdefine{modest set} is an assembly $X$ in which distinct elements have disjoint realizer sets:
     $$x \ne x' \;\Longrightarrow\; \Vdash_X x \cap \Vdash_X x' = \emptyset.$$
     Equivalently, each realizer realizes at most one element. This implies that the map
-    $|X| \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply disjointness.
+    $\UnderlyingSet{X} \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply
+    disjointness.
     \begin{mathmeta}
       \define{ModCat}
     \end{mathmeta}
@@ -79,7 +82,8 @@ theorem overlapping_realization_injective (K : PartialCombinatoryAlgebra ℕ) :
     **Modest sets.** A \termdefine{modest set} is an assembly $X$ in which distinct elements have disjoint realizer sets:
     $$x \ne x' \;\Longrightarrow\; \Vdash_X x \cap \Vdash_X x' = \emptyset.$$
     Equivalently, each realizer realizes at most one element. This implies that the map
-    $|X| \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply disjointness.
+    $\UnderlyingSet{X} \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$ is injective, but injectivity alone does not imply
+    disjointness.
     \begin{mathmeta}
       \define{ModCat}
     \end{mathmeta}

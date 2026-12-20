@@ -74,7 +74,7 @@ def netMaximumProgram (N T : AlphaTerm) : AlphaTerm :=
     The term $B$ returns the seed code. At step $j$, $L$ reads the net index, $W$ approximates that image point,
     and $H$ takes the rational maximum with the accumulator. Induction on the finite recursion shows that $C$
     returns a code $c(k)$ for $b_k$. All component computations terminate. Thus $P$ computes
-    $p(n):=c(n+2)$ by ordinary beta reduction. Expanding the auxiliary terms leaves a closed term, and the
+    $p(n):=c(n+2)$ by ordinary beta-reduction. Expanding the auxiliary terms leaves a closed term, and the
     preceding error estimate proves that its output sequence is a valid name of $M$.
     \end{proof}
 -/
@@ -108,7 +108,7 @@ variable {X : Type u} {q : ℕ → X} {f : X → ℝ}
     f[K]&\IncludedIn\bigcup_{j<\ell_k}\Ball{r_{e_{k,j}}}{\varepsilon_k}.
     \end{aligned}$$
     Applying the realizer to constant names supplies a computable function $t$ with rational approximations
-    $$a_{i,k}:=s_{t(i,k)},\qquad |a_{i,k}-r_i|\le\varepsilon_k.$$
+    $$a_{i,k}:=s_{t(i,k)},\qquad \Abs{a_{i,k}-r_i}\le\varepsilon_k.$$
     Compute the finite maximum by the recurrence
     $$\begin{aligned}
     v_{k,0}&:=a_{0,k},\\
@@ -125,13 +125,13 @@ variable {X : Type u} {q : ℕ → X} {f : X → ℝ}
   excerpt: |
     Each value entering the maximum is at most $M+\varepsilon_k$, since its center lies in the image.
     Induction over the list therefore gives $b_k\le M+\varepsilon_k$. Conversely, for every $y\in f[K]$,
-    choose a net index $e_{k,j}$ with $|y-r_{e_{k,j}}|<\varepsilon_k$. Then
+    choose a net index $e_{k,j}$ with $\Abs{y-r_{e_{k,j}}}<\varepsilon_k$. Then
     $$y<r_{e_{k,j}}+\varepsilon_k\le a_{e_{k,j},k}+2\varepsilon_k\le b_k+2\varepsilon_k.$$
     Taking the supremum yields
-    $$M\le b_k+2\varepsilon_k,\qquad |b_k-M|\le 2\varepsilon_k.$$
-    Consequently $u_n:=b_{n+2}$ satisfies $|u_n-M|\le 2^{-(n+1)}$.
+    $$M\le b_k+2\varepsilon_k,\qquad \Abs{b_k-M}\le 2\varepsilon_k.$$
+    Consequently $u_n:=b_{n+2}$ satisfies $\Abs{u_n-M}\le 2^{-(n+1)}$.
     For $m\ge n$ this gives
-    $$|u_n-u_m|\le 2^{-(n+1)}+2^{-(m+1)}\le 2^{-n},$$
+    $$\Abs{u_n-u_m}\le 2^{-(n+1)}+2^{-(m+1)}\le 2^{-n},$$
     so these rationals form a fast Cauchy name converging to the required supremum.
 -/
 theorem netValueMaximum_error (N : LambdaFiniteNets (imageDenseSequence q f))

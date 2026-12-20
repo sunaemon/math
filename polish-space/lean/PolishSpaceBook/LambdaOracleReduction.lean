@@ -449,13 +449,16 @@ The implementation is itself a lambda term, not a second program language. -/
   source: polish-space-book/appendix-type-two-computation.md
   target: proof
   excerpt: |
-    Fix a valid input name $p$ and let $q$ be its image under the inner map. Put $R=Q\,o$. For every $i$, the term $R\ChurchNumeral{i}$ reduces with input $p$ to $\ChurchNumeral{q(i)}$. In a finite reduction of the outer program with input $q$, replace the free variable $o$ by $R$. A beta step remains a beta step by capture-avoiding substitution. A query at $i$ is replaced by the finite reduction just described; closed numerals are unaffected by substitution. Application contexts lift these finite reductions. Under an abstraction, choose a binder fresh for both bodies, the replacement, and $o$, then lift the reduction through that binder.
+    Fix a valid input name $p$ and let $q$ be its image under the inner map. Put $R=Q\,o$. For every $i$, the term $R\ChurchNumeral{i}$ reduces with input $p$ to $\ChurchNumeral{q(i)}$. In a finite reduction of the outer program with input $q$, replace the free variable $o$ by $R$. A beta step remains a beta step by capture-free substitution. A query at $i$ is replaced by the finite reduction just described; closed numerals are unaffected by substitution. Application contexts lift these finite reductions. Under an abstraction, choose a binder fresh for both bodies, the replacement, and $o$, then lift the reduction through that binder.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-type-two-computation.md
   target: proof
   excerpt: |
-    To justify fresh renaming within this induction, strengthen the claim to finite substitution lists: require that the substituted image of $o$, applied to each numeral, produces the corresponding digit of $q$. Prepending a renaming of a binder different from $o$ preserves that image. The induction therefore applies to the renamed bodies. Concatenating the resulting finite reductions proves the substitution assertion for the whole computation.
+    To justify fresh renaming within this induction, strengthen the claim to substitution lists: require that the
+    substituted image of $o$, applied to each numeral, produces the corresponding digit of $q$. Prepending a renaming of a
+    binder different from $o$ preserves that image. The induction therefore applies to the renamed bodies. Concatenating the
+    resulting finite reductions proves the substitution assertion for the whole computation.
 -/
 theorem OracleStep.substs_simulate {p q : ℕ → ℕ} {M N : AlphaTerm}
     (h : OracleStep q M N) (σ : List (ℕ × AlphaTerm))

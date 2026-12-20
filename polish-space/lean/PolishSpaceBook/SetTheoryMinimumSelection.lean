@@ -67,7 +67,7 @@ lemma minimalSetFormula_deltaZero {n : ℕ} (A R V : Fin n) :
   excerpt: |
     The equality $V=m_R(U)$ is expressed by the bounded formula
     $$V\IncludedIn U\;\land\;\forall x\in U\;
-    \bigl(x\in V\;\longleftrightarrow\;\forall y\in U\;\langle y,x\rangle\notin R\bigr).$$
+    \bigl(x\in V\;\longleftrightarrow\;\forall y\in U\;\Pair{y}{x}\notin R\bigr).$$
 -/
 lemma realize_minimalSetFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
     {n : ℕ} (A R V : Fin n) (xs : Fin n → M) :
@@ -146,8 +146,8 @@ lemma realize_minimumSelectorFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    To obtain the whole graph internally, separate from $S\times W$ the pairs $\langle U,x\rangle$ satisfying
-    $$\exists V\;\bigl(V=m_R(U)\land\langle V,x\rangle\in c_0\bigr).$$
+    To obtain the whole graph internally, separate from $S\times W$ the pairs $\Pair{U}{x}$ satisfying
+    $$\exists V\;\bigl(V=m_R(U)\land\Pair{V}{x}\in c_0\bigr).$$
 -/
 lemma minimumSelectorGraph_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hpair : M ⊨ pairingSentence) (hunion : M ⊨ unionSentence) (hpower : M ⊨ powerSentence)
@@ -173,9 +173,9 @@ lemma minimumSelectorGraph_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
   source: polish-space-book/appendix-borel-absoluteness.md
   target: proof
   excerpt: |
-    The internal subset-choice lemma in §{sec:internal-choice-recursion} gives $S\in M$ and a selector
+    The internal subset-choice lemma in §{sec:internal-choice-recursion} gives $S\in M$ and a choice function
     $c_0:S\to W$ in $M$. For $U\in S$, define
-    $$m_R(U):=\{x\in U:\forall y\in U\;\langle y,x\rangle\notin R\}.$$
+    $$m_R(U):=\{x\in U:\forall y\in U\;\Pair{y}{x}\notin R\}.$$
     Its defining predicate is bounded, so Separation gives $m_R(U)\in M$. The assertion $M\models\chi(W,R)$ makes it
     nonempty, and $m_R(U)\IncludedIn U\IncludedIn W$ gives $m_R(U)\in S$. Put
 -/

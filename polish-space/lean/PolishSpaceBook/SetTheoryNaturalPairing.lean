@@ -33,7 +33,7 @@ def naturalPairingFormula : ForcingFormulas.Formula 6 := naturalPairingPredicate
   target: proof
   excerpt: |
     Use the formula
-    $$p(i,j)=\begin{cases}j^2+i,&i<j,\\i^2+i+j,&j\le i.\end{cases}$$
+    $$p(i,j)=\begin{cases}j^2+i,&\CaseIf{i<j},\\i^2+i+j,&\CaseIf{j\le i}.\end{cases}$$
     For finite ordinals, $i<j$ is exactly $i\in j$. In the first case, quantify a natural number equal to $j\cdot j$
     using $\Gamma_\times$, then add $i$ using $\Gamma_+$. In the other case, quantify the intermediate values of
     $i\cdot i$ and $i^2+i$, then add $j$. Every intermediate value is in the actual $\omega$, so the formula recognizes
@@ -151,10 +151,10 @@ lemma eval_naturalProjectionPredicate (first : Bool) (p : ZFSet.{u}) :
   excerpt: |
     The inverse-projection graphs are separated from $\omega\times\omega$ as
     $$\begin{aligned}
-    Q_1&:=\{\langle z,i\rangle:z,i\in\omega,\ \exists j\in\omega\;
-    \langle\langle i,j\rangle,z\rangle\in\Gamma_p\},\\
-    Q_2&:=\{\langle z,j\rangle:z,j\in\omega,\ \exists i\in\omega\;
-    \langle\langle i,j\rangle,z\rangle\in\Gamma_p\}.
+    Q_1&:=\{\Pair{z}{i}:z,i\in\omega,\ \exists j\in\omega\;
+    \Pair{\Pair{i}{j}}{z}\in\Gamma_p\},\\
+    Q_2&:=\{\Pair{z}{j}:z,j\in\omega,\ \exists i\in\omega\;
+    \Pair{\Pair{i}{j}}{z}\in\Gamma_p\}.
     \end{aligned}$$
 -/
 theorem naturalProjectionGraph_mem {M : ZFSet.{u}} (hM : M.IsTransitive)

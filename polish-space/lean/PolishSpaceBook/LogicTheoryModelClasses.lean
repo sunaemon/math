@@ -36,8 +36,8 @@ code. Quantification is a countable intersection over the fixed universe N. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The set $\mathrm{Mod}(T)$ is Borel because first-order satisfaction over the
-    fixed universe $\NN$ is Borel,
+    The set $\mathrm{Mod}(T)$ is Borel because the satisfaction relation for first-order formulas on the
+    fixed domain $\NN$ is Borel,
 -/
 theorem measurableSet_firstOrder_satisfaction {n} (φ : L.BoundedFormula Empty n)
     (a : Fin n → ℕ) :
@@ -76,8 +76,8 @@ def theoryModels (T : L.Theory) : Set (ModelCode L) :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The set $\mathrm{Mod}(T)$ is Borel because first-order satisfaction over the
-    fixed universe $\NN$ is Borel,
+    The set $\mathrm{Mod}(T)$ is Borel because the satisfaction relation for first-order formulas on the
+    fixed domain $\NN$ is Borel,
 -/
 theorem mem_theoryModels_iff (T : L.Theory) (M : ModelCode L) :
     M ∈ theoryModels L T ↔ ∀ φ ∈ T, ModelCarrier L M ⊨ φ := by
@@ -108,8 +108,8 @@ countable intersection of the preceding Borel satisfaction sets. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The set $\mathrm{Mod}(T)$ is Borel because first-order satisfaction over the
-    fixed universe $\NN$ is Borel,
+    The set $\mathrm{Mod}(T)$ is Borel because the satisfaction relation for first-order formulas on the
+    fixed domain $\NN$ is Borel,
 -/
 theorem measurableSet_theoryModels
     [Countable (Σ n, L.Relations n)] [Countable (Σ n, L.Functions n)] (T : L.Theory) :

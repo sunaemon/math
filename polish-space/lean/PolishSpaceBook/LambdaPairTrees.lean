@@ -29,14 +29,14 @@ local instance pairTreeWordPairEncoding : Encodable (List ℕ × List ℕ) := wo
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: prose
   excerpt: |
-    For analytic sets one uses trees on pairs of finite sequences. A tree on pairs is a set
-    $T\IncludedIn\finseq{\omega}\times\finseq{\omega}$ such that $(s,t)\in T$ implies $|s|=|t|$ and
-    $(\restrict{s}{n},\restrict{t}{n})\in T$ for every $n$. It is recursive relative to a fixed parameter
+    For analytic sets one uses trees on pairs of finite sequences. A pair tree is a set
+    $T\IncludedIn\finseq{\omega}\times\finseq{\omega}$ such that $\Pair{s}{t}\in T$ implies $\Length{s}=\Length{t}$ and
+    $\Pair{\restrict{s}{n}}{\restrict{t}{n}}\in T$ for every $n$. It is recursive relative to a fixed parameter
     $\varepsilon$ if a closed lambda program decides membership on the code
     $\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}$. Its body and projection are
     $$\begin{aligned}
-    [T]&=\{(p,q):(\restrict{p}{n},\restrict{q}{n})\in T\text{ for all }n\},\\
-    \pi_0([T])&=\{p:\exists q\ (p,q)\in[T]\}.
+    [T]&=\{\Pair{p}{q}:\Pair{\restrict{p}{n}}{\restrict{q}{n}}\in T\text{ for all }n\},\\
+    \pi_0([T])&=\{p:\exists q\ \Pair{p}{q}\in[T]\}.
     \end{aligned}$$
 -/
 /-@ booklink:
@@ -45,7 +45,8 @@ local instance pairTreeWordPairEncoding : Encodable (List ℕ × List ℕ) := wo
   target: prose
   excerpt: |
     Here we give the programs used for effective separation. A pair tree is a downward-closed set of equal-length
-    pairs of finite words. Its section at $x$ consists of the words $u$ with $(\restrict{x}{|u|},u)$ in the tree,
+    pairs of finite words. Its section at $x$ consists of the words $s$ with $\Pair{\restrict{x}{\Length{s}}}{s}$ in the
+    tree,
     with the empty word added. Suppose closed programs $P_T,P_S$ decide two families of pair trees at the same
     parameter, on input $\NatPair{i}{\NatPair{a}{b}}$, where $a,b$ are word codes. In this subsection,
     expand all abbreviations before abstraction and choose fresh binders. The symbol $Z$ denotes the numerical
@@ -83,12 +84,12 @@ def witnessProjectionTerm (first : Bool) : AlphaTerm :=
   target: prose
   excerpt: |
     Use $i=1,2$ for the two numerical projections. On a list code, the closed term
-    $\LambdaTermName{wordProjection}_i:= \LambdaListMap\, \LambdaNumericProjection{i}$ computes the code of the list
+    $$\LambdaTermName{wordProjection}_i:= \LambdaListMap\, \LambdaNumericProjection{i}$$ computes the code of the list
     obtained by projecting each
     entry. To keep the first word and project the witness word, use
     $$\LambdaTermName{nodeProjection}_i:=\lambdaab{z}{\LambdaNumericPair\,(\LambdaNumericProjection{1}z)
     \bigl(\LambdaTermName{wordProjection}_i(\LambdaNumericProjection{2}z)\bigr)}.$$
-    For relative membership deciders $P,Q$, the intersection decider is
+    Given the numerical characteristic programs $P,Q$, the characteristic program of the intersection is
     $$\lambdaab{o}{ \lambdaab{z}{ \LambdaMul\, \bigl(Po( \LambdaTermName{nodeProjection}_1z) \bigr)\, \bigl(Qo(
     \LambdaTermName{nodeProjection}_2z) \bigr)}}.$$
     All abbreviations are expanded before abstraction. The bound variables are distinct and fresh for the component
@@ -146,7 +147,7 @@ def PairTree.intersection {ε : ℕ → ℕ} (T S : PairTree ε) : PairTree ε w
     predicates. For each length, the allowed prefix pairs give a clopen condition on the two infinite sequences.
     Intersecting these conditions gives the closed body; its continuous projection is analytic. For two trees $T,S$,
     write $u_1,u_2$ for the words obtained by applying the two numerical projections to every entry of $u$, and put
-    $$R=\{(s,u):(s,u_1)\in T\text{ and }(s,u_2)\in S\}.$$
+    $$R=\{\Pair{s}{u}:\Pair{s}{u_1}\in T\text{ and }\Pair{s}{u_2}\in S\}.$$
     The list-map and numerical-pairing terms compute the two membership inputs, and multiplication combines the two
     zero/one answers. Word projection commutes with truncation, so this is a synchronized downward-closed tree.
     A branch through $R$ gives two witnesses. Conversely, witnesses $q,r$ for the same point are combined into the
@@ -187,10 +188,11 @@ theorem pairTreeProjection_intersection {ε : ℕ → ℕ} (T S : PairTree ε) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Effective analytic sets are projections of recursive trees. More explicitly, $A \IncludedIn \BaireSpace$ is
+    Effectively analytic sets are projections of recursive trees. More explicitly, $A \IncludedIn \BaireSpace$ is
     $\lSigma^1_1$
     iff there is a recursive tree $T \IncludedIn \finseq{\omega} \times \finseq{\omega}$ such that
-    $$p \in A \quad\Longleftrightarrow\quad \exists q \in \BaireSpace\; \forall n\; (\restrict{p}{n},\;\restrict{q}{n}) \in
+    $$p \in A \quad\Longleftrightarrow\quad \exists q \in \BaireSpace\; \forall n\; \Pair{\restrict{p}{n}}{\restrict{q}{n}}
+    \in
     T.$$
     The real $q$ is the witness. This is the effective analogue of the classical fact that analytic sets are projections of
     closed subsets of a product Polish space.
@@ -205,7 +207,7 @@ theorem pairTreeProjection_intersection {ε : ℕ → ℕ} (T S : PairTree ε) :
     $$
     p\in A
     \quad\Longleftrightarrow\quad
-    \exists q\in\BaireSpace\ \forall n\; (\restrict{p}{n},\ \restrict{q}{n})\in T.
+    \exists q\in\BaireSpace\ \forall n\; \Pair{\restrict{p}{n}}{\restrict{q}{n}}\in T.
     $$
 -/
 def Projected (ε : ℕ → ℕ) (A : Set (ℕ → ℕ)) : Prop :=
@@ -236,6 +238,7 @@ theorem numericalDecision {α : Type*} [Encodable α] {F : AlphaTerm} {f : ℕ �
     (hpos : ∀ a, R a → f (Encodable.encode a) = 1)
     (hneg : ∀ a, ¬ R a → f (Encodable.encode a) = 0) :
     LambdaRelative.DecidablePredicate ε R := by
+  apply LambdaRelative.decidablePredicate_iff_bits.mpr
   refine ⟨liftNumericalProgram F,hF.uniform.1,fun a => ⟨?_,?_⟩⟩
   · intro h; simpa only [hpos a h] using hF.uniform.2 ε (Encodable.encode a)
   · intro h; simpa only [hneg a h] using hF.uniform.2 ε (Encodable.encode a)
@@ -293,10 +296,10 @@ def PairTree.restrictPrefixes {ε : ℕ → ℕ} (T : PairTree ε) (s t : List �
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    For the cylinder restriction, retain those $(s,t)\in T$ for which $s,a$ are comparable by the prefix relation,
+    For the cylinder restriction, retain those $\Pair{s}{t}\in T$ for which $s,a$ are comparable by the prefix relation,
     and likewise $t,b$. Both comparisons are decidable by finite-list prefix tests. Comparability is preserved by
     truncating the variable word. An infinite sequence has every prefix comparable with $a$ exactly when it extends
-    $a$: test the prefix of length $|a|$ for the nontrivial implication. Thus the restricted body is exactly
+    $a$: test the prefix of length $\Length{a}$ for the nontrivial implication. Thus the restricted body is exactly
     $[T]\cap(\cyl{a}\times\cyl{b})$. Apply this to the full tree with $b$ empty to obtain the cylinder $\cyl{a}$ as a
     projection. The explicit programs are given in §{sec:lambda-pair-tree-programs}.
 -/
@@ -410,8 +413,9 @@ theorem sectionInput_computes (ε p : ℕ → ℕ) :
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: proof
   excerpt: |
-    From a finite word $t$, compute its length, read the first $|t|$ values of $p$, and form the pair of list codes
-    for $(\restrict{p}{|t|},t)$. Feed this pair into the decider for $T$. Each query to $\varepsilon$ and each query to
+    From a finite word $t$, compute its length, read the first $\Length{t}$ values of $p$, and form the pair of list codes
+    for $\Pair{\restrict{p}{\Length{t}}}{t}$. Feed this pair into the decider for $T$. Each query to $\varepsilon$ and each
+    query to
     $p$ is answered by the corresponding numerical projection of a query to $\delta$. Only finitely many values of
     $p$ are needed for each input, and the decider terminates relative to the fixed $\varepsilon$.
     Truncating the pair shows that $T_p$ is downward closed. This construction uses both inputs; it does not assert
@@ -439,7 +443,8 @@ def PairTree.section {ε : ℕ → ℕ} (T : PairTree ε) (p : ℕ → ℕ) :
     simpa only [Prod.fst,Prod.snd,seqPrefix_take_of_le p hst.length_le,← hs,
       pairSectionTree,Set.mem_ofPred_eq] using h
   decidable := by
-    obtain ⟨P,hP⟩ := T.decidable
+    apply LambdaRelative.decidablePredicate_iff_bits.mpr
+    obtain ⟨P,hP⟩ := LambdaRelative.decidablePredicate_iff_bits.mp T.decidable
     have hleft : LambdaRelative.Computes (sectionParameter ε p)
         (parameterProjectionProgram true) ε := parameterProjection_computes true ε p
     exact ⟨_,(hP.changeParameter hleft).precomp (sectionInput_computes ε p)⟩

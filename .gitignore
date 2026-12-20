@@ -9,7 +9,6 @@ dist/
 dist-newstyle/
 .lake/
 .texlive/
-.perllib/
 
 # esbuild output for the formalization viewer (transpiled from src/*.ts)
 /tools/formalization-viewer/build/
@@ -18,6 +17,7 @@ dist-newstyle/
 /tools/formalization-viewer/server/node_modules
 
 # Environment
+.local.mk
 .ghc.environment.*
 
 # Python

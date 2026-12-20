@@ -7,7 +7,7 @@ public import Mathlib.Tactic
 @[expose] public section
 
 /-!
-# Named lambda terms and the book's capture-avoiding substitution
+# Named lambda terms and the book's capture-free substitution
 
 Variables are natural numbers in their usual effective order. The fresh variable
 is the least outside exactly the finite set specified in the text. A bounded
@@ -27,7 +27,7 @@ namespace NamedLambda
   excerpt: |
     Fix countably infinitely many variables $x,y,z,\ldots$ in an effective order. We use $M,N,P,\ldots$ as
     metavariables ranging over lambda terms. The
-    \termdefineas{lambda term}{lambda terms} are defined recursively:
+    \termdefineas{lambda term}{lambda terms} are defined inductively:
 
     *   Every variable $x$ is a lambda term.
     *   If $M$ and $N$ are lambda terms, then $(MN)$ is a lambda term, called
@@ -85,14 +85,14 @@ theorem exists_fresh (s : Finset ℕ) : ∃ n, n ∉ s := by
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    We first define capture-avoiding substitution on named terms. For a term $N$ substituted for a variable $x$, the clauses
+    We first define capture-free substitution on named terms. For a term $N$ substituted for a variable $x$, the clauses
     for $M\subst{x}{N}$ are:
     $$\begin{aligned}
     y\subst{x}{N}
     &:=
     \begin{cases}
-    N & \text{if } y=x,\\
-    y & \text{if } y\ne x,
+    N & \CaseIf{y=x},\\
+    y & \CaseIf{y\ne x},
     \end{cases}\\
     (MP)\subst{x}{N}
     &:= (M\subst{x}{N})(P\subst{x}{N}),\\
@@ -100,11 +100,11 @@ theorem exists_fresh (s : Finset ℕ) : ∃ n, n ∉ s := by
     &:=
     \begin{cases}
     \lambdaab{y}{M}
-        & \text{if } y=x,\\
+        & \CaseIf{y=x},\\
     \lambdaab{y}{(M\subst{x}{N})}
-        & \text{if } y\ne x \text{ and } y\notin\FreeVars{N},\\
+        & \CaseIf{y\ne x \text{ and } y\notin\FreeVars{N}},\\
     \lambdaab{z}{\bigl(M\subst{y}{z}\subst{x}{N}\bigr)}
-        & \text{if } y\ne x \text{ and } y\in\FreeVars{N},
+        & \CaseIf{y\ne x \text{ and } y\in\FreeVars{N}},
     \end{cases}
     \end{aligned}$$
     where in the last case $z$ is the first variable not in $\FreeVars{M}\cup\FreeVars{N}\cup\{x\}$. The last clause is the
@@ -142,7 +142,7 @@ def substFuel : ℕ → Term → ℕ → Term → Term
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: statement
   kind: lemma
-  title: Termination of capture-avoiding substitution
+  title: Termination of capture-free substitution
 -/
 /-@ booklink:
   source: polish-space-book/appendix-lambda-calculus-computability.md
@@ -167,7 +167,7 @@ theorem nodes_substFuel_var (k : ℕ) (M : Term) (x z : ℕ) :
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: statement
   kind: lemma
-  title: Termination of capture-avoiding substitution
+  title: Termination of capture-free substitution
 -/
 /-@ booklink:
   source: polish-space-book/appendix-lambda-calculus-computability.md
@@ -215,14 +215,14 @@ theorem substFuel_stable (k : ℕ) (M : Term) (x : ℕ) (N : Term) (l : ℕ)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    We first define capture-avoiding substitution on named terms. For a term $N$ substituted for a variable $x$, the clauses
+    We first define capture-free substitution on named terms. For a term $N$ substituted for a variable $x$, the clauses
     for $M\subst{x}{N}$ are:
     $$\begin{aligned}
     y\subst{x}{N}
     &:=
     \begin{cases}
-    N & \text{if } y=x,\\
-    y & \text{if } y\ne x,
+    N & \CaseIf{y=x},\\
+    y & \CaseIf{y\ne x},
     \end{cases}\\
     (MP)\subst{x}{N}
     &:= (M\subst{x}{N})(P\subst{x}{N}),\\
@@ -230,11 +230,11 @@ theorem substFuel_stable (k : ℕ) (M : Term) (x : ℕ) (N : Term) (l : ℕ)
     &:=
     \begin{cases}
     \lambdaab{y}{M}
-        & \text{if } y=x,\\
+        & \CaseIf{y=x},\\
     \lambdaab{y}{(M\subst{x}{N})}
-        & \text{if } y\ne x \text{ and } y\notin\FreeVars{N},\\
+        & \CaseIf{y\ne x \text{ and } y\notin\FreeVars{N}},\\
     \lambdaab{z}{\bigl(M\subst{y}{z}\subst{x}{N}\bigr)}
-        & \text{if } y\ne x \text{ and } y\in\FreeVars{N},
+        & \CaseIf{y\ne x \text{ and } y\in\FreeVars{N}},
     \end{cases}
     \end{aligned}$$
     where in the last case $z$ is the first variable not in $\FreeVars{M}\cup\FreeVars{N}\cup\{x\}$. The last clause is the
@@ -263,14 +263,14 @@ theorem substFuel_eq_subst (M : Term) (x : ℕ) (N : Term) (k : ℕ) (hk : M.nod
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    We first define capture-avoiding substitution on named terms. For a term $N$ substituted for a variable $x$, the clauses
+    We first define capture-free substitution on named terms. For a term $N$ substituted for a variable $x$, the clauses
     for $M\subst{x}{N}$ are:
     $$\begin{aligned}
     y\subst{x}{N}
     &:=
     \begin{cases}
-    N & \text{if } y=x,\\
-    y & \text{if } y\ne x,
+    N & \CaseIf{y=x},\\
+    y & \CaseIf{y\ne x},
     \end{cases}\\
     (MP)\subst{x}{N}
     &:= (M\subst{x}{N})(P\subst{x}{N}),\\
@@ -278,11 +278,11 @@ theorem substFuel_eq_subst (M : Term) (x : ℕ) (N : Term) (k : ℕ) (hk : M.nod
     &:=
     \begin{cases}
     \lambdaab{y}{M}
-        & \text{if } y=x,\\
+        & \CaseIf{y=x},\\
     \lambdaab{y}{(M\subst{x}{N})}
-        & \text{if } y\ne x \text{ and } y\notin\FreeVars{N},\\
+        & \CaseIf{y\ne x \text{ and } y\notin\FreeVars{N}},\\
     \lambdaab{z}{\bigl(M\subst{y}{z}\subst{x}{N}\bigr)}
-        & \text{if } y\ne x \text{ and } y\in\FreeVars{N},
+        & \CaseIf{y\ne x \text{ and } y\in\FreeVars{N}},
     \end{cases}
     \end{aligned}$$
     where in the last case $z$ is the first variable not in $\FreeVars{M}\cup\FreeVars{N}\cup\{x\}$. The last clause is the

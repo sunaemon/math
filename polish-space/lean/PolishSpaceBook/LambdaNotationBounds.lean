@@ -63,7 +63,7 @@ def edgeCertificate (z : ℕ) : Prop :=
     $$\KleeneCandidateStep{b}{p}\quad\Longleftrightarrow\quad
      \exists c\;C(p,\NatPair{b}{c}).$$
     For a successor step, check the numerical equality and positivity. For a limit step, the certificate contains an
-    index, an input, and a bound for the finite beta-certificate test. No test of notation validity is used.
+    index, an input, and a bound for the beta-certificate test. No test of notation validity is used.
 -/
 theorem edgeCertificate_sound (p x : ℕ) (h : edgeCertificate (Nat.pair p x)) :
     Edge x.unpair.1 p := by
@@ -98,38 +98,40 @@ theorem edgeCertificate_complete (p b : ℕ) (h : Edge b p) :
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    Here is an explicit term for this test. For numerical terms $\LambdaTermName{left}, \LambdaTermName{right}$
+    Here is an explicit term for this test. For numerical terms $\LambdaTermName{left}$, $\LambdaTermName{right}$
     representing natural
     numbers or decision bits as appropriate, put
     $$\begin{aligned}
-    \LambdaTermName{parent}(z)&:=\LambdaNumericProjection{1}z,\\
-    \LambdaTermName{child}(z)&:=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}z),\\
-    \LambdaTermName{index}(z)&:=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(\LambdaNumericProjection{2}z)),\\
-    \LambdaTermName{position}(z)&:= \LambdaNumericProjection{1}( \LambdaNumericProjection{2}(
+    &\LambdaTermName{parent}(z):=\LambdaNumericProjection{1}z,\\
+    &\LambdaTermName{child}(z):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}z),\\
+    &\LambdaTermName{index}(z):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(\LambdaNumericProjection{2}z)),\\
+    &\LambdaTermName{position}(z):= \LambdaNumericProjection{1}( \LambdaNumericProjection{2}(
     \LambdaNumericProjection{2}( \LambdaNumericProjection{2}z))),\\
-    \LambdaTermName{fuel}(z)&:= \LambdaNumericProjection{2}( \LambdaNumericProjection{2}(
+    &\LambdaTermName{fuel}(z):= \LambdaNumericProjection{2}( \LambdaNumericProjection{2}(
     \LambdaNumericProjection{2}( \LambdaNumericProjection{2}z))),\\
-    \LambdaTermName{le}( \LambdaTermName{left}, \LambdaTermName{right})&:= \LambdaLeCase{ \LambdaTermName{left}}{
+    &\LambdaTermName{le}( \LambdaTermName{left}, \LambdaTermName{right}):= \LambdaLeCase{ \LambdaTermName{left}}{
     \LambdaTermName{right}}{ \ChurchNumeral{1}}{
     \ChurchNumeral{0}},\\
-    \LambdaTermName{eq}( \LambdaTermName{left}, \LambdaTermName{right})&:= \LambdaMul\, \LambdaTermName{le}(
+    &\LambdaTermName{eq}( \LambdaTermName{left}, \LambdaTermName{right}):= \LambdaMul\, \LambdaTermName{le}(
     \LambdaTermName{left}, \LambdaTermName{right})\,
     \LambdaTermName{le}( \LambdaTermName{right}, \LambdaTermName{left}),\\
-    \LambdaTermName{nonzero}( \LambdaTermName{left})&:= \LambdaLeCase{ \LambdaTermName{left}}{ \ChurchNumeral{0}}{
+    &\LambdaTermName{nonzero}( \LambdaTermName{left}):= \LambdaLeCase{ \LambdaTermName{left}}{ \ChurchNumeral{0}}{
     \ChurchNumeral{0}}{
     \ChurchNumeral{1}},\\
-    \LambdaTermName{or}( \LambdaTermName{left}, \LambdaTermName{right})&:= \LambdaLeCase{ \LambdaTermName{left}}{
+    &\LambdaTermName{or}( \LambdaTermName{left}, \LambdaTermName{right}):= \LambdaLeCase{ \LambdaTermName{left}}{
     \ChurchNumeral{0}}{ \LambdaTermName{right}}{
     \ChurchNumeral{1}},\\
-     \LambdaTermName{powTwo}&:=\lambdaab{k}{k(\LambdaMul\,\ChurchNumeral{2})\ChurchNumeral{1}},\\
-    \LambdaTermName{succCert}(z)&:=\LambdaMul\,
+    &\LambdaTermName{powTwo}:=\lambdaab{k}{k(\LambdaMul\,\ChurchNumeral{2})\ChurchNumeral{1}},\\
+    &\LambdaTermName{succCert}(z):=\LambdaMul\,
      (\LambdaTermName{nonzero}(\LambdaTermName{child}(z)))\,
      (\LambdaTermName{eq}(\LambdaTermName{parent}(z),\LambdaTermName{powTwo}(\LambdaTermName{child}(z)))),\\
-    \LambdaTermName{limCert}(z)&:=\LambdaMul\,
+    &\LambdaTermName{limCert}(z):=\\
+    &\quad \LambdaMul\,
      (\LambdaTermName{eq}(\LambdaTermName{parent}(z),\LambdaLimitCodeProgram(\LambdaTermName{index}(z))))\,
-     (\LambdaOutputCandidate\,(\LambdaTermName{index}(z))\,(\LambdaTermName{position}(z))\,
+     (\LambdaOutputCandidate\,(\LambdaTermName{index}(z))\,\\
+    &\quad (\LambdaTermName{position}(z))\,
        (\LambdaNumericPair\,(\LambdaTermName{child}(z))\,(\LambdaTermName{fuel}(z)))),\\
-     \LambdaTermName{cert}&:=\lambdaab{z}{\LambdaTermName{or}(\LambdaTermName{succCert}(z),\LambdaTermName{limCert}(z))}.
+    &\LambdaTermName{cert}:=\lambdaab{z}{\LambdaTermName{or}(\LambdaTermName{succCert}(z),\LambdaTermName{limCert}(z))}.
     \end{aligned}$$
     All the term bodies are expanded before abstraction. Equality is two numerical
     comparisons, conjunction is multiplication, and the last alternative is disjunction of decision bits. Church
@@ -170,7 +172,7 @@ theorem edgeCertificate_decidable (ε : ℕ → ℕ) :
   target: proof
   excerpt: |
     For a node $s$, let $b(s)$ be its last notation, with $b(\emptySeq)=a$. All these notations are valid.
-    Induction on candidate descent proves that $\KleeneValue{b(s)}$ is at most the strict-extension rank of $s$ in $T_a$.
+    Induction on candidate descent proves that $\KleeneValue{b(s)}$ is at most the proper-extension rank of $s$ in $T_a$.
     Indeed, each candidate predecessor $d$ of $b(s)$ has a certificate $c$, and appending $\NatPair{d}{c}$ gives a child.
     The induction hypothesis bounds $\KleeneValue{d}$ by the child's rank. Taking successors and then the supremum over
     all $d$ proves the assertion at $s$. Certificate choice is used only in this rank comparison, not in the membership

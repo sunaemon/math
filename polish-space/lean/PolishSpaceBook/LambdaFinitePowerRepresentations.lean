@@ -62,7 +62,8 @@ abbrev RepresentedPowerCondition {X : Type u} (δ : Representation X)
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    For a positive integer $d$, let $\GHConditions{d}$ be the partial order of nonempty $\lSigma^1_1$ subsets of $X^d$,
+    Fix $X=\BaireSpace$ and one parameter $\varepsilon$ throughout the construction. For each positive integer $d$,
+    let $\GHConditions{d}$ be the partial order of nonempty $\lSigma^1_1$ subsets of $X^d$ relative to this parameter,
     ordered by inclusion, with smaller sets stronger. Work with indices modulo equality, so this is a countable coded
     partial order.
 -/
@@ -130,8 +131,8 @@ theorem representedPowerProjected_baire_iff (ε : ℕ → ℕ) (n : ℕ)
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    In particular, a condition in
-    $\GHConditions{2}$ may require its two coordinates to be $E$-equivalent.
+    In particular, the graph of $E$ itself is a condition in $\GHConditions{2}$ if it is nonempty and lightface
+    analytic relative to the same parameter.
 -/
 def representedEquivalencePairCondition {X : Type u} [Nonempty X] (δ : Representation X)
     (ε : ℕ → ℕ) (E : Setoid X)
@@ -144,8 +145,8 @@ def representedEquivalencePairCondition {X : Type u} [Nonempty X] (δ : Represen
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    Distinguish $\GHConditions{2}$, whose conditions are arbitrary analytic sets of pairs, from
-    $\GHConditions{1}\times\GHConditions{1}$, whose conditions are rectangles.
+    Distinguish $\GHConditions{2}$, whose conditions are nonempty lightface analytic sets of pairs
+    at that parameter, from $\GHConditions{1}\times\GHConditions{1}$, whose conditions are rectangles.
 -/
 theorem diagonal_not_rectangle (X : Type u) [Nontrivial X] :
     ¬ ∃ A B : Set X, {x : Fin 2 → X | x 0 = x 1} = {x | x 0 ∈ A ∧ x 1 ∈ B} := by

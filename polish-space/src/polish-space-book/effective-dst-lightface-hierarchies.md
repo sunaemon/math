@@ -5,10 +5,10 @@
 The classical theory developed in the preceding sections is **\termforwardas{boldface class}{boldface}**: open, Borel,
 analytic, and projective classes are defined topologically, with no constraint on the complexity of the data defining
 them. **\termdefineas{effective descriptive set theory}{Effective descriptive set theory}** is the
-**\termforwardas{lightface class}{lightface}** counterpart, in which classes are defined by *recursive* (i.e.,
-computable) predicates and parameters from $\R$ are eliminated. The two theories run in tandem — classical results
-acquire sharp computability-theoretic refinements — and the bridge between them is the technical prerequisite for the
-classification and computability chapters that follow.
+**\termforwardas{lightface class}{lightface}** counterpart. Its unrelativized classes use recursive predicates
+without arbitrary real parameters. To relativize them we fix a single sequence in $\BaireSpace$ as an input
+function. The resulting computability-theoretic refinements of classical results will be used in the
+classification and computability chapters.
 
 <!-- formalization: skip-end -->
 
@@ -25,39 +25,32 @@ whose finite approximations pass all recursive tests. In this last case, the wit
 
 <!-- formalization: skip-begin (chapter motivation, proof scope, and roadmap) -->
 
-The effective development is organized in three chapters. This chapter builds the lightface hierarchy: recursive
-open sets, recursive trees, universal sets, recursive ordinals, and the hyperarithmetic analogue of Borel sets.
-§{sec:effective-dst-ranks} develops ranks, uniform codes, and effective versions of classical theorems.
-§{sec:effective-dst-dichotomies} then proves the classification dichotomies using the Gandy--Harrington
-topology.
+This chapter builds the lightface hierarchy using effectively open sets, recursive trees, universal sets,
+recursive ordinals and the hyperarithmetic analogue of Borel sets. For classification, follow the ranks,
+basis and separation theorems and uniform codes of §{sec:effective-dst-ranks} to the Gandy--Harrington
+topology and the proofs of Silver and HKL in §{sec:effective-dst-dichotomies}. For computation, go from the
+effective versions of classical theorems in §{sec:effective-dst-ranks} to §{sec:computable-polish-tte}.
+The realizability interpretation is given in §{sec:effective-topos}.
 
 This chapter proves the closed-set tree representation, the section-tree test, and the universal-set diagonal
 arguments. It constructs ordinal notations and iterated jumps, and proves that hyperarithmetic sets and their
 complements are lightface analytic. Spector's uniqueness theorem for different notations is an explicitly
 cited external input.
-Basis, separation, and rank arguments are treated in §{sec:effective-dst-ranks}; the dichotomy proofs are developed in
-§{sec:effective-dst-dichotomies}. Their external inputs are identified where used.
 
 \begin{mathmeta}
   \forward{churchKleeneOrd,WellFoundedTrees,LambdaListCode,NatPair,LambdaNumericPair,ChurchNumeral,LambdaInputSteps}
   \vars{s}{Seq}
 \end{mathmeta}
 
-First, it explains how the earlier hierarchy is effectivized:
+The following table compares the classical objects with their effective counterparts.
 
 | classical object | effective replacement | later use |
 |------------------|-----------------------|-----------|
 | open set | recursively enumerable union of cylinders | effectively open sets in TTE |
-| closed tree | recursive tree | computable closed sets and effective compactness |
+| tree representing a closed set | recursive tree | effectively closed sets and computable compactness |
 | Borel rank $<\omegaOneOrd$ | recursive rank $<\churchKleeneOrd$ | hyperarithmetic sets and recursive Borel codes |
 | analytic set | projection of a recursive tree | Gandy--Harrington topology and uniformization |
-| coanalytic set | well-founded recursive tree condition | coanalytic ranks and Silver's dichotomy |
-
-The later routes use this common foundation differently. Classification continues through the rank and coding tools
-of §{sec:effective-dst-ranks} to the Gandy--Harrington topology and dichotomy proofs in
-§{sec:effective-dst-dichotomies}.
-Computation uses the effective classical theorems before proceeding to §{sec:computable-polish-tte}.
-§{sec:effective-topos} gives the separate realizability interpretation.
+| coanalytic set | well-foundedness of a recursive tree | coanalytic ranks and Silver's dichotomy |
 
 <!-- formalization: skip-begin (chapter prerequisites and learning goals) -->
 
@@ -86,42 +79,34 @@ and HKL require a core of effective descriptive set theory whose pieces fit toge
 6.  the Gandy--Harrington topology, so analytic sets can be treated as basic open neighborhoods during fusion;
 7.  the actual dichotomy arguments, where the preceding infrastructure prevents the fusion from collapsing.
 
-The book splits this material across three chapters. This chapter develops items 1 and 2: the lightface hierarchy,
-recursive trees, universal sets, and ordinal notations. §{sec:effective-dst-ranks} develops items 3 through 5,
-together with recursive Borel codes and effective versions of classical theorems.
-§{sec:effective-dst-dichotomies}
-develops items 6 and 7: the Gandy--Harrington topology, Silver's dichotomy, and the HKL embedding theorem.
-
-Both proofs are carried out in §{sec:effective-dst-dichotomies}. Silver uses generic-pair splitting and a
-perfect-antichain
-fusion with retained analytic witnesses. HKL additionally constructs the nonsmooth kernel, proves invariant
-separation, and refines relations on finite trees to encode eventual equality.
+We start by fixing the parameter that each computation in this chain of arguments may use.
 
 <!-- formalization: skip-end -->
 
 ### Computations with a fixed real parameter {#sec:edst-relative-programs}
 
 \begin{mathmeta}
+  \forward{LambdaTrue,LambdaFalse}
   \vars{s}{Seq}
   \vars{\varepsilon}{Name}
 \end{mathmeta}
 
-Throughout the effective arguments, a program is a finite lambda term. Fix a real parameter
-$\varepsilon:\NN\to\NN$ and a numerical coding of the inputs. A program may query $\varepsilon(n)$ while
-performing beta reduction, as defined in §{sec:lambda-input-realizers}. A predicate on the coded inputs is
+Throughout the effective arguments, a program is a lambda term. Fix a real parameter
+$\varepsilon:\NN\to\NN$ and a natural-number coding of the inputs. A program may query $\varepsilon(n)$ while
+performing beta-reduction, as defined in §{sec:lambda-input-realizers}. A predicate on the coded inputs is
 \emph{decidable relative to $\varepsilon$} when one closed term terminates on every valid input code and returns
-one if the predicate holds and zero otherwise. The parameter is fixed throughout the computation and throughout
-any argument using the same relative pointclass. No behavior is prescribed on numbers that are not valid input
-codes. The lambda terms and their numerical indices are described in §{sec:lambda-syntax-codes}.
+$\LambdaTrue$ if the predicate holds and $\LambdaFalse$ otherwise. The parameter stays fixed throughout the computation
+and throughout any argument using the same relative pointclass. No behavior is prescribed on numbers that are not
+valid input codes. The lambda terms and their numerical indices are described in §{sec:lambda-syntax-codes}.
 
 \begin{proposition*}[\termdefineas{Countability of relative predicates}{Countability of relative predicates}]
-For a fixed parameter and fixed numerical codings, there are only countably many relatively computable total
-functions and relatively decidable predicates.
+For a fixed parameter and fixed natural-number codings, there are only countably many total functions computable
+relative to that parameter and predicates decidable relative to it.
 \end{proposition*}
 
 \begin{proof}[Proof]
-Every closed lambda term has a natural-number syntax index. With the parameter fixed, uniqueness of numerical
-outputs implies that one index computes at most one function on the specified input set, and decides at most
+Every closed lambda term has a natural-number syntax index. With the parameter fixed, uniqueness of normal forms
+implies that one index computes at most one function on the specified input set, and decides at most
 one predicate there. Choose one index for each function or predicate. Equal chosen indices imply equal values
 on every input, so this assignment is injective into $\NN$. This proves countability; it does not give an algorithm
 for recognizing the indices that terminate on all valid inputs.
@@ -129,7 +114,7 @@ for recognizing the indices that terminate on all valid inputs.
 
 \begin{proposition*}[\termdefineas{A common parameter for countably many predicates}{A common parameter for countably
 many predicates}]
-Let $S$ have a fixed injective numerical coding $c:S\to\NN$. For any sequence of predicates $R_i$ on $S$, there is
+Let $S$ have a fixed injective natural-number coding $c:S\to\NN$. For any sequence of predicates $R_i$ on $S$, there is
 one real parameter relative to which every $R_i$ is decidable.
 \end{proposition*}
 
@@ -137,19 +122,17 @@ one real parameter relative to which every $R_i$ is decidable.
 Use the numerical pairing of §{sec:lambda-numerical-pairing}. For each $z\in S$, give the parameter value one
 at the pair of $i$ and $c(z)$ exactly when $R_i(z)$ holds, and zero at every other coordinate.
 Injectivity of the coding makes this definition unambiguous. For fixed $i$, a closed program pairs the numeral
-for $i$ with the supplied input code,
-queries that coordinate, and returns the answer. Numerical pairing is computed by a closed lambda term, so this
-is an actual program using the chosen parameter. The construction puts all the predicates' truth values into
+for $i$ with the input code and queries that coordinate. It converts the answer one to $\LambdaTrue$
+and zero to $\LambdaFalse$ using the Church zero test. The construction puts all the predicates' truth values into
 that parameter; it does not assert that the parameter itself is computable. The explicit row-reading term is
 given in §{sec:lambda-relative-predicates}.
 \end{proof}
 
-For a predicate on coded inputs, call a computation \emph{accepting} when it returns the numeral one.
+A program \emph{accepts} a coded input if it returns $\LambdaTrue$ on that input.
 A predicate is \emph{semidecidable relative to $\varepsilon$} if a closed program accepts exactly its members.
-Other outputs count as rejection. This gives the same predicates as requiring a program to have a numerical
-output exactly on the members: search the finite computation certificates and return one only after a successful
-test. The two directions, including exclusion of numerical outputs when no test succeeds, are proved in
-§{sec:lambda-total-enumerations}. Thus an effectively open set relative to $\varepsilon$ may be specified by a
+On other inputs the program may return $\LambdaFalse$, diverge, or produce some other result.
+By §{sec:lambda-total-enumerations}, the members are equivalently the numerical halting domain of a closed program.
+Thus an effectively open set relative to $\varepsilon$ may be specified by a
 semidecidable family $W$ of finite words and the union $\bigcup_{s\in W}\cyl{s}$. Its complement is effectively closed
 relative to the same parameter.
 
@@ -161,8 +144,8 @@ has a total lambda-computable enumeration relative to $\varepsilon$ whose range 
 
 \begin{proof}[Proof]
 Choose $s_\ast\in W$ and an index for its accepting program. Decode the stage as a pair $\Pair{a}{r}$, where $a$ is a
-word code and $r$ bounds a finite search for a computation returning one on that code. Run the total certificate
-test with parameter $\varepsilon$. If it succeeds, output the word coded by $a$; otherwise output $s_\ast$.
+word code and $r$ bounds a finite search for a computation returning $\LambdaTrue$ on that code. Run the total
+certificate test with parameter $\varepsilon$. If it succeeds, output the word coded by $a$; otherwise output $s_\ast$.
 The explicit lambda programs for the test and selection are given in §{sec:lambda-total-enumerations}.
 Each stage terminates even when the original accepting computation does not. Soundness of the certificate test
 ensures that every output belongs to $W$. Conversely, every word in $W$ has a finite accepting computation,
@@ -184,7 +167,7 @@ The chosen member is fixed data in the program; this argument does not decide wh
 The basic coding object is a \termdefine{recursive tree}: a tree $T\IncludedIn\finseq{\omega}$ whose membership relation
 on finite sequences is decidable by a program.
 
-A tree is closed under initial segments, so $t\in T$ and $s\prefixOf t$ imply $s\in T$.
+A tree is closed under taking prefixes, so $t\in T$ and $s\prefixOf t$ imply $s\in T$.
 
 Its body
 $$
@@ -238,8 +221,9 @@ parameter, since it makes no queries to that parameter.
 \begin{proposition*}[\termdefineas{Relative decision of the stage-cutoff tree}{Relative decision of the
 stage-cutoff tree}]
 Fix a real parameter $\varepsilon$. If one closed lambda program, using $\varepsilon$, computes the code of $s_i$
-for every $i$, then the stage-cutoff tree is decidable relative to $\varepsilon$. Its body is again
-$\SetDifference{\BaireSpace}{\bigcup_i\cyl{s_i}}$. No termination assumption for other parameters is needed.
+for every $i$, then membership in the stage-cutoff tree is decidable relative to $\varepsilon$.
+The body of the tree is again $\SetDifference{\BaireSpace}{\bigcup_i\cyl{s_i}}$.
+No termination assumption for other parameters is needed.
 \end{proposition*}
 
 \begin{proof}[Proof]
@@ -262,7 +246,8 @@ hence semidecidable. The cylinders $\cyl{s}$ for $s\notin T$ have union exactly 
 so $[T]$ is effectively closed relative to that parameter.
 
 Conversely, write the complement of $F$ as the union of cylinders from a semidecidable family $W$.
-If $W$ is empty, $F=\BaireSpace$ and the full tree has the required body; its constant-one decider makes no queries.
+If $W$ is empty, $F=\BaireSpace$ and the full tree has the required body; its decider returns $\LambdaTrue$
+without a query.
 If $W$ is nonempty, the preceding total-enumeration proposition supplies a sequence $s_0,s_1,\ldots$ with range $W$.
 Apply the relative stage-cutoff construction: membership is decided by the first $\Length{t}+1$ prefix tests, with each
 zero-or-one answer complemented,
@@ -271,7 +256,7 @@ For the parameter-free case use the constant-zero parameter. Substituting the cl
 total enumerator or decider produces ordinary beta computations, as §{sec:lambda-total-enumerations} explains.
 \end{proof}
 
-For analytic sets one uses trees on pairs of finite sequences. A tree on pairs is a set
+For analytic sets one uses trees on pairs of finite sequences. A pair tree is a set
 $T\IncludedIn\finseq{\omega}\times\finseq{\omega}$ such that $\Pair{s}{t}\in T$ implies $\Length{s}=\Length{t}$ and
 $\Pair{\restrict{s}{n}}{\restrict{t}{n}}\in T$ for every $n$. It is recursive relative to a fixed parameter
 $\varepsilon$ if a closed lambda program decides membership on the code
@@ -359,11 +344,11 @@ how hard it is to verify the absence of a branch.
 formalized above) -->
 
 Two warnings keep the coding honest. First, a recursive tree may have paths without computable paths, so nonemptiness of
-$[T]$ is not an effective existence theorem. Second, well-foundedness is not decidable from the recursive code of $T$.
+$[T]$ is not an effective existence theorem. Second, well-foundedness is not decidable from an index for $T$.
 It is $\lPi^1_1$-complete, as §{sec:edst-boundedness} proves. Effective DST is powerful precisely because it controls
 the ranks of well-founded trees without pretending that well-foundedness is computable.
 
-### Finite tests and coordinatewise inverse images {#sec:edst-finite-check-trees}
+### Finite tests and coordinatewise preimages {#sec:edst-finite-check-trees}
 
 \begin{mathmeta}
   \vars{j}{Nat}
@@ -399,8 +384,8 @@ If $R_i$ is already membership in a synchronized downward-closed tree, the const
 These facts distinguish this construction from the delayed-rejection trees of §{sec:edst-pair-tree-indices},
 which always contain the empty node and need preserve only bodies and projections.
 
-\begin{proposition*}[\termdefineas{coordinatewise inverse image}{Coordinatewise inverse images of tree projections}]
-Let $f:\NN\to\NN$ be a total function computed by a closed numerical lambda term, and write
+\begin{proposition*}[\termdefineas{coordinatewise inverse image}{Coordinatewise preimages of tree projections}]
+Let $f:\NN\to\NN$ be a function computed by a closed numerical lambda term, and write
 $\widehat{f}(p)=f\circ p$. If $T$ is a pair tree recursive relative to $\varepsilon$, put
 $$S=\{\Pair{s}{t}:\Pair{\operatorname{map}(f,s)}{t}\in T\}.$$
 Then $S$ is a pair tree recursive relative to the same parameter, and
@@ -459,7 +444,7 @@ $\pi_0([T])$, with witness $\NameProjection{2}{u}$. Conversely, if $\Pair{p}{q}\
 $u=\NamePair{\NameProjection{1}{p}}{q}$ as the witness for $\NameProjection{2}{p}$ in the new tree.
 The inverse identities for pairing prove both assertions. To omit the other coordinate, first swap the
 two point coordinates. The swap is computed entrywise by the numerical projections and pairing, so
-§{sec:edst-finite-check-trees} supplies its inverse image before applying the construction just proved.
+§{sec:edst-finite-check-trees} supplies its preimage before applying the construction just proved.
 No new parameter and no decision procedure for the projected set are required.
 \end{proof}
 
@@ -470,14 +455,14 @@ $$\{y:\exists x\in A\ R(x,y)\}.$$
 \end{corollary*}
 
 \begin{proof}[Proof]
-Take the inverse image of $A$ under the first coordinate projection, intersect it with the coded relation,
+Take the preimage of $A$ under the first coordinate projection, intersect it with the coded relation,
 and then project to the second coordinate. These three constructions all preserve the fixed parameter.
 A point in the resulting image supplies $x\in A$ and $R(x,y)$; conversely such an $x$ gives the coded point
 $\NamePair{x}{y}$ in the intersection. For an equivalence relation, this is the construction of its
 saturation of $A$.
 \end{proof}
 
-### Computable inverse images {#sec:edst-computable-preimages}
+### Computable preimages {#sec:edst-computable-preimages}
 
 \begin{mathmeta}
   \vars{x,y}{Name}
@@ -488,8 +473,8 @@ saturation of $A$.
 \end{mathmeta}
 
 \begin{proposition*}[\termdefineas{computable inverse image of relative projections}{Computable
-inverse images at a fixed parameter}]
-Fix $\varepsilon$. Suppose one closed lambda program computes every coordinate of a total map
+preimages at a fixed parameter}]
+Fix $\varepsilon$. Suppose one closed lambda program computes every coordinate of a map
 $F:\BaireSpace\to\BaireSpace$ from the paired input $\NamePair{\varepsilon}{x}$.
 If $A$ has a pair-tree presentation recursive relative to $\varepsilon$, so does $F^{-1}(A)$.
 \end{proposition*}
@@ -544,8 +529,8 @@ First consider any predicate $S(x,i)$ decided by one such total program. Let $F(
 bit. This program computes the Baire-space map $F$. The singleton consisting of the constant-one
 sequence has a pair-tree presentation: on equal-length words require every entry of the first word
 to be one, leaving the second word unrestricted. List access, equality, and a bounded product decide
-this finite condition. The computable-inverse-image construction gives a tree presentation of
-$\{x:\forall i\ S(x,i)\}$ as the inverse image of that singleton. No advance bound on the input
+this finite condition. The computable preimage construction gives a tree presentation of
+$\{x:\forall i\ S(x,i)\}$ as the preimage of that singleton. No advance bound on the input
 positions read by the decision program is needed.
 
 For $A$, work on a coded pair $\NamePair{x}{q}$ and test $R(x,n,q(n))$ in row $n$.
@@ -557,7 +542,7 @@ conversely, choosing the numerical witnesses gives a sequence $q$. This last ste
 without asserting that a suitable sequence can be computed from $x$.
 
 For $\exists n\,\forall k\ R(x,n,k)$, store the chosen number in $q(0)$ and test
-$R(x,q(0),k)$ in row $k$. Again take the inverse image of the constant-one singleton and project.
+$R(x,q(0),k)$ in row $k$. Again take the preimage of the constant-one singleton and project.
 Finally apply this construction to $\neg R$ to obtain the complement of $A$.
 All trials terminate by hypothesis, but their running times and input uses may depend on every
 argument. The construction retains the original parameter throughout.
@@ -611,7 +596,7 @@ tree. Thus an empty selected tree produces no spurious branch.
 For intersections, store all witnesses in one sequence, with row $i$ occupying positions $\NatPair{i}{j}$.
 For finite words define
 $$\WitnessRow{v}{i}{k}:=[v^*_{\NatPair{i}{j}}]_{j<k},\qquad
-v^*_r:=\begin{cases}v_r,&r<\Length{v},\\0,&r\ge\Length{v}.\end{cases}$$
+v^*_r:=\begin{cases}v_r,&\CaseIf{r<\Length{v}},\\0,&\CaseIf{r\ge\Length{v}}.\end{cases}$$
 Entries are listed in increasing order of $j$. If $\NatPair{i}{k}<\Length{v}$, every entry used in this row exists:
 numerical pairing is strictly increasing in its second argument. Consequently,
 $$\WitnessRow{\restrict{q}{n}}{i}{k}
@@ -646,7 +631,8 @@ that identity verifies each guarded finite test. This proves the body identity.
 For the projection identity, each row of a new witness gives a witness in its corresponding tree.
 Conversely, choose witnesses $q_i$ for a point in every projection and define
 $q(\NatPair{i}{j})=q_i(j)$. Pairing is a bijection, so this defines a single sequence with exactly those
-rows. This use of countable choice proves existence; it does not assert a computable selection of witnesses.
+rows. Countable choice says that from each set in a sequence of nonempty sets one can choose one element. Its
+use here proves existence; it does not assert a computable selection of witnesses.
 The case $k=0$ is tested at a sufficiently long prefix for every $i$, so an empty component tree also
 makes the new body empty.
 \end{proof}
@@ -717,7 +703,7 @@ decidable at that same parameter.
 
 \begin{proof}[Proof]
 Induct on the finite formation of the predicate. For an atomic predicate, repeat its decision bit
-in every output coordinate and use the constant-one inverse-image construction of
+in every output coordinate and use the constant-one preimage construction of
 §{sec:edst-baire-quantifiers}. Reversing the decision bit handles its negation.
 Negation exchanges the two presentations. Conjunction uses intersection for the positive side and
 union for the negative side; disjunction follows by De Morgan's identity. For a numerical quantifier,
@@ -744,7 +730,7 @@ $$B(z):\Longleftrightarrow\forall n\ \Pair{
 The row predicate is decidable uniformly from $\NumberBinding{n}{z}$ with parameter $\varepsilon$:
 read $n$, read exactly the first $n$ coordinates of $x$ and $q$, and pass their paired list codes
 to the decider for $T$. The finite-prefix reader and the accessors in
-§{sec:lambda-arithmetic-normal-form-programs} give one total closed term for this test.
+§{sec:lambda-arithmetic-normal-form-programs} give one closed total term for this test.
 Thus $B$ is an atomic predicate followed by one universal natural-number quantifier, and the displayed
 existential-real formula says exactly that $x$ lies in the projection of $[T]$.
 \end{proof}
@@ -765,13 +751,15 @@ This test is uniform in all three numerical arguments and uses the same fixed pa
 
 \begin{theorem*}[\termdefine{Uniform pair-tree presentations}]
 There is a family $\Sequence{T_e}{e\in\NN}$ of trees recursive relative to $\varepsilon$ whose membership is jointly
-decidable in $e$ and the finite node. If $P_e$ decides membership in a pair tree $T$, then $[T_e]=[T]$ and
+decidable in $e$ and the node. If $P_e$ computes the characteristic function of a pair tree $T$, then
+$[T_e]=[T]$ and
 $\pi_0([T_e])=\pi_0([T])$. Consequently the projections of this family are exactly the projections of pair trees
 recursive relative to $\varepsilon$.
 \end{theorem*}
 
 \begin{proof}[Proof]
-For a finite pair $\Pair{s}{t}$, require $\Length{s}=\Length{t}$ and put $n=\Length{s}$. For each $i<n$, decode
+For a pair $\Pair{s}{t}$ of finite sequences, require $\Length{s}=\Length{t}$ and put $n=\Length{s}$.
+For each $i<n$, decode
 $i=\NatPair{j}{b}$ and
 perform the test
 $$C\!\left(e,\NatPair{\LambdaListCode{\restrict{s}{j}}}{\LambdaListCode{\restrict{t}{j}}},b\right).$$
@@ -781,33 +769,36 @@ satisfies $j\le i$. On truncation to length $m\le n$, every trial $i<m$ therefor
 prefixes as before. Thus membership is preserved by truncation, for every index, including indices of partial
 programs.
 
-Now suppose $P_e$ decides $T$. If $\Pair{p}{q}\in[T]$, every tested prefix has answer one from the decider, so no
-sound certificate can prove answer zero; all finite pairs on this branch belong to $T_e$. Conversely, if a
-prefix of length $j$ fails membership in $T$, its decision returns zero. Choose a certificate bound $b$, put
+Now suppose $P_e$ computes the characteristic function of $T$. If $\Pair{p}{q}\in[T]$, every tested prefix has
+characteristic bit one, so no sound certificate can prove answer zero. All equal-length prefix pairs
+on this branch belong to $T_e$.
+Conversely, if a
+prefix of length $j$ fails membership in $T$, its characteristic bit is zero. Choose a certificate bound $b$, put
 $i=\NatPair{j}{b}$, and take $n=i+1$. The length-$n$ pair fails trial $i$, so $\Pair{p}{q}\notin[T_e]$. This proves
 both body inclusions and hence equality of projections. Every relative pair tree has a deciding index, and
 every index in the displayed family gives a relative pair tree, proving the final assertion.
 \end{proof}
 
 The construction delays rejection; it preserves the body and projection of a correctly decided tree, rather than
-its individual finite nodes or well-founded rank. If a program never returns zero on any numerical input,
+its individual nodes or well-founded rank. If a program never returns zero on any numerical input,
 its tree is the full synchronized tree, since no rejecting certificate exists. This family therefore requires
 no decision of totality and does not enumerate the characteristic functions of all recursive trees.
 
 \begin{proposition*}[\termdefine{Specialization of relative tree families}]
 Let $\Sequence{S_i}{i\in\omega}$ be pair trees whose membership is jointly decidable relative to $\varepsilon$. There is
 a numerical
-function $f$, computed by an ordinary closed lambda term, such that $P_{f(i)}$ decides membership in $S_i$.
+function $f$, computed by an ordinary closed lambda term, such that $P_{f(i)}$ computes the characteristic
+function of $S_i$.
 In particular, $[T_{f(i)}]=[S_i]$.
 \end{proposition*}
 
 \begin{proof}[Proof]
-Fix a closed family decider $P$. Insert the numeral for $i$ into the template
+Fix a closed program $P$ computing the joint characteristic function. Insert the numeral for $i$ into the template
 $$\lambdaab{o}{\lambdaab{z}{Po(\LambdaNumericPair\,\ChurchNumeral{i}\,z)}}.$$
 Two outer beta steps and numerical pairing reduce this program to the family decision on the pair of $i$ and
 the node code. The syntax-code constructors and numeral-code program compute the code of this template from
 $i$, without querying $\varepsilon$. This is the required function $f$. The preceding theorem gives the body
-identity. The concrete code recipe and the finite-test program are detailed in §{sec:lambda-pair-tree-programs}.
+identity. The concrete code construction and the finite-test program are detailed in §{sec:lambda-pair-tree-programs}.
 \end{proof}
 
 ## Lightface and Boldface Classes {#sec:lightface-boldface}
@@ -818,8 +809,8 @@ identity. The concrete code recipe and the finite-test program are detailed in �
   \vars{n}{Nat}
   \vars{\sigma}{Fun(Nat,Seq(Nat))}
 \end{mathmeta}
-\index{lightface class}
-\index{boldface class}
+\termref{lightface class}
+\termref{boldface class}
 
 \begin{mathmeta}
   \define{lSigma,lPi,lDelta}
@@ -861,7 +852,7 @@ of $\omega$ are being listed. The same applies to the fixed coding $\sigma:\omeg
 sequences. These choices affect codes, not the underlying lightface classes.
 
 Thus membership in a $\lSigma^0_1$ set is semidecidable: given $p \in \BaireSpace$, search the enumeration of cylinders
-until one appears whose finite word is an initial segment of $p$. If $p \in U$, the search eventually halts; if $p
+until one appears whose finite word is a prefix of $p$. If $p \in U$, the search eventually halts; if $p
 \notin U$, it may run forever. Dually, membership in a $\lPi^0_1$ set is co-semidecidable.
 
 The effective closed-set tree representation proved in §{sec:edst-recursive-trees} says that $F\IncludedIn\BaireSpace$
@@ -889,7 +880,7 @@ The basic examples line up with the classical topology:
     formalization: skip-end
     -->
 
-Effective analytic sets are projections of recursive trees. More explicitly, $A \IncludedIn \BaireSpace$ is
+Effectively analytic sets are projections of recursive trees. More explicitly, $A \IncludedIn \BaireSpace$ is
 $\lSigma^1_1$
 iff there is a recursive tree $T \IncludedIn \finseq{\omega} \times \finseq{\omega}$ such that
 $$p \in A \quad\Longleftrightarrow\quad \exists q \in \BaireSpace\; \forall n\; \Pair{\restrict{p}{n}}{\restrict{q}{n}}
@@ -927,10 +918,15 @@ The resulting relativized classes are denoted $\lSigma^k_n(a)$, $\lPi^k_n(a)$, a
 $$\bSigma^k_n \;=\; \bigcup_{a \in \BaireSpace} \lSigma^k_n(a).$$
 The slogan is *boldface = lightface relativized to all real parameters*.
 
-This slogan should be read literally. A boldface open set may require a noncomputable list of cylinders. Treat that list
-as a real parameter $a$, give the program input-function access to $a$, and the same set becomes lightface relative to
-$a$. The topological hierarchy is therefore the union of all its computable versions relative to all possible real
-parameters.
+At finite Borel levels, induct on the level, keeping a countable family of sets uniform. At the open level
+one real records for each pair of a row number and a cylinder code whether the cylinder is used in that row.
+A single lambda term queries this table on successive prefixes of the input. At a countable union, pair the
+row number with the summand index and apply induction to the resulting family. Existential quantification
+over the summand index restores the original rows. Complementation keeps the parameter. Conversely, each
+relative open test defines an open set, and the same operations recover the boldface level.
+For the projective hierarchy, code a closed witness set by its tree as a real. Projection gives the analytic
+case. Complementation and projection preserve the correspondence in both directions at every further level.
+For $\lDelta^k_n$, pair the parameters for the set and its complement and project each from this one input.
 
 <!-- formalization: skip-begin (pointclass conventions and higher-level hierarchy definitions) -->
 
@@ -1050,9 +1046,9 @@ formalization: skip-end
 <!-- formalization: skip-begin (finite effective pointclass recursion and downstream application guidance) -->
 
 The later role of universal sets is diagnostic rather than computational alone. They let one prove that a proposed
-classification invariant is too simple: diagonalization produces a set, relation, or family that escapes any countable
-list of candidates. This is why universal sets reappear implicitly in the non-smoothness and non-classification
-arguments of §{sec:borel-reducibility}.
+classification invariant is too simple: given any sequence of candidates, diagonalization produces a set, relation, or
+family missing from that sequence. This is why universal sets reappear implicitly in the nonsmoothness and
+non-classification arguments of §{sec:borel-reducibility}.
 
 <!-- formalization: skip-end -->
 
@@ -1062,7 +1058,7 @@ arguments of §{sec:borel-reducibility}.
   \vars{e}{Nat}
   \vars{b,k,n,t}{Nat}
 \end{mathmeta}
-\index{recursive ordinal}
+\termref{recursive ordinal}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -1089,9 +1085,9 @@ Moreover, $\chi_A$ is computable relative to $\chi_{A'}$, but $\chi_{A'}$ is not
 \end{proposition*}
 
 \begin{proof}[Proof]
-To semidecide $A'$, search the finite reduction certificates for $P_e$ on input $e$, allowing every possible
-numerical output. The exact search construction returns one if a certificate exists and has no numerical
-output otherwise. If the complement were semidecidable, the equivalence between acceptance and numerical
+To semidecide $A'$, search the reduction certificates for $P_e$ on input $e$, allowing every possible
+numerical output. Use $\lambdaab{j}{\LambdaTrue}$ as the result function. The search returns $\LambdaTrue$ exactly
+when a certificate exists. If the complement were semidecidable, the equivalence between acceptance and numerical
 halting domains would give a closed program $D$ whose domain is that complement. At an index $d$ of $D$,
 its computation on $d$ would halt exactly when it did not halt, a contradiction. In particular, a decision
 program for $A'$ cannot exist.
@@ -1110,7 +1106,8 @@ $\varepsilon':=\chi_{K^\varepsilon}$. Thus $(\chi_A)'=\chi_{A'}$.
 
 \begin{proposition*}[\termdefineas{numerical quantifiers from jumps}{Numerical quantifiers from jumps}]
 There are total numerical functions $\xi,\nu,\upsilon$, computed by closed lambda terms, with the following
-properties for every $\varepsilon$. If $P_e$ decides $R(n,k)$ on input $\NatPair{n}{k}$ relative to
+properties for every $\varepsilon$. In these index formulas use the numerical characteristic programs
+for the predicates. If $P_e$ decides $R(n,k)$ on input $\NatPair{n}{k}$ relative to
 $\varepsilon$, then $P_{\xi(e)}$ decides $\exists k\,R(n,k)$ relative to $\varepsilon'$, and
 $P_{\upsilon(e)}$ decides $\forall k\,R(n,k)$ relative to $\varepsilon'$.
 If $P_e$ decides a numerical predicate $S$ relative to $\varepsilon$, then $P_{\nu(e)}$ decides its negation
@@ -1128,8 +1125,8 @@ $$h(e,n)\in K^\varepsilon\quad\Longleftrightarrow\quad
   \exists m\;\LambdaInputSteps{\varepsilon}{P_eo\ChurchNumeral{n}}{\ChurchNumeral{m}}.$$
 A query to $\varepsilon'$ therefore decides this halting question.
 
-Next construct a program that searches $k=0,1,\ldots$ for an accepting computation of $P_e$ on
-$\NatPair{n}{k}$. Since $P_e$ is a decider, every trial terminates. Exact search returns one when a
+Next search $k=0,1,\ldots$ for a value one of the characteristic function computed by $P_e$ on
+$\NatPair{n}{k}$. Each trial terminates. Exact search returns one when a
 witness exists and has no numerical output otherwise. Apply the halting query to this search program.
 The search template and its halting-query wrapper have syntax codes computable from $e$; this gives
 $\xi$. Reversing a decision bit gives $\nu$. Applying this reversal before and after the existential
@@ -1142,11 +1139,11 @@ Apply the existential and universal constructions successively for the last asse
   \define{churchKleeneOrd,relativeChurchKleeneOrd}
 \end{mathmeta}
 
-**Recursive ordinals.** A \termdefine{recursive ordinal} is the order type of a computable linear order on a
+**Recursive ordinals.** A \termdefine{recursive ordinal} is the order type of a computable strict linear order on a
 computable subset of $\NN$ that is externally well founded. More generally, a presentation relative to
 $\varepsilon$ consists of a domain $D\IncludedIn\NN$ and a relation $R$ on $\NN$, with total lambda
 membership and comparison programs at $\varepsilon$, such that the restriction of $R$ to $D$ is a strict
-well order. No requirement is placed on comparisons outside $D$. Well-foundedness is a hypothesis about
+well-order. No requirement is placed on comparisons outside $D$. Well-foundedness is a hypothesis about
 the presentation, not a property these programs must decide.
 Write $\relativeChurchKleeneOrd{\varepsilon}$ for the supremum of the order types of these presentations.
 For the constant-zero parameter this is the \termdefineas{Church--Kleene ordinal}{Church--Kleene ordinal}
@@ -1165,13 +1162,13 @@ There are countably many domain and comparison predicates at a fixed parameter: 
 for their two closed decision programs, and use uniqueness of outputs. Hence there are countably many
 presentations. Every domain is a subset of $\NN$, so every order type is countable. Their supremum is
 countable as well, by the countability of a countable union of countable sets. This argument does not
-decide which program pairs present well orders.
+decide which program pairs present well-orders.
 
 Two concrete operations on presentations finish the proof. Given $a\in D$, keep the comparison relation
 and replace the domain by
 $$D_{<a}:=\{n\in D:n\mathrel R a\}.$$
 Its decider multiplies the membership bit and the comparison bit with the fixed constant $a$. Its order
-type is the position of $a$ in the original well order. Every smaller ordinal occurs at such a position,
+type is the position of $a$ in the original well-order. Every smaller ordinal occurs at such a position,
 so the represented ordinals are downward closed.
 
 For a successor, put
@@ -1216,7 +1213,7 @@ In particular, the rank of every recursive well-founded rooted tree is below $\c
 
 \begin{proof}[Proof]
 The comparison clauses give irreflexivity, transitivity, and trichotomy by induction on words. We prove
-well-foundedness by induction on strict extension in $T$. At a node $s$, the induction assertion is that
+well-foundedness by induction on proper extension in $T$. At a node $s$, the induction assertion is that
 every nonempty subset $A$ of its cone has a least element in the Kleene--Brouwer order. If $A$ contains
 no proper extension of $s$, its only element is $s$. Otherwise, choose the least $n$ such that the cone
 above $s\concat(n)$ meets $A$, where $s\concat(n)$ denotes appending $n$ to $s$. The child $s\concat(n)$ belongs to
@@ -1227,14 +1224,14 @@ choice of $m$. This proves the induction assertion. For a nonempty tree apply it
 the empty tree is immediate. The choices here prove well-foundedness and are not asserted to be
 computable from an arbitrary subset $A$.
 
-List encoding is a bijection with $\NN$, so the original membership program decides the domain of
+List coding is a bijection with $\NN$, so the original membership program decides the domain of
 codes without any extra validity test. The comparison clauses give a total lambda program by recursion
 on the first word, as constructed in §{sec:lambda-kleene-brouwer}. This comparison makes no parameter
 queries. Consequently the coded order is a presentation at the original $\varepsilon$, and its order
 type $\alpha$ is below $\relativeChurchKleeneOrd{\varepsilon}$.
 
-Every strict extension precedes its prefix in this order. Induction on strict extension therefore
-bounds the rank of each node by its position in the well order: the successor of each child rank is
+Every proper extension precedes its prefix in this order. Induction on proper extension therefore
+bounds the rank of each node by its position in the well-order: the successor of each child rank is
 at most the position of its parent, and taking their supremum preserves that inequality. Each such
 position is strictly below $\alpha$, proving the displayed bound. For a rooted tree apply it at the
 root. The constant-zero parameter gives the final assertion.
@@ -1308,7 +1305,7 @@ In particular, precedence is irreflexive.
 
 \begin{proof}[Proof]
 Assign to a valid notation its rank for the candidate relation, namely the supremum of the successors of the
-ranks of its immediate predecessors. The preceding proposition makes this recursion legitimate. Ranks strictly
+ranks of its predecessors in the candidate relation. The preceding proposition justifies this recursion. Ranks strictly
 increase along candidate steps and hence along finite chains. The descriptions of the predecessors give zero
 at $1$ and the successor value at $2^a$. At a permitted limit, the rank is
 $\sup_n(\KleeneValue{\varphi_e(n)}+1)$. Consecutive values strictly increase, so each summand is at most
@@ -1362,12 +1359,12 @@ The same section constructs a closed sequence template with code $u$. If a total
 function $g$, its specialization with parameter $\NatPair{q}{a}$ has index $s(q,a)$ and computes
 $$\begin{aligned}
 b_a(n)&:=\begin{cases}
- 1,&\KleenePredMax{a}{n}=0,\\
- g(b),&\KleenePredMax{a}{n}=b+1,
+ 1,&\CaseIf{\KleenePredMax{a}{n}=0},\\
+ g(b),&\CaseIf{\KleenePredMax{a}{n}=b+1},
  \end{cases}\\
 c_a(n)&:=\KleeneSuccIter{b_a(n)}{n+1}.
 \end{aligned}$$
-The map $\Pair{q}{a}\mapsto s(q,a)$ constructs finite syntax and is total. Apply the self-reference construction to the
+The map $\Pair{q}{a}\mapsto s(q,a)$ constructs a syntax code and is total. Apply the self-reference construction to the
 closed program computing $3\cdot5^{s(q,a)}$. It supplies a single index $q$ whose total numerical function is
 $$g(a):=3\cdot5^{s(q,a)}.$$
 This program returns a code without running the sequence it codes. Consequently there is no circular termination
@@ -1386,7 +1383,7 @@ stage. This proves strict increase in the generated candidate relation, so the l
 
 To prove the two additional assertions at $a$, first use stage $n=k$ for the successors of $1$. If its base is $1$,
 one successor step and the limit step suffice; otherwise use the induction hypothesis at the selected predecessor,
-then append the successor and limit steps. For $bRa$, choose $n$ larger than both the numerical code $b$ and $k$.
+then append the successor and limit steps. For $bRa$, choose $n$ larger than both the natural-number code $b$ and $k$.
 The selected predecessor $c$ is then either $b$ or above it. In the first case the stage supplies more than $k$
 successors of $g(b)$; in the second use the induction hypothesis at $c$. Appending the limit step proves the desired
 comparison. This completes the simultaneous induction. Since the targets are now valid, these comparisons also hold
@@ -1404,8 +1401,8 @@ exactly $\alpha$. The characterization of recursive ordinals below $\churchKleen
 \begin{corollary*}[
 \termdefineas{uniform upper notations from decision indices}{Uniform upper notations from decision indices}]
 There is a total computable map $\Tuple{d,r,a}\mapsto g(d,r,a)$ with the following property. Let $W=\Pair{D}{R}$ be a
-recursive well-order presentation, and let $d,r$ be syntax codes of closed numerical terms deciding its domain
-and relation, with output one for true and zero for false. For every $a\in D$,
+recursive well-order presentation, and let $d,r$ be syntax codes of closed terms computing the numerical characteristic
+functions of its domain and relation. For every $a\in D$,
 $$g(d,r,a)\in\KleeneO,\qquad \rho_W(a)\le\KleeneValue{g(d,r,a)}.$$
 For every $k\in\NN$,
 $$\KleeneCandidatePrecedes{\KleeneSuccIter{1}{k}}{g(d,r,a)}.$$
@@ -1448,7 +1445,7 @@ such that
 $$\KleeneCandidateStep{b}{p}\quad\Longleftrightarrow\quad
  \exists c\;C(p,\NatPair{b}{c}).$$
 For a successor step, check the numerical equality and positivity. For a limit step, the certificate contains an
-index, an input, and a bound for the finite beta-certificate test. No test of notation validity is used.
+index, an input, and a bound for the beta-certificate test. No test of notation validity is used.
 
 Fix $a\in\KleeneO$. Let $T_a$ contain the empty word and all finite words
 $$s=\Tuple{\NatPair{b_0}{c_0},\ldots,\NatPair{b_{k-1}}{c_{k-1}}}$$
@@ -1459,7 +1456,7 @@ would give an infinite candidate descent starting at $a$, contrary to well-found
 Thus $T_a$ is a recursive well-founded tree.
 
 For a node $s$, let $b(s)$ be its last notation, with $b(\emptySeq)=a$. All these notations are valid.
-Induction on candidate descent proves that $\KleeneValue{b(s)}$ is at most the strict-extension rank of $s$ in $T_a$.
+Induction on candidate descent proves that $\KleeneValue{b(s)}$ is at most the proper-extension rank of $s$ in $T_a$.
 Indeed, each candidate predecessor $d$ of $b(s)$ has a certificate $c$, and appending $\NatPair{d}{c}$ gives a child.
 The induction hypothesis bounds $\KleeneValue{d}$ by the child's rank. Taking successors and then the supremum over
 all $d$ proves the assertion at $s$. Certificate choice is used only in this rank comparison, not in the membership

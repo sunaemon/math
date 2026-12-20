@@ -21,9 +21,15 @@ universe u
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    For infinite play, we require the legal finite positions to form a nonempty tree $T\IncludedIn\finseq{M}$
-    with no terminal nodes, and we take $L=\TreeBody{T}$. The next lemma shows that this agrees with the
-    branch-extension definition of a pruned tree in §{sec:cantor-baire-space}.
+    We require a nonempty tree $T\IncludedIn\finseq{M}$
+    without terminal nodes, so every node has a one-step extension. We take $L=\TreeBody{T}$.
+-/
+/-@ booklink:
+  source: polish-space-book/determinacy.md
+  target: prose
+  excerpt: |
+    The next lemma shows that having no terminal nodes agrees with the branch-extension definition of a pruned
+    tree in §{sec:cantor-baire-space}.
 -/
 /-- The book's tree for play, with an explicit legal successor at every node. -/
 structure GameTree (M : Type u) where
@@ -95,12 +101,12 @@ lemma branch_extends (δ : T.Policy) (s : T.Position) : T.branch δ s ∈ cyl s.
   excerpt: |
     \begin{proof}[Proof]
     Suppose every node has a legal one-step extension. Choose a move $\chi(t)$ with
-    $t\concat(\chi(t))\in T$ for each $t\in T$. Starting at any $s\in T$, define
+    $t\concat\SingletonSeq{\chi(t)}\in T$ for each $t\in T$. Starting at any $s\in T$, define
     $$
-    t_0:=s,\qquad t_{n+1}:=t_n\concat(\chi(t_n)).
+    t_0:=s,\qquad t_{n+1}:=t_n\concat\SingletonSeq{\chi(t_n)}.
     $$
     Then $t_n\in T$, $\Length{t_n}=\Length{s}+n$, and each word extends its predecessor. These compatible words determine
-    an infinite sequence $z$ extending $s$. Every finite prefix of $z$ is a prefix of some $t_n$, hence belongs to
+    an infinite sequence $z$ extending $s$. Every prefix of $z$ is a prefix of some $t_n$, hence belongs to
     $T$ because $T$ is a tree. Thus $z\in\TreeBody{T}$. Conversely, the next coordinate of a branch extending a node
     gives a legal one-step extension of that node.
     \end{proof}
@@ -139,7 +145,7 @@ theorem pruned_iff_successor {S : Set (List M)} (hS : IsSubtree S) (hne : S.None
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    In particular, the nodes of $T$ are exactly the finite prefixes of allowed plays. The requirement
+    In particular, the nodes of $T$ are exactly the prefixes of allowed plays. The requirement
     $L=\TreeBody{T}$ ensures that an infinite sequence of legal moves is itself allowed.
 -/
 /-- Legal positions are exactly the finite prefixes of allowed infinite plays. -/
@@ -236,13 +242,13 @@ lemma follows_combine (σ : T.Strategy true) (τ : T.Strategy false) (x : T.Play
   target: prose
   excerpt: |
     \begin{proof}[Proof]
-    Given strategies $\sigma$ for I and $\tau$ for II, define finite positions recursively by
+    Given strategies $\sigma$ for I and $\tau$ for II, define positions recursively by
     $$
-    s_0:=\emptyset,\qquad
+    s_0:=\emptySeq,\qquad
     s_{n+1}:=
     \begin{cases}
-    s_n\concat(\sigma(s_n)),&n\text{ even},\\
-    s_n\concat(\tau(s_n)),&n\text{ odd}.
+    s_n\concat\SingletonSeq{\sigma(s_n)},&\CaseIf{n\text{ is even}},\\
+    s_n\concat\SingletonSeq{\tau(s_n)},&\CaseIf{n\text{ is odd}}.
     \end{cases}
     $$
     Each position is legal and has length $n$. The compatible positions therefore determine a branch through $T$,
@@ -335,19 +341,23 @@ end GameTree
   excerpt: |
     The two players are called Player I and Player II. A
     \termdefineas{perfect-information game}{two-player infinite perfect-information game} is a tuple $\Tuple{M,L,A}$, where
-    $M$ is
-    a set of moves, $L\IncludedIn\funcspace{\omega}{M}$ is the
-    set of allowed infinite plays, and $A\IncludedIn L$ is the payoff set for Player I. A finite sequence $s\in\finseq{M}$
-    is
-    a \termdefine{partial play} if it is an initial segment of some element of $L$. A move $a\in M$ is
-    \termdefine{legal after} $s$ if $s\concat(a)$ is a partial play. Player I chooses a legal move $a_0$ after $\emptyset$;
-    Player II then
-    chooses a legal move $a_1$ after seeing $(a_0)$; Player I chooses a legal move $a_2$ after seeing $\Pair{a_0}{a_1}$; and
-    so
-    on. Thus the players alternate, starting with I:
+    $M$ is a set of moves, $L\IncludedIn\funcspace{\omega}{M}$ is the set of allowed infinite plays, and
+    $A\IncludedIn L$ is the payoff set for Player I.
+-/
+/-@ booklink:
+  source: polish-space-book/determinacy.md
+  target: prose
+  excerpt: |
+    A finite sequence $s\in\finseq{M}$ is a \termdefine{partial play} if it is a prefix of some element of $L$.
+    A move $a\in M$ is
+    \termdefine{legal after} $s$ if $s\concat\SingletonSeq{a}$ is a partial play. Player I chooses a legal move $a_0$
+    after $\emptySeq$; Player II then chooses a legal move $a_1$ after seeing $\SingletonSeq{a_0}$; Player I chooses a
+    legal move $a_2$ after seeing $\SingletonSeq{a_0}\concat\SingletonSeq{a_1}$; and so on. Thus the players alternate,
+    starting with I:
     $$\underbrace{a_0}_{\mathrm{I}},\ \underbrace{a_1}_{\mathrm{II}},\ \underbrace{a_2}_{\mathrm{I}},\quad
     \underbrace{a_3}_{\mathrm{II}},\ \ldots \qquad (a_n \in M).$$
-    The resulting infinite sequence is called a \termdefineas{game play}{play}, and it must lie in $L$. A play is a win for
+    Every finite prefix is then a node of the tree, so the resulting infinite sequence, called a
+    \termdefineas{game play}{play}, lies in $L$. A play is a win for
     Player I if it lies in $A$, and a win for Player II if it lies in $\SetDifference{L}{A}$.
 -/
 /-@ booklink:
@@ -357,7 +367,7 @@ end GameTree
     A \termdefine{tree for play} is a nonempty tree $T\IncludedIn\finseq{M}$ with no terminal nodes,
     where $M$ is a set of moves with the discrete topology. We allow arbitrary sets of moves in the auxiliary games
     used in Martin's proof, even when the original game has moves in $\omega$. The game
-    $G(A,T)$, for $A\IncludedIn\TreeBody{T}$, uses the nodes of $T$ as its legal finite positions; Player I wins exactly
+    $G(A,T)$, for $A\IncludedIn\TreeBody{T}$, uses the nodes of $T$ as its legal positions; Player I wins exactly
     when
     the resulting branch lies in $A$. The ordinary game on $\BaireSpace$ is the case $T=\finseq{\omega}$.
 -/
@@ -478,5 +488,521 @@ theorem determined_full_iff (A : Set (ℕ → ℕ)) :
     · apply Or.inr
       refine ⟨ofBaireII τ, (winning_toBaireII A _).mpr ?_⟩
       simpa only [toBaireII_ofBaireII] using hτ
+
+section IntegerTreeReduction
+open Classical
+
+namespace GameTree
+
+private lemma strategy_val_congr {M : Type u} {U : GameTree M} {p : Bool}
+    (σ : U.Strategy p) {s₁ s₂ : U.Position} (hs : s₁ = s₂)
+    (h₁ : turn s₁.val = p) (h₂ : turn s₂.val = p) :
+    (σ s₁ h₁).val = (σ s₂ h₂).val := by
+  subst hs
+  rfl
+
+private lemma seqPrefix_succ_append {M : Type u} (x : ℕ → M) (n : ℕ) :
+    seqPrefix x (n + 1) = seqPrefix x n ++ [x n] :=
+  seqPrefix_succ_eq_concat x n
+
+variable (T : GameTree ℕ)
+
+/-- The least legal move at a position of an integer game tree. -/
+def minMove (s : T.Position) : T.LegalMove s :=
+  ⟨Nat.find (T.successor s.val s.property), Nat.find_spec (T.successor s.val s.property)⟩
+
+/-- Follow `x` while it stays inside `T`, falling back to `minMove` afterwards. -/
+def stepMove (x : ℕ → ℕ) (s : T.Position) : T.LegalMove s :=
+  if h : s.val ++ [x s.val.length] ∈ T.nodes then ⟨x s.val.length, h⟩ else T.minMove s
+
+/-- Continuous leftmost-branch retraction from Baire space onto `T.Play`. -/
+def retract (x : ℕ → ℕ) : T.Play :=
+  ⟨T.branch (T.stepMove x) T.root, T.branch_legal _ _⟩
+
+lemma history_stepMove_congr {x y : ℕ → ℕ} {m : ℕ}
+    (hxy : ∀ i < m, x i = y i) :
+    ∀ k ≤ m, T.history (T.stepMove x) T.root k = T.history (T.stepMove y) T.root k := by
+  intro k hk
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    have ihk := ih (Nat.le_of_succ_le hk)
+    change T.child (T.history (T.stepMove x) T.root k)
+        (T.stepMove x (T.history (T.stepMove x) T.root k)) =
+      T.child (T.history (T.stepMove y) T.root k)
+        (T.stepMove y (T.history (T.stepMove y) T.root k))
+    rw [ihk]
+    congr 1
+    apply Subtype.ext
+    have hlen : (T.history (T.stepMove y) T.root k).val.length = k := by
+      simp [history_length, root]
+    have hcoord : x (T.history (T.stepMove y) T.root k).val.length =
+        y (T.history (T.stepMove y) T.root k).val.length := by
+      rw [hlen]
+      exact hxy k (Nat.lt_of_succ_le hk)
+    dsimp only [stepMove]
+    rw [hcoord]
+
+lemma retract_coordinate_congr {x y : ℕ → ℕ} {n : ℕ}
+    (hxy : ∀ i < n + 1, x i = y i) :
+    (T.retract x).val n = (T.retract y).val n := by
+  have hh := T.history_stepMove_congr hxy (n + 1) le_rfl
+  simp only [retract, branch, hh]
+
+theorem continuous_retract : Continuous T.retract := by
+  apply Continuous.subtype_mk
+  apply continuous_pi
+  intro n
+  rw [continuous_iff_continuousAt]
+  intro x
+  apply Filter.EventuallyEq.continuousAt (y := (T.retract x).val n)
+  filter_upwards [(isOpen_cyl (seqPrefix x (n + 1))).mem_nhds (mem_cyl_seqPrefix x (n + 1))]
+    with y hy
+  apply T.retract_coordinate_congr
+  intro i hi
+  have hlen : i < (seqPrefix x (n + 1)).length := by simpa [seqPrefix] using hi
+  exact (hy i hlen).trans (seqPrefix_get x hlen)
+
+lemma history_stepMove_of_play (x : T.Play) :
+    ∀ k, (T.history (T.stepMove x.val) T.root k).val = seqPrefix x.val k := by
+  intro k
+  induction k with
+  | zero => simp [history, root, seqPrefix]
+  | succ k ih =>
+    let s := T.history (T.stepMove x.val) T.root k
+    have hlen : s.val.length = k := by simp [s, history_length, root]
+    have hmem : s.val ++ [x.val s.val.length] ∈ T.nodes := by
+      have hcat : s.val ++ [x.val s.val.length] = seqPrefix x.val (k + 1) := by
+        rw [hlen, ih, seqPrefix_succ_append]
+      rw [hcat]
+      exact x.property (k + 1)
+    have hval : (T.stepMove x.val s).val = x.val k := by
+      dsimp only [stepMove]
+      split_ifs
+      exact congrArg x.val hlen
+    change s.val ++ [(T.stepMove x.val s).val] = seqPrefix x.val (k + 1)
+    rw [hval, ih, seqPrefix_succ_append]
+
+theorem retract_play (x : T.Play) : T.retract x.val = x := by
+  apply Subtype.ext
+  funext n
+  have hh := T.history_stepMove_of_play x (n + 1)
+  have hget : ((T.history (T.stepMove x.val) T.root (n + 1)).val)[n]'(by
+      rw [history_length]; simp [root]) = (seqPrefix x.val (n + 1))[n]'(by simp [seqPrefix]) := by
+    simp only [hh]
+  simpa only [retract, branch, seqPrefix, List.getElem_ofFn] using hget
+
+/-- Unrestricted sequences whose first illegal step exits `T` at an even length. -/
+def IllegalEven : Set (ℕ → ℕ) :=
+  {x | ∃ s ∈ T.nodes, s.length % 2 = 0 ∧ ∃ a, s ++ [a] ∉ T.nodes ∧ x ∈ cyl (s ++ [a])}
+
+/-- Unrestricted sequences whose first illegal step exits `T` at an odd length. -/
+def IllegalOdd : Set (ℕ → ℕ) :=
+  {x | ∃ s ∈ T.nodes, s.length % 2 = 1 ∧ ∃ a, s ++ [a] ∉ T.nodes ∧ x ∈ cyl (s ++ [a])}
+
+theorem isOpen_illegalOdd : IsOpen T.IllegalOdd := by
+  have heq : T.IllegalOdd =
+      ⋃ s, ⋃ (_ : s ∈ T.nodes), ⋃ (_ : s.length % 2 = 1),
+        ⋃ a, ⋃ (_ : s ++ [a] ∉ T.nodes), cyl (s ++ [a]) := by
+    ext x
+    simp only [IllegalOdd, Set.mem_ofPred_eq, Set.mem_iUnion, exists_prop]
+  rw [heq]
+  exact isOpen_iUnion fun s => isOpen_iUnion fun _ => isOpen_iUnion fun _ =>
+    isOpen_iUnion fun a => isOpen_iUnion fun _ => isOpen_cyl (s ++ [a])
+
+lemma disjoint_illegalOdd_treeBody : Disjoint T.IllegalOdd (treeBody T.nodes) := by
+  rw [Set.disjoint_left]
+  rintro x ⟨s, _, _, a, hnot, hx⟩ hbody
+  have hpre := seqPrefix_eq_of_mem_cyl hx
+  have hmem := hbody (s ++ [a]).length
+  rw [hpre] at hmem
+  exact hnot hmem
+
+lemma exit_length_eq {x : ℕ → ℕ} {s₁ s₂ : List ℕ} {a₁ a₂ : ℕ}
+    (hs₁ : s₁ ∈ T.nodes) (hna₁ : s₁ ++ [a₁] ∉ T.nodes) (hx₁ : x ∈ cyl (s₁ ++ [a₁]))
+    (hs₂ : s₂ ∈ T.nodes) (hna₂ : s₂ ++ [a₂] ∉ T.nodes) (hx₂ : x ∈ cyl (s₂ ++ [a₂])) :
+    s₁.length = s₂.length := by
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · have hle : (s₁ ++ [a₁]).length ≤ s₂.length := by simp; omega
+    have hp₁ : seqPrefix x (s₁ ++ [a₁]).length = s₁ ++ [a₁] := seqPrefix_eq_of_mem_cyl hx₁
+    have hp₂ : seqPrefix x s₂.length = s₂ :=
+      seqPrefix_eq_of_mem_cyl (cyl_subset_of_prefix (List.prefix_append s₂ [a₂]) hx₂)
+    have hpref : s₁ ++ [a₁] <+: s₂ := by
+      rw [← hp₁, ← hp₂]
+      exact seqPrefix_prefixOf_of_le x hle
+    exact hna₁ (T.subtree hs₂ hpref)
+  · have hle : (s₂ ++ [a₂]).length ≤ s₁.length := by simp; omega
+    have hp₂ : seqPrefix x (s₂ ++ [a₂]).length = s₂ ++ [a₂] := seqPrefix_eq_of_mem_cyl hx₂
+    have hp₁ : seqPrefix x s₁.length = s₁ :=
+      seqPrefix_eq_of_mem_cyl (cyl_subset_of_prefix (List.prefix_append s₁ [a₁]) hx₁)
+    have hpref : s₂ ++ [a₂] <+: s₁ := by
+      rw [← hp₂, ← hp₁]
+      exact seqPrefix_prefixOf_of_le x hle
+    exact hna₂ (T.subtree hs₁ hpref)
+
+/-@ booklink:
+  source: polish-space-book/determinacy.md
+  exclude-books: polish-space-ch1
+  target: proof
+  excerpt: |
+    Let $E_{\mathrm{I}}$ consist of the words $s\concat\SingletonSeq{a}$ with $s\in T$ of even length
+    and $s\concat\SingletonSeq{a}\notin T$, and define $E_{\mathrm{II}}$ in the same way for odd length. Set
+    $$
+    U_{\mathrm{I}}:=\bigcup_{t\in E_{\mathrm{I}}}\cyl{t},
+    \qquad
+    U_{\mathrm{II}}:=\bigcup_{t\in E_{\mathrm{II}}}\cyl{t}.
+    $$
+    Both sets are open in $\BaireSpace$ and disjoint from $\TreeBody{T}$. Every
+    $y\in\SetDifference{\BaireSpace}{\TreeBody{T}}$ has a unique index $k$ with $\restrict{y}{k}\in T$ and
+    $\restrict{y}{k+1}\notin T$, because $T$ contains $\emptySeq$ and is closed under prefixes; thus $U_{\mathrm{I}}$ and
+    $U_{\mathrm{II}}$ partition $\SetDifference{\BaireSpace}{\TreeBody{T}}$ according to the parity of $k$.
+-/
+lemma disjoint_illegalEven_illegalOdd : Disjoint T.IllegalEven T.IllegalOdd := by
+  rw [Set.disjoint_left]
+  rintro x ⟨s₁, hs₁, heven, a₁, hna₁, hx₁⟩ ⟨s₂, hs₂, hodd, a₂, hna₂, hx₂⟩
+  have hlen := T.exit_length_eq hs₁ hna₁ hx₁ hs₂ hna₂ hx₂
+  omega
+
+lemma exists_first_exit {x : ℕ → ℕ} (hx : x ∉ treeBody T.nodes) :
+    ∃ k, seqPrefix x k ∈ T.nodes ∧ seqPrefix x k ++ [x k] ∉ T.nodes := by
+  have hex : ∃ m, seqPrefix x m ∉ T.nodes := by
+    by_contra hall
+    exact hx fun m => by_contra fun hm => hall ⟨m, hm⟩
+  let m := Nat.find hex
+  have hm_not : seqPrefix x m ∉ T.nodes := Nat.find_spec hex
+  have hm_pos : 0 < m := by
+    apply Nat.pos_of_ne_zero
+    intro hm0
+    have hnil : seqPrefix x m = [] := by rw [hm0]; simp [seqPrefix]
+    exact hm_not (hnil ▸ T.root_mem)
+  refine ⟨m - 1, by_contra (Nat.find_min hex (Nat.sub_lt hm_pos Nat.one_pos)), ?_⟩
+  have hsucc : m - 1 + 1 = m := Nat.sub_add_cancel hm_pos
+  rwa [← seqPrefix_succ_append, hsucc]
+
+/-- Unrestricted Baire-space payoff assigning an immediate loss to the first illegal move. -/
+def extendedPayoff (A : Set T.Play) : Set (ℕ → ℕ) :=
+  T.IllegalOdd ∪ (T.retract ⁻¹' A ∩ treeBody T.nodes)
+
+lemma mem_extendedPayoff_of_play {A : Set T.Play} (x : T.Play) :
+    x.val ∈ T.extendedPayoff A ↔ x ∈ A := by
+  have hno : x.val ∉ T.IllegalOdd :=
+    Set.disjoint_right.mp T.disjoint_illegalOdd_treeBody x.property
+  simp only [extendedPayoff, Set.mem_union, hno, false_or, Set.mem_inter_iff,
+    Set.mem_preimage, T.retract_play x, x.property, and_true]
+
+lemma not_mem_extendedPayoff_of_illegalEven {A : Set T.Play} {x : ℕ → ℕ}
+    (hx : x ∈ T.IllegalEven) : x ∉ T.extendedPayoff A := by
+  rintro (hodd | ⟨_, hbody⟩)
+  · exact Set.disjoint_left.mp T.disjoint_illegalEven_illegalOdd hx hodd
+  · rcases hx with ⟨s, _, _, a, hnot, hcyl⟩
+    have hmem := hbody (s ++ [a]).length
+    rw [seqPrefix_eq_of_mem_cyl hcyl] at hmem
+    exact hnot hmem
+
+/-- Extend a legal strategy to `fullBaireTree` by playing `0` outside `T`. -/
+def extendStrategy {p : Bool} (σ : T.Strategy p) : fullBaireTree.Strategy p := fun s ht =>
+  if hs : s.val ∈ T.nodes then ⟨(σ ⟨s.val, hs⟩ ht).val, mem_univ _⟩ else ⟨0, mem_univ _⟩
+
+/-@ booklink:
+  source: polish-space-book/determinacy.md
+  exclude-books: polish-space-ch1
+  target: proof
+  excerpt: |
+    A winning strategy $\sigma$ for I in $G(A,T)$ extends to $\widehat{\sigma}$ on $\finseq{\omega}$ by playing
+    $\sigma(s)$ for $s\in T$ of even length and $0$ outside $T$. Along any $y\in\BaireSpace$ following $\widehat{\sigma}$,
+    no first exit from $T$ can occur at an even length, so either $y\in U_{\mathrm{II}}\IncludedIn B$ or
+    $y\in\TreeBody{T}$ follows $\sigma$ and hence lies in $A\IncludedIn B$. Symmetrically, a winning strategy $\tau$ for
+    II in $G(A,T)$ extends by $0$ outside $T$ and avoids both $U_{\mathrm{II}}$ and $A$, hence wins $G_B$.
+-/
+lemma winning_extendStrategy_I {A : Set T.Play} {σ : T.Strategy true}
+    (hσ : T.Winning A true σ) :
+    fullBaireTree.Winning {x | x.val ∈ T.extendedPayoff A} true (T.extendStrategy σ) := by
+  intro x hx
+  change x.val ∈ T.extendedPayoff A
+  by_cases hbody : x.val ∈ treeBody T.nodes
+  · rw [T.mem_extendedPayoff_of_play ⟨x.val, hbody⟩]
+    apply hσ ⟨x.val, hbody⟩
+    intro n ht
+    have hfull := hx n ht
+    simpa [extendStrategy, prefixPosition, hbody n] using hfull
+  · obtain ⟨k, hk_in, hk_out⟩ := T.exists_first_exit hbody
+    apply Or.inl
+    refine ⟨seqPrefix x.val k, hk_in, ?_, x.val k, hk_out, ?_⟩
+    · by_contra heven
+      have h0 : (seqPrefix x.val k).length % 2 = 0 := by omega
+      have ht : turn (seqPrefix x.val k) = true := by simp only [turn, beq_iff_eq, h0]
+      have hmove := hx k ht
+      dsimp only [extendStrategy, prefixPosition] at hmove
+      simp only [hk_in, ↓reduceDIte] at hmove
+      rw [hmove] at hk_out
+      exact hk_out (σ ⟨seqPrefix x.val k, hk_in⟩ ht).property
+    · rw [← seqPrefix_succ_append]
+      exact mem_cyl_seqPrefix x.val (k + 1)
+
+lemma winning_extendStrategy_II {A : Set T.Play} {τ : T.Strategy false}
+    (hτ : T.Winning A false τ) :
+    fullBaireTree.Winning {x | x.val ∈ T.extendedPayoff A} false (T.extendStrategy τ) := by
+  intro x hx
+  change x.val ∉ T.extendedPayoff A
+  by_cases hbody : x.val ∈ treeBody T.nodes
+  · rw [T.mem_extendedPayoff_of_play ⟨x.val, hbody⟩]
+    apply hτ ⟨x.val, hbody⟩
+    intro n ht
+    have hfull := hx n ht
+    simpa [extendStrategy, prefixPosition, hbody n] using hfull
+  · obtain ⟨k, hk_in, hk_out⟩ := T.exists_first_exit hbody
+    apply T.not_mem_extendedPayoff_of_illegalEven
+    refine ⟨seqPrefix x.val k, hk_in, ?_, x.val k, hk_out, ?_⟩
+    · by_contra hodd
+      have ht : turn (seqPrefix x.val k) = false := by
+        simp only [turn, beq_eq_false_iff_ne, ne_eq]
+        exact hodd
+      have hmove := hx k ht
+      dsimp only [extendStrategy, prefixPosition] at hmove
+      simp only [hk_in, ↓reduceDIte] at hmove
+      rw [hmove] at hk_out
+      exact hk_out (τ ⟨seqPrefix x.val k, hk_in⟩ ht).property
+    · rw [← seqPrefix_succ_append]
+      exact mem_cyl_seqPrefix x.val (k + 1)
+
+/-- Restrict a full-tree strategy to `T`, falling back to `minMove` if an illegal move appears. -/
+def restrictStrategy {p : Bool} (σ : fullBaireTree.Strategy p) : T.Strategy p := fun s ht =>
+  let a := (σ ⟨s.val, mem_univ _⟩ ht).val
+  if ha : s.val ++ [a] ∈ T.nodes then ⟨a, ha⟩ else T.minMove s
+
+/-- Strategy for the opponent that replays the moves of `s` up to `s.length`. -/
+private def replayStrategy (p : Bool) (s : List ℕ) : fullBaireTree.Strategy p := fun q _ =>
+  if h : q.val.length < s.length then ⟨s[q.val.length], mem_univ _⟩ else ⟨0, mem_univ _⟩
+
+/-@ booklink:
+  source: polish-space-book/determinacy.md
+  exclude-books: polish-space-ch1
+  target: proof
+  excerpt: |
+    Conversely, let $\widehat{\sigma}$ be a winning strategy for I in $G_B$. For $s\in T$ of even length, set
+    $\sigma(s):=\widehat{\sigma}(s)$ if $s\concat\SingletonSeq{\widehat{\sigma}(s)}\in T$ and $\sigma(s):=\chi(s)$
+    otherwise. Let $x\in\TreeBody{T}$ follow $\sigma$. By induction on $n$, at each even $n$ the position
+    $s:=\restrict{x}{n}$ lies in $T$ and every earlier even coordinate of $x$ agrees with $\widehat{\sigma}$. If
+    $s\concat\SingletonSeq{\widehat{\sigma}(s)}\notin T$, then pairing $\widehat{\sigma}$ with a strategy for II that plays
+    the odd coordinates of $s$ below $n$ and $0$ thereafter produces a play $y$ following $\widehat{\sigma}$ with
+    $\restrict{y}{n}=s$ and $y(n)=\widehat{\sigma}(s)$; then $y\in U_{\mathrm{I}}$, contradicting $y\in B$. Hence
+    $s\concat\SingletonSeq{\widehat{\sigma}(s)}\in T$, so $x(n)=\widehat{\sigma}(s)$. Thus $x$ follows $\widehat{\sigma}$
+    everywhere, giving $x\in B\cap\TreeBody{T}=A$. The symmetric argument with $U_{\mathrm{II}}$ converts a winning
+    strategy $\widehat{\tau}$ for II in $G_B$ into a winning strategy for II in $G(A,T)$.
+-/
+lemma winning_restrictStrategy_I {A : Set T.Play} {σ : fullBaireTree.Strategy true}
+    (hσ : fullBaireTree.Winning {x | x.val ∈ T.extendedPayoff A} true σ) :
+    T.Winning A true (T.restrictStrategy σ) := by
+  intro x hx
+  change x ∈ A
+  have hagree : ∀ n (ht : turn (seqPrefix x.val n) = true),
+      x.val n = (σ ⟨seqPrefix x.val n, mem_univ _⟩ ht).val := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro ht
+      let s : T.Position := T.prefixPosition x n
+      let a := (σ ⟨s.val, mem_univ _⟩ ht).val
+      suffices ha : s.val ++ [a] ∈ T.nodes by
+        have hstep := hx n ht
+        dsimp only [restrictStrategy] at hstep
+        split_ifs at hstep with hmem
+        · exact hstep
+        · exact False.elim (hmem ha)
+      by_contra ha_not
+      let τs := replayStrategy false s.val
+      let y := fullBaireTree.outcome σ τs
+      have hpref : ∀ m ≤ n, seqPrefix y.val m = seqPrefix x.val m := by
+        intro m hm
+        induction m with
+        | zero => simp [seqPrefix]
+        | succ k ihk =>
+          have hk_lt : k < n := Nat.lt_of_succ_le hm
+          have hk_eq := ihk (Nat.le_of_lt hk_lt)
+          rw [seqPrefix_succ_append, seqPrefix_succ_append, hk_eq]
+          congr 1
+          have hy_step := fullBaireTree.follows_combine σ τs y
+            (fullBaireTree.outcome_follows_I σ τs) (fullBaireTree.outcome_follows_II σ τs) k
+          rw [hy_step]
+          unfold combine
+          split_ifs with htk
+          · have htk' : turn (seqPrefix x.val k) = true := by
+              have hval : (fullBaireTree.prefixPosition y k).val = seqPrefix x.val k := hk_eq
+              rwa [← hval]
+            have hxk := ih k hk_lt htk'
+            have hp : fullBaireTree.prefixPosition y k = ⟨seqPrefix x.val k, mem_univ _⟩ :=
+              Subtype.ext hk_eq
+            rw [strategy_val_congr σ hp htk htk', ← hxk]
+          · have hlen_s : s.val.length = n := by simp [s, prefixPosition, seqPrefix]
+            have hlen_y : (fullBaireTree.prefixPosition y k).val.length < s.val.length := by
+              simp [prefixPosition, seqPrefix, hlen_s, hk_lt]
+            dsimp only [τs, replayStrategy]
+            split_ifs
+            simp only [s, prefixPosition, seqPrefix, List.getElem_ofFn, List.length_ofFn]
+      have hy_n : seqPrefix y.val n = s.val := hpref n le_rfl
+      have hy_move : y.val n = a := by
+        have hty : turn (seqPrefix y.val n) = true := by rwa [hy_n]
+        have hf : y.val n = (σ (fullBaireTree.prefixPosition y n) hty).val :=
+          fullBaireTree.outcome_follows_I σ τs n hty
+        have hp : fullBaireTree.prefixPosition y n = ⟨s.val, mem_univ _⟩ := Subtype.ext hy_n
+        exact hf.trans (strategy_val_congr σ hp hty ht)
+      have hy_even : y.val ∈ T.IllegalEven := by
+        refine ⟨s.val, s.property, ?_, a, ha_not, ?_⟩
+        · simpa [s, prefixPosition, turn] using ht
+        · rw [← hy_n, ← hy_move, ← seqPrefix_succ_append]
+          exact mem_cyl_seqPrefix y.val (n + 1)
+      exact T.not_mem_extendedPayoff_of_illegalEven hy_even
+        (hσ y (fullBaireTree.outcome_follows_I σ τs))
+  have hfollows : fullBaireTree.Follows σ (fullBairePlay x.val) := by
+    intro n ht
+    exact hagree n ht
+  exact (T.mem_extendedPayoff_of_play x).mp (hσ (fullBairePlay x.val) hfollows)
+
+lemma winning_restrictStrategy_II {A : Set T.Play} {τ : fullBaireTree.Strategy false}
+    (hτ : fullBaireTree.Winning {x | x.val ∈ T.extendedPayoff A} false τ) :
+    T.Winning A false (T.restrictStrategy τ) := by
+  intro x hx
+  change x ∉ A
+  have hagree : ∀ n (ht : turn (seqPrefix x.val n) = false),
+      x.val n = (τ ⟨seqPrefix x.val n, mem_univ _⟩ ht).val := by
+    intro n
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      intro ht
+      let s : T.Position := T.prefixPosition x n
+      let a := (τ ⟨s.val, mem_univ _⟩ ht).val
+      suffices ha : s.val ++ [a] ∈ T.nodes by
+        have hstep := hx n ht
+        dsimp only [restrictStrategy] at hstep
+        split_ifs at hstep with hmem
+        · exact hstep
+        · exact False.elim (hmem ha)
+      by_contra ha_not
+      let σs := replayStrategy true s.val
+      let y := fullBaireTree.outcome σs τ
+      have hpref : ∀ m ≤ n, seqPrefix y.val m = seqPrefix x.val m := by
+        intro m hm
+        induction m with
+        | zero => simp [seqPrefix]
+        | succ k ihk =>
+          have hk_lt : k < n := Nat.lt_of_succ_le hm
+          have hk_eq := ihk (Nat.le_of_lt hk_lt)
+          rw [seqPrefix_succ_append, seqPrefix_succ_append, hk_eq]
+          congr 1
+          have hy_step := fullBaireTree.follows_combine σs τ y
+            (fullBaireTree.outcome_follows_I σs τ) (fullBaireTree.outcome_follows_II σs τ) k
+          rw [hy_step]
+          unfold combine
+          split_ifs with htk
+          · have hlen_s : s.val.length = n := by simp [s, prefixPosition, seqPrefix]
+            have hlen_y : (fullBaireTree.prefixPosition y k).val.length < s.val.length := by
+              simp [prefixPosition, seqPrefix, hlen_s, hk_lt]
+            dsimp only [σs, replayStrategy]
+            split_ifs
+            simp only [s, prefixPosition, seqPrefix, List.getElem_ofFn, List.length_ofFn]
+          · have htk_y : turn (fullBaireTree.prefixPosition y k).val = false :=
+              Bool.eq_false_iff.mpr htk
+            have htk' : turn (seqPrefix x.val k) = false := by
+              have hval : (fullBaireTree.prefixPosition y k).val = seqPrefix x.val k := hk_eq
+              rwa [← hval]
+            have hxk := ih k hk_lt htk'
+            have hp : fullBaireTree.prefixPosition y k = ⟨seqPrefix x.val k, mem_univ _⟩ :=
+              Subtype.ext hk_eq
+            rw [strategy_val_congr τ hp htk_y htk', ← hxk]
+      have hy_n : seqPrefix y.val n = s.val := hpref n le_rfl
+      have hy_move : y.val n = a := by
+        have hty : turn (seqPrefix y.val n) = false := by rwa [hy_n]
+        have hf : y.val n = (τ (fullBaireTree.prefixPosition y n) hty).val :=
+          fullBaireTree.outcome_follows_II σs τ n hty
+        have hp : fullBaireTree.prefixPosition y n = ⟨s.val, mem_univ _⟩ := Subtype.ext hy_n
+        exact hf.trans (strategy_val_congr τ hp hty ht)
+      have hy_odd : y.val ∈ T.IllegalOdd := by
+        refine ⟨s.val, s.property, ?_, a, ha_not, ?_⟩
+        · have hodd : s.val.length % 2 ≠ 0 := by
+            simpa only [s, prefixPosition, turn, beq_eq_false_iff_ne, ne_eq] using ht
+          omega
+        · rw [← hy_n, ← hy_move, ← seqPrefix_succ_append]
+          exact mem_cyl_seqPrefix y.val (n + 1)
+      exact hτ y (fullBaireTree.outcome_follows_II σs τ) (Or.inl hy_odd)
+  have hfollows : fullBaireTree.Follows τ (fullBairePlay x.val) := by
+    intro n ht
+    exact hagree n ht
+  exact mt (T.mem_extendedPayoff_of_play x).mpr (hτ (fullBairePlay x.val) hfollows)
+
+/-@ booklink:
+  source: polish-space-book/determinacy.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    Each auxiliary game below is coded on a \termuse{tree for play} $T\IncludedIn\finseq{\omega}$. For Borel payoffs,
+    \termuse{Borel determinacy} in §{sec:martin-borel-det} applies directly to $G(A,T)$. Because projective determinacy
+    and the Axiom of Determinacy are formulated on $\BaireSpace$, we record how games on integer trees reduce to
+    unrestricted games on $\BaireSpace$ without using Choice.
+-/
+/-@ booklink:
+  source: polish-space-book/determinacy.md
+  exclude-books: polish-space-ch1
+  target: statement
+  kind: lemma
+  title: Reducing games on integer trees to Baire space
+-/
+/-@ booklink:
+  source: polish-space-book/determinacy.md
+  exclude-books: polish-space-ch1
+  target: proof
+  excerpt: |
+    For each $s\in T$, let $\chi(s):=\min\{a\in\omega:s\concat\SingletonSeq{a}\in T\}$ be the least legal move at $s$. For
+    $x\in\BaireSpace$, define legal prefixes $s_0:=\emptySeq$ and
+    $$
+    s_{n+1}:=
+    \begin{cases}
+    s_n\concat\SingletonSeq{x(n)}, & \CaseIf{s_n\concat\SingletonSeq{x(n)}\in T},\\
+    s_n\concat\SingletonSeq{\chi(s_n)}, & \CaseIf{s_n\concat\SingletonSeq{x(n)}\notin T}.
+    \end{cases}
+    $$
+    The compatible prefixes $s_n\in T$ determine a branch $\rho(x)\in\TreeBody{T}$. Since $s_n$ depends only on
+    $\restrict{x}{n}$, the map $\rho:\BaireSpace\to\TreeBody{T}$ is continuous, and $\rho(x)=x$ for every
+    $x\in\TreeBody{T}$.
+-/
+theorem determined_iff_baireDetermined (A : Set T.Play) :
+    T.Determined A ↔ BaireDetermined (T.extendedPayoff A) := by
+  rw [← determined_full_iff]
+  constructor
+  · rintro (⟨σ, hσ⟩ | ⟨τ, hτ⟩)
+    · exact Or.inl ⟨T.extendStrategy σ, T.winning_extendStrategy_I hσ⟩
+    · exact Or.inr ⟨T.extendStrategy τ, T.winning_extendStrategy_II hτ⟩
+  · rintro (⟨σ, hσ⟩ | ⟨τ, hτ⟩)
+    · exact Or.inl ⟨T.restrictStrategy σ, T.winning_restrictStrategy_I hσ⟩
+    · exact Or.inr ⟨T.restrictStrategy τ, T.winning_restrictStrategy_II hτ⟩
+
+/-@ booklink:
+  source: polish-space-book/determinacy.md
+  exclude-books: polish-space-ch1
+  target: proof
+  excerpt: |
+    For the pointclass statement, $\TreeBody{T}$ is closed in $\BaireSpace$, $\rho^{-1}(A)\in\Gamma$ on $\BaireSpace$ by
+    continuous-preimage closure, and $B\in\Gamma$ by intersection with $\TreeBody{T}$ and union with $U_{\mathrm{II}}$.
+    Determinacy of $G_B$ then gives determinacy of $G(A,T)$.
+-/
+theorem pointclass_determined_of_baireDetermined
+    (Γ : (Y : Type) → TopologicalSpace Y → Set Y → Prop)
+    (hpull : ∀ {Y Z : Type} [tY : TopologicalSpace Y] [tZ : TopologicalSpace Z]
+      [PolishSpace Y] [PolishSpace Z] {f : Y → Z} {C : Set Z},
+      Continuous f → Γ Z tZ C → Γ Y tY (f ⁻¹' C))
+    (hclosed : ∀ {Y : Type} [tY : TopologicalSpace Y] [PolishSpace Y] {C F : Set Y},
+      Γ Y tY C → IsClosed F → Γ Y tY (C ∩ F))
+    (hopen : ∀ {Y : Type} [tY : TopologicalSpace Y] [PolishSpace Y] {U C : Set Y},
+      IsOpen U → Γ Y tY C → Γ Y tY (U ∪ C))
+    (hbaire : ∀ B : Set (ℕ → ℕ), Γ (ℕ → ℕ) inferInstance B → BaireDetermined B)
+    (T : GameTree ℕ) [PolishSpace T.Play] {A : Set T.Play}
+    (hA : Γ T.Play inferInstance A) : T.Determined A := by
+  rw [T.determined_iff_baireDetermined A]
+  apply hbaire
+  exact hopen T.isOpen_illegalOdd
+    (hclosed (hpull T.continuous_retract hA) (isClosed_treeBody T.nodes))
+
+end GameTree
+end IntegerTreeReduction
 
 end PolishSpaceBook.TreeGames

@@ -72,7 +72,7 @@ The basic refinement result is the following.
 
 \begin{theorem*}[\termdefine{Kuratowski's refinement theorem}] Let $\Pair{X}{\tau}$ be Polish and let
 $\IndexedFamily{B_n}{n\in\omega}$
-be a countable family of $\tau$-Borel subsets. There exists a Polish topology $\tau'\supseteq\tau$ on $X$ such that
+be a family of $\tau$-Borel subsets. There exists a Polish topology $\tau'\supseteq\tau$ on $X$ such that
 
 \begin{enumerate}
 \item $\mathcal B(\tau')=\mathcal B(\tau)$;
@@ -83,7 +83,7 @@ be a countable family of $\tau$-Borel subsets. There exists a Polish topology $\
 \end{theorem*}
 
 \begin{proof}[Proof]
-We first record a joining observation. Suppose $\Sequence{\tau_m}{m\in\omega}$ is a countable sequence of Polish
+We first record a joining observation. Suppose $\Sequence{\tau_m}{m\in\omega}$ is a sequence of Polish
 topologies on $X$ such that each $\tau_m$ refines $\tau$ and $\mathcal B(\tau_m)=\mathcal B(\tau)$. Let $\tau_\infty$ be
 the topology induced by the diagonal map
 $$
@@ -119,7 +119,7 @@ the open-set case, now with $\tau_\infty$ as the starting Polish topology, to ob
 $B$ clopen and preserving the same Borel $\sigma$-algebra. Hence $B\in\mathcal C$. Therefore $\mathcal C$ is a
 $\sigma$-algebra containing $\tau$, so it contains every $\tau$-Borel set.
 
-For the given countable family $\{B_n\}$, choose for each $n$ a Polish refinement $\tau_n$ with the same Borel sets in
+For the given family $\{B_n\}$, choose for each $n$ a Polish refinement $\tau_n$ with the same Borel sets in
 which $B_n$ is clopen. The joined topology $\tau'$ from the first paragraph is Polish, refines $\tau$, has $\mathcal
 B(\tau')=\mathcal B(\tau)$, and makes every $B_n$ clopen.
 
@@ -141,7 +141,7 @@ $$
 $$
 a $\Gdelta$ subset of $X\times \CantorSpace$. The first piece is open, while the second is closed and hence $\Gdelta$ by
 §{sec:alexandrov-theorem}; finite unions of $\Gdelta$ sets are $\Gdelta$. Thus the image of $e$ is $\Gdelta$ in
-$X\times \CantorSpace$, and the pulled-back topology is Polish. It has the countable $\tau$-Borel subbasis
+$X\times \CantorSpace$, and the pulled-back topology is Polish. It has the countable $\tau$-Borel subbase
 $\{U_k,\SetDifference{X}{U_k}:k\in\omega\}$. Hence every new open set is a countable union of finite intersections of
 $\tau$-Borel sets, so its Borel sets are still $\mathcal B(\tau)$.
 
@@ -155,7 +155,7 @@ is a Polish topology $\tau'\supseteq\tau_X$ on $X$ with the same Borel $\sigma$-
 
 \end{corollary*}
 
-\begin{proof}[Proof] Apply \termuse{Kuratowski's refinement theorem} to the countable family
+\begin{proof}[Proof] Apply \termuse{Kuratowski's refinement theorem} to the family
 $\{f^{-1}(V_n):n\in\omega\}$, where $\{V_n\}$ is a countable base of $Y$. In the refined topology these preimages are
 clopen, so $f$ has open preimages of basic opens.
 \end{proof}
@@ -233,15 +233,16 @@ original topology.
 Read in the direction of the proofs, \termuse{Kuratowski's refinement theorem} and the two corollaries above build a
 finer topology from a chosen countable family of Borel sets and Borel maps. Read structurally, they say that a
 \termuse{standard Borel space} $\Pair{X}{\mathcal B}$ in the sense of §{sec:standard-borel-spaces} admits a whole
-family of compatible Polish topologies, rich enough to make any countable Borel arrangement clopen, any countable Borel
-map continuous, or the whole topology zero-dimensional.
+family of compatible Polish topologies. We can choose such a topology to make every set in a given countable family
+of Borel sets clopen, to make every map in a given countable family of Borel maps into Polish spaces continuous,
+or to make the space zero-dimensional.
 
 \begin{theorem*}[\termdefineas{compatible Polish topologies theorem}{Compatible Polish topologies}] Let
 $\Pair{X}{\mathcal
 B}$ be a \termuse{standard Borel space}. Then:
 
 \begin{enumerate}
-\item (Refinement.) For any countable subfamily $\IndexedFamily{B_n}{n\in\omega} \IncludedIn \mathcal B$, there is a
+\item (Refinement.) For any subfamily $\IndexedFamily{B_n}{n\in\omega} \IncludedIn \mathcal B$, there is a
 zero-dimensional Polish topology $\tau$ on $X$ with $\mathcal B(\tau) = \mathcal B$ in which every $B_n$ is clopen.
 \item (Closed presentation.) With such a choice of $\tau$, the space $X$ is homeomorphic to a closed subspace of
 $\BaireSpace$.
@@ -261,8 +262,10 @@ is the countable-map variant of \termuse{Borel maps become continuous}.
 <!-- formalization: skip-begin (the structure preserved by coding) -->
 A \termuseas{Borel-preserving refinement}{Borel-preserving Polish refinement} lets us make countably many Borel sets
 clopen or countably many Borel maps into fixed Polish spaces continuous. Borel sets and Borel reducibility
-are preserved, but continuous reducibility and Wadge degrees need not be. For example, a Borel set that was not open
-can become clopen after refinement. Arguments about these topological notions must therefore keep track of the chosen
+are preserved, but continuous reducibility and Wadge degrees need not be. We now reduce sets by taking
+continuous preimages as in §{sec:wadge-reducibility}, whereas §{sec:cauchy-representation-admissibility} reduced
+representations by translating names. For example, a Borel set that was not open can become clopen after refinement.
+Arguments about these topological notions must therefore keep track of the chosen
 topology.
 <!-- formalization: skip-end -->
 
@@ -270,26 +273,23 @@ topology.
 
 <!-- formalization: skip (transition from coding to applications) -->
 The closed presentation above makes Borel questions accessible through sequences and trees. Refinement also lets us
-apply topological arguments directly to Borel sets and Borel maps. The first example uses compactness to obtain
-continuity in the original topology on a large set; the second makes a Borel evolution into a homeomorphism.
+apply topological arguments directly to Borel sets and Borel maps. In the first example, the sample-path map is
+continuous in the original topology on a compact set of probability arbitrarily close to one. The second example
+makes a Borel time evolution into a homeomorphism.
 
 ### Stochastic Processes {#sec:refinement-stochastic-processes}
 
 \begin{mathmeta}
-  \vars{K}{Nat}
+  \vars{\Omega,K}{Set(Point)}
 \end{mathmeta}
 
-<!-- formalization: skip-begin (transition to the following Lusin theorem example) -->
-The next example uses compactness to recover continuity in the original topology on a set of large probability.
-<!-- formalization: skip-end -->
-
-\begin{example*}[Continuous dependence of sample paths on a set of large probability]
+\begin{example*}[Continuity of the sample-path map on a compact set of large probability]
 Let $\Pair{\Omega}{\tau}$ be Polish, let $\mathbb P$ be a Borel probability measure on it, and let
 $$
 X:\Omega\to C(\ClosedInterval{0}{1}),\qquad X(\omega)(t)=X_t(\omega),
 $$
-be Borel measurable, where $C(\ClosedInterval{0}{1})$ has the uniform topology. Thus each sample path is already
-continuous in time;
+be Borel measurable, where $C(\ClosedInterval{0}{1})$ has the topology of uniform convergence.
+Thus each sample path is already continuous in time;
 the map from a sample point to its entire path need not be continuous. For every $0<\varepsilon<1$, there is a
 $\tau$-compact set $K\IncludedIn\Omega$ with $\mathbb P(K)>1-\varepsilon$ such that $\restrict{X}{K}$ is continuous in
 the
@@ -315,7 +315,8 @@ $$
 \lim_{\delta\downarrow0}\sup\{\Abs{X_t(\omega)-X_s(\omega)}:
 \omega\in K,\ s,t\in\ClosedInterval{0}{1},\ \Abs{t-s}\le\delta\}=0.
 $$
-Indeed, evaluation is continuous for the uniform topology, so $\Pair{\omega}{t}\mapsto X_t(\omega)$ is continuous on the
+Indeed, evaluation is continuous for the topology of uniform convergence, so
+$\Pair{\omega}{t}\mapsto X_t(\omega)$ is continuous on the
 compact metric space $K\times\ClosedInterval{0}{1}$. It is therefore bounded and uniformly continuous, giving both
 assertions.
 After excluding an event of probability less than $\varepsilon$, we have simultaneous control of the sizes and time
@@ -331,10 +332,10 @@ individual sample path in time was an assumption throughout.
 
 For a map from a space to itself, both the domain and the codomain acquire the new topology. A single application of
 the continuity-refinement corollary only gives continuity into the old codomain topology. We resolve this by refining
-repeatedly, making the inverse images of each stage's open sets open at the next stage.
+repeatedly, making the preimages of each stage's open sets open at the next stage.
 
 \begin{lemma*}[\termdefineas{iterated continuity refinement lemma}{Iterated continuity refinement}]
-Let $\Pair{X}{\tau}$ be Polish and let $\Sequence{f_m}{m\in\omega}$ be a countable family of Borel maps from $X$ to
+Let $\Pair{X}{\tau}$ be Polish and let $\Sequence{f_m}{m\in\omega}$ be a sequence of Borel maps from $X$ to
 itself.
 There is a Polish topology $\tau_*\supseteq\tau$ with $\mathcal B(\tau_*)=\mathcal B(\tau)$ such that every
 $$
@@ -346,7 +347,7 @@ is continuous.
 \begin{proof}[Proof]
 Start with $\tau_0=\tau$. Suppose that a Polish topology $\tau_n$ with the same Borel sets has been constructed.
 Choose a countable base $\{U_{n,k}:k\in\omega\}$ for $\tau_n$. Each $f_m$ is Borel for $\tau_n$, since its Borel
-$\sigma$-algebra agrees with the original one. Apply \termuse{Kuratowski's refinement theorem} to the countable family
+$\sigma$-algebra agrees with the original one. Apply \termuse{Kuratowski's refinement theorem} to the family
 $$
 \{f_m^{-1}(U_{n,k}):m,k\in\omega\}
 $$
@@ -361,7 +362,7 @@ $\tau$-Borel sets, and there are countably many such basic sets. Hence every $\t
 together with $\tau\IncludedIn\tau_*$, this gives $\mathcal B(\tau_*)=\mathcal B(\tau)$.
 
 For every $U\in\tau_n$, the construction gives $f_m^{-1}(U)\in\tau_{n+1}\IncludedIn\tau_*$. Since the sets in
-$\bigcup_n\tau_n$ generate $\tau_*$ and inverse images commute with unions and finite intersections, each $f_m$
+$\bigcup_n\tau_n$ generate $\tau_*$ and preimages commute with unions and finite intersections, each $f_m$
 is continuous from $\Pair{X}{\tau_*}$ to itself.
 \end{proof}
 

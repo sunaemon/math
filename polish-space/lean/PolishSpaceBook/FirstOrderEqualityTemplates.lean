@@ -8,7 +8,7 @@ public import PolishSpaceBook.FirstOrderLambdaContexts
 
 Binding trees make the selected occurrences explicit: only free leaves bearing
 the left-hand variable can be replaced. Bound leaves never participate. The
-central completeness theorem uses the existing capture-avoiding substitution
+central completeness theorem uses the existing capture-free substitution
 identity for binding trees; it does not assume a template-size bound or an
 annotated witness on the input tree.
 -/
@@ -150,7 +150,7 @@ from the unknown original witness. -/
     Select exactly those occurrences in the candidate construction. Every other free name of the
     template survives in $A$, so the fresh name $z$ cannot be one of these other names.
     The selected candidate therefore represents the template with its distinguished free name replaced by $z$.
-    Substituting $r$ for $z$ gives $B$, by compatibility of capture-avoiding substitution with
+    Substituting $r$ for $z$ gives $B$, by compatibility of capture-free substitution with
     $\alpha$-equivalence. The empty subset is included, so the argument also covers vacuous templates
     and the case $t=r$.
 -/
@@ -312,7 +312,7 @@ theorem template_is_formula (φ : FOL) (t z : ℕ) (hz : z ∉ names φ)
       obtain ⟨ψ, rfl⟩ := ih hz.2 hB
       exact ⟨.quant q x ψ, rfl⟩
 
-/-- Binding trees transport the already proved capture-avoiding formula substitution. -/
+/-- Binding trees transport the already proved capture-free formula substitution. -/
 theorem encode_instance_tree (φ : FOL) (x t : ℕ) :
     (encode (φ.subst x (.var t))).bindingTree =
       (encode φ).bindingTree.subst x (.free t) := by

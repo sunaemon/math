@@ -58,7 +58,15 @@ theorem digitSearchSyntax_transform (Z S I : Term) {P : ℕ → Term}
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: proof
   excerpt: |
-    For the code transformation, fix named representatives of $T$, numerical pairing, zero testing, result search and the identity. First compute the code of $\ChurchNumeral{b}$. Application and abstraction constructors then build $F_b$, insert it into the fixed template $\LambdaBallTest{b}$, and insert that result into $G_{b,o}$ and $\LambdaBallSemidecider{b}$. Decoding each constructed code recovers exactly the corresponding named term. Closedness ensures that the program enumeration retains this term. The constructors are the numerical maps $(u,v)\mapsto3\NatPair{u}{v}+1$ and $(x,u)\mapsto3\NatPair{x}{u}+2$. They and the numeral-code map are primitive recursive and computed by closed lambda terms. Their finite composition proves both assertions about the compiler. No digit of $p$ is used in constructing the code.
+    For the code transformation, fix named representatives of $T$, numerical pairing, zero testing, result search and the
+    identity. First compute the code of $\ChurchNumeral{b}$. Application and abstraction constructors then build $F_b$,
+    insert it into the fixed template $\LambdaBallTest{b}$, and insert that result into $G_{b,o}$ and
+    $\LambdaBallSemidecider{b}$. Decoding each constructed code recovers exactly the corresponding named term. Closedness
+    ensures that the program enumeration retains this term. The constructors are the numerical maps
+    $\Pair{u}{v}\mapsto3\NatPair{u}{v}+1$ and $\Pair{x}{u}\mapsto3\NatPair{x}{u}+2$. They and the numeral-code map are
+    primitive
+    recursive and computed by closed lambda terms. Their finite composition proves both assertions about the compiler. No
+    digit of $p$ is used in constructing the code.
 -/
 theorem ballSemideciderSyntax_transform (K P Z S I : Term) :
     CodeTransform (fun b => (ballSemideciderSyntax K P Z S I b).code) :=

@@ -36,7 +36,7 @@ executable book-filter
     -- categories are noisy-by-design here: type-defaults is harmless, and
     -- unused-matches fires on every multi-clause function whose parameter is
     -- used only in sibling equations.
-    ghc-options:      -Wall -Wno-type-defaults -Wno-unused-matches
+    ghc-options:      -O2 -Wall -Wno-type-defaults -Wno-unused-matches -rtsopts "-with-rtsopts=-A64m"
     build-depends:
         base ^>= 4.22.0.0,
         pandoc-types,
@@ -55,6 +55,7 @@ test-suite book-filter-golden
     main-is:          run-book-filter-golden.hs
     hs-source-dirs:   tests
                      tools/book-filter
+    ghc-options:      -O2 -threaded "-with-rtsopts=-N"
     other-modules:   SemanticExprTests
                      SemanticExpr
                      SemanticAST

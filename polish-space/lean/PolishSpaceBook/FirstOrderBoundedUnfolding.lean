@@ -323,9 +323,9 @@ end Expansion
     As a sample function abbreviation, the graph of binary union can be written
     $$
     \theta_\cup(x,y,u) \;:\equiv\;
-    (\forall z \in u)(z\in x \lor z\in y)
-    \land (\forall z \in x)\,z\in u
-    \land (\forall z \in y)\,z\in u.
+    \bigl(\forall z \in u\,(z\in x \lor z\in y)\bigr)
+    \land (\forall z \in x\,z\in u)
+    \land (\forall z \in y\,z\in u).
     $$
     This graph is $\Delta_0$.
 -/

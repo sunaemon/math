@@ -257,7 +257,7 @@ theorem homOfRelation_correct {A B : Assembly.{u}}
   excerpt: |
     In particular, this embeds \termforwardas{modest set}{modest} assemblies, in which each realizer realizes at most
     one element. We next construct the assembly associated with a represented space and the numerical tracker induced
-    by a Type-Two realizer.
+    by a Type-2 realizer.
 -/
 instance embedding_full : embedding.{u}.Full where
   map_surjective := by
@@ -272,7 +272,7 @@ instance embedding_full : embedding.{u}.Full where
   excerpt: |
     In particular, this embeds \termforwardas{modest set}{modest} assemblies, in which each realizer realizes at most
     one element. We next construct the assembly associated with a represented space and the numerical tracker induced
-    by a Type-Two realizer.
+    by a Type-2 realizer.
 -/
 def IsModest (A : Assembly.{u}) : Prop :=
   ∀ x y a, a ∈ A.realizes x → a ∈ A.realizes y → x = y

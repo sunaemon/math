@@ -33,7 +33,7 @@ local instance normalFormPairEncoding : Encodable (List ℕ × List ℕ) := word
 -/
 inductive ArithmeticalSet (ε : ℕ → ℕ) : Set (ℕ → ℕ) → Prop
   | atom (A : Set (ℕ → ℕ)) (P : AlphaTerm)
-      (hP : ∀ x, LambdaRelative.Decides (pairBaire ε x) P (fun _ : ℕ => x ∈ A)) :
+      (hP : ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) P (fun _ : ℕ => x ∈ A)) :
       ArithmeticalSet ε A
   | compl {A} : ArithmeticalSet ε A → ArithmeticalSet ε Aᶜ
   | inter {A B} : ArithmeticalSet ε A → ArithmeticalSet ε B → ArithmeticalSet ε (A ∩ B)
@@ -52,7 +52,7 @@ theorem Projected.union {ε : ℕ → ℕ} {A B : Set (ℕ → ℕ)}
   target: proof
   excerpt: |
     Induct on the finite formation of the predicate. For an atomic predicate, repeat its decision bit
-    in every output coordinate and use the constant-one inverse-image construction of
+    in every output coordinate and use the constant-one preimage construction of
     §{sec:edst-baire-quantifiers}. Reversing the decision bit handles its negation.
     Negation exchanges the two presentations. Conjunction uses intersection for the positive side and
     union for the negative side; disjunction follows by De Morgan's identity. For a numerical quantifier,
@@ -61,7 +61,7 @@ theorem Projected.union {ε : ℕ → ℕ} {A B : Set (ℕ → ℕ)}
     This proves every finite step without changing the parameter or requiring a computable choice of witnesses.
 -/
 theorem complemented_atom {ε : ℕ → ℕ} {A : Set (ℕ → ℕ)} {P : AlphaTerm}
-    (hP : ∀ x, LambdaRelative.Decides (pairBaire ε x) P (fun _ : ℕ => x ∈ A)) :
+    (hP : ∀ x, LambdaRelative.ComputesDecisionBit (pairBaire ε x) P (fun _ : ℕ => x ∈ A)) :
     Complemented ε A := by
   have hp := projected_forall_baire hP
   have hn := projected_forall_baire
@@ -102,12 +102,12 @@ def FormulaAnalytic (ε : ℕ → ℕ) (A : Set (ℕ → ℕ)) : Prop :=
     and the tree witness are paired into one witness.
 
     Conversely, let $T$ present $A$. On a coded pair $z=\NamePair{x}{q}$, set
-    $$B(z):\Longleftrightarrow\forall n\ (
-     \restrict{x}{n},\restrict{q}{n})\in T.$$
+    $$B(z):\Longleftrightarrow\forall n\ \Pair{
+     \restrict{x}{n}}{\restrict{q}{n}}\in T.$$
     The row predicate is decidable uniformly from $\NumberBinding{n}{z}$ with parameter $\varepsilon$:
     read $n$, read exactly the first $n$ coordinates of $x$ and $q$, and pass their paired list codes
     to the decider for $T$. The finite-prefix reader and the accessors in
-    §{sec:lambda-arithmetic-normal-form-programs} give one total closed term for this test.
+    §{sec:lambda-arithmetic-normal-form-programs} give one closed total term for this test.
     Thus $B$ is an atomic predicate followed by one universal natural-number quantifier, and the displayed
     existential-real formula says exactly that $x$ lies in the projection of $[T]$.
 -/
@@ -344,8 +344,8 @@ def arithmeticTreeRowProgram (P : AlphaTerm) : AlphaTerm := relativeComposeProgr
     Expand the accessors with fresh binders. The auxiliary numerical argument $r$ is unused.
 -/
 theorem arithmeticTreeRow_decides {ε : ℕ → ℕ} {T : Set (List ℕ × List ℕ)} {P : AlphaTerm}
-    (hP : LambdaRelative.Decides ε P (fun z => z ∈ T)) :
-    ∀ y, LambdaRelative.Decides (pairBaire ε y) (arithmeticTreeRowProgram P)
+    (hP : LambdaRelative.ComputesDecisionBit ε P (fun z => z ∈ T)) :
+    ∀ y, LambdaRelative.ComputesDecisionBit (pairBaire ε y) (arithmeticTreeRowProgram P)
       (fun _ : ℕ => (seqPrefix (leftBaire (rightBaire y)) (leftBaire y 0),
         seqPrefix (rightBaire (rightBaire y)) (leftBaire y 0)) ∈ T) := by
   intro y
@@ -362,18 +362,18 @@ theorem arithmeticTreeRow_decides {ε : ℕ → ℕ} {T : Set (List ℕ × List 
     and the tree witness are paired into one witness.
 
     Conversely, let $T$ present $A$. On a coded pair $z=\NamePair{x}{q}$, set
-    $$B(z):\Longleftrightarrow\forall n\ (
-     \restrict{x}{n},\restrict{q}{n})\in T.$$
+    $$B(z):\Longleftrightarrow\forall n\ \Pair{
+     \restrict{x}{n}}{\restrict{q}{n}}\in T.$$
     The row predicate is decidable uniformly from $\NumberBinding{n}{z}$ with parameter $\varepsilon$:
     read $n$, read exactly the first $n$ coordinates of $x$ and $q$, and pass their paired list codes
     to the decider for $T$. The finite-prefix reader and the accessors in
-    §{sec:lambda-arithmetic-normal-form-programs} give one total closed term for this test.
+    §{sec:lambda-arithmetic-normal-form-programs} give one closed total term for this test.
     Thus $B$ is an atomic predicate followed by one universal natural-number quantifier, and the displayed
     existential-real formula says exactly that $x$ lies in the projection of $[T]$.
 -/
 theorem arithmetical_pairTreeBody {ε : ℕ → ℕ} (T : PairTree ε) :
     ArithmeticalSet ε {z | (leftBaire z,rightBaire z) ∈ pairTreeBody T.tree} := by
-  obtain ⟨P,hP⟩ := T.decidable
+  obtain ⟨P,hP⟩ := LambdaRelative.decidablePredicate_iff_bits.mp T.decidable
   have h := (ArithmeticalSet.atom _ (arithmeticTreeRowProgram P) (arithmeticTreeRow_decides hP)).forallNumber
   convert h using 1
   ext z
@@ -392,12 +392,12 @@ theorem arithmetical_pairTreeBody {ε : ℕ → ℕ} (T : PairTree ε) :
     and the tree witness are paired into one witness.
 
     Conversely, let $T$ present $A$. On a coded pair $z=\NamePair{x}{q}$, set
-    $$B(z):\Longleftrightarrow\forall n\ (
-     \restrict{x}{n},\restrict{q}{n})\in T.$$
+    $$B(z):\Longleftrightarrow\forall n\ \Pair{
+     \restrict{x}{n}}{\restrict{q}{n}}\in T.$$
     The row predicate is decidable uniformly from $\NumberBinding{n}{z}$ with parameter $\varepsilon$:
     read $n$, read exactly the first $n$ coordinates of $x$ and $q$, and pass their paired list codes
     to the decider for $T$. The finite-prefix reader and the accessors in
-    §{sec:lambda-arithmetic-normal-form-programs} give one total closed term for this test.
+    §{sec:lambda-arithmetic-normal-form-programs} give one closed total term for this test.
     Thus $B$ is an atomic predicate followed by one universal natural-number quantifier, and the displayed
     existential-real formula says exactly that $x$ lies in the projection of $[T]$.
 -/

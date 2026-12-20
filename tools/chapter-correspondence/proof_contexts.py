@@ -50,7 +50,11 @@ def main():
     parser.add_argument("local_name")
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    records = export(inspection_source(args.declaration, args.local_name, imports=load_chapter(args.chapter).imports()))
+    selected = load_chapter(args.chapter)
+    records = export(
+        inspection_source(args.declaration, args.local_name, imports=selected.imports()),
+        project=selected.project,
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n")
     print(f"{sum('@' in key for key in records)} local contexts; evidence: {args.output}")

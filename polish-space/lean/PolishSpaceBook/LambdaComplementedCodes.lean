@@ -51,7 +51,7 @@ def negativeSet (n : ℕ) : Set (ℕ → ℕ) := indexedProjection ε (C.negativ
     V_e&:=D_e,\qquad W_e:=(D'_e)^{\complement}.
     \end{aligned}$$
     The input programs need not be total: the delayed tree presentation defines $A_e$ for every index.
-    The trees presenting $D_e$ and $D'_e$ have joint deciders in $e$ and the finite node, obtained by
+    The trees presenting $D_e$ and $D'_e$ have joint deciders in $e$ and the node, obtained by
     computing $\sigma(e)$ or $\tau(e)$ before running the uniform indexed-tree decider.
 -/
 theorem positive_family_decidable : LambdaRelative.DecidablePredicate ε
@@ -157,16 +157,16 @@ def invalidComplementedTree (ε : ℕ → ℕ) (n : ℕ) : PairTree ε :=
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    For any pair tree $T$, first take the inverse image of its projection under the first coordinate of a
+    For any pair tree $T$, first take the preimage of its projection under the first coordinate of a
     coded pair, then project to the second coordinate. The resulting tree $N(T)$ has the exact body identity
-    $$[N(T)]=\{(z,q):(\NameProjection{1}{q},\NameProjection{2}{q})\in[T]\}.$$
+    $$[N(T)]=\{\Pair{z}{q}:\Pair{\NameProjection{1}{q}}{\NameProjection{2}{q}}\in[T]\}.$$
     Its projection is therefore the whole space when $\pi_0([T])$ is nonempty, and empty otherwise.
     The new point $z$ is unused; the witness stores the omitted point and the old witness. The word
     transformations and finite tests in these two operations preserve joint decidability in a family index.
 
-    For $e=\NatPair{p}{q}$, take the intersection tree for $A_p\cap A_q$ and apply $N$ to it.
-    A witness in $U_e$ stores a point $x$ and two witnesses for $x\in A_p$ and $x\in A_q$, as
-    $\NamePair{x}{\NamePair{r}{t}}$. Conversely, such a point and two witnesses give a branch over every $z$.
+    For $e=\NatPair{i}{j}$, take the intersection tree for $A_i\cap A_j$ and apply $N$ to it.
+    A witness in $U_e$ stores a point $x$ and two witnesses for $x\in A_i$ and $x\in A_j$, as
+    $\NamePair{x}{\NamePair{\alpha}{\beta}}$. Conversely, such a point and two witnesses give a branch over every $z$.
     This proves the displayed projection identity, including empty input trees. Computing the projections of
     $e$, pairing witnesses, and retaining $e$ through the word operations gives one joint tree decider.
     Specializing it gives the claimed numerical index transformation. The whole-space/empty-space description
@@ -209,16 +209,16 @@ theorem pairTreeProjection_invalidComplementedTree (ε : ℕ → ℕ) (n : ℕ) 
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    For any pair tree $T$, first take the inverse image of its projection under the first coordinate of a
+    For any pair tree $T$, first take the preimage of its projection under the first coordinate of a
     coded pair, then project to the second coordinate. The resulting tree $N(T)$ has the exact body identity
-    $$[N(T)]=\{(z,q):(\NameProjection{1}{q},\NameProjection{2}{q})\in[T]\}.$$
+    $$[N(T)]=\{\Pair{z}{q}:\Pair{\NameProjection{1}{q}}{\NameProjection{2}{q}}\in[T]\}.$$
     Its projection is therefore the whole space when $\pi_0([T])$ is nonempty, and empty otherwise.
     The new point $z$ is unused; the witness stores the omitted point and the old witness. The word
     transformations and finite tests in these two operations preserve joint decidability in a family index.
 
-    For $e=\NatPair{p}{q}$, take the intersection tree for $A_p\cap A_q$ and apply $N$ to it.
-    A witness in $U_e$ stores a point $x$ and two witnesses for $x\in A_p$ and $x\in A_q$, as
-    $\NamePair{x}{\NamePair{r}{t}}$. Conversely, such a point and two witnesses give a branch over every $z$.
+    For $e=\NatPair{i}{j}$, take the intersection tree for $A_i\cap A_j$ and apply $N$ to it.
+    A witness in $U_e$ stores a point $x$ and two witnesses for $x\in A_i$ and $x\in A_j$, as
+    $\NamePair{x}{\NamePair{\alpha}{\beta}}$. Conversely, such a point and two witnesses give a branch over every $z$.
     This proves the displayed projection identity, including empty input trees. Computing the projections of
     $e$, pairing witnesses, and retaining $e$ through the word operations gives one joint tree decider.
     Specializing it gives the claimed numerical index transformation. The whole-space/empty-space description

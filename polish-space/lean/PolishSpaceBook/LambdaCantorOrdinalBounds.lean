@@ -26,8 +26,8 @@ noncomputable def ordinalStageTree (T : Set (List Bool)) (α : Ordinal) : Set (L
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    The stage tree depends only on ordinal position. To see this, compare the recursion on a well
-    order with the same recursion indexed by ordinals. Induct on the position of the current element.
+    The stage tree depends only on ordinal position. To see this, compare the recursion on a
+    well-order with the same recursion indexed by ordinals. Induct on the position of the current element.
     Its predecessors occur at exactly the smaller ordinal positions, each once. The induction
     hypothesis identifies the earlier stage trees, so the derivative factors and their intersection
     are identical. In particular the bodies agree. If a stage at position $\alpha$ is stable, the
@@ -88,16 +88,14 @@ theorem ordinalStage_stable_later (T : Set (List Bool)) {α β : Ordinal} (hab :
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     The dummy initial entry stores the starting notation. At trial $j$, the projections and list access
     supply the preceding notation and the next certified entry. The certificate test returns the
     correct edge bit, and the bounded product checks every entry of the supplied word. Its value on
     the empty word is one. All numerical subcomputations terminate for every starting number, so no
     notation-validity test is needed. Restricting the starting number to a valid notation is used only
     in the separate proof that the resulting Kleene--Brouwer order is well founded.
-    \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
@@ -174,7 +172,7 @@ theorem uniform_notation_presentation_indices :
             (fun n => if (notationOrder a ha).domain n then 1 else 0) ∧
           NumericalComputes (Term.closedProgram t)
             (fun z => if (notationOrder a ha).relation z.unpair.1 z.unpair.2 then 1 else 0) := by
-  obtain ⟨P,hP⟩ := notation_domain_joint_decidable
+  obtain ⟨P,hP⟩ := decidablePredicate_iff_bits.mp notation_domain_joint_decidable
   have hp : Computes (fun _ => 0) P (fun z : ℕ =>
       if NatListCode.decode z.unpair.2 ∈ CertifiedDescent.nodes KleeneNotation.edgeCertificate z.unpair.1
       then 1 else 0) := ⟨hP.1,fun z => by simpa only [Encodable.encode_nat] using hP.runs z⟩
@@ -243,8 +241,8 @@ theorem uniform_notation_root_stage_deciders :
       NumericalComputes B b ∧ NumericalComputes H h ∧
       ∀ a (ha : KleeneNotation.Valid a), ∃ hb : KleeneNotation.Valid (b a),
         ∀ p, (Term.decode p).fv = ∅ → ∀ (A : Set ℕ) (T : Set (List Bool)),
-          IsSubtree T → Decides (characteristic A) (Term.closedProgram p) (codedTree T) →
-          Decides (jumpName (characteristic (KleeneNotation.iteratedJump A (b a) hb)))
+          IsSubtree T → ComputesDecisionBit (characteristic A) (Term.closedProgram p) (codedTree T) →
+          ComputesDecisionBit (jumpName (characteristic (KleeneNotation.iteratedJump A (b a) hb)))
             (Term.closedProgram (h (Nat.pair a p)))
             (codedTree (stageTree (notationOrder a ha).order
               ((inferInstance : WellFounded (notationOrder a ha).order)) T (notationRoot a ha))) := by
@@ -275,8 +273,8 @@ end UniformPresentation
   target: prose
   excerpt: |
     Every candidate predecessor has a certificate. The descent-rank comparison therefore bounds
-    $\KleeneValue{a}$ by the strict-extension rank of the root. Every proper extension precedes its
-    prefix in Kleene--Brouwer order. Induction on strict extension bounds each node's rank by its
+    $\KleeneValue{a}$ by the proper-extension rank of the root. Every proper extension precedes its
+    prefix in Kleene--Brouwer order. Induction on proper extension bounds each node's rank by its
     position in that order, giving the displayed inequality at the root.
 -/
 theorem value_le_notationRoot_position (a : ℕ) (ha : KleeneNotation.Valid a) :
@@ -358,12 +356,12 @@ theorem uniform_bounded_notation_borel_codes :
       NumericalComputes B b ∧ NumericalComputes H h ∧ NumericalComputes L l ∧ NumericalComputes D d ∧
       ∀ a (ha : KleeneNotation.Valid a), ∃ hb : KleeneNotation.Valid (b a),
         ∀ p, (Term.decode p).fv = ∅ →
-        ∀ T : Set (List Bool), IsSubtree T → Decides (fun _ => 0) (Term.closedProgram p) (codedTree T) →
+        ∀ T : Set (List Bool), IsSubtree T → ComputesDecisionBit (fun _ => 0) (Term.closedProgram p) (codedTree T) →
           (∃ α : Ordinal, α ≤ KleeneNotation.value a ha ∧
             treeBody (ordinalStageTree T α) = derivedSet (treeBody (ordinalStageTree T α))) →
           ∃ (V : Set (List Bool)) (K S : BorelExpression.Code),
             IsSubtree V ∧
-            Decides (jumpName (characteristic (KleeneNotation.iteratedJump ∅ (b a) hb)))
+            ComputesDecisionBit (jumpName (characteristic (KleeneNotation.iteratedJump ∅ (b a) hb)))
               (Term.closedProgram (h (Nat.pair a p))) (codedTree V) ∧
             K.value binaryCylinderBasis = treeBody V ∧
             Computes (jumpName (characteristic (KleeneNotation.iteratedJump ∅ (b a) hb)))
@@ -414,7 +412,7 @@ theorem uniform_bounded_notation_borel_codes :
 theorem bounded_notation_borel_codes (a : ℕ) (ha : KleeneNotation.Valid a)
     (P : AlphaTerm) (hP : P.Closed) :
     ∃ b, ∃ hb : KleeneNotation.Valid b, ∃ L D : AlphaTerm,
-    ∀ T : Set (List Bool), IsSubtree T → Decides (fun _ => 0) P (codedTree T) →
+    ∀ T : Set (List Bool), IsSubtree T → ComputesDecisionBit (fun _ => 0) P (codedTree T) →
       (∃ α : Ordinal, α ≤ KleeneNotation.value a ha ∧
         treeBody (ordinalStageTree T α) = derivedSet (treeBody (ordinalStageTree T α))) →
       ∃ K S : BorelExpression.Code,

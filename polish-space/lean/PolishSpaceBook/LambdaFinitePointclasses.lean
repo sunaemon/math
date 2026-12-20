@@ -138,7 +138,7 @@ def UniformSigma (ε : ℕ → ℕ) (n : ℕ) (F : ℕ → Set (ℕ → ℕ)) : 
   target: prose
   excerpt: |
     $\lSigma^0_{n+1}$: effective countable unions of uniformly $\lPi^0_n$ sets; equivalently, sets of the form
-        $\{p:\exists k\;(k,p)\in P\}$ for a $\lPi^0_n$ set $P\IncludedIn\omega\times\BaireSpace$.
+        $\{p:\exists k\;\Pair{k}{p}\in P\}$ for a $\lPi^0_n$ set $P\IncludedIn\omega\times\BaireSpace$.
 -/
 def UniformPi (ε : ℕ → ℕ) (n : ℕ) (F : ℕ → Set (ℕ → ℕ)) : Prop :=
   UniformSigma ε n (fun k => (F k)ᶜ)
@@ -183,7 +183,7 @@ matrix for the complementary sections, at the original fixed parameter. -/
   target: prose
   excerpt: |
     $\lSigma^0_{n+1}$: effective countable unions of uniformly $\lPi^0_n$ sets; equivalently, sets of the form
-        $\{p:\exists k\;(k,p)\in P\}$ for a $\lPi^0_n$ set $P\IncludedIn\omega\times\BaireSpace$.
+        $\{p:\exists k\;\Pair{k}{p}\in P\}$ for a $\lPi^0_n$ set $P\IncludedIn\omega\times\BaireSpace$.
 -/
 theorem sigma_succ_iff (ε : ℕ → ℕ) (n : ℕ) (A : Set (ℕ → ℕ)) :
     Sigma ε (n + 1) A ↔

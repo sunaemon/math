@@ -15,13 +15,38 @@ traces, or changed evidence. Each run writes a separate
 operator reports. Successful expression typing is not proof of a displayed
 assertion or automatic approval of its mathematical interpretation.
 
-Only `chapters/polish-spaces.json` is registered. The configuration owns the
-canonical source, Lake project, imports, open namespaces and review file. Other
-chapters retain their existing checks. To migrate a later chapter, register its
-configuration, add source-owned bindings and any missing shared notation rules,
-review its interpretations and run this same gate; never copy this chapter's
-review or mark unsupported formulas as exempt. The transport currently serves
-the book's shared `polish-space` Lake project and rejects other project names.
+The Polish Spaces chapter has completed migration. Cantor Space and Baire
+Space is a pilot. Run its strict check with
+
+```sh
+make validate-correspondence CHAPTER=cantor-baire-space
+```
+
+The pilot retains its original sort annotations. The validator reports every
+formula and exits with failure while any interpretation remains pending.
+The pilot flag only permits the two checks to coexist. Keep the original
+annotations and flag until all formulas pass. Other chapters retain their
+existing checks. Each configuration selects the canonical source, Lean
+modules, universes, namespaces, notation profiles and review file.
+
+## Reviewing changes
+
+Version 2 records one approval per formula occurrence. An approval depends
+on the exact source expression, active scope metadata including premise text,
+signatures and bodies of referenced Lean declarations, proof contexts, shared
+interpretation dependencies and the rules version. Moving prose or shifting
+offsets preserves these approvals. Editing a scope invalidates the expressions
+in that scope. Equal expressions in the same scope retain their multiplicity.
+A rule change invalidates every approval for that chapter. Review reuse is
+independent of the Lean probe cache.
+
+Inspect `reviewCoverage` in the run's `report.json`. Its `pending` values are
+zero-based formula indices. Check removals against the old ledger, then inspect
+the corresponding expressions, variable targets and operator evidence before
+recording new approvals. The generated `review-candidate.json` lists _all_
+occurrences, including unsupported ones. Never copy it wholesale to approve
+a partial migration. When updating a shared fingerprint, recheck every unit
+that depends on it or omit those units until reviewed.
 
 `tools/book-filter/MathSyntax.hs` owns the shared lossless parser and renderer.
 `LocatedMath.hs` attaches typed, half-open source spans in Unicode code points.
@@ -518,15 +543,13 @@ pointwise bounds such as `d_n ≤ 1`. An explicit natural-number specialization
 of the general disjoint-union context remains correspondence work.
 
 Shared operation rules construct candidate Lean expressions. Lean checks them
-in their originating declaration's context, specialized to universe zero.
+in their originating declaration's context, using the configured universe parameters.
 Generated abbreviations retain the entire context; unused context parameters
 are deliberate. Repeated identical candidates share a check, and a rejected
-batch is bisected so one failure cannot conceal other results. The source,
-checker and proof-context extraction rules, and Lean declaration signatures and
-actual proof bodies are pinned in `review.json`. Any change
-invalidates reviewed typing statuses while preserving the fresh inventory.
-Updating these pins requires reviewing the changed correspondence; the checker
-has no automatic acceptance switch.
+batch is bisected so one failure cannot conceal other results. A change in
+the review dependencies listed above invalidates the affected typing statuses
+while preserving the fresh inventory. The checker has no automatic acceptance
+switch.
 
 The report distinguishes three totals:
 

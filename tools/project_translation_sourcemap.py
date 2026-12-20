@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Project a canonical booklink sourcemap onto a po4a translation.
+"""Project a canonical booklink sourcemap onto a gettext-translated book.
 
 Lean booklink markers continue to name the canonical English chapters.  This
 tool pairs those chapters with a translated book manifest and rewrites matched and weak candidate
@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import ast
 import copy
+import hashlib
 import json
 import os
 import re
@@ -353,9 +354,39 @@ _STRUCTURAL_DELIMITER = re.compile(
 )
 
 
-def _structural_delimiters(text: str) -> list[re.Match[str]]:
+def _optional_bracket_end(text: str, start: int) -> int:
+    """Return the index just past a balanced [...] optional argument at start, or start."""
+    if start >= len(text) or text[start] != "[":
+        return start
+    i = start + 1
+    bracket_depth = 1
+    brace_depth = 0
+    while i < len(text) and bracket_depth > 0:
+        ch = text[i]
+        if ch == "\\" and i + 1 < len(text):
+            i += 2
+            continue
+        if ch == "{":
+            brace_depth += 1
+        elif ch == "}":
+            brace_depth = max(0, brace_depth - 1)
+        elif brace_depth == 0:
+            if ch == "[":
+                bracket_depth += 1
+            elif ch == "]":
+                bracket_depth -= 1
+        i += 1
+    return i if bracket_depth == 0 else start
+
+
+def _structural_delimiters(text: str) -> list[tuple[str, int, int]]:
     masked = _HTML_COMMENT.sub(lambda match: " " * len(match.group()), _mask_protected(text))
-    return list(_STRUCTURAL_DELIMITER.finditer(masked))
+    tags: list[tuple[str, int, int]] = []
+    for match in _STRUCTURAL_DELIMITER.finditer(masked):
+        name = match.group().strip()
+        end = _optional_bracket_end(text, match.end()) if name.startswith("\\begin{") else match.end()
+        tags.append((name, match.start(), end))
+    return tags
 
 
 def _structural_subsegments(
@@ -368,18 +399,22 @@ def _structural_subsegments(
 
     Sentence refinement runs only within each resulting region, so punctuation
     cannot attach the end of a statement to the beginning of its proof.
+    Optional ``[...]`` arguments on ``\\begin{...}`` stay attached to the opener
+    so injections never split ``\\begin{proof}`` from ``[証明]``.
     Mismatched delimiters or formula anchors retain the whole-message fallback.
     """
     source_slice = source_text[slice(*source_span)]
     target_slice = target_text[slice(*target_span)]
     source_tags = _structural_delimiters(source_slice)
     target_tags = _structural_delimiters(target_slice)
-    if not source_tags or [m.group().strip() for m in source_tags] != [m.group().strip() for m in target_tags]:
+    if not source_tags or [name for name, _, _ in source_tags] != [name for name, _, _ in target_tags]:
         return None
-    source_bounds = [0, *(offset for tag in source_tags for offset in tag.span()), len(source_slice)]
-    target_bounds = [0, *(offset for tag in target_tags for offset in tag.span()), len(target_slice)]
+    source_bounds = [0, *(offset for _, start, end in source_tags for offset in (start, end)), len(source_slice)]
+    target_bounds = [0, *(offset for _, start, end in target_tags for offset in (start, end)), len(target_slice)]
     segments: list[Segment] = []
-    for a, b, c, d in zip(source_bounds[:-1], source_bounds[1:], target_bounds[:-1], target_bounds[1:], strict=True):
+    for index, (a, b, c, d) in enumerate(
+        zip(source_bounds[:-1], source_bounds[1:], target_bounds[:-1], target_bounds[1:], strict=True)
+    ):
         left, right = source_slice[a:b], target_slice[c:d]
         if not left.strip() and not right.strip():
             continue
@@ -393,8 +428,11 @@ def _structural_subsegments(
             target_span[0] + c + len(right) - len(right.lstrip()),
             target_span[0] + d - len(right) + len(right.rstrip()),
         )
-        sentences = _sentence_subsegments(source_text, target_text, source_piece, target_piece)
-        segments.extend(sentences or (Segment(*source_piece, *target_piece),))
+        if index % 2 == 1:
+            segments.append(Segment(*source_piece, *target_piece))
+        else:
+            sentences = _sentence_subsegments(source_text, target_text, source_piece, target_piece)
+            segments.extend(sentences or (Segment(*source_piece, *target_piece),))
     return tuple(segments)
 
 
@@ -447,20 +485,97 @@ def _manifest_pairs(source_manifest: Path, target_manifest: Path) -> list[tuple[
     return pairs
 
 
-def load_projections(source_manifest: Path, target_manifest: Path, po_dir: Path) -> dict[Path, ChapterProjection]:
+def _serialize_segment(seg: Segment) -> list[Any]:
+    return [
+        seg.source_start,
+        seg.source_end,
+        seg.target_start,
+        seg.target_end,
+        [_serialize_segment(sub) for sub in seg.subsegments] if seg.subsegments is not None else None,
+        seg.refinement,
+    ]
+
+
+def _deserialize_segment(raw: list[Any]) -> Segment:
+    subs = tuple(_deserialize_segment(sub) for sub in raw[4]) if raw[4] is not None else None
+    return Segment(int(raw[0]), int(raw[1]), int(raw[2]), int(raw[3]), subs, str(raw[5]))
+
+
+def _projection_tool_hash() -> bytes:
+    digest = hashlib.sha256(b"translation-projection-cache-v1\0")
+    digest.update(Path(__file__).read_bytes() + b"\0")
+    digest.update(Path(__file__).with_name("check_translation_structure.py").read_bytes() + b"\0")
+    return digest.digest()
+
+
+def _cached_po_segments(
+    source_bytes: bytes,
+    target_bytes: bytes,
+    po: Path,
+    source_text: str,
+    target_text: str,
+    cache_dir: Path | None,
+    tool_hash: bytes,
+) -> list[Segment]:
+    if cache_dir is None or os.environ.get("VALIDATE_CACHE", "1") == "0":
+        return po_segments(source_text, target_text, read_po(po), po)
+    po_bytes = po.read_bytes()
+    hasher = hashlib.sha256(tool_hash)
+    hasher.update(hashlib.sha256(source_bytes).digest())
+    hasher.update(hashlib.sha256(target_bytes).digest())
+    hasher.update(hashlib.sha256(po_bytes).digest())
+    key = hasher.hexdigest()
+    cache_file = cache_dir / key[:2] / f"{key}.json"
+    if cache_file.is_file():
+        try:
+            loaded = json.loads(cache_file.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict) and loaded.get("key") == key and isinstance(loaded.get("segments"), list):
+                return [_deserialize_segment(item) for item in loaded["segments"]]
+        except (OSError, ValueError, TypeError, KeyError, IndexError):
+            pass
+    segments = po_segments(source_text, target_text, read_po(po), po)
+    try:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        payload = {"key": key, "segments": [_serialize_segment(seg) for seg in segments]}
+        fd, tmp_name = tempfile.mkstemp(prefix=".proj-", dir=cache_file.parent)
+        tmp = Path(tmp_name)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(payload, stream, ensure_ascii=False, separators=(",", ":"))
+            tmp.chmod(0o644)
+            tmp.replace(cache_file)
+        finally:
+            tmp.unlink(missing_ok=True)
+    except OSError:
+        pass
+    return segments
+
+
+def load_projections(
+    source_manifest: Path,
+    target_manifest: Path,
+    po_dir: Path,
+    *,
+    cache_dir: Path | None = None,
+) -> dict[Path, ChapterProjection]:
     projections: dict[Path, ChapterProjection] = {}
+    tool_hash = _projection_tool_hash() if cache_dir is not None else b""
     for source, target in _manifest_pairs(source_manifest, target_manifest):
         source = source.resolve()
         target = target.absolute()
-        source_text = source.read_text(encoding="utf-8")
-        target_text = target.read_text(encoding="utf-8")
+        source_bytes = source.read_bytes()
+        target_bytes = target.read_bytes()
+        source_text = source_bytes.decode("utf-8")
+        target_text = target_bytes.decode("utf-8")
         if source_text == target_text:
             segments = None
         else:
             po = po_dir / f"{target.stem}.po"
             if not po.is_file():
                 raise ProjectionError(f"{target}: translated bytes differ but {po} does not exist")
-            segments = po_segments(source_text, target_text, read_po(po), po)
+            segments = _cached_po_segments(
+                source_bytes, target_bytes, po, source_text, target_text, cache_dir, tool_hash
+            )
         projections[source] = ChapterProjection(source, target, source_text, target_text, segments)
     return projections
 
@@ -581,8 +696,10 @@ def project_map(
     projections: dict[Path, ChapterProjection],
     source_project: Path,
     target_project: Path,
+    *,
+    in_place: bool = False,
 ) -> dict[str, Any]:
-    projected = copy.deepcopy(source_map)
+    projected = source_map if in_place else copy.deepcopy(source_map)
     for entry in projected.get("entries", []):
         if not isinstance(entry, dict):
             continue
@@ -627,10 +744,14 @@ def project_map(
     return projected
 
 
-def write_projected_map(path: Path, projected: dict[str, Any]) -> None:
+def write_projected_map(path: Path, projected: dict[str, Any], *, compact: bool = False) -> None:
     """Publish a complete map, including when another build is reading it."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    content = json.dumps(projected, ensure_ascii=False, indent=2) + "\n"
+    content = (
+        json.dumps(projected, ensure_ascii=False, separators=(",", ":")) + "\n"
+        if compact
+        else json.dumps(projected, ensure_ascii=False, indent=2) + "\n"
+    )
     descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
     temporary = Path(name)
     try:
@@ -649,16 +770,23 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--translation-manifest", type=Path, required=True)
     parser.add_argument("--po-dir", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cache-dir", type=Path, help="Content-addressed per-chapter projection cache")
+    parser.add_argument("--compact", action="store_true", help="Emit compact single-line JSON")
     args = parser.parse_args(argv)
     try:
         source_map = json.loads(args.source_map.read_text(encoding="utf-8"))
         if not isinstance(source_map, dict):
             raise ProjectionError("source map root must be an object")
-        projections = load_projections(args.source_manifest, args.translation_manifest, args.po_dir)
+        projections = load_projections(
+            args.source_manifest,
+            args.translation_manifest,
+            args.po_dir,
+            cache_dir=args.cache_dir,
+        )
         source_project = args.source_manifest.parent.parent
         target_project = args.translation_manifest.parent.parent
-        projected = project_map(source_map, projections, source_project, target_project)
-        write_projected_map(args.out, projected)
+        projected = project_map(source_map, projections, source_project, target_project, in_place=True)
+        write_projected_map(args.out, projected, compact=args.compact)
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError, ProjectionError) as error:
         print(f"translation sourcemap projection failed: {error}", file=sys.stderr)
         return 1

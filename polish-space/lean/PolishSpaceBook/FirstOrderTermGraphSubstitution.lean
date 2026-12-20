@@ -20,15 +20,6 @@ universe u v z
 variable {L : Language.{u,v}} {ι : ℕ → Type z}
 local instance termGraphSubstitutionDecidableEq : DecidableEq (AlphaFormula L) := Classical.decEq _
 
-/-- Bounds on both terms bound every variable after substitution. -/
-theorem termSubst_vars_below (t r : L.Term ℕ) (x B : ℕ)
-    (ht : ∀ a ∈ t.varFinset, a < B) (hr : ∀ a ∈ r.varFinset, a < B) :
-    ∀ a ∈ (termSubst t x r).varFinset, a < B := by
-  intro a ha
-  rcases (mem_varFinset_termSubst t x r a).mp ha with ha | ha
-  · exact ht a ha.1
-  · exact hr a ha.2
-
 namespace FunctionDefinitions
 variable (D : FunctionDefinitions L ι)
 

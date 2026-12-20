@@ -17,7 +17,8 @@ theorem DecidablePredicate.boundedAll {ε : ℕ → ℕ} {R : ℕ → Prop}
     (hN : NumericalComputes N n) :
     DecidablePredicate ε (fun z : ℕ => ∀ i < n z, R (Nat.pair z i)) := by
   classical
-  obtain ⟨P,hP⟩ := hR
+  apply decidablePredicate_iff_bits.mpr
+  obtain ⟨P,hP⟩ := decidablePredicate_iff_bits.mp hR
   let t : ℕ → ℕ := fun z => if R z then 1 else 0
   have ht : Computes ε P t := ⟨hP.1,fun z => hP.runs z⟩
   have hc := ht.boundedProduct.reindex (numericalIdentity_computes.pair hN)
@@ -66,21 +67,28 @@ def finiteCheckInputTerm : AlphaTerm :=
     $\NatPair{i}{\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}}$.
     Define $S_i$ to consist of the equal-length pairs $\Pair{s}{t}$ for which
     $\mathcal R_i(\restrict{s}{j},\restrict{t}{j})$ holds for every $j\le\Length{s}$.
-    Use the truncation body $\LambdaTermName{truncatePair}$, length terms $\LambdaTermName{firstLength},
-    \LambdaTermName{secondLength}$, and equality bit $\LambdaTermName{sameLength}$ of
+    Use the truncation body $\LambdaTermName{truncatePair}$, length terms $\LambdaTermName{firstLength}$,
+    $\LambdaTermName{secondLength}$, and equality bit $\LambdaTermName{sameLength}$ of
     §{sec:lambda-pair-tree-programs}, now with $z=\NatPair{i}{w}$ as the family input. For a trial input $v$,
     expand the abbreviations
     $$\begin{aligned}
-    \LambdaTermName{trialData}(v)&:= \LambdaNumericProjection{1}v, \qquad \LambdaTermName{trialLength}(v):=
+    &\LambdaTermName{trialData}(v):= \LambdaNumericProjection{1}v,\\
+    &\LambdaTermName{trialLength}(v):=
     \LambdaNumericProjection{2}v,\\
-    \LambdaTermName{familyIndex}(v)&:= \LambdaNumericProjection{1} \LambdaTermName{trialData}(v), \qquad
-    \LambdaTermName{nodeCode}(v):= \LambdaNumericProjection{2} \LambdaTermName{trialData}(v),\\
-    \LambdaTermName{prefixTest}_P&:= \lambdaab{o}{ \lambdaab{v}{Po( \LambdaNumericPair\,
-    \LambdaTermName{familyIndex}(v)\, \LambdaTermName{truncatePair}( \LambdaTermName{nodeCode}(v),
-    \LambdaTermName{trialLength}(v)))}},\\
-    \LambdaTermName{finiteTree}_P&:=\lambdaab{o}{\lambdaab{z}{\LambdaMul\,\LambdaTermName{sameLength}(z)\,
-     \bigl( \LambdaRelativeProduct{ \LambdaTermName{prefixTest}_P}\,o\,( \LambdaNumericPair\,z\,( \LambdaSucc\,
-    \LambdaTermName{firstLength}(z))) \bigr)}}.
+    &\LambdaTermName{familyIndex}(v):= \LambdaNumericProjection{1} \LambdaTermName{trialData}(v),\\
+    &\LambdaTermName{nodeCode}(v):= \LambdaNumericProjection{2} \LambdaTermName{trialData}(v),\\
+    &\LambdaTermName{prefixTest}_P:=\\
+    &\quad \lambdaab{o}{\lambdaab{v}{\begin{aligned}[t]
+    &Po( \LambdaNumericPair\,
+    \LambdaTermName{familyIndex}(v)\, \LambdaTermName{truncatePair}( \LambdaTermName{nodeCode}(v),\\
+    &\quad \LambdaTermName{trialLength}(v)))
+    \end{aligned}}},\\
+    &\LambdaTermName{finiteTree}_P:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaMul\,\LambdaTermName{sameLength}(z)\,
+     \bigl( \LambdaRelativeProduct{ \LambdaTermName{prefixTest}_P}\,o\,( \LambdaNumericPair\,z\,( \LambdaSucc\,\\
+    &\quad \LambdaTermName{firstLength}(z))) \bigr)
+    \end{aligned}}}.
     \end{aligned}$$
     Choose distinct fresh binders and expand all abbreviations before abstraction.
 -/
@@ -103,12 +111,12 @@ theorem finiteCheckInput_computes : NumericalComputes finiteCheckInputTerm
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Numerical projections and $\LambdaTermName{truncatePair}$ turn the trial input into exactly the code expected by
-    $P$ for the two
-    length-$j$ prefixes. Every call terminates and returns a decision bit. The bounded-product theorem multiplies
-    these bits for $j<\Length{s}+1$, retaining the same parameter at every stage. Its result is one exactly when all
-    prefix tests pass. Multiplication by $\LambdaTermName{sameLength}(z)$ also requires equal lengths. On empty
-    words there is one trial,
+    Numerical projections and $\LambdaTermName{truncatePair}$ truncate each word to at most $j$ entries.
+    A shorter word is left intact. Thus $P$ receives a valid pair of words and terminates even for unequal
+    lengths. The bounded product multiplies the bits for $j<\Length{s}+1$ with the same parameter throughout.
+    For unequal lengths, the final factor $\LambdaTermName{sameLength}(z)$ forces rejection. For equal lengths,
+    both prefixes in each trial have length $j$, so acceptance means that every required test passes.
+    On empty words there is one trial,
     so its failure rejects the empty node. Treating the index as ordinary input data proves uniformity; fixing
     that input gives the single-predicate construction.
     \end{proof}
@@ -162,7 +170,7 @@ def finiteCheckTree {ε : ℕ → ℕ} (test : List ℕ × List ℕ → Prop)
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Compute the two lengths and, for each $j\le|s|$, extract the two prefixes and apply the supplied decider
+    Compute the two lengths and, for each $j\le\Length{s}$, extract the two prefixes and apply the supplied decider
     with the same index and parameter. Multiply these decision bits and the length-equality bit. List truncation
     and the relative bounded-product term make this one terminating program, as detailed in
     §{sec:lambda-kleene-brouwer}. If a node is truncated to length $m$, each subsequent prefix test is a
@@ -231,7 +239,7 @@ theorem mapWord_computes {F : AlphaTerm} {f : ℕ → ℕ} (hF : NumericalComput
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    For the coordinatewise inverse image, let $F$ compute the total numerical function $f$ and let $Q$ decide
+    For the coordinatewise preimage, let $F$ compute the total numerical function $f$ and let $Q$ decide
     membership in $V$. Define
     $$\begin{aligned}
     \LambdaTermName{mapWord}_F&:=\LambdaListMap\,F,\\

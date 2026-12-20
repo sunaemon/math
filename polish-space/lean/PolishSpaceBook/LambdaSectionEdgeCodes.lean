@@ -38,10 +38,12 @@ theorem edgeAddress_computes : NumericalComputes edgeAddressTerm edgeAddress := 
     For a nonempty address, $k$ is its first entry and $r$ is its remaining word code. The guard is
     computed by
     $$\begin{aligned}
-    \LambdaTermName{witnessNode}(o,k,b)&:= \LambdaMul\,( \LambdaEqual\, \LambdaTermName{length}(k)\,
+    &\LambdaTermName{witnessNode}(o,k,b):= \LambdaMul\,( \LambdaEqual\, \LambdaTermName{length}(k)\,
     \LambdaTermName{length}(b))\,(Qo \LambdaNumericPairValue{k}{b}),\\
-    \LambdaTermName{edgeGuard}(o,z)&:=\LambdaMul\,(\LambdaListPrefix\LambdaNumericPairValue{a}{b})\,
-     ( \LambdaMul\,( \LambdaTermName{less}( \LambdaTermName{length}(a), \LambdaTermName{length}(b)))\,(
+    &\LambdaTermName{edgeGuard}(o,z):=\\
+    &\quad \LambdaMul\,(\LambdaListPrefix\LambdaNumericPairValue{a}{b})\,
+     ( \LambdaMul\,( \LambdaTermName{less}( \LambdaTermName{length}(a), \LambdaTermName{length}(b)))\,\\
+    &\quad (
     \LambdaTermName{witnessNode}(o,k,b))).
     \end{aligned}$$
     It returns one exactly when $H(b,a,k)$ holds. All its calls terminate even when $w$ is the empty-word code.
@@ -67,10 +69,12 @@ theorem edgeLeafIndex_computes : NumericalComputes edgeLeafIndexTerm edgeLeafInd
     For a nonempty address, $k$ is its first entry and $r$ is its remaining word code. The guard is
     computed by
     $$\begin{aligned}
-    \LambdaTermName{witnessNode}(o,k,b)&:= \LambdaMul\,( \LambdaEqual\, \LambdaTermName{length}(k)\,
+    &\LambdaTermName{witnessNode}(o,k,b):= \LambdaMul\,( \LambdaEqual\, \LambdaTermName{length}(k)\,
     \LambdaTermName{length}(b))\,(Qo \LambdaNumericPairValue{k}{b}),\\
-    \LambdaTermName{edgeGuard}(o,z)&:=\LambdaMul\,(\LambdaListPrefix\LambdaNumericPairValue{a}{b})\,
-     ( \LambdaMul\,( \LambdaTermName{less}( \LambdaTermName{length}(a), \LambdaTermName{length}(b)))\,(
+    &\LambdaTermName{edgeGuard}(o,z):=\\
+    &\quad \LambdaMul\,(\LambdaListPrefix\LambdaNumericPairValue{a}{b})\,
+     ( \LambdaMul\,( \LambdaTermName{less}( \LambdaTermName{length}(a), \LambdaTermName{length}(b)))\,\\
+    &\quad (
     \LambdaTermName{witnessNode}(o,k,b))).
     \end{aligned}$$
     It returns one exactly when $H(b,a,k)$ holds. All its calls terminate even when $w$ is the empty-word code.
@@ -96,10 +100,12 @@ theorem edgeLabelTail_computes : NumericalComputes edgeLabelTailTerm edgeLabelTa
     For a nonempty address, $k$ is its first entry and $r$ is its remaining word code. The guard is
     computed by
     $$\begin{aligned}
-    \LambdaTermName{witnessNode}(o,k,b)&:= \LambdaMul\,( \LambdaEqual\, \LambdaTermName{length}(k)\,
+    &\LambdaTermName{witnessNode}(o,k,b):= \LambdaMul\,( \LambdaEqual\, \LambdaTermName{length}(k)\,
     \LambdaTermName{length}(b))\,(Qo \LambdaNumericPairValue{k}{b}),\\
-    \LambdaTermName{edgeGuard}(o,z)&:=\LambdaMul\,(\LambdaListPrefix\LambdaNumericPairValue{a}{b})\,
-     ( \LambdaMul\,( \LambdaTermName{less}( \LambdaTermName{length}(a), \LambdaTermName{length}(b)))\,(
+    &\LambdaTermName{edgeGuard}(o,z):=\\
+    &\quad \LambdaMul\,(\LambdaListPrefix\LambdaNumericPairValue{a}{b})\,
+     ( \LambdaMul\,( \LambdaTermName{less}( \LambdaTermName{length}(a), \LambdaTermName{length}(b)))\,\\
+    &\quad (
     \LambdaTermName{witnessNode}(o,k,b))).
     \end{aligned}$$
     It returns one exactly when $H(b,a,k)$ holds. All its calls terminate even when $w$ is the empty-word code.
@@ -137,10 +143,16 @@ def edgeSelectorIndexTerm := numericalCompose edgeLeafIndexTerm (numericalProjec
     \ChurchNumeral{3}, \ChurchNumeral{0}).
     \end{aligned}$$
     They give the empty expression and the basic-cylinder leaf, respectively. The joint label program is
-    $$\LambdaTermName{edgeLabel}_Q:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
+    $$\begin{aligned}
+    &\LambdaTermName{edgeLabel}_Q:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
     \ChurchNumeral{1},
-     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z), \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
-    \LambdaTermName{cylinderLabel}(k,r)))}}.$$
+     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z),\\
+    &\quad \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
+    \LambdaTermName{cylinderLabel}(k,r)))
+    \end{aligned}}}.
+    \end{aligned}$$
     It computes $e_{b,a}(\LambdaListDecode{w})$.
 -/
 def edgeEmptyLabelTerm := numericalIfLe edgeSelectorTailTerm (numericalConstant 0)
@@ -159,10 +171,16 @@ def edgeEmptyLabelTerm := numericalIfLe edgeSelectorTailTerm (numericalConstant 
     \ChurchNumeral{3}, \ChurchNumeral{0}).
     \end{aligned}$$
     They give the empty expression and the basic-cylinder leaf, respectively. The joint label program is
-    $$\LambdaTermName{edgeLabel}_Q:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
+    $$\begin{aligned}
+    &\LambdaTermName{edgeLabel}_Q:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
     \ChurchNumeral{1},
-     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z), \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
-    \LambdaTermName{cylinderLabel}(k,r)))}}.$$
+     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z),\\
+    &\quad \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
+    \LambdaTermName{cylinderLabel}(k,r)))
+    \end{aligned}}}.
+    \end{aligned}$$
     It computes $e_{b,a}(\LambdaListDecode{w})$.
 -/
 def edgeBasicLabelTerm := numericalIfLe edgeSelectorTailTerm (numericalConstant 0)
@@ -180,10 +198,16 @@ def edgeBasicLabelTerm := numericalIfLe edgeSelectorTailTerm (numericalConstant 
     \ChurchNumeral{3}, \ChurchNumeral{0}).
     \end{aligned}$$
     They give the empty expression and the basic-cylinder leaf, respectively. The joint label program is
-    $$\LambdaTermName{edgeLabel}_Q:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
+    $$\begin{aligned}
+    &\LambdaTermName{edgeLabel}_Q:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
     \ChurchNumeral{1},
-     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z), \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
-    \LambdaTermName{cylinderLabel}(k,r)))}}.$$
+     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z),\\
+    &\quad \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
+    \LambdaTermName{cylinderLabel}(k,r)))
+    \end{aligned}}}.
+    \end{aligned}$$
     It computes $e_{b,a}(\LambdaListDecode{w})$.
 -/
 def edgeLabelSelectorTerm := numericalIfLe edgeSelectorAddressTerm (numericalConstant 0)
@@ -223,10 +247,16 @@ theorem edgeLabelSelector_computes : NumericalComputes edgeLabelSelectorTerm edg
     \ChurchNumeral{3}, \ChurchNumeral{0}).
     \end{aligned}$$
     They give the empty expression and the basic-cylinder leaf, respectively. The joint label program is
-    $$\LambdaTermName{edgeLabel}_Q:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
+    $$\begin{aligned}
+    &\LambdaTermName{edgeLabel}_Q:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
     \ChurchNumeral{1},
-     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z), \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
-    \LambdaTermName{cylinderLabel}(k,r)))}}.$$
+     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z),\\
+    &\quad \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
+    \LambdaTermName{cylinderLabel}(k,r)))
+    \end{aligned}}}.
+    \end{aligned}$$
     It computes $e_{b,a}(\LambdaListDecode{w})$.
 -/
 def sectionEdgeLabelProgram (Q : AlphaTerm) : AlphaTerm :=
@@ -265,14 +295,20 @@ theorem edgeLabelSelector_correct {ε : ℕ → ℕ} (S : PairTree ε) (z : ℕ)
     \ChurchNumeral{3}, \ChurchNumeral{0}).
     \end{aligned}$$
     They give the empty expression and the basic-cylinder leaf, respectively. The joint label program is
-    $$\LambdaTermName{edgeLabel}_Q:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
+    $$\begin{aligned}
+    &\LambdaTermName{edgeLabel}_Q:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{chooseLe}(w, \ChurchNumeral{0};
     \ChurchNumeral{1},
-     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z), \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
-    \LambdaTermName{cylinderLabel}(k,r)))}}.$$
+     \LambdaTermName{chooseLe}( \LambdaTermName{edgeGuard}(o,z),\\
+    &\quad \ChurchNumeral{0}; \LambdaTermName{emptyLabel}(r),
+    \LambdaTermName{cylinderLabel}(k,r)))
+    \end{aligned}}}.
+    \end{aligned}$$
     It computes $e_{b,a}(\LambdaListDecode{w})$.
 -/
 theorem sectionEdgeLabelProgram_computes {ε : ℕ → ℕ} (S : PairTree ε) {Q : AlphaTerm}
-    (hQ : Decides ε Q (fun z : ℕ =>
+    (hQ : ComputesDecisionBit ε Q (fun z : ℕ =>
       sectionEdgeGuard S z.unpair.1 z.unpair.2.unpair.1 (edgeLeafIndex z))) :
     Computes ε (sectionEdgeLabelProgram Q) (fun z : ℕ =>
       (sectionEdgeCode S z.unpair.1 z.unpair.2.unpair.1).val
@@ -291,7 +327,7 @@ theorem sectionEdgeLabelProgram_computes {ε : ℕ → ℕ} (S : PairTree ε) {Q
 theorem sectionEdgeLabels_computable {ε : ℕ → ℕ} (S : PairTree ε) :
     ∃ P, Computes ε P (fun z : ℕ => (sectionEdgeCode S z.unpair.1 z.unpair.2.unpair.1).val
       (NatListCode.decode z.unpair.2.unpair.2)) := by
-  obtain ⟨Q,hQ⟩ := sectionEdgeGuard_decidable S
+  obtain ⟨Q,hQ⟩ := LambdaRelative.decidablePredicate_iff_bits.mp (sectionEdgeGuard_decidable S)
   exact ⟨_,sectionEdgeLabelProgram_computes S hQ⟩
 
 end LambdaTree

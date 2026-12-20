@@ -38,7 +38,7 @@ lemma realize_stepInstance (S : ZFSet.{u}) {n k : ℕ} (ψ : ForcingFormulas.For
     \sigma(D,f,\vec p)\;:\equiv\;&\mathrm{Trans}(D)\land\exists Y\,(f:D\to Y)\\
     &{}\land\forall a\in D\,\exists g\,\exists b\,
      \bigl(\rho(f,a,g)\\
-    &\qquad{}\land\langle a,b\rangle\in f\land\psi(a,g,b,\vec p)\bigr).
+    &\qquad{}\land\Pair{a}{b}\in f\land\psi(a,g,b,\vec p)\bigr).
     \end{aligned}$$
     The transitivity, function, and ordered-pair clauses are the explicit formulas already given above and in
     §{sec:zfc-absoluteness}. All remaining quantifiers are displayed, so this is a single first-order formula
@@ -145,7 +145,7 @@ theorem recursiveSolutionFormula_iff {S : ZFSet.{u}} (hS : S.IsTransitive)
     $$\begin{aligned}
     \nu(a,b,\vec p)\;:\equiv\;\exists D\,\exists f\,\bigl(
     \sigma(D,f,\vec p)\\
-    {}\land a\in D\land\langle a,b\rangle\in f\bigr).
+    {}\land a\in D\land\Pair{a}{b}\in f\bigr).
     \end{aligned}$$
     Internally, this says that some partial solution in the model assigns the proposed value to the input.
 -/

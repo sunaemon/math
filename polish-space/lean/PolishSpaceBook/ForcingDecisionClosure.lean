@@ -18,7 +18,7 @@ universe u
   target: prose
   excerpt: |
     Write
-    $$\CheckNameGraph{P}{A}:=\{\langle a,\check a\rangle:a\in A\}.$$
+    $$\CheckNameGraph{P}{A}:=\{\Pair{a}{\check a}:a\in A\}.$$
     The parameter $P$ specifies the all-conditions convention for every check name.
 -/
 def checkGraph (P A : ZFSet.{u}) : ZFSet.{u} := functionGraph (fun a : A => check P a.val)
@@ -46,7 +46,7 @@ include hM hinf hpair hunion hpower hsep hrep
     Apply the internal recursive-value formula from §{sec:internal-model-closure} to the check-name
     step rule. For $a,\sigma\in M$, it holds precisely when $\sigma=\check a$. The check-name closure lemma
     supplies this unique value in $M$. The shared definable-graph construction now applies Replacement on
-    $A$ and collects the pairs $\langle a,\check a\rangle$ into one graph in $M$.
+    $A$ and collects the pairs $\Pair{a}{\check a}$ into one graph in $M$.
 -/
 theorem checkGraph_mem (P A : M) : checkGraph P.val A.val ∈ M := by
   let f (a : A.val) : M := ⟨check P.val a.val,
@@ -151,8 +151,8 @@ lemma eval_decisionPairPredicate (P A E z : ZFSet.{u}) :
     For a candidate pair $z$, use the bounded condition
     $$\begin{aligned}
     &\exists a\in A\;\exists p\in P\;\exists\sigma\in R\\
-    &\qquad(\langle a,\sigma\rangle\in H\land\langle a,p\rangle\in E
-    \land z=\langle\sigma,p\rangle).
+    &\qquad(\Pair{a}{\sigma}\in H\land\Pair{a}{p}\in E
+    \land z=\Pair{\sigma}{p}).
     \end{aligned}$$
     The common bounded interpretation theorem applies directly. Separation on $R\times P$ therefore
     constructs exactly the displayed name in $M$.
@@ -211,7 +211,7 @@ lemma relationDecisionName_diagonal (P : ZFSet.{u}) :
   target: proof
   excerpt: |
     For $\dot G$, take $A=P$ and the diagonal relation
-    $$E_0=\{\langle p,p\rangle:p\in P\}.$$
+    $$E_0=\{\Pair{p}{p}:p\in P\}.$$
     It belongs to $M$ by bounded Separation on $P\times P$.
 -/
 /-@ booklink:
@@ -269,7 +269,7 @@ lemma relationDecisionName_membership (P : ZFSet.{u}) :
   target: proof
   excerpt: |
     For $\dot u$, take $A=\bigcup P\in M$ and the relation
-    $$E_1=\{\langle a,p\rangle\in A\times P:a\in p\}.$$
+    $$E_1=\{\Pair{a}{p}\in A\times P:a\in p\}.$$
     This relation also belongs to $M$ by bounded Separation.
 -/
 theorem unionName_mem_ground (P : M) : unionName P.val ∈ M := by

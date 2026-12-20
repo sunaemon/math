@@ -24,8 +24,22 @@ from pathlib import Path
 mode, *args = sys.argv[1:]
 if mode == "pandoc":
     output = Path(args[args.index("-o") + 1])
-    output.write_text("\\input{bk/tex/macros.tex}\n\\begin{document}\n\\chapter{Chapter}\n"
-                      "\\label{sec:chapter}\nText\n\\printindex\n\\end{document}\n")
+    if "-t" in args and args[args.index("-t") + 1] == "json":
+        sys.stdin.read() if "-f" in args and args[args.index("-f") + 1] == "json" else None
+        output.write_text('{"pandoc-api-version":[1,23,1],"meta":{},"blocks":[]}\n')
+    else:
+        if "-f" in args and args[args.index("-f") + 1] == "json":
+            sys.stdin.read()
+        output.write_text(
+            "\\PassOptionsToPackage{unicode}{hyperref}\n"
+            "\\input{bk/tex/macros.tex}\n"
+            "\\hypersetup{\n"
+            "  pdftitle={Book},\n"
+            "  hidelinks,\n"
+            "  pdfcreator={LaTeX via pandoc}}\n"
+            "\\begin{document}\n\\chapter{Chapter}\n"
+            "\\label{sec:chapter}\nText\n\\printindex\n\\end{document}\n"
+        )
 elif mode == "index":
     idx = Path(args[-1])
     idx.with_suffix(".ind").write_text(idx.read_text())
@@ -59,20 +73,25 @@ class BookBuildRecoveryTest(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
-        for directory in ("bk/src", "bk/tex", "bk/build", "tools", "polish-space/tex"):
+        for directory in ("bk/src", "bk/tex", "bk/build", "build/pandoc", "tools", "polish-space/tex"):
             (self.root / directory).mkdir(parents=True)
         for filename in (
             "bk/src/book.md",
             "bk/tex/macros.tex",
             "bk/tex/locale.tex",
             "bk/tex/references.bib",
+            "build/pandoc/.templates-stamp",
             "tools/book_manifest.py",
             "polish-space/tex/formula-overlays.lua",
-            "filter",
         ):
             (self.root / filename).touch()
+        filter_script = self.root / "filter"
+        filter_script.write_text("#!/bin/sh\nexec cat\n")
+        filter_script.chmod(0o755)
         (self.root / "bk/src/chapter.md").write_text("# Chapter {#sec:chapter}\n")
         (self.root / "bk/src/book.json").write_text(json.dumps({"chapters": ["bk/src/chapter.md"]}))
+        shutil.copy2(ROOT / "tools/book-build-config.json", self.root / "tools/book-build-config.json")
+        shutil.copy2(ROOT / "tools/merge_pandoc_ast.py", self.root / "tools/merge_pandoc_ast.py")
         shutil.copy2(ROOT / "tools/split_preview_tex.py", self.root / "tools/split_preview_tex.py")
         shutil.copy2(ROOT / "tools/refresh_debug_pdf.py", self.root / "tools/refresh_debug_pdf.py")
         shutil.copy2(ROOT / "tools/enable_booklink_highlight.py", self.root / "tools/enable_booklink_highlight.py")
@@ -92,11 +111,20 @@ class BookBuildRecoveryTest(unittest.TestCase):
             f"""
 {policies}
 PYTHON := {sys.executable}
+FAST_PYTHON := $(PYTHON)
+BUILD_DIR := build
+PANDOC_DATA_DIR := $(BUILD_DIR)/pandoc
+PANDOC_TEMPLATE_STAMP := $(BUILD_DIR)/pandoc/.templates-stamp
+PANDOC_AST_DIR := $(BUILD_DIR)/pandoc-ast
 PANDOC := $(PYTHON) fake.py pandoc
 LUALATEX := $(PYTHON) fake.py latex
 MAKEINDEX := $(PYTHON) fake.py index
-LATEX_LOCK := $(PYTHON) {ROOT}/tools/latex_lock.py --
-FILTER_BIN := filter
+LATEX_LOCK_FOR = $(PYTHON) {ROOT}/tools/latex_lock.py --lock $(1)/.latex-build.flock --
+LATEX_LOCK := $(call LATEX_LOCK_FOR,$(BUILD_DIR))
+FILTER_BIN := ./filter
+$(PANDOC_AST_DIR)/%.md.json: %.md $(PANDOC_TEMPLATE_STAMP)
+\t@mkdir -p $(dir $@)
+\t$(PANDOC) $< -f markdown -t json -o $@
 book_DIR := bk
 book_MANIFEST := bk/src/book.json
 book_INPUTS := bk/src/book.md bk/src/chapter.md
@@ -137,6 +165,8 @@ $(eval $(call book-preview-rules,book))
         self.assertPassed(self.make("bk/build/book-debug.tex"))
         output = (self.root / "bk/build/book-debug.tex").read_text(encoding="utf-8")
         self.assertEqual(output.count(r"\booklinkhighlighttrue"), 1)
+        self.assertIn("pdfborder={0 0 1}", output)
+        self.assertNotIn("hidelinks,", output)
 
     def test_failed_preview_is_removed_and_retried(self):
         self.assertPassed(self.make("bk/build/book-preview-master.aux"))

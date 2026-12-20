@@ -126,14 +126,14 @@ theorem numeric_finiteTest {T : Set (List ℕ)} {s m c n V : ℕ} (h : NumericTe
     We now replace branches by finite tables. Decode $c=\NatPair{N}{U}$, where $U$ codes a list of
     word codes, and let $u_i$ be its $i$th word. Let $v_i$ similarly come from the table code $V$.
     A missing entry denotes the empty word. Define $R_T(s,m,c,n,V)$ by requiring all words used below
-    to be binary and, for $i,j<m$, requiring
+    to be binary and, for $i<m$ and $j<m$, requiring
     $$\begin{gathered}
-     |u_i|=N,\quad s\prefixOf u_i,\quad
-     |v_i|=N+n,\quad u_i\prefixOf v_i,\quad v_i\in T,\\
+     \Length{u_i}=N,\quad s\prefixOf u_i,\quad
+     \Length{v_i}=N+n,\quad u_i\prefixOf v_i,\quad v_i\in T,\\
      u_i=u_j\ \Longrightarrow\ i=j.
     \end{gathered}$$
     Then
-    $$s\in D\quad\Longleftrightarrow\quad
+    $$s\in\ClosedTreeCode{\cbderivative{F}}\quad\Longleftrightarrow\quad
      \forall m\in\NN\ \exists c\in\NN\ \forall n\in\NN\ \exists V\in\NN\ R_T(s,m,c,n,V).$$
 -/
 theorem derivative_numeric_iff {T : Set (List ℕ)} (hT : IsSubtree T) (s : List Bool) :

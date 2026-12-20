@@ -45,22 +45,27 @@ lemma term_realize_class (C : ZFClass.{u}) {n : ℕ} (t : membershipLanguage.Ter
 
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
   target: prose
   excerpt: |
+    Bounded quantifiers are the abbreviations introduced in §{sec:definitional-extensions} for languages containing $\in$.
     In the Lévy hierarchy, the quantifier is bounded only when the bounding object is already one of the available variables
     or terms whose atomic uses have been eliminated by bounded unfolding in the sense of §{sec:definitional-extensions}.
-    This is why extension by definition and Lévy-complexity bookkeeping are kept separate.
+    This is why we treat definitional extensions and the complexity of formulas in the Lévy hierarchy separately.
 -/
+def boundedAll {n : ℕ} (i : Fin n) (φ : ForcingFormulas.Formula (n + 1)) : ForcingFormulas.Formula n :=
+  ((memberAt (Fin.last n) i.castSucc).imp φ).all
+
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
     Bounded quantifiers are the abbreviations introduced in §{sec:definitional-extensions} for languages containing $\in$.
+    In the Lévy hierarchy, the quantifier is bounded only when the bounding object is already one of the available variables
+    or terms whose atomic uses have been eliminated by bounded unfolding in the sense of §{sec:definitional-extensions}.
+    This is why we treat definitional extensions and the complexity of formulas in the Lévy hierarchy separately.
 -/
-def boundedAll {n : ℕ} (i : Fin n) (φ : ForcingFormulas.Formula (n + 1)) : ForcingFormulas.Formula n :=
-  ((memberAt (Fin.last n) i.castSucc).imp φ).all
-
 def boundedExists {n : ℕ} (i : Fin n) (φ : ForcingFormulas.Formula (n + 1)) : ForcingFormulas.Formula n :=
   (boundedAll i φ.not).not
 
@@ -84,6 +89,13 @@ lemma realize_boundedExists (C : ZFClass.{u}) {n : ℕ} (i : Fin n) (φ : Forcin
     not_not, exists_prop]
 
 /-- Syntactic bounded formulas, including Boolean combinations and bounded universal quantifiers. -/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    An $L_\in$-formula in which every quantifier is bounded is called $\Delta_0$.
+-/
 inductive IsDeltaZero : {n : ℕ} → ForcingFormulas.Formula n → Prop
   | falsum {n} : IsDeltaZero (.falsum : ForcingFormulas.Formula n)
   | equal {n} (s t : membershipLanguage.Term (Empty ⊕ Fin n)) : IsDeltaZero (.equal s t)
@@ -189,6 +201,14 @@ theorem delta_zero_absolute (M N : ZFClass.{u}) (hMN : M ⊆ N)
       exact h (inclusion hMN y) hy
 
 /-- Finite existential prefixes of bounded formulas. -/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    Prefixing a block of unbounded
+    existential quantifiers to such a formula gives a $\Sigma_1$ formula.
+-/
 inductive IsSigmaOne : {n : ℕ} → ForcingFormulas.Formula n → Prop
   | delta {n} {φ : ForcingFormulas.Formula n} : IsDeltaZero φ → IsSigmaOne φ
   | ex {n} {φ : ForcingFormulas.Formula (n + 1)} : IsSigmaOne φ → IsSigmaOne φ.ex

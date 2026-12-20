@@ -32,10 +32,10 @@ lemma le_quantile_value {F : I → I} (hF : Continuous F) (h1 : F 1 = 1) (u : I)
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    For each $u\in[0,1]$, the set $C_u:=\{t\in[0,1]:u\le F(t)\}$ contains $1$ and is closed.
-    It therefore contains its infimum, so $u\le F(G(u))$. Monotonicity of $F$ now gives
-    $$G(u)\le t\quad\Longleftrightarrow\quad u\le F(t)
-    \qquad(u,t\in[0,1]).$$
+    For each $u\in\ClosedInterval{0}{1}$, the set $C_u:=\{t\in\ClosedInterval{0}{1}:u\le F(t)\}$ contains $1$ and is closed.
+    It therefore contains its infimum, so $u\le F(G(u))$. Monotonicity of $F$ now gives, for all
+    $u, t \in \ClosedInterval{0}{1}$,
+    $$G(u)\le t\quad\Longleftrightarrow\quad u\le F(t).$$
     In particular, $G$ is nondecreasing. By the intermediate value theorem, choose $t$ with $F(t)=u$.
     The equivalence gives $G(u)\le t$, whence
     $$u\le F(G(u))\le F(t)=u.$$
@@ -69,10 +69,10 @@ lemma quantile_rightInverse {F : I → I} (hF : Continuous F) (hmono : Monotone 
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    First suppose $X=[0,1]$ with a non-atomic Borel probability measure $\mu$. Its distribution function
-    $$F(t):=\mu([0,t])$$
+    First suppose $X=\ClosedInterval{0}{1}$ with a non-atomic Borel probability measure $\mu$. Its distribution function
+    $$F(t):=\mu(\ClosedInterval{0}{t})$$
     is continuous and nondecreasing, with $F(0)=0$ and $F(1)=1$. Define the generalized inverse
-    $$G(u):=\inf\{t\in[0,1]:F(t)\ge u\}.$$
+    $$G(u):=\inf\{t\in\ClosedInterval{0}{1}:F(t)\ge u\}.$$
 -/
 /-- The real-valued cdf, with its range recorded as the unit interval. -/
 def distribution (μ : Measure I) (t : I) : I :=
@@ -121,8 +121,8 @@ lemma distribution_one : distribution μ 1 = 1 := by
   target: prose
   excerpt: |
     The equivalence also identifies every initial-interval preimage:
-    $$\{u:G(u)\le t\}=[0,F(t)],\qquad
-    \lambda(\{u:G(u)\le t\})=F(t)=\mu([0,t]).$$
+    $$\{u:G(u)\le t\}=\ClosedInterval{0}{F(t)},\qquad
+    \lambda(\{u:G(u)\le t\})=F(t)=\mu(\ClosedInterval{0}{t}).$$
     Initial intervals determine Borel probability measures on the unit interval, so $G_*\lambda=\mu$.
     Pushing this identity forward by $F$ and using $F\circ G=\mathrm{id}$ gives
     $$F_*\mu=F_*(G_*\lambda)=(F\circ G)_*\lambda=\lambda.$$
@@ -166,7 +166,7 @@ def flatValues (F : I → I) : Set I := {u | ∃ x y, x < y ∧ F x = u ∧ F y 
     Let $D$ be the set of values whose fibers under $F$ contain more than one point.
     If $x<y$ and $F(x)=F(y)=u$, choose a rational $q$ strictly between $x$ and $y$.
     Monotonicity gives $F(q)=u$, so
-    $$D\IncludedIn F(\QQ\cap[0,1]).$$
+    $$D\IncludedIn F(\QQ\cap\ClosedInterval{0}{1}).$$
 -/
 /-- Every nontrivial fiber contains a rational point; different fibers are disjoint. -/
 lemma flatValues_countable {F : I → I} (hmono : Monotone F) : (flatValues F).Countable := by
@@ -220,8 +220,8 @@ def conullEquiv (μ : Measure I) [IsProbabilityMeasure μ] [NullSingletonClass �
     imply $G(F(t))=t$. Conversely, $u\notin D$ implies $G(u)\notin N$ because $F(G(u))=u$.
     Consequently the restrictions
     $$\begin{aligned}
-    F&:\SetDifference{[0,1]}{N}\longrightarrow\SetDifference{[0,1]}{D},\\
-    G&:\SetDifference{[0,1]}{D}\longrightarrow\SetDifference{[0,1]}{N}
+    F&:\SetDifference{\ClosedInterval{0}{1}}{N}\longrightarrow\SetDifference{\ClosedInterval{0}{1}}{D},\\
+    G&:\SetDifference{\ClosedInterval{0}{1}}{D}\longrightarrow\SetDifference{\ClosedInterval{0}{1}}{N}
     \end{aligned}$$
     are inverse Borel maps. Their measure-preserving property follows by restricting the pushforward identities
     to these conull Borel subspaces.

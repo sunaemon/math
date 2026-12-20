@@ -13,9 +13,11 @@
 #   queries/{markdown,markdown_inline,lean}.scm    highlights.scm from each grammar
 #   VERSIONS                                       pinned versions and lean commit
 #
-# The tree-sitter CLI (for building the Lean grammar to Wasm) comes from mise.
-# `tree-sitter build --wasm` obtains the supported wasi-sdk and Binaryen
-# toolchain when needed; the CLI manages their local cache.
+# The tree-sitter CLI (for building the Lean grammar to Wasm) is invoked on
+# demand via `mise exec -- npx --yes tree-sitter-cli@<version>` using the
+# mise-managed Node/npm toolchain. `tree-sitter build --wasm` obtains the
+# supported wasi-sdk and Binaryen toolchain when needed; the CLI manages their
+# local cache.
 
 set -euo pipefail
 
@@ -35,12 +37,12 @@ log() {
 }
 
 tree_sitter() {
-  if command -v tree-sitter >/dev/null 2>&1; then
-    tree-sitter "$@"
-  elif command -v mise >/dev/null 2>&1; then
-    mise exec -- tree-sitter "$@"
+  if command -v mise >/dev/null 2>&1; then
+    mise exec -- npx --yes "tree-sitter-cli@${WEB_TREE_SITTER_VERSION}" "$@"
+  elif command -v npx >/dev/null 2>&1; then
+    npx --yes "tree-sitter-cli@${WEB_TREE_SITTER_VERSION}" "$@"
   else
-    echo "tree-sitter CLI not found; install it via 'mise install'." >&2
+    echo "mise/npx not found; run './setup.sh --run' to install Node." >&2
     exit 1
   fi
 }

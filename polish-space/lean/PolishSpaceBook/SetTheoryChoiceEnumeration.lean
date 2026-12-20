@@ -164,7 +164,7 @@ theorem internal_choice_enumeration {M : ZFSet.{u}} (hM : M.IsTransitive)
     Finally, repeat the transported-relation and inverse-graph construction from the Hartogs proof with $j=e$.
     Its range is now all of $W$, and its domain is $\gamma$.
     It gives $R\IncludedIn W\times W$ and $g=e^{-1}$, both belonging to $M$.
-    The graph $g$ is an order-isomorphism from $(W,R)$ onto $\gamma$; internal recognition gives the displayed
+    The graph $g$ is an order-isomorphism from $\Pair{W}{R}$ onto $\gamma$; internal recognition gives the displayed
     assertion. This connects the enumeration directly to the ordinal-representation predicate used in
     §{sec:internal-ordinal-representations}.
     \end{proof}

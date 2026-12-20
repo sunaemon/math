@@ -40,5 +40,6 @@ export async function previewStartPage(doc: any, path: string, current: () => bo
 export function pdfIncludesSource(pdf: string, source: unknown): boolean {
   const chapter = /-preview-(.+?)(?:-dark)?\.pdf$/i.exec(pdf.split(/[?#]/, 1)[0])?.[1];
   if (!chapter || typeof source !== "string" || !source) return true;
+  if (chapter === "_fast") return false;
   return source.split(/[\\/]/).pop()?.replace(/\.md$/i, "") === chapter;
 }

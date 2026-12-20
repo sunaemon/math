@@ -97,13 +97,13 @@ theorem exponentialApproxProgram_computes : NumericalComputes exponentialApproxP
   target: prose
   excerpt: |
     Set $K:=\FourierSeriesCutoff{R}{m}$ and take the rational values
-    $$v_i:=\ExponentialPartialSum{K}{-|a_i|}
-     =\sum_{j<K}\frac{(-|a_i|)^j}{j!}\qquad(i<L).$$
-    Since $|a_i|\le R$, the exponential-series estimate proved in the uniform truncation lemma gives
-    $$|f(a_i)-v_i|\le2^{-(m+2)}
+    $$\nu_i:=\ExponentialPartialSum{K}{-\Abs{a_i}}
+     =\sum_{j<K}\frac{(-\Abs{a_i})^j}{j!}\qquad(i<L).$$
+    Since $\Abs{a_i}\le R$, the exponential-series estimate proved in the uniform truncation lemma gives
+    $$\Abs{f(a_i)-\nu_i}\le2^{-(m+2)}
      =2^{-(n+4)}2^{-R}\le\frac{2^{-(n+4)}}{R}=h,$$
     where the last inequality uses $R\le2^R$. These values are computed by closed terms: compare the two unsigned
-    numerator parts of the rational code to form the code of $-|a_i|$, compute successive powers and factorials, and sum
+    numerator parts of the rational code to form the code of $-\Abs{a_i}$, compute successive powers and factorials, and sum
     the first $K$ rational terms with an accumulator initially zero. The cutoff and every summand use only the numerical
     arithmetic and recursors already constructed.
 -/

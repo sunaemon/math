@@ -47,9 +47,9 @@ theorem exists_fresh_rep (φ : AlphaFormula L) (S : Finset ℕ) :
     \begin{proof}
     Fix a variable $y$. To replace every added constant in a formula by $y$, first use the
     \termuse{fresh bound names lemma} to choose a representative with no binder named $y$, then perform the
-    literal replacement. This operation is well-defined on $\alpha$-classes. Indeed, compare two such representatives
-    using \termuse{comparison of named first-order formulas}. At a new constant, both replacements are the same
-    variable; at each quantifier, that variable is different from either bound name, so it remains paired with itself.
+    literal replacement. This operation is well-defined on $\alpha$-classes. In two representatives with no binder
+    named $y$, the same constant positions become free occurrences of $y$. All other occurrences retain their
+    free names or their binding quantifiers, so the resulting formulas are $\alpha$-equivalent.
     The operation adds no free variable other than $y$, and on old-language formulas it is the identity.
 -/
 def dropConstants (y : ℕ) : AlphaFormula L[[A]] → AlphaFormula L :=

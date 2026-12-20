@@ -20,17 +20,17 @@ def functionSlice {Z X Y : RealizerPER.{u}} (H : FunctionalRelation (product Z X
   excerpt: |
     \begin{proof}[Proof]
     Fix trackers for the four conditions on $H$, and use the notation $\ell_H,r_H,q_H,v_H,u_H$ from
-    §{sec:effective-topos-objects-morphisms}. Write $\pi_0,\pi_1$ for the numerical pair projections.
+    §{sec:effective-topos-objects-morphisms}. Write $\pi_1,\pi_2$ for the numerical pair projections.
     Given $a\in E_Z(z)$, the four required programs act as follows:
     $$\begin{aligned}
-     b&\longmapsto\NatPair{\pi_1(\ell_H(b))}{r_H(b)},\\
+     b&\longmapsto\NatPair{\pi_2(\ell_H(b))}{r_H(b)},\\
      \NatPair{\NatPair{r}{b}}{c}&\longmapsto q_H(\NatPair{a}{r},b,c),\\
      \NatPair{b}{c}&\longmapsto v_H(b,c),\\
      r&\longmapsto u_H(\NatPair{a}{r}).
     \end{aligned}$$
     The first program discards the $Z$-extent from strictness of $H$. The second uses $a$ to keep $z$ fixed while
     transporting $x$ and $y$. The third is single-valuedness of $H$. The last supplies totality of $H$ with the
-    paired extent of $(z,x)$. Uniform tracker abstraction computes all four indices from $a$ before any of these
+    paired extent of $\Pair{z}{x}$. Uniform tracker abstraction computes all four indices from $a$ before any of these
     programs is run, and pairs them to obtain an element of $\FunctionalRealizers{R_z}$.
     The raw slice $R_z$ exists even when $E_Z(z)$ is empty; no functionality is asserted without an extent realizer.
 -/
@@ -82,7 +82,7 @@ theorem functionSlice_data {Z X Y : RealizerPER.{u}} (H : FunctionalRelation (pr
   excerpt: |
     Given $d\in(z\sim_Z z')$, the PER laws supply extents for $z,z'$, hence data for both slices.
     For $b\in R_z(x,y)$, the program
-    $$b\longmapsto q_H(\NatPair{d}{\pi_1(\ell_H(b))},b,r_H(b))$$
+    $$b\longmapsto q_H(\NatPair{d}{\pi_2(\ell_H(b))},b,r_H(b))$$
     produces an element of $R_{z'}(x,y)$. Abstracting $d$ yields one conversion index for every $x,y$.
     Symmetry in $Z$ gives the reverse conversion. These two indices and the two data tuples realize $R_z\sim R_{z'}$.
     The graph construction in §{sec:effective-topos-finite-limits} now proves that $\CurriedRelation{H}$ is functional.

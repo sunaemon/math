@@ -57,7 +57,8 @@ theorem simultaneous_update {Γ : Context L} {n : ℕ} (φ : AlphaFormula L)
     \begin{proof}
     Change one position at a time. For the current position, replace its argument by a variable absent from all
     current arguments. Substituting the old or new argument into this hole yields precisely the corresponding
-    simultaneous instance: the substitution composition lemma shows that every other argument stays unchanged.
+    simultaneous instance. Indeed, the composition identity at the start of the proof of
+    \termuse{proof translation for relation definitions} leaves every other argument unchanged.
     Equality elimination therefore transports the current instance to the one with this argument changed.
     Induction on the finite set of positions yet to be changed gives the conclusion. No assumption on the free
     variables of the context is needed. For an old operation, use the formula equating the output slot to its

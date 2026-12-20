@@ -29,6 +29,7 @@ export interface Project {
   pdf?: string;
   pdfs?: string[];
   chapterTitles?: Record<string, string>;
+  partTitles?: Record<string, string>;
   previewSections?: Record<string, string>;
   static?: boolean;
   version?: { describe?: string; rev?: string; date?: string };

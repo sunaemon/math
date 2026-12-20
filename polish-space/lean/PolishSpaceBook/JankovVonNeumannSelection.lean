@@ -24,7 +24,7 @@ inside the prescribed open neighborhood. Extended diameter retains boundedness. 
   source: polish-space-book/separation-uniformization-lusin-souslin.md
   target: proof
   excerpt: |
-    Fix a countable basis $\{W_i:i\in\omega\}$ for $Z$. This basis has arbitrarily small refinements whose closures stay
+    Fix a countable base $\{W_i:i\in\omega\}$ for $Z$. This base has arbitrarily small refinements whose closures stay
     inside a prescribed open set: given an open set $W$, a point $z\in W$, and $\epsilon>0$, choose $r>0$ such that
     $\Ball{z}{2r}\IncludedIn W$ and $2r<\epsilon$. Choose $W_i$ with $z\in W_i\IncludedIn\Ball{z}{r}$. Then
     $\Closure{W_i}\IncludedIn\Closure{\Ball{z}{r}}\IncludedIn\Ball{z}{2r}\IncludedIn W$ and
@@ -112,7 +112,7 @@ variable (hne : ∀ x, (F x).Nonempty)
     $$
     with $\Diameter{U_n(x)}<2^{-n}$ for $n\ge 1$ and
     $$C_x\cap U_n(x)\ne\emptyset,$$
-    where $C_x:=\{z\in Z:(x,z)\in C\}$.
+    where $C_x:=\{z\in Z:\Pair{x}{z}\in C\}$.
 -/
 noncomputable def node (x : X) : ℕ → Node F x
   | 0 => ⟨univ, isOpen_univ, by simpa using hne x⟩
@@ -128,7 +128,7 @@ noncomputable def node (x : X) : ℕ → Node F x
     \Diameter{W_i}<2^{-(n+1)},\qquad
     C_x\cap W_i\ne\emptyset,
     $$
-    and put $U_{n+1}(x):=W_{i_{n+1}(x)}$. We record the index itself, since different indices may name the same basis
+    and put $U_{n+1}(x):=W_{i_{n+1}(x)}$. We record the index itself, since different indices may name the same basic open
     set.
 -/
 noncomputable def index (n : ℕ) (x : X) : ℕ := nextIndex F W hW (node F W hW hne x n) n
@@ -313,7 +313,7 @@ include hE in
   source: polish-space-book/separation-uniformization-lusin-souslin.md
   target: proof
   excerpt: |
-    This proves the induction. For a finite history $s=(j_1,\ldots,j_n)$, the set
+    This proves the induction. For a finite history $s=\Tuple{j_1,\ldots,j_n}$, the set
     $$D_s:=\{x\in D:i_1(x)=j_1,\ldots,i_n(x)=j_n\}=\bigcap_{k=1}^n D_{k,j_k}$$
     is therefore measurable as well; the empty history gives $D_\emptyset=D$, which is analytic.
 -/
@@ -337,13 +337,6 @@ closure lies in the target open set. -/
     The inclusion from right to left follows from $z(x)\in\Closure{U_n(x)}$. Conversely, if $z(x)\in O$, then some ball
     around $z(x)$ is contained in $O$; for all sufficiently large $n$, the nested closed set $\Closure{U_n(x)}$ has diameter
     small enough and contains $z(x)$, so $\Closure{U_n(x)}\IncludedIn O$.
--/
-/-@ booklink:
-  source: polish-space-book/separation-uniformization-lusin-souslin.md
-  target: prose
-  excerpt: |
-    Composing
-    $z(x)=(y(x),p(x))$ with the first projection gives the required uniformizing function $u(x)=y(x)$.
 -/
 theorem point_preimage_open {O : Set Z} (hO : IsOpen O) :
     point F W hW hne ⁻¹' O = ⋃ n : ℕ, ⋃ i : ℕ,

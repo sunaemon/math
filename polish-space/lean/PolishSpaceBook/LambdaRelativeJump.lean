@@ -196,8 +196,13 @@ theorem parameterBitProgram_runs_iff (ε : ℕ → ℕ) (n t m : ℕ) :
 end NamedLambda.AlphaTerm
 namespace LambdaRelative
 
-theorem jump_semidecidable (ε : ℕ → ℕ) : SemidecidablePredicate ε (· ∈ Jump ε) :=
-  ⟨jumpProgram,jumpProgram_closed,fun e => by simpa using (jumpProgram_runs_iff ε e 1).symm⟩
+theorem jump_semidecidable (ε : ℕ → ℕ) : SemidecidablePredicate ε (· ∈ Jump ε) := by
+  have ht : Computes ε jumpTrialProgram
+      (fun z : ℕ => if Term.oracleOutputCandidate ε z.unpair.1 z.unpair.1 z.unpair.2 then 1 else 0) :=
+    ⟨jumpTrialProgram_computes.1, jumpTrialProgram_computes.2 ε⟩
+  refine ⟨acceptSearch _, acceptSearch_closed ht.1, fun e => ?_⟩
+  rw [acceptSearch_iff ht]
+  simpa using mem_jump_iff_candidates ε e
 
 theorem jump_complement_not_semidecidable (ε : ℕ → ℕ) :
     ¬ SemidecidablePredicate ε (fun e => e ∉ Jump ε) := by
@@ -333,6 +338,7 @@ theorem characteristic_jump_not_computable (A : Set ℕ) :
   classical
   rintro ⟨P,hP⟩
   apply jump_not_decidable (characteristic A)
+  apply LambdaRelative.decidablePredicate_iff_bits.mpr
   refine ⟨P,hP.1,fun e => ⟨?_,?_⟩⟩ <;> intro he <;>
     simpa [characteristic,he] using hP.2 e
 
@@ -352,9 +358,9 @@ in both directions, together with the stronger complement obstruction. -/
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    To semidecide $A'$, search the finite reduction certificates for $P_e$ on input $e$, allowing every possible
-    numerical output. The exact search construction returns one if a certificate exists and has no numerical
-    output otherwise. If the complement were semidecidable, the equivalence between acceptance and numerical
+    To semidecide $A'$, search the reduction certificates for $P_e$ on input $e$, allowing every possible
+    numerical output. Use $\lambdaab{j}{\LambdaTrue}$ as the result function. The search returns $\LambdaTrue$ exactly
+    when a certificate exists. If the complement were semidecidable, the equivalence between acceptance and numerical
     halting domains would give a closed program $D$ whose domain is that complement. At an index $d$ of $D$,
     its computation on $d$ would halt exactly when it did not halt, a contradiction. In particular, a decision
     program for $A'$ cannot exist.

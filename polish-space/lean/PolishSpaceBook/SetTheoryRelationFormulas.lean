@@ -19,9 +19,9 @@ universe u
     means that some $q\in f$ is the Kuratowski pair of $a$ and $b$, with all witnesses bounded by $q$. Written out, this
     says:
     $$
-    \exists q\in f\,\bigl(q=\langle a,b\rangle\bigr),
+    \exists q\in f\,\bigl(q=\Pair{a}{b}\bigr),
     $$
-    where $q=\langle a,b\rangle$ itself is expanded by quantifying only over $q$ and its elements. Thus atomic formulas
+    where $q=\Pair{a}{b}$ itself is expanded by quantifying only over $q$ and its elements. Thus atomic formulas
     involving ordered pairs introduce bounded quantifiers only.
 -/
 def pairMemberFormula {n : ℕ} (R a b : Fin n) : ForcingFormulas.Formula n :=

@@ -89,15 +89,26 @@ theorem finiteTrialTerm_start {O E N K : AlphaTerm}
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Decode $k=\NatPair{m}{s}$. A finite reduction certificate consists of a finite answer table and a finite list of beta/query steps. Inspect all certificate codes below $s$. For each code, check the recorded steps, alpha-equivalence at their joins, the initial term $P_eo\ChurchNumeral{n}$, the final numeral $\ChurchNumeral{m}$, and agreement of every recorded answer with $p$. These are finite checks on lambda syntax and finite lists. Their recursions, numerical comparisons and input queries give a single closed lambda term $C$ returning one exactly when some certificate is accepted, and zero otherwise. The constructions in §{sec:lambda-input-check-programs} and §{sec:lambda-input-universal-evaluation} give this term explicitly. Put
+    Decode $k=\NatPair{m}{s}$. A reduction certificate consists of an answer table and a finite list of
+    beta/query steps. Inspect all certificate codes below $s$. For each code, check the recorded steps, alpha-equivalence at
+    their joins, the initial term $P_eo\ChurchNumeral{n}$, the final numeral $\ChurchNumeral{m}$, and agreement of every
+    recorded answer with $p$. These are finite checks on lambda syntax and finite lists. Their recursions, numerical
+    comparisons and input queries give a single closed lambda term $C$ returning one exactly when some certificate is
+    accepted, and zero otherwise. The constructions in §{sec:lambda-input-check-programs} and
+    §{sec:lambda-input-universal-evaluation} give this term explicitly. Put
     $$\begin{aligned}
     \LambdaFiniteTrial:=\lambdaab{o}{\lambdaab{e}{\lambdaab{n}{\lambdaab{k}{
      \LambdaZeroTest\,(Coenk)\,\ChurchNumeral{0}\,
      (\LambdaSucc(\LambdaNumericProjection{1}\,k))}}}}.
     \end{aligned}$$
-    Thus a rejected candidate returns zero, and an accepted candidate returns $m+1$. Every check terminates; the original program need not terminate.
+    Thus a rejected candidate returns zero, and an accepted candidate returns $m+1$. Every check terminates; the original
+    program need not terminate.
 
-    An accepted certificate gives an actual finite beta/query reduction because all its answers agree with $p$. Conversely, every numeral output has a finite reduction, hence a certificate with a finite code. Some bound $s$ includes it. Finally, only finitely many answer tables occur below $s$; the maximum of their queried addresses, plus one, bounds the prefix needed to determine every test result; take zero if there are no queries. This bound depends on $s$, hence on $k$, before the name is supplied. Failure at one stage asserts neither divergence nor nonmembership.
+    An accepted certificate gives an actual finite beta/query reduction because all its answers agree with $p$. Conversely,
+    every numeral output has a finite reduction, hence a certificate with a natural-number code. Some bound $s$ includes it.
+    Finally, only finitely many answer tables occur below $s$; the maximum of their queried addresses, plus one, bounds the
+    prefix needed to determine every test result; take zero if there are no queries. This bound depends on $s$, hence on
+    $k$, before the name is supplied. Failure at one stage asserts neither divergence nor nonmembership.
     \end{proof}
 -/
 /-@ booklink:

@@ -19,8 +19,8 @@ universe u
   excerpt: |
     In symbols, the von Neumann definition is the ZFC formula
     $$\begin{aligned}
-    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; (\forall y \in x)\,\mathrm{Trans}(y), \\
-    \mathrm{Trans}(x) \;&:\equiv\; (\forall y \in x)(\forall z \in y)\; z \in x.
+    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; \forall y \in x\,\mathrm{Trans}(y), \\
+    \mathrm{Trans}(x) \;&:\equiv\; \forall y \in x\,\forall z \in y\, z \in x.
     \end{aligned}$$
     This formula is equivalent in ZF to the definition above. First, two ordinals are comparable by membership:
     their intersection is an initial segment of each, and a proper initial segment of an ordinal is the predecessor
@@ -62,8 +62,8 @@ theorem ordinal_proper_transitive_subset {a i : ZFSet.{u}} (ha : a.IsOrdinal)
   excerpt: |
     In symbols, the von Neumann definition is the ZFC formula
     $$\begin{aligned}
-    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; (\forall y \in x)\,\mathrm{Trans}(y), \\
-    \mathrm{Trans}(x) \;&:\equiv\; (\forall y \in x)(\forall z \in y)\; z \in x.
+    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; \forall y \in x\,\mathrm{Trans}(y), \\
+    \mathrm{Trans}(x) \;&:\equiv\; \forall y \in x\,\forall z \in y\, z \in x.
     \end{aligned}$$
     This formula is equivalent in ZF to the definition above. First, two ordinals are comparable by membership:
     their intersection is an initial segment of each, and a proper initial segment of an ordinal is the predecessor
@@ -102,8 +102,8 @@ theorem ordinals_comparable_by_intersection {a b : ZFSet.{u}}
   excerpt: |
     In symbols, the von Neumann definition is the ZFC formula
     $$\begin{aligned}
-    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; (\forall y \in x)\,\mathrm{Trans}(y), \\
-    \mathrm{Trans}(x) \;&:\equiv\; (\forall y \in x)(\forall z \in y)\; z \in x.
+    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; \forall y \in x\,\mathrm{Trans}(y), \\
+    \mathrm{Trans}(x) \;&:\equiv\; \forall y \in x\,\forall z \in y\, z \in x.
     \end{aligned}$$
     This formula is equivalent in ZF to the definition above. First, two ordinals are comparable by membership:
     their intersection is an initial segment of each, and a proper initial segment of an ordinal is the predecessor
@@ -153,8 +153,8 @@ theorem ordinal_of_transitive_members (a : ZFSet.{u})
   excerpt: |
     In symbols, the von Neumann definition is the ZFC formula
     $$\begin{aligned}
-    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; (\forall y \in x)\,\mathrm{Trans}(y), \\
-    \mathrm{Trans}(x) \;&:\equiv\; (\forall y \in x)(\forall z \in y)\; z \in x.
+    \mathrm{Ord}(x) \;&:\equiv\; \mathrm{Trans}(x) \;\wedge\; \forall y \in x\,\mathrm{Trans}(y), \\
+    \mathrm{Trans}(x) \;&:\equiv\; \forall y \in x\,\forall z \in y\, z \in x.
     \end{aligned}$$
     This formula is equivalent in ZF to the definition above. First, two ordinals are comparable by membership:
     their intersection is an initial segment of each, and a proper initial segment of an ordinal is the predecessor

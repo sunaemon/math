@@ -33,8 +33,8 @@ section AssemblyPER
   source: polish-space-book/inside-effective-topos.md
   target: prose
   excerpt: |
-    An \termforward{assembly} $A=(|A|,\Vdash_A)$ assigns a nonempty set
-    $E_A(x):=\{e:e\Vdash_A x\}\IncludedIn\NN$ to each $x\in|A|$. A morphism $f:A\to B$ is a function on the
+    An \termforward{assembly} $A=\Pair{\UnderlyingSet{A}}{\Vdash_A}$ assigns a nonempty set
+    $E_A(x):=\{e:e\Vdash_A x\}\IncludedIn\NN$ to each $x\in\UnderlyingSet{A}$. A morphism $f:A\to B$ is a function on the
     underlying sets for which one index $r$ satisfies
     $$e\in E_A(x)\quad\Longrightarrow\quad r\cdot e\text{ is defined and belongs to }E_B(f(x)).$$
     Only the function is part of the morphism; the tracker is required to exist. Identity and composition of functions
@@ -43,8 +43,8 @@ section AssemblyPER
     $$
     x\sim_A y=
     \begin{cases}
-    E_A(x), & x=y,\\
-    \emptyset, & x\ne y.
+    E_A(x), & \CaseIf{x=y},\\
+    \emptyset, & \CaseIf{x\ne y}.
     \end{cases}
     $$
 -/

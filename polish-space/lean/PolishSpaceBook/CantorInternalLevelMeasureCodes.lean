@@ -19,7 +19,7 @@ universe u
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    For $T\IncludedIn\finseq{2}$, write $k_n=|T_n|$ and define
+    For $T\IncludedIn\finseq{2}$, write $k_n=\Card{T_n}$ and define
     $$\TreeLevelMeasureCode{T}{n}:=\NonnegativeRealCut{k_n/2^n}.$$
     The finite-level calculation in §{sec:coded-measure-bounds} gives
     $$\frac{k_n}{2^n}=\mu(C_n(T)).$$
@@ -35,7 +35,7 @@ lemma levelWeight_as_fraction (T : Set (List Bool)) (n : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    For $T\IncludedIn\finseq{2}$, write $k_n=|T_n|$ and define
+    For $T\IncludedIn\finseq{2}$, write $k_n=\Card{T_n}$ and define
     $$\TreeLevelMeasureCode{T}{n}:=\NonnegativeRealCut{k_n/2^n}.$$
     The finite-level calculation in §{sec:coded-measure-bounds} gives
     $$\frac{k_n}{2^n}=\mu(C_n(T)).$$
@@ -66,7 +66,7 @@ lemma decode_levelMeasureCode (T : Set (List Bool)) (n : ℕ) :
   target: prose
   excerpt: |
     The entire count sequence $\Sequence{k_n}{n\in\omega}$ belongs to $M$ by §{sec:internal-borel-measure-cut}.
-    The entire sequence $\Sequence{2^n}{n\in\omega}$ belongs to $M$ by §{sec:internal-natural-arithmetic}.
+    The entire sequence $\Sequence{2^n}{n\in\omega}$ belongs to $M$ by §{sec:internal-finite-measure-bounds}.
     Apply the preceding proposition to these sequences. Validity and the decoded values follow from
     §{sec:internal-borel-measure-cut} and the finite-level measure calculation.
 -/

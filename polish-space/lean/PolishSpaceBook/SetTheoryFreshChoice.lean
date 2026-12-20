@@ -98,8 +98,8 @@ lemma freshValue_spec {M W c r : ZFSet.{u}}
   excerpt: |
     Define the total step rule
     $$H(a,g):=\begin{cases}
-    c(r_g),&r_g\ne\emptyset,\\
-    \emptyset,&r_g=\emptyset.
+    c(r_g),&\CaseIf{r_g\ne\emptyset},\\
+    \emptyset,&\CaseIf{r_g=\emptyset}.
     \end{cases}$$
 -/
 def freshStep (W c _a g : ZFSet.{u}) : ZFSet.{u} := freshValue (remainingSet W g) c
@@ -113,8 +113,8 @@ def freshStep (W c _a g : ZFSet.{u}) : ZFSet.{u} := freshValue (remainingSet W g
     $$\begin{aligned}
     \theta(W,c,a,g,b)\;:\equiv\;\exists r\,\bigl[&
      \forall z\,(z\in r\leftrightarrow
-       (z\in W\land\neg\exists t\,\langle t,z\rangle\in g))\\
-     &{}\land\bigl((b\in r\land\langle r,b\rangle\in c)
+       (z\in W\land\neg\exists t\,\Pair{t}{z}\in g))\\
+     &{}\land\bigl((b\in r\land\Pair{r}{b}\in c)
            \lor(r=\emptyset\land b=\emptyset)\bigr)\bigr].
     \end{aligned}$$
     Here $r=\emptyset$ means $\neg\exists z\,(z\in r)$, and similarly for $b$.

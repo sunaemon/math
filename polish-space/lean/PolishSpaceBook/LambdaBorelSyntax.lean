@@ -25,31 +25,39 @@ namespace BorelExpression
     For input $z=\NatPair{e}{\NatPair{i}{j}}$, projections recover these components and
     $i=\NatPair{w}{\NatPair{k}{\ell}}$. In the following bodies abbreviate
     $$\begin{aligned}
-    \LambdaTermName{rootLabel}&:= \LambdaTermName{labelAt}(o,e, \ChurchNumeral{0}), \qquad
-    \LambdaTermName{nodeLabel}:= \LambdaTermName{labelAt}(o,e,w),\\
-    \LambdaTermName{childLabel}&:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w,k)), \quad
-    \LambdaTermName{otherLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w, \ell)), \quad
-    \LambdaTermName{witnessLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w,j)).
+    &\LambdaTermName{rootLabel}:= \LambdaTermName{labelAt}(o,e, \ChurchNumeral{0}),\\
+    &\LambdaTermName{nodeLabel}:= \LambdaTermName{labelAt}(o,e,w),\\
+    &\LambdaTermName{childLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w,k)),\\
+    &\LambdaTermName{otherLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w, \ell)),\\
+    &\LambdaTermName{witnessLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w,j)).
     \end{aligned}$$
     The five decision bits are
     $$\begin{aligned}
-    \LambdaTermName{syntaxBit}_0&:=\LambdaTermName{zero}(\LambdaTermName{zero}\LambdaTermName{rootLabel}),\\
-    \LambdaTermName{syntaxBit}_1&:= \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
+    &\LambdaTermName{syntaxBit}_0:=\LambdaTermName{zero}(\LambdaTermName{zero}\LambdaTermName{rootLabel}),\\
+    &\LambdaTermName{syntaxBit}_1:= \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
     \LambdaTermName{childLabel}), \LambdaTermName{zero}( \LambdaTermName{zero} \LambdaTermName{nodeLabel})),\\
-    \LambdaTermName{syntaxBit}_2&:= \LambdaTermName{implies}( \LambdaTermName{le}( \ChurchNumeral{3},
+    &\LambdaTermName{syntaxBit}_2:= \LambdaTermName{implies}( \LambdaTermName{le}( \ChurchNumeral{3},
     \LambdaTermName{nodeLabel}), \LambdaTermName{zero} \LambdaTermName{childLabel}),\\
-    \LambdaTermName{syntaxBit}_3&:= \LambdaTermName{implies}( \LambdaTermName{or}( \LambdaTermName{equal}(
+    &\LambdaTermName{syntaxBit}_3:=\\
+    &\quad \LambdaTermName{implies}( \LambdaTermName{or}( \LambdaTermName{equal}(
     \LambdaTermName{nodeLabel}, \ChurchNumeral{1}), \LambdaTermName{equal}( \LambdaTermName{nodeLabel},
-    \ChurchNumeral{2})), \LambdaTermName{zero}( \LambdaTermName{zero} \LambdaTermName{witnessLabel})),\\
-    \LambdaTermName{syntaxBit}_4&:= \LambdaTermName{implies}( \LambdaTermName{equal}( \LambdaTermName{nodeLabel},
+    \ChurchNumeral{2})), \LambdaTermName{zero}( \LambdaTermName{zero}\\
+    &\quad \LambdaTermName{witnessLabel})),\\
+    &\LambdaTermName{syntaxBit}_4:=\\
+    &\quad \LambdaTermName{implies}( \LambdaTermName{equal}( \LambdaTermName{nodeLabel},
     \ChurchNumeral{2}), \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
-    \LambdaTermName{childLabel}), \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
+    \LambdaTermName{childLabel}),\\
+    &\quad \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
     \LambdaTermName{otherLabel}), \LambdaTermName{equal}(k, \ell)))).
     \end{aligned}$$
     Expand all abbreviations and numerical projections inside
-    $$\LambdaTermName{syntaxRow}:=\lambdaab{o}{\lambdaab{z}{\LambdaMul\,\LambdaTermName{syntaxBit}_0\,
-     ( \LambdaMul\, \LambdaTermName{syntaxBit}_1\,( \LambdaMul\, \LambdaTermName{syntaxBit}_2\,( \LambdaMul\,
-    \LambdaTermName{syntaxBit}_3\, \LambdaTermName{syntaxBit}_4)))}}.$$
+    $$\begin{aligned}
+    &\LambdaTermName{syntaxRow}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaMul\,\LambdaTermName{syntaxBit}_0\,
+     ( \LambdaMul\, \LambdaTermName{syntaxBit}_1\,( \LambdaMul\, \LambdaTermName{syntaxBit}_2\,\\
+    &\quad ( \LambdaMul\,
+    \LambdaTermName{syntaxBit}_3\, \LambdaTermName{syntaxBit}_4)))
 -/
 def syntaxRow (c : BorelExpression) (i j : ℕ) : Prop :=
   let s := NatListCode.decode i.unpair.1
@@ -138,6 +146,7 @@ theorem syntax_iff_rows (c : BorelExpression) :
 private theorem relative_eq {ε : ℕ → ℕ} {F G : AlphaTerm} {f g : ℕ → ℕ}
     (hf : LambdaRelative.Computes ε F f) (hg : LambdaRelative.Computes ε G g) :
     LambdaRelative.DecidablePredicate ε (fun n => f n = g n) := by
+  apply LambdaRelative.decidablePredicate_iff_bits.mpr
   classical
   have he := (projection_computes true).combine (projection_computes false)
     equalityTerm_closed (fun a b => if a = b then 1 else 0) equalityTerm_apply
@@ -149,6 +158,7 @@ private theorem relative_eq {ε : ℕ → ℕ} {F G : AlphaTerm} {f g : ℕ → 
 private theorem relative_le {ε : ℕ → ℕ} {F G : AlphaTerm} {f g : ℕ → ℕ}
     (hf : LambdaRelative.Computes ε F f) (hg : LambdaRelative.Computes ε G g) :
     LambdaRelative.DecidablePredicate ε (fun n => f n ≤ g n) := by
+  apply LambdaRelative.decidablePredicate_iff_bits.mpr
   classical
   have he := (projection_computes true).ifLe (projection_computes false)
     (numericalConstant_computes 1) (numericalConstant_computes 0)
@@ -160,16 +170,14 @@ private theorem relative_le {ε : ℕ → ℕ} {F G : AlphaTerm} {f g : ℕ → 
 /-- Labels are computed on the numerical pair of family index and word code. -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Pairing, projections, list concatenation, and singleton formation all terminate with the displayed
     codes. The five label calls terminate by the hypothesis on $\LambdaTermName{familyLabels}$, retaining the same
     parameter.
     Equality, comparison, and zero tests return bits, and the five factors express exactly the five
     syntax clauses. Their product is one exactly when the whole row holds. The numerical-quantifier
     construction of §{sec:lambda-graph-tests} therefore applies to this closed row program.
-    \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -202,31 +210,39 @@ private theorem relative_le {ε : ℕ → ℕ} {F G : AlphaTerm} {f g : ℕ → 
     For input $z=\NatPair{e}{\NatPair{i}{j}}$, projections recover these components and
     $i=\NatPair{w}{\NatPair{k}{\ell}}$. In the following bodies abbreviate
     $$\begin{aligned}
-    \LambdaTermName{rootLabel}&:= \LambdaTermName{labelAt}(o,e, \ChurchNumeral{0}), \qquad
-    \LambdaTermName{nodeLabel}:= \LambdaTermName{labelAt}(o,e,w),\\
-    \LambdaTermName{childLabel}&:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w,k)), \quad
-    \LambdaTermName{otherLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w, \ell)), \quad
-    \LambdaTermName{witnessLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w,j)).
+    &\LambdaTermName{rootLabel}:= \LambdaTermName{labelAt}(o,e, \ChurchNumeral{0}),\\
+    &\LambdaTermName{nodeLabel}:= \LambdaTermName{labelAt}(o,e,w),\\
+    &\LambdaTermName{childLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w,k)),\\
+    &\LambdaTermName{otherLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w, \ell)),\\
+    &\LambdaTermName{witnessLabel}:= \LambdaTermName{labelAt}(o,e, \LambdaTermName{childCode}(w,j)).
     \end{aligned}$$
     The five decision bits are
     $$\begin{aligned}
-    \LambdaTermName{syntaxBit}_0&:=\LambdaTermName{zero}(\LambdaTermName{zero}\LambdaTermName{rootLabel}),\\
-    \LambdaTermName{syntaxBit}_1&:= \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
+    &\LambdaTermName{syntaxBit}_0:=\LambdaTermName{zero}(\LambdaTermName{zero}\LambdaTermName{rootLabel}),\\
+    &\LambdaTermName{syntaxBit}_1:= \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
     \LambdaTermName{childLabel}), \LambdaTermName{zero}( \LambdaTermName{zero} \LambdaTermName{nodeLabel})),\\
-    \LambdaTermName{syntaxBit}_2&:= \LambdaTermName{implies}( \LambdaTermName{le}( \ChurchNumeral{3},
+    &\LambdaTermName{syntaxBit}_2:= \LambdaTermName{implies}( \LambdaTermName{le}( \ChurchNumeral{3},
     \LambdaTermName{nodeLabel}), \LambdaTermName{zero} \LambdaTermName{childLabel}),\\
-    \LambdaTermName{syntaxBit}_3&:= \LambdaTermName{implies}( \LambdaTermName{or}( \LambdaTermName{equal}(
+    &\LambdaTermName{syntaxBit}_3:=\\
+    &\quad \LambdaTermName{implies}( \LambdaTermName{or}( \LambdaTermName{equal}(
     \LambdaTermName{nodeLabel}, \ChurchNumeral{1}), \LambdaTermName{equal}( \LambdaTermName{nodeLabel},
-    \ChurchNumeral{2})), \LambdaTermName{zero}( \LambdaTermName{zero} \LambdaTermName{witnessLabel})),\\
-    \LambdaTermName{syntaxBit}_4&:= \LambdaTermName{implies}( \LambdaTermName{equal}( \LambdaTermName{nodeLabel},
+    \ChurchNumeral{2})), \LambdaTermName{zero}( \LambdaTermName{zero}\\
+    &\quad \LambdaTermName{witnessLabel})),\\
+    &\LambdaTermName{syntaxBit}_4:=\\
+    &\quad \LambdaTermName{implies}( \LambdaTermName{equal}( \LambdaTermName{nodeLabel},
     \ChurchNumeral{2}), \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
-    \LambdaTermName{childLabel}), \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
+    \LambdaTermName{childLabel}),\\
+    &\quad \LambdaTermName{implies}( \LambdaTermName{zero}( \LambdaTermName{zero}
     \LambdaTermName{otherLabel}), \LambdaTermName{equal}(k, \ell)))).
     \end{aligned}$$
     Expand all abbreviations and numerical projections inside
-    $$\LambdaTermName{syntaxRow}:=\lambdaab{o}{\lambdaab{z}{\LambdaMul\,\LambdaTermName{syntaxBit}_0\,
-     ( \LambdaMul\, \LambdaTermName{syntaxBit}_1\,( \LambdaMul\, \LambdaTermName{syntaxBit}_2\,( \LambdaMul\,
-    \LambdaTermName{syntaxBit}_3\, \LambdaTermName{syntaxBit}_4)))}}.$$
+    $$\begin{aligned}
+    &\LambdaTermName{syntaxRow}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaMul\,\LambdaTermName{syntaxBit}_0\,
+     ( \LambdaMul\, \LambdaTermName{syntaxBit}_1\,( \LambdaMul\, \LambdaTermName{syntaxBit}_2\,\\
+    &\quad ( \LambdaMul\,
+    \LambdaTermName{syntaxBit}_3\, \LambdaTermName{syntaxBit}_4)))
 -/
 theorem decidable_syntaxRow {ε : ℕ → ℕ} {C : AlphaTerm} (c : ℕ → BorelExpression)
     (hc : LambdaRelative.Computes ε C
@@ -390,9 +406,12 @@ local instance syntaxPairEncoding : Encodable (List ℕ × List ℕ) := LambdaTr
     Use list access to obtain $e=s(0)$, $h_0=t(n)$, and $h_1=t(n+1)$, with zero for a missing entry.
     Put $w=\LambdaNumericProjection{1}h_0$, $k=\LambdaNumericProjection{2}h_0$, and
     $u=\LambdaNumericProjection{1}h_1$ inside the body
-    $$\LambdaMul\,\bigl(\LambdaTermName{zero}(\LambdaTermName{zero}(\LambdaTermName{labelAt}(o,e,w)))\bigr)\,
-     \bigl( \LambdaMul\,( \LambdaTermName{zero}( \LambdaTermName{zero}( \LambdaTermName{labelAt}(o,e,u))))\,(
-    \LambdaTermName{equal}(u, \LambdaTermName{childCode}(w,k))) \bigr).$$
+    $$\begin{aligned}
+    &\LambdaMul\,\bigl(\LambdaTermName{zero}(\LambdaTermName{zero}(\LambdaTermName{labelAt}(o,e,w)))\bigr)\,
+     \bigl( \LambdaMul\,( \LambdaTermName{zero}( \LambdaTermName{zero}( \LambdaTermName{labelAt}(o,e,\\
+    &u))))\,(
+    \LambdaTermName{equal}(u, \LambdaTermName{childCode}(w,k))) \bigr).
+    \end{aligned}$$
     Abstract $o,z$ after expanding the accessors. Its prefix bound is computed by
     $\lambdaab{n}{\LambdaSucc(\LambdaSucc n)}$.
 -/
@@ -401,16 +420,14 @@ def finiteChainClause (c : ℕ → BorelExpression) (i : ℕ) (z : LambdaTree.Pr
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     The first two factors require the current and next words to be present. The third compares the next
     word code with the code of the specified child. Since list coding is bijective, equality of these codes
     is precisely the required child relation. At prefix length $n+2$ all three list accesses are in range.
     The label calls terminate independently of the lengths of the words they encode. Thus the bounded-prefix
     construction gives exactly the chains in the validity proposition. No rank or test for well-foundedness
     is needed to compute these finite rows.
-    \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -421,9 +438,12 @@ def finiteChainClause (c : ℕ → BorelExpression) (i : ℕ) (z : LambdaTree.Pr
     Use list access to obtain $e=s(0)$, $h_0=t(n)$, and $h_1=t(n+1)$, with zero for a missing entry.
     Put $w=\LambdaNumericProjection{1}h_0$, $k=\LambdaNumericProjection{2}h_0$, and
     $u=\LambdaNumericProjection{1}h_1$ inside the body
-    $$\LambdaMul\,\bigl(\LambdaTermName{zero}(\LambdaTermName{zero}(\LambdaTermName{labelAt}(o,e,w)))\bigr)\,
-     \bigl( \LambdaMul\,( \LambdaTermName{zero}( \LambdaTermName{zero}( \LambdaTermName{labelAt}(o,e,u))))\,(
-    \LambdaTermName{equal}(u, \LambdaTermName{childCode}(w,k))) \bigr).$$
+    $$\begin{aligned}
+    &\LambdaMul\,\bigl(\LambdaTermName{zero}(\LambdaTermName{zero}(\LambdaTermName{labelAt}(o,e,w)))\bigr)\,
+     \bigl( \LambdaMul\,( \LambdaTermName{zero}( \LambdaTermName{zero}( \LambdaTermName{labelAt}(o,e,\\
+    &u))))\,(
+    \LambdaTermName{equal}(u, \LambdaTermName{childCode}(w,k))) \bigr).
+    \end{aligned}$$
     Abstract $o,z$ after expanding the accessors. Its prefix bound is computed by
     $\lambdaab{n}{\LambdaSucc(\LambdaSucc n)}$.
 -/

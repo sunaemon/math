@@ -15,7 +15,7 @@ case "$mode" in
 esac
 if [[ "$mode" == --dry-run ]]; then
   echo "Install locked Debian support packages under build/codex/system."
-  echo "Install mise 2026.10.19, repository-pinned GHC/Cabal/po4a and viewer npm tools."
+  echo "Install mise 2026.10.19, repository-pinned GHC/Cabal and viewer npm tools."
   echo "Install the Lean version in lean-toolchain, using the upstream release."
   echo "Use system Pandoc/LuaLaTeX and image Python >=3.12 / Node >=24."
   echo "Write build/codex.mk and build/codex/env.sh; update Cabal's HTTPS index."
@@ -36,8 +36,6 @@ if [[ "$mode" == --doctor ]]; then
   lualatex --version | head -1
   for tool in texfot luaotfload-tool makeindex upmendex; do command -v "$tool"; done
   for file in luatexja.sty luaotfload.sty selnolig.sty HaranoAjiMincho-Regular.otf; do kpsewhich "$file"; done
-  po4a_dir="$("$MISE_BIN" where http:po4a)"
-  PERL5LIB="$po4a_dir/lib:$PERL5LIB" "$po4a_dir/po4a" --version
   lean --version
   lake --version
   "$MISE_BIN" exec -- tsc --version
@@ -75,7 +73,6 @@ values = {
     'npm_config_cache': str(p/'state/npm'),
     'TEXMFHOME': f"{prefix}/usr/share/texmf:{prefix}/usr/share/texlive/texmf-dist",
     'TEXMFVAR': str(root/'build/texmf-var'), 'TEXMFCONFIG': str(root/'build/texmf-config'),
-    'PERL5LIB': f"{prefix}/usr/share/perl5:{prefix}/usr/lib/x86_64-linux-gnu/perl5/5.40",
     'LD_LIBRARY_PATH': f"{prefix}/usr/lib/x86_64-linux-gnu",
     'MISE_BIN': str(p/'mise/bin/mise'),
 }
@@ -84,8 +81,8 @@ shell = ''.join(f'export {k}={shlex.quote(v)}\n' for k,v in values.items())
 shell += f'export PATH={shlex.quote(path_prefix)}:"$PATH"\n'
 (p/'env.sh').write_text(shell)
 # Make's $(shell ...) runs before exported Make variables reach recipe shells.
-# Bootstrap mise's own directories there, but preserve recipe-specific values
-# such as PO4A_ENV's PERL5LIB instead of sourcing the entire environment again.
+# Bootstrap mise's own directories there without overwriting recipe-specific
+# environment variables.
 mise_vars = {k:v for k,v in values.items()
              if k.startswith('MISE_') or k in ('XDG_STATE_HOME', 'ELAN_HOME')}
 (p/'mise-run').write_text('#!/usr/bin/env bash\nset -euo pipefail\n' +
@@ -125,7 +122,7 @@ for tool in ghc cabal; do
   fi
   git -C "$MISE_DATA_DIR/plugins/$tool" checkout --quiet a6407a216adc1fc08613c117c45e5c3e900da2c8
 done
-"$MISE_BIN" install ghc cabal http:po4a conda:gettext-tools npm:typescript npm:esbuild npm:prettier
+"$MISE_BIN" install ghc cabal npm:typescript npm:esbuild npm:prettier
 
 if [[ ! -x "$ELAN_HOME/bin/elan" ]] || [[ "$("$ELAN_HOME/bin/elan" --version | awk '{print $2}')" != "4.2.4" ]]; then
   download https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz "$state/downloads/elan-4.2.4.tar.gz"

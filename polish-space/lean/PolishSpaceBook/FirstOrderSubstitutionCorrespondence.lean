@@ -143,14 +143,9 @@ theorem inputSubstitution_fresh {n : ℕ} (ts : Fin n → L.Term ℕ) (y : ℕ)
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Let $R$ be any relation on names, and suppose $\FirstOrderNameCorrespondence{R}{t_i}{u_i}$ for every input position.
-    Structural induction on the common representative gives
-    $$\FirstOrderNameCorrespondence{R}
-    {\varphi\subst{\vec{x}}{\vec{t}}}{\varphi\subst{\vec{x}}{\vec{u}}}.$$
-    At a quantifier with bound name $y$, both replacements fix $y$, and no replacement of another name contains $y$.
-    Consequently the compared terms remain related under $\FirstOrderBoundNames{R}{y}{y}$, as required for the body.
-    Atoms and connectives follow componentwise. Comparison is unchanged by replacing either representative by an
-    $\alpha$-equivalent one: compose with comparison under equality using the comparison lemma above.
+    In particular, each free occurrence of an input variable marks a position at which to insert its argument.
+    The binders of the defining formula capture no variable of an argument. Renaming the bound variables of the
+    definition therefore changes only bound names in the instance.
 -/
 theorem simultaneous_corresponds {n : ℕ} (φ : AlphaFormula L) (ts us : Fin n → L.Term ℕ)
     (R : ℕ → ℕ → Prop) (hf : φ.fv ⊆ Finset.range n) (hargs : ∀ i, TermRel R (ts i) (us i)) :

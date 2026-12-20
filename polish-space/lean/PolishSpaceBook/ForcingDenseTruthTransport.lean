@@ -51,7 +51,7 @@ include hS hE hd in
   exclude-books: polish-space-ch1
   target: proof
   excerpt: |
-    For the semantic relation $\forces$ of §{sec:forcing-relation}, quantify over corresponding generic filters
+    For the semantic forcing relation $\forces$ of §{sec:forcing-relation}, quantify over corresponding generic filters
     and use the valuation identities to obtain preservation as well.
 -/
  theorem semantic_forcing_transport {n : ℕ} (φ : ForcingFormulas.Formula n)

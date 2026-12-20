@@ -29,7 +29,7 @@ universe u
     $$\MembershipFiber{Y}{a}:=\{g\in Y:a\in g\}.$$
     For binary point graphs, this gives the coordinate cells
     $$\begin{gathered}
-    \InternalBitCell{M}{n}{i}:=\MembershipFiber{Y_M}{\langle n,i\rangle}
+    \InternalBitCell{M}{n}{i}:=\MembershipFiber{Y_M}{\Pair{n}{i}}
     =\{g\in Y_M:g(n)=i\},\\
     n\in\omega,\quad i\in2.
     \end{gathered}$$
@@ -109,7 +109,7 @@ def bitLabels : ZFSet.{u} := prod Ordinal.omega0.toZFSet (natOrdinal 2)
     $$\MembershipFiber{Y}{a}:=\{g\in Y:a\in g\}.$$
     For binary point graphs, this gives the coordinate cells
     $$\begin{gathered}
-    \InternalBitCell{M}{n}{i}:=\MembershipFiber{Y_M}{\langle n,i\rangle}
+    \InternalBitCell{M}{n}{i}:=\MembershipFiber{Y_M}{\Pair{n}{i}}
     =\{g\in Y_M:g(n)=i\},\\
     n\in\omega,\quad i\in2.
     \end{gathered}$$
@@ -153,7 +153,7 @@ lemma bitLabel_mem_cantorPointGraph (n : ℕ) (i : Bool) (x : ℕ → Bool) :
     $$\MembershipFiber{Y}{a}:=\{g\in Y:a\in g\}.$$
     For binary point graphs, this gives the coordinate cells
     $$\begin{gathered}
-    \InternalBitCell{M}{n}{i}:=\MembershipFiber{Y_M}{\langle n,i\rangle}
+    \InternalBitCell{M}{n}{i}:=\MembershipFiber{Y_M}{\Pair{n}{i}}
     =\{g\in Y_M:g(n)=i\},\\
     n\in\omega,\quad i\in2.
     \end{gathered}$$
@@ -248,7 +248,7 @@ lemma bitFiber_domain_positive {D R F : ZFSet.{u}} (h : FiniteAdditiveCutGraph D
   excerpt: |
     Set $I:=\omega\times2$ and form the entire decision table and its name:
     $$\begin{gathered}
-    T:=\{\langle a,q(\MembershipFiber{Y_M}{a})\rangle:a\in I\},\\
+    T:=\{\Pair{a}{q(\MembershipFiber{Y_M}{a})}:a\in I\},\\
     \dot r:=\ForcingDecisionName{P}{I}{T}.
     \end{gathered}$$
 -/
@@ -276,7 +276,7 @@ lemma bitDecisionTable_subset {D R F : ZFSet.{u}} (h : FiniteAdditiveCutGraph D 
   excerpt: |
     Set $I:=\omega\times2$ and form the entire decision table and its name:
     $$\begin{gathered}
-    T:=\{\langle a,q(\MembershipFiber{Y_M}{a})\rangle:a\in I\},\\
+    T:=\{\Pair{a}{q(\MembershipFiber{Y_M}{a})}:a\in I\},\\
     \dot r:=\ForcingDecisionName{P}{I}{T}.
     \end{gathered}$$
 -/
@@ -384,7 +384,7 @@ theorem bit_mem_value_randomRealName {D R F : ZFSet.{u}} (h : FiniteAdditiveCutG
   target: prose
   excerpt: |
     The canonical name records the internal bit decisions:
-    $$\dot r := \{\langle \check{\langle n,i\rangle},q(\InternalBitCell{M}{n}{i})\rangle :
+    $$\dot r := \{\Pair{\check{\Pair{n}{i}}}{q(\InternalBitCell{M}{n}{i})} :
      n\in\omega,\;i\in\{0,1\}\}.$$
 -/
 theorem mem_randomRealName {D R F : ZFSet.{u}} (h : FiniteAdditiveCutGraph D R F) (M : ZFSet.{u})

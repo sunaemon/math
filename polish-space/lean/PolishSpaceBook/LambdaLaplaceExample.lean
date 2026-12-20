@@ -49,8 +49,8 @@ theorem exp_neg_difference {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) :
   excerpt: |
     The function is Lipschitz with constant one. Indeed, if $0\le a\le b$, then
     $$0\le e^{-a}-e^{-b}=e^{-a}(1-e^{a-b})\le b-a,$$
-    using $e^{-a}\le1$ and $e^{a-b}\ge1+a-b$. Apply this estimate to $|x|,|y|$ in increasing order and use
-    $\bigl||x|-|y|\bigr|\le|x-y|$ to obtain $|f(x)-f(y)|\le|x-y|$.
+    using $e^{-a}\le1$ and $e^{a-b}\ge1+a-b$. Apply this estimate to $\Abs{x},\Abs{y}$ in increasing order and use
+    $\Abs{\Abs{x}-\Abs{y}}\le\Abs{x-y}$ to obtain $\Abs{f(x)-f(y)}\le\Abs{x-y}$.
 -/
 theorem laplaceProfile_lipschitz (x y : ℝ) : ‖laplaceProfile x-laplaceProfile y‖ ≤ |x-y| := by
   wlog h : |x| ≤ |y| generalizing x y
@@ -89,9 +89,9 @@ theorem laplaceProfile_tail (R : ℝ) (hR : 0 ≤ R) :
   target: prose
   excerpt: |
     \begin{proof}[Proof]
-    Put $f(x):=e^{-|x|}$. On the negative half-line it equals $e^x$, and on the positive half-line it equals $e^{-x}$.
+    Put $f(x):=e^{-\Abs{x}}$. On the negative half-line it equals $e^x$, and on the positive half-line it equals $e^{-x}$.
     The two improper integrals converge, so $f\in L^1(\R,\C)$. For every positive integer $R$,
-    $$\int_{\SetDifference{\R}{(-R,R]}}|f(x)|\,dx
+    $$\int_{\SetDifference{\R}{\RightClosedInterval{-R}{R}}}\Abs{f(x)}\,dx
      =\int_{-\infty}^{-R}e^x\,dx+\int_R^\infty e^{-x}\,dx
      =2e^{-R}\le2\cdot2^{-R}.$$
     The last inequality follows from $e\ge2$.
@@ -307,8 +307,9 @@ def laplaceName (n : ℕ) : ℕ := laplaceStepCode (n+3) (2*(n+3)^2*2^(n+4)) (n+
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
-    Let $s_n$ take value $v_i$ on $(a_i,a_{i+1}]$ and zero outside $(-R,R]$. For $x$ in its $i$th interval,
-    $$|f(x)-s_n(x)|\le|f(x)-f(a_i)|+|f(a_i)-v_i|\le h+h=2h.$$
+    Let $s_n$ take value $\nu_i$ on $\RightClosedInterval{a_i}{a_{i+1}}$ and zero outside $\RightClosedInterval{-R}{R}$. For
+    $x$ in its $i$th interval,
+    $$\Abs{f(x)-s_n(x)}\le\Abs{f(x)-f(a_i)}+\Abs{f(a_i)-\nu_i}\le h+h=2h.$$
     Integrating over the window and adding the tail gives
     $$\begin{aligned}
     \LpNorm{1}{f-s_n}&\le2\cdot2^{-R}+2R\cdot2h\\
@@ -326,7 +327,7 @@ def laplaceName (n : ℕ) : ℕ := laplaceStepCode (n+3) (2*(n+3)^2*2^(n+4)) (n+
     a_i&:=-R+\frac{2Ri}{L}\quad(0\le i\le L),&
     h&:=\frac{2R}{L}=\frac{2^{-(n+4)}}{R}.
     \end{aligned}$$
-    The intervals $(a_i,a_{i+1}]$ for $i<L$ partition $(-R,R]$.
+    The intervals $\RightClosedInterval{a_i}{a_{i+1}}$ for $i<L$ partition $\RightClosedInterval{-R}{R}$.
 -/
 theorem laplaceName_error (n : ℕ) :
     ‖laplaceProfileLp-stepFunctionLp (laplaceName n)‖ ≤ (1/2:ℝ)^(n+1) := by

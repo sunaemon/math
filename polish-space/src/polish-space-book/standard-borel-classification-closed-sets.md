@@ -18,7 +18,7 @@ become parameters, rather than for the first examples of Borel coding.
   \vars{a}{Name}
   \vars{n}{Nat}
 \end{mathmeta}
-\index{Kuratowski's isomorphism theorem}
+\termref{Kuratowski's isomorphism theorem}
 
 \begin{theorem*}[\termdefine{Kuratowski's isomorphism theorem}] Any two uncountable Polish spaces are
 Borel-isomorphic; in particular, the Borel $\sigma$-algebra of any uncountable Polish space is isomorphic to that of
@@ -32,7 +32,8 @@ a concrete homeomorphism and the countable leftovers were patched by hand. For a
 pieces need not be so explicit, but two Borel embeddings give the same structure, and Borel Schröder--Bernstein performs
 the bookkeeping.
 
-(i) \emph{Code points of $X$ by Cantor reals.} Fix a countable base $\IndexedFamily{U_n}{n\in\NN}$ for $X$ and define
+(i) \emph{Code points of $X$ by points of Cantor space.} Fix a countable base $\IndexedFamily{U_n}{n\in\NN}$
+for $X$ and define
 $$
 \varphi:X\to\CantorSpace,
 \qquad
@@ -100,8 +101,8 @@ $\SetDifference{X}{X_\infty}$. By construction
 Define $h : X \to Y$ piecewise:
 $$h(x) =
 \begin{cases}
-f(x) & x \in X_\infty, \\[2pt]
-g^{-1}(x) & x \in \SetDifference{X}{X_\infty}.
+f(x) & \CaseIf{x \in X_\infty}, \\[2pt]
+g^{-1}(x) & \CaseIf{x \in \SetDifference{X}{X_\infty}}.
 \end{cases}$$
 This is well-defined: $\SetDifference{X}{X_\infty} \IncludedIn \SetDifference{X}{X_0} = g(Y)$, so $g^{-1}(x)$ exists,
 and $g$ is
@@ -167,10 +168,10 @@ witnesses Borel isomorphism between any two uncountable standard Borel spaces, s
 uncountable Polish topology.
 \end{proof}
 
-Fix a countable open basis for $X$. Record each Borel code by the label at every finite address, using $0$ for
+Fix a countable base for $X$. Record each Borel code by the label at every finite address, using $0$ for
 absence, $1$ for a union, $2$ for a complement, and $n+3$ for a leaf naming the $n$th basic open set.
 A fixed enumeration of the finite addresses turns this record into an element of $\BaireSpace$.
-The record determines the root label and all labelled subtrees, so different codes give different records.
+The record determines the root label and all labeled subtrees, so different codes give different records.
 The coding theorem in §{sec:borel-codes-every-borel} makes the decoding map
 $$D:\BorelCodes\to\mathcal B(X),\qquad c\mapsto A_c$$
 surjective. Consequently,
@@ -189,15 +190,16 @@ restricts the $\sigma$-algebra, not merely the cardinality of the underlying set
 
 ## Transporting an Analytic Non-Borel Set {#sec:analytic-nonborel-transfer}
 
-Recall the Polish tree space and its analytic non-Borel set of ill-founded trees from §{sec:analytic-sets}.
-The classification just proved now transports that example to an arbitrary uncountable Polish space.
+Recall from §{sec:analytic-sets} the Polish space $\mathcal T$ of trees on $\omega$ and its analytic non-Borel
+subset $I$ of ill-founded trees. The classification just proved now transports that example to an arbitrary
+uncountable Polish space.
 
 In particular, $\mathcal T$ is uncountable, since every subset of a countable Polish space is a countable union of
 closed singletons and hence Borel. For any uncountable Polish space $X$, \termuse{Kuratowski's isomorphism theorem}
-in §{sec:kuratowski-isomorphism} gives a Borel isomorphism $e:\mathcal T\to X$. The preceding Borel-image argument
-shows that $e(D)$ is analytic. If $e(D)$ were Borel, the identity
-$$e^{-1}(e(D))=D$$
-and measurability of $e$ would make $D$ Borel, a contradiction. Thus $e(D)$ is an analytic non-Borel subset of $X$;
+in §{sec:kuratowski-isomorphism} gives a Borel isomorphism $e:\mathcal T\to X$. By the Borel-image preservation of
+analytic sets in §{sec:analytic-sets}, $e(I)$ is analytic. If $e(I)$ were Borel, the identity
+$$e^{-1}(e(I))=I$$
+and measurability of $e$ would make $I$ Borel, a contradiction. Thus $e(I)$ is an analytic non-Borel subset of $X$;
 by \termuse{Suslin's theorem}, it is not coanalytic either.
 
 ## The Effros–Borel Space of Closed Sets {#sec:effros-borel}
@@ -211,7 +213,7 @@ formalization: skip-begin (引用・背景説明・読書案内:
 閉集合を点とする可測空間とそのσ代数の説明はEffrosBorel.measurableSpaceへ接続済みで、
 導入の参照一覧を新たな証明として数えない。)
 --> Closed subsets are the basic units throughout this text: pruned trees in §{sec:closed-sets-trees}, the Lusin--Suslin
-prefix proof of §{sec:lusin-souslin-proof}, supports of probability measures in §{sec:prob-measure-space}, and orbit
+prefix proof of §{sec:lusin-souslin-proof}, and orbit
 closures of Polish-group actions in §{sec:polish-group-orbit-er}.<!--
 formalization: skip-end
 -->  Treating them as the *points* of a measurable space
@@ -246,9 +248,9 @@ equivalent to the condition
 $$\forall s\in T\;\exists a\in\omega\quad s\concat\SingletonSeq{a}\in T.$$
 Indeed, a branch through a node supplies such an immediate extension. Conversely, starting from any node, choose
 successive immediate extensions. Their union is an infinite sequence through that node; every finite prefix lies in
-$T$ because $T$ is closed under initial segments. The empty tree satisfies the condition and represents the empty set.
+$T$ because $T$ is closed under taking prefixes. The empty tree satisfies the condition and represents the empty set.
 
-Closure under initial segments is a closed condition on the indicator of $T$: each implication between two fixed
+Closure under taking prefixes is a closed condition on the indicator of $T$: each implication between two fixed
 coordinates is clopen, and there are only countably many pairs of finite words. For each fixed $s$, the displayed
 extension condition is open, since it either excludes $s$ or requires one of its countably many immediate extensions.
 Thus pruned trees form a $\bPi^0_2$ subset of $2^{\finseq{\omega}}$. By \termuse{Alexandrov's theorem} in
@@ -274,7 +276,7 @@ $\ClosedSets{\hat X}$.
 The nonempty members of $\ClosedSets{\hat X}$ form a compact Polish \termuse{hyperspace} under the Hausdorff metric;
 adjoining
 $\emptyset$ as an isolated point preserves compactness and Polishness [@Kechris1995, §4.F]. Its topology is the Vietoris
-topology. Fix a countable open basis of $\hat X$. Finite families from this basis give a countable Vietoris basis:
+topology. Fix a countable base of $\hat X$. Finite families from this base give a countable Vietoris base:
 a closed set must be contained in the union of the chosen basic opens and meet each of them. The containment
 condition is a miss of the compact complement of that union; the other conditions are open hits.
 
@@ -307,7 +309,7 @@ refinement, so this subspace is standard Borel. Therefore $\ClosedSets{X}$ is st
 \end{proof}
 
 <!-- formalization: skip (external Fell-topology comparison) -->
-When $X$ is \termdefineas{locally compact space}{locally compact} Polish, the Effros–Borel structure is the Borel
+When $X$ is \termuseas{locally compact space}{locally compact} Polish, the Effros–Borel structure is the Borel
 structure of the \termdefine{Fell topology}, with subbase $\{C : C \cap U \ne \emptyset\}$ for $U$ open and $\{C : C
 \cap K = \emptyset\}$ for $K$ compact, and $\ClosedSets{X}$ is itself compact Polish. For general Polish $X$, the
 Effros–Borel structure is defined directly from the given topology, without choosing a Polish topology on the

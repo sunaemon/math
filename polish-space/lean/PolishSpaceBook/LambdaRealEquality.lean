@@ -41,9 +41,9 @@ theorem numericalIfZero_computes {C A B : AlphaTerm} {c a b : ℕ → ℕ}
     $$\begin{aligned}
     p_e(0)&:=0,\\
     p_e(n+1)&:=\begin{cases}
-    p_e(n),&p_e(n)\ne0,\\
-    d_n,&p_e(n)=0\text{ and }c_e(n)=1,\\
-    0,&\text{otherwise}.
+    p_e(n),&\CaseIf{p_e(n)\ne0},\\
+    d_n,&\CaseIf{p_e(n)=0\text{ and }c_e(n)=1},\\
+    0,&\CaseOtherwise.
     \end{cases}
     \end{aligned}$$
 -/
@@ -176,10 +176,10 @@ theorem haltingReal_ne_zero_iff (e : ℕ) : haltingReal e ≠ 0 ↔ diagonalHalt
     \begin{proof}[Proof]
     If there is no accepted candidate, induction gives $p_e(n)=0$ for every $n$, so the name represents zero.
     Otherwise let $k$ be the least accepted candidate. Induction on the recurrence gives
-    $$p_e(n)=\begin{cases}0,&n\le k,\\d_k,&n>k.\end{cases}$$
+    $$p_e(n)=\begin{cases}0,&\CaseIf{n\le k},\\d_k,&\CaseIf{n>k}.\end{cases}$$
     Thus the rational sequence $q_{p_e(n)}$ is eventually constant at the positive value $2^{-(k+2)}$.
     For $n\le m$, the only case in which its values differ is $n\le k<m$, and in that case
-    $$|q_{p_e(n)}-q_{p_e(m)}|=2^{-(k+2)}\le2^{-n}.$$
+    $$\Abs{q_{p_e(n)}-q_{p_e(m)}}=2^{-(k+2)}\le2^{-n}.$$
     This proves both the required pairwise Cauchy bound and the asserted value of the limit.
 -/
 theorem haltingRealName_isCauchy (e : ℕ) : IsCauchyName rationalPoint (haltingRealName e) := by
@@ -255,7 +255,7 @@ theorem numerical_parameter_indices (P : AlphaTerm) (hP : P.Closed) :
     For the uniform index construction, put
     $$C:=\lambdaab{z}{\lambdaab{n}{P(\LambdaNumericPair\,z\,n)}},\qquad
       t(e):=\LambdaSyntaxCode{C\ChurchNumeral{e}},$$
-    using a fixed named representative of $C$. Numeral-code and application-code construction compute this finite syntax
+    using a fixed named representative of $C$. Numeral-code and application-code construction compute this code
     from $e$, without running the indexed program. The resulting closed term computes $p_e$ by beta contraction,
     numerical pairing, and the preceding recursion calculation. Therefore $t(e)\Vdash_A x_e$ for every $e$.
     \end{proof}
@@ -411,7 +411,7 @@ theorem real_trichotomy_undecidable : ¬ ∃ D : AlphaTerm, D.Closed ∧
     Numerical projections and zero tests convert these to answer tags $0,1,2$, respectively. Soundness of the three
     comparison predicates ensures that the middle tag occurs exactly when $x=0$; the other two tags imply $x\ne0$.
     Testing whether the tag is the middle one gives the forbidden zero test. This only uses the supplied name index and
-    soundness of the comparison realizers, and does not assume a Type-Two operator on arbitrary nonrecursive names.
+    soundness of the comparison realizers, and does not assume a Type-2 operator on arbitrary noncomputable names.
     \end{proof}
 -/
 theorem real_no_uniform_trichotomy

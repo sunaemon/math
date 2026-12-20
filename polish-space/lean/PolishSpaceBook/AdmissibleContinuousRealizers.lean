@@ -43,7 +43,7 @@ theorem continuous_hasContinuousRealizer {δX : Representation X}
   target: proof
   excerpt: |
     Suppose first that $F$ is a continuous realizer of $f:X\to Y$. If $U\IncludedIn Y$ is
-    open, then, restricting the inverse image under $F$ to $\DomainOf{\delta_X}$,
+    open, then, restricting the preimage under $F$ to $\DomainOf{\delta_X}$,
     $$
     \delta_X^{-1}(f^{-1}(U))=F^{-1}(\delta_Y^{-1}(U))
     $$

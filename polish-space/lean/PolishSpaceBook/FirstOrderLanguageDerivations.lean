@@ -56,7 +56,7 @@ namespace Derives
     Now induct on the derivation. Each rule maps to the same rule in the larger language. Implication introduction,
     disjunction elimination, and existential elimination map an added hypothesis to its image. Quantifier
     instantiation and equality elimination use the substitution identity. The free-variable identity, also for
-    finite contexts, preserves every eigenvariable condition. Finally, a theory derivation uses a finite context,
+    contexts, preserves every eigenvariable condition. Finally, a theory derivation uses a finite context,
     whose image is still a finite subset of the image theory.
     \end{proof}
 -/
@@ -97,7 +97,7 @@ end Derives
     Now induct on the derivation. Each rule maps to the same rule in the larger language. Implication introduction,
     disjunction elimination, and existential elimination map an added hypothesis to its image. Quantifier
     instantiation and equality elimination use the substitution identity. The free-variable identity, also for
-    finite contexts, preserves every eigenvariable condition. Finally, a theory derivation uses a finite context,
+    contexts, preserves every eigenvariable condition. Finally, a theory derivation uses a finite context,
     whose image is still a finite subset of the image theory.
     \end{proof}
 -/

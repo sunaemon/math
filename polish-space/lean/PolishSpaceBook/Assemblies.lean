@@ -31,12 +31,13 @@ variable {A : Type u}
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    **Assemblies.** An \termdefine{assembly} $X = (|X|, \Vdash_X)$ is a set $|X|$ — its \termdefine{underlying set} —
+    **Assemblies.** An \termdefine{assembly} $X = \Pair{\UnderlyingSet{X}}{\Vdash_X}$ is a set $\UnderlyingSet{X}$ — its
+    \termdefine{underlying set} —
     together with a function
-    $$\Vdash_X \;:\; |X| \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$$
-    assigning to each element $x \in |X|$ a non-empty set $\Vdash_X x \IncludedIn A$ of
+    $$\Vdash_X \;:\; \UnderlyingSet{X} \to \SetDifference{\PowerSet{A}}{\{\emptyset\}}$$
+    assigning to each element $x \in \UnderlyingSet{X}$ a nonempty set $\Vdash_X x \IncludedIn A$ of
     \termdefineas{assembly realizer}{realizers} of $x$. We read $a \Vdash_X x$ as "$a$ realizes $x$" or "$a$ is a name for
-    $x$." The non-emptiness
+    $x$." The nonemptiness
     condition is essential: every element must be realizable.
 -/
 structure Assembly (K : PartialCombinatoryAlgebra A) where
@@ -52,8 +53,10 @@ variable {K : PartialCombinatoryAlgebra A}
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{morphism of assemblies} $f : X \to Y$ is a function $f : |X| \to |Y|$ on underlying sets that is
-    \termdefineas{tracked morphism}{tracked} by some $r \in A$, meaning: for every $x \in |X|$ and every $a \Vdash_X x$, the
+    A \termdefine{morphism of assemblies} $f : X \to Y$ is a function $f : \UnderlyingSet{X} \to \UnderlyingSet{Y}$ on
+    underlying sets that is
+    \termdefineas{tracked morphism}{tracked} by some $r \in A$, meaning: for every $x \in \UnderlyingSet{X}$ and every $a
+    \Vdash_X x$, the
     application $r \cdot a$ is defined and $r \cdot a \Vdash_Y f(x)$. The realizer $r$ is part of the data only
     existentially; two morphisms with the same underlying function but distinct trackers are identified.
 -/
@@ -74,8 +77,10 @@ def Tracks (X Y : Assembly.{u,v} K) (r : A) (f : X.Carrier → Y.Carrier) : Prop
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{morphism of assemblies} $f : X \to Y$ is a function $f : |X| \to |Y|$ on underlying sets that is
-    \termdefineas{tracked morphism}{tracked} by some $r \in A$, meaning: for every $x \in |X|$ and every $a \Vdash_X x$, the
+    A \termdefine{morphism of assemblies} $f : X \to Y$ is a function $f : \UnderlyingSet{X} \to \UnderlyingSet{Y}$ on
+    underlying sets that is
+    \termdefineas{tracked morphism}{tracked} by some $r \in A$, meaning: for every $x \in \UnderlyingSet{X}$ and every $a
+    \Vdash_X x$, the
     application $r \cdot a$ is defined and $r \cdot a \Vdash_Y f(x)$. The realizer $r$ is part of the data only
     existentially; two morphisms with the same underlying function but distinct trackers are identified.
 -/
@@ -92,8 +97,10 @@ instance homFunLike (X Y : Assembly.{u,v} K) : FunLike (Hom X Y) X.Carrier Y.Car
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{morphism of assemblies} $f : X \to Y$ is a function $f : |X| \to |Y|$ on underlying sets that is
-    \termdefineas{tracked morphism}{tracked} by some $r \in A$, meaning: for every $x \in |X|$ and every $a \Vdash_X x$, the
+    A \termdefine{morphism of assemblies} $f : X \to Y$ is a function $f : \UnderlyingSet{X} \to \UnderlyingSet{Y}$ on
+    underlying sets that is
+    \termdefineas{tracked morphism}{tracked} by some $r \in A$, meaning: for every $x \in \UnderlyingSet{X}$ and every $a
+    \Vdash_X x$, the
     application $r \cdot a$ is defined and $r \cdot a \Vdash_Y f(x)$. The realizer $r$ is part of the data only
     existentially; two morphisms with the same underlying function but distinct trackers are identified.
 -/

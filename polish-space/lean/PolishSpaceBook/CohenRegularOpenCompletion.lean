@@ -90,7 +90,7 @@ in the positive algebra, not merely density of a union in Cantor space. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The original finite-string order for Cohen forcing embeds densely in its completion.
+    The original order on finite binary words for Cohen forcing embeds densely in its completion.
 -/
 theorem cohenCylinder_dense (U : RegularOpen (ℕ → Bool)) (hU : U ≠ ⊥) :
     ∃ s : CohenCondition, cohenCylinder s ≤ U := by

@@ -37,12 +37,13 @@ variable (D : RelationDefinitions L ι)
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Now induct on a comparison of two formulas in the expanded language, allowing its relation on names to vary.
-    Old atoms preserve the comparison. At a new relation atom, apply the preceding instance comparison to its defining
-    formula. Connectives preserve the induction hypotheses; under a quantifier, apply the hypothesis with the updated
-    bound-name relation. Taking equality as the initial relation proves the assertion by the comparison lemma.
-    Hence the recursive translation descends to $\alpha$-classes. Its truth and free-variable assertions follow from
-    those already proved for representatives.
+    Now take two $\alpha$-equivalent formulas in the expanded language. They have the same relation symbols
+    at the same positions. At each occurrence of a defined relation, insert the same defining formula with
+    fresh bound names on both sides. Each copied argument variable retains its free name or is bound by the
+    same surrounding quantifier as before. The new bound occurrences belong to the same quantifiers inside
+    the two copies. Thus the translated trees agree up to bound names. The truth and free-variable assertions
+    on $\alpha$-classes follow from those for representatives.
+    \end{proof}
 -/
 theorem eraseFormula_corresponds {R : ℕ → ℕ → Prop}
     {φ ψ : Formula (L.sum (relationSymbols ι))} (h : Formula.NameRel R φ ψ) :

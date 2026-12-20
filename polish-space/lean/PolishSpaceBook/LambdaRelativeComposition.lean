@@ -52,10 +52,10 @@ theorem Computes.comp {α : Type u} {β : Type v} {γ : Type w}
   ⟨relativeComposeProgram_closed hP.1 hQ.1,
     fun a => relativeComposeProgram_runs hP.1 hQ.1 (hQ.2 a) (hP.2 (g a))⟩
 
-theorem Decides.precomp {α : Type u} {β : Type v} [Encodable α] [Encodable β]
+theorem ComputesDecisionBit.precomp {α : Type u} {β : Type v} [Encodable α] [Encodable β]
     {ε : ℕ → ℕ} {P Q : AlphaTerm} {R : β → Prop} {g : α → β}
-    (hP : Decides ε P R) (hQ : Computes ε Q g) :
-    Decides ε (relativeComposeProgram P Q) (fun a => R (g a)) := by
+    (hP : ComputesDecisionBit ε P R) (hQ : Computes ε Q g) :
+    ComputesDecisionBit ε (relativeComposeProgram P Q) (fun a => R (g a)) := by
   refine ⟨relativeComposeProgram_closed hP.1 hQ.1,fun a => ⟨?_,?_⟩⟩
   · intro h
     exact relativeComposeProgram_runs hP.1 hQ.1 (hQ.2 a) ((hP.2 (g a)).1 h)
@@ -63,10 +63,10 @@ theorem Decides.precomp {α : Type u} {β : Type v} [Encodable α] [Encodable β
     exact relativeComposeProgram_runs hP.1 hQ.1 (hQ.2 a) ((hP.2 (g a)).2 h)
 
 /-- Substitute a computable accessor for the old parameter. -/
-theorem Decides.changeParameter {α : Type u} [Encodable α]
+theorem ComputesDecisionBit.changeParameter {α : Type u} [Encodable α]
     {ε δ : ℕ → ℕ} {P Q : AlphaTerm} {R : α → Prop}
-    (hP : Decides ε P R) (hQ : Computes δ Q ε) :
-    Decides δ (compositionProgram P Q) R := by
+    (hP : ComputesDecisionBit ε P R) (hQ : Computes δ Q ε) :
+    ComputesDecisionBit δ (compositionProgram P Q) R := by
   refine ⟨compositionProgram_closed hP.1 hQ.1,fun a => ⟨?_,?_⟩⟩
   · intro h
     exact compositionProgram_runs hP.1 hQ.1 ((hP.2 a).1 h) hQ.2

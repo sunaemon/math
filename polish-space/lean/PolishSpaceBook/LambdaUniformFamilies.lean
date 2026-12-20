@@ -19,7 +19,7 @@ variable {ε : ℕ → ℕ}
   target: prose
   excerpt: |
     Fix a parameter $\varepsilon$. For a sequence of relative pair trees $T_i$, require one closed lambda
-    program deciding $(s,t)\in T_i$ with $i,s,t$ as inputs and parameter $\varepsilon$.
+    program deciding $\Pair{s}{t}\in T_i$ with $i,s,t$ as inputs and parameter $\varepsilon$.
 -/
 def UniformProjected (ε : ℕ → ℕ) (A : ℕ → Set (ℕ → ℕ)) : Prop :=
   ∃ T : ℕ → PairTree ε,
@@ -95,9 +95,9 @@ theorem nonempty (hA : UniformProjected ε A) :
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    For the binary union of two jointly decidable families, let $\LambdaTermName{leftFamily},
-    \LambdaTermName{rightFamily}$ be their closed decision programs.
-    Write $z=\NatPair{i}{\NatPair{k}{w}}$, with these letters abbreviating numerical projections in the
+    For the binary union of two jointly decidable families, let $\LambdaTermName{leftFamily}$,
+    $\LambdaTermName{rightFamily}$ be their closed decision programs.
+    Write $z=\NatPair{i}{\NatPair{k}{w}}$, with these symbols abbreviating numerical projections in the
     following bodies. Let $Z$ be the numerical zero test from §{sec:lambda-projection-programs},
     and put
     $$\begin{aligned}

@@ -92,7 +92,7 @@ def partialPredicate {n : ℕ} (T R U C L D E : Fin n) : BoundedSetPredicate n :
     $$\begin{aligned}
     \sigma(D,E)\;:\equiv\;&D\IncludedIn T\land E\IncludedIn D\\
     &{}\land\forall s\in D\;\forall t\in T\;
-     (\langle t,s\rangle\in R\longrightarrow t\in D)\\
+     (\Pair{t}{s}\in R\longrightarrow t\in D)\\
     &{}\land\forall s\in D\;(s\in E\longleftrightarrow\theta(E,s)).
     \end{aligned}$$
     The parameters $T,R,U,C,L$ are suppressed in this notation.

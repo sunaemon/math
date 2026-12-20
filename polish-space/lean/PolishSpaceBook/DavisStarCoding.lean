@@ -216,31 +216,31 @@ lemma codeOutcome_continuous : Continuous codeOutcome := by
   target: prose
   excerpt: |
     \begin{proof}[Proof]
-    First let $\widehat\sigma$ be a coded winning strategy for I. Keep the entire simulated code history $q_n$,
+    First let $\widehat{\sigma}$ be a coded winning strategy for I. Keep the entire simulated code history $q_n$,
     starting with $q_0:=\emptySeq$. After II's previous bits have been supplied, set
     $$
     \begin{aligned}
-    a_n&:=\widehat\sigma(q_n),& s_n&:=c^{-1}(a_n),\\
-    q_{n+1}&:=q_n\concat(a_n,b(n)).
+    a_n&:=\widehat{\sigma}(q_n),& s_n&:=\iota^{-1}(a_n),\\
+    q_{n+1}&:=q_n\concat\SingletonSeq{a_n}\concat\SingletonSeq{b(n)}.
     \end{aligned}
     $$
     The history $q_n$ has length $2n$ and is legal. Therefore $a_n\in C$, and $s_n$ is well defined.
     Appending the bit $b(n)$ preserves legality. The chosen word depends only on the preceding bit history,
     so it defines a strategy for I. When that strategy is followed, the canonical code of $s_n$ is exactly $a_n$.
-    Thus the coded play follows $\widehat\sigma$ and has the same concatenated outcome as the original play.
+    Thus the coded play follows $\widehat{\sigma}$ and has the same concatenated outcome as the original play.
     Its outcome belongs to $A$.
 
-    Now let $\widehat\tau$ be a coded winning strategy for II. Again start with $q_0:=\emptySeq$ and retain the full
+    Now let $\widehat{\tau}$ be a coded winning strategy for II. Again start with $q_0:=\emptySeq$ and retain the full
     code history. When I supplies $s_n$, set
     $$
     \begin{aligned}
-    a_n&:=c(s_n),& b(n)&:=\widehat\tau(q_n\concat(a_n)),\\
-    q_{n+1}&:=q_n\concat(a_n,b(n)).
+    a_n&:=\iota(s_n),& b(n)&:=\widehat{\tau}(q_n\concat\SingletonSeq{a_n}),\\
+    q_{n+1}&:=q_n\concat\SingletonSeq{a_n}\concat\SingletonSeq{b(n)}.
     \end{aligned}
     $$
     Appending $a_n$ is legal, and the strategy supplies a legal bit $b(n)\in2$. Hence the histories remain legal.
     This response depends only on I's previous words and current word, so it defines a strategy for II.
-    The coded play follows $\widehat\tau$, and decoding preserves its concatenated outcome. That outcome is outside
+    The coded play follows $\widehat{\tau}$, and decoding preserves its concatenated outcome. That outcome is outside
     $A$, as required.
     \end{proof}
 -/

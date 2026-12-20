@@ -33,7 +33,7 @@ namespace GameTree
   target: prose
   excerpt: |
     For $k \in \omega$, write
-    $$T^{(k)} := \{s \in T : |s|=k\}.$$
+    $$T^{(k)} := \{s \in T : \Length{s}=k\}.$$
     A strategy for a game on $T$ is a rule defined on legal positions of the appropriate parity. Let $S(T)$ be the class of
     strategies for either player.
 -/
@@ -47,7 +47,7 @@ abbrev PlayerStrategy (T : GameTree M) := (p : Bool) × T.Strategy p
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    A \termdefineas{game-tree covering}{covering} of $T$ is a triple $(\tilde T,\pi,\varphi)$ such that:
+    A \termdefineas{game-tree covering}{covering} of $T$ is a triple $\Tuple{\tilde T,\pi,\varphi}$ such that:
 -/
 /-@ booklink:
   source: polish-space-book/determinacy.md
@@ -134,8 +134,8 @@ def refl (T : GameTree M) : Covering T T where
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    Coverings compose. If $(T_1,\pi_1,\varphi_1)$ covers $T_0$ and $(T_2,\pi_2,\varphi_2)$ covers $T_1$, then
-    $$(T_2,\pi_1\circ\pi_2,\varphi_1\circ\varphi_2)$$
+    Coverings compose. If $\Tuple{T_1,\pi_1,\varphi_1}$ covers $T_0$ and $\Tuple{T_2,\pi_2,\varphi_2}$ covers $T_1$, then
+    $$\Tuple{T_2,\pi_1\circ\pi_2,\varphi_1\circ\varphi_2}$$
     covers $T_0$. Condition (4) is verified by lifting a play first through $\varphi_1$ and then through $\varphi_2$. Hence
     a later unraveling may be composed with all earlier ones.
 -/
@@ -197,7 +197,8 @@ def nextLevel (T : GameTree M) {p : Bool} (σ : T.Strategy p) {n : ℕ}
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    The induction needs coverings that do not disturb a fixed finite opening segment. A covering $(\tilde T,\pi,\varphi)$ of
+    The induction needs coverings that do not disturb a fixed finite opening segment. A covering
+    $\Tuple{\tilde T,\pi,\varphi}$ of
     $T$ is a \termdefineas{k-covering of a game tree}{$k$-covering} if:
 -/
 /-@ booklink:
@@ -263,8 +264,8 @@ def restrict (C : ControlledCovering S T k) {j : ℕ} (hj : j ≤ k) : Controlle
   target: prose
   excerpt: |
     Thus a $k$-covering is invisible through level $k$: up to that level the original and auxiliary games have the same
-    positions. Composition preserves the relevant control: if $(T_1,\pi_1,\varphi_1)$ is a $k$-covering of $T_0$ and
-    $(T_2,\pi_2,\varphi_2)$ is a $k$-covering of $T_1$, then the composite is a $k$-covering of $T_0$.
+    positions. Composition preserves the relevant control: if $\Tuple{T_1,\pi_1,\varphi_1}$ is a $k$-covering of $T_0$ and
+    $\Tuple{T_2,\pi_2,\varphi_2}$ is a $k$-covering of $T_1$, then the composite is a $k$-covering of $T_0$.
 -/
 /-- Finite-level identifications and strategy control compose in the same order
 as the branch projections. -/

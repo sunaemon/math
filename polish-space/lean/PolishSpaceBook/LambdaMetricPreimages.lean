@@ -97,7 +97,7 @@ namespace LambdaFunction
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    We record the uniform constructions used in the inverse-image criterion. All programs below use the same lambda
+    We record the uniform constructions used in the preimage criterion. All programs below use the same lambda
     syntax and numerical pairing as above. Fix a closed term $\LambdaTermName{stagePredicate}$ and define
     $$\begin{aligned}
     \LambdaTermName{paramStage}_b&:=\lambdaab{o}{\lambdaab{k}{\LambdaTermName{stagePredicate}\,o\,
@@ -173,8 +173,9 @@ include A B
   target: proof
   excerpt: |
     The construction in §{sec:lambda-metric-realizer-programs} inserts the numeral for $b$ into one fixed syntax template.
-    Its code $c(b)$ is primitive recursive in $b$ and computed by a closed lambda term. Apply the source-space extraction
-    program of §{sec:lambda-prefix-margin-programs} to $\NatPair{c(b)}{k}$. The resulting program is total on every pair
+    Its code $c(b)$ is primitive recursive in $b$ and computed by a closed lambda term. Apply the source-space ball
+    extraction program of §{sec:lambda-metric-realizer-programs} to $\NatPair{c(b)}{k}$. It uses the finite margin
+    test of §{sec:lambda-prefix-margin-programs}. The resulting program is total on every pair
     $\NatPair{b}{k}$ and enumerates precisely the ball preimage, by the effective-basis lemma. Thus the enumeration is
     uniform in both the target ball and its stage.
 -/
@@ -183,16 +184,19 @@ include A B
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    For the forward inverse-image construction, let $\LambdaTermName{nameRealizer}$ compute the output name and let
+    For the forward preimage construction, let $\LambdaTermName{nameRealizer}$ compute the output name and let
     $R_Y$ be the total rational-ball
     stage term for the target metric. Take
     $$\LambdaTermName{stagePredicate}:=\lambdaab{o}{\lambdaab{z}{R_Y\,(\LambdaTermName{nameRealizer}o)\,z}}.$$
     On every valid input name, lambda substitution gives exactly the stage answer for the output name. The preceding
     proposition therefore supplies a semidecider for each target-ball preimage and one numerical compiler $\chi$. Compose
     that compiler with the source-space extraction term:
-    $$\LambdaTermName{forwardEnumeration}:=\lambdaab{z}{\LambdaExtractBall{M_X}\,
+    $$\begin{aligned}
+    &\LambdaTermName{forwardEnumeration}:=\\
+    &\quad \lambdaab{z}{\LambdaExtractBall{M_X}\,
      (\LambdaNumericPair\,(\LambdaTermName{indexCompiler}(\LambdaNumericProjection{1}z))\,
-     (\LambdaNumericProjection{2}z))},$$
+     (\LambdaNumericProjection{2}z))},
+    \end{aligned}$$
     where $\LambdaTermName{indexCompiler}$ computes $\chi$. This ordinary closed term is total on every numerical
     input. At input $\NatPair{b}{k}$ it
     returns precisely the $k$th extraction output for the preimage semidecider $P_{\chi(b)}$. The extraction theorem proves

@@ -37,7 +37,7 @@ instance : DiscreteTopology (FunIndex L) := ⟨rfl⟩
     Equip this space with the product topology on the individual table entries, indexed by a symbol and a tuple of
     natural numbers of its arity. There are countably many such entries, each taking values in the discrete space $2$
     or $\NN$, so $\mathrm{Mod}_L$ is Polish.
-    For positive arities, the displayed factors are Cantor or Baire spaces; zero-ary symbols instead give finite
+    For positive arities, the displayed factors are Cantor or Baire spaces; nullary symbols instead give finite
     or countable discrete factors. A point $M \in \mathrm{Mod}_L$ specifies the truth table of each relation symbol
     and the value table of each function symbol. Conversely, any choice of these tables defines a unique $L$-structure
     on $\NN$; there are no additional compatibility conditions.
@@ -47,9 +47,10 @@ instance : DiscreteTopology (FunIndex L) := ⟨rfl⟩
   source: polish-space-book/polish-groups.md
   target: prose
   excerpt: |
-    A basic example of a Polish-group action in classification theory is the action of $\InfiniteSymmetricGroup$ on the space of
-    countable structures. Fix a countable first-order language $L$ consisting of relation symbols $R_i$ of arities $n_i$ and
-    function symbols $f_j$ of arities $m_j$; constants are zero-ary functions. The space of $L$-structures with universe
+    A basic example of a Polish-group action in classification theory is the action of $\InfiniteSymmetricGroup$ on
+    the space of countable structures. Fix a countable first-order language $L$ consisting of relation symbols $R_i$
+    of arities $n_i$ and function symbols $f_j$ of arities $m_j$. Constant symbols are nullary function symbols.
+    The space of $L$-structures with universe
     $\NN$ is
     $$\mathrm{Mod}_L \;:=\; \prod_i 2^{\funcspace{n_i}{\NN}} \;\times\; \prod_j \funcspace{\funcspace{m_j}{\NN}}{\NN}.$$
 -/
@@ -111,15 +112,15 @@ instance : MulAction (Equiv.Perm ℕ) (ModelCode L) where
   target: proof
   excerpt: |
     The identity and composition laws follow by substitution into the two definitions above.
-    For continuity, fix $(\sigma,M)$ and an output coordinate with input tuple $\bar a$.
+    For continuity, fix $\Pair{\sigma}{M}$ and an output coordinate with input tuple $\bar a$.
     Put $\bar b:=\sigma^{-1}\bar a$, applying the permutation coordinatewise. In a neighborhood of $\sigma$,
     require the inverse permutation to agree with $\sigma^{-1}$ on the finitely many entries of $\bar a$.
     For a relation symbol, also fix its truth value in $M$ at $\bar b$. These open conditions fix the output bit.
     For a function symbol $f_j$, put $c:=M(f_j)(\bar b)$, fix this value in the structure coordinate,
     and require the permutation to agree with $\sigma$ at $c$. These open conditions fix the output value $\sigma(c)$.
     Thus every output coordinate is continuous, and the action is continuous in the product topology.
-    For a zero-ary symbol the tuple is empty: a nullary relation needs only its truth value fixed, while a constant
-    also requires the permutation value at its interpretation to be fixed.
+    For a nullary symbol the tuple is empty. For a nullary relation symbol, it suffices to fix its truth value.
+    For a constant symbol, also fix the value of the permutation at its interpretation.
 -/
 /-- A finite tuple of inverse-permutation values depends continuously on the permutation. -/
 lemma continuous_inverse_tuple {n : ℕ} (a : Fin n → ℕ) :
@@ -257,10 +258,12 @@ def emptyLanguageIso [∀ n, IsEmpty (L.Functions n)] [∀ n, IsEmpty (L.Relatio
   target: proof
   excerpt: |
     In $(\mathrm{Mod}_L\times\mathrm{Mod}_L)\times\InfiniteSymmetricGroup$, put
-    $$C:=\{((M,N),\sigma):N=\sigma\cdot M\}.$$
-    The two maps $((M,N),\sigma)\mapsto N$ and $((M,N),\sigma)\mapsto\sigma\cdot M$ are continuous into the
+    $$C:=\{\Pair{\Pair{M}{N}}{\sigma}:N=\sigma\cdot M\}.$$
+    The two maps $\Pair{\Pair{M}{N}}{\sigma}\mapsto N$ and $\Pair{\Pair{M}{N}}{\sigma}\mapsto\sigma\cdot M$ are continuous
+    into the
     Hausdorff space $\mathrm{Mod}_L$, so their equality set $C$ is closed. It is therefore Polish, and its continuous
-    projection onto $(M,N)$ has image exactly the isomorphism relation. This image is analytic by §{sec:analytic-sets}.
+    projection onto $\Pair{M}{N}$ has image exactly the isomorphism relation. This image is analytic by
+    §{sec:analytic-sets}.
 -/
 /-- The isomorphism witness relation is closed in the two codes and the permutation. -/
 def witnessSet : Set ((ModelCode L × ModelCode L) × Equiv.Perm ℕ) :=

@@ -172,7 +172,7 @@ def extractedBallProgram (M : AlphaTerm) :=
     Let $P_e$ semidecide membership in $U$ on every valid name. Enumerate all finite tuples $\Tuple{s, \theta,
     \gamma,m,i, \ell,k}$,
     where $s$
-    is a finite prefix, $\theta$ an answer table, $\gamma$ a reduction certificate, and the other entries are
+    is a prefix, $\theta$ an answer table, $\gamma$ a reduction certificate, and the other entries are
     natural numbers. Enumerate the natural-number codes of these tuples, using $\LambdaListCode{s}$,
     $\LambdaAnswerTableCode{ \theta}$, and $\LambdaCertificateCode{ \gamma}$ for the three finite objects. Check
     that every $\Pair{j}{v}\in \theta$ satisfies $j<\Length{s}$ and $s(j)=v$, and that $\gamma$ certifies a reduction from
@@ -252,7 +252,9 @@ include hq
   source: polish-space-book/computable-polish-spaces-tte.md
   target: proof
   excerpt: |
-    Every emitted ball is contained in $U$. By the total finite Cauchy-margin test, each point of the ball has a valid name extending $s$. The checked answer table agrees with every such extension. Soundness of the finite reduction certificate therefore makes $P_e$ halt on that name, so the point belongs to $U$. No behavior on invalid names is used.
+    Every emitted ball is contained in $U$. By the total finite Cauchy-margin test, each point of the ball has a valid name
+    extending $s$. The checked answer table agrees with every such extension. Soundness of the reduction certificate
+    therefore makes $P_e$ halt on that name, so the point belongs to $U$. No behavior on invalid names is used.
 -/
 theorem extractedBall_sound {U : Set X} {e a : ℕ}
     (he : ∀ p : cauchyNameDomain q,

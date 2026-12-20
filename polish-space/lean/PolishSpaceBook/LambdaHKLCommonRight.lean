@@ -172,7 +172,7 @@ def ParameterRectangleGeneric (ε : ℕ → ℕ) (E : Setoid FusionReal)
   target: prose
   excerpt: |
     Include the analytic-condition witness requirements in this construction.
-    Their common right limit $z$ makes both $(x,z)$ and $(y,z)$ generic below $U\times V$.
+    Their common right limit $z$ makes both $\Pair{x}{z}$ and $\Pair{y}{z}$ generic below $U\times V$.
 -/
 /-@ booklink:
   source: polish-space-book/effective-dst-gandy-harrington-dichotomies.md

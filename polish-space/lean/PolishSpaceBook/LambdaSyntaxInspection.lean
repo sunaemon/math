@@ -89,8 +89,10 @@ theorem quotientThreeStepTerm_apply (k r : ℕ) :
   excerpt: |
     \begin{proof}[Proof]
     Successor, multiplication and comparison show that $G$ computes the recurrence
-    $$r_0=0,\qquad r_{k+1}=\begin{cases}r_k+1,&3(r_k+1)\le k+1,\\r_k,&3(r_k+1)>k+1.\end{cases}$$
-    We prove $r_k=\lfloor k/3\rfloor$ by induction. It holds at zero. At stage $k$, the induction hypothesis gives $3r_k\le k<3r_k+3$. If the next comparison succeeds, $k+1=3(r_k+1)$ and the quotient increases by one. Otherwise $3r_k\le k+1<3(r_k+1)$ and the quotient is unchanged. The recursor theorem therefore gives the claimed payload reduction after $e$ iterations.
+    $$r_0=0,\qquad r_{k+1}=\begin{cases}r_k+1,&\CaseIf{3(r_k+1)\le k+1},\\r_k,&\CaseIf{3(r_k+1)>k+1}.\end{cases}$$
+    We prove $r_k=\Floor{k/3}$ by induction. It holds at zero. At stage $k$, the induction hypothesis gives $3r_k\le
+    k<3r_k+3$. If the next comparison succeeds, $k+1=3(r_k+1)$ and the quotient increases by one. Otherwise $3r_k\le
+    k+1<3(r_k+1)$ and the quotient is unchanged.
 -/
 theorem quotientThree_invariant (n : ℕ) :
     primitiveRec 0 (fun k r => if 3 * (r + 1) ≤ k + 1 then r + 1 else r) n = n / 3 := by
@@ -107,7 +109,7 @@ theorem quotientThree_invariant (n : ℕ) :
   target: prose
   excerpt: |
     The decoder uses division by three and numerical projections. We now implement these operations by closed lambda terms,
-    so subsequent programs can inspect codes within the same calculus. The payload of a code $e$ is $\lfloor e/3\rfloor$,
+    so subsequent programs can inspect codes within the same calculus. The payload of a code $e$ is $\Floor{e/3}$,
     and its constructor tag is $e\bmod3$.
 -/
 def syntaxPayloadTerm : AlphaTerm :=
@@ -121,6 +123,13 @@ def syntaxPayloadTerm : AlphaTerm :=
   target: statement
   kind: proposition
   title: Lambda terms inspecting syntax codes
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-lambda-calculus-computability.md
+  target: proof
+  excerpt: |
+    The recursor theorem therefore gives the claimed payload reduction after
+    $e$ iterations.
 -/
 theorem syntaxPayloadTerm_apply (e : ℕ) :
     Relation.ReflTransGen Beta (app syntaxPayloadTerm (numeral e)) (numeral (e / 3)) := by
@@ -148,7 +157,7 @@ theorem syntaxTagBody_subst (Z V : AlphaTerm) (x : ℕ) :
   target: prose
   excerpt: |
     The decoder uses division by three and numerical projections. We now implement these operations by closed lambda terms,
-    so subsequent programs can inspect codes within the same calculus. The payload of a code $e$ is $\lfloor e/3\rfloor$,
+    so subsequent programs can inspect codes within the same calculus. The payload of a code $e$ is $\Floor{e/3}$,
     and its constructor tag is $e\bmod3$.
 -/
 def syntaxTagTerm : AlphaTerm := lam 11 (syntaxTagBody (var 11))

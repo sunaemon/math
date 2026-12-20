@@ -30,10 +30,19 @@ inductive MembershipSymbol : ℕ → Type
   target: prose
   excerpt: |
     ZFC is a theory in \termdefine{first-order logic} over the \termdefineas{language of set theory}{language $L_\in$}, and
-    this is the \termdefine{logic} used throughout the set-theoretic development. The language has one non-logical symbol,
-    the binary relation $\in$; equality $=$ is a logical primitive. It is useful to define first-order syntax for a general
-    language first, because later sections use definitional extensions of $L_\in$ and category/realizability sections use
-    other first-order languages.
+    this is the \termdefine{logic} used throughout the set-theoretic development. Later sections use definitional
+    extensions of $L_\in$, and the sections on category theory and realizability use other first-order languages.
+    We therefore begin by defining terms and formulas for an arbitrary first-order language.
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-logic.md
+  exclude-books: polish-space-ch1
+  target: prose
+  excerpt: |
+    The only non-logical symbol of $L_\in$ is the binary relation symbol $\in$. Thus
+    $$L_\in=\Tuple{\{\in\},\emptyset,\mathrm{ar}},\qquad \mathrm{ar}(\in)=2.$$
+    Equality $=$ is available in every language as a logical symbol.
+    We formalize the addition of symbols such as $\emptyset$, $\cup$, and $\mathrm{dom}$ in §{sec:definitional-extensions}.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
@@ -126,8 +135,8 @@ def force : {n : ℕ} → Formula n → (Fin n → Name P M) → Set (Condition 
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    the universal-style clauses ($\neg, \to, \forall$) inherit by reusing $q
-    \le p$ as a stronger universal hypothesis.
+    the universal-style clauses ($\neg, \to, \forall$) inherit from $q
+    \le p$ by transitivity.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md

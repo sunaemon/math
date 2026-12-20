@@ -165,7 +165,7 @@ include hM hinf hpair hunion hpower hsep hrep
   source: polish-space-book/appendix-forcing.md
   target: proof
   excerpt: |
-    The only additional witnesses in the atomic tests are pairs $\langle\pi,r\rangle$ belonging to a given name.
+    The only additional witnesses in the atomic tests are pairs $\Pair{\pi}{r}$ belonging to a given name.
     The child-coordinate lemma in §{sec:forcing-names-valuation} puts $\pi$ in $M$, and transitivity puts $r\in P$
     in $M$. Hence their internal existential quantifiers lose no external witness.
 -/
@@ -209,11 +209,12 @@ lemma equalityDefect_defines (σ τ : M) (q : Condition P.val) :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Use the defining-formula theorem of §{sec:internal-forcing-formulas}. In each test, replace a syntactic
+    Use the theorem on defining formulas for syntactic forcing in §{sec:internal-forcing-formulas}.
+    In each test, replace a syntactic
     forcing assertion by its defining formula $\rho_\varphi(P,R,q,\vec\tau)$; in atomic assertions use
     $\delta_0$ or $\delta_1$. Expand order and pair membership by their verified first-order definitions.
     Condition quantifiers range over $P$, and quantification over names uses the internal predicate $\eta$.
-    Transitivity and the defining-formula theorem identify these parts with the actual forcing clauses.
+    Transitivity and the same theorem identify these parts with the actual forcing clauses.
 -/
 lemma membershipTest_defines (σ τ : M) (q : Condition P.val) :
     membershipTestFormula.Realize Empty.elim
@@ -230,11 +231,12 @@ lemma membershipTest_defines (σ τ : M) (q : Condition P.val) :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Use the defining-formula theorem of §{sec:internal-forcing-formulas}. In each test, replace a syntactic
+    Use the theorem on defining formulas for syntactic forcing in §{sec:internal-forcing-formulas}.
+    In each test, replace a syntactic
     forcing assertion by its defining formula $\rho_\varphi(P,R,q,\vec\tau)$; in atomic assertions use
     $\delta_0$ or $\delta_1$. Expand order and pair membership by their verified first-order definitions.
     Condition quantifiers range over $P$, and quantification over names uses the internal predicate $\eta$.
-    Transitivity and the defining-formula theorem identify these parts with the actual forcing clauses.
+    Transitivity and the same theorem identify these parts with the actual forcing clauses.
 -/
 lemma equalityTest_defines (σ τ : M) (q : Condition P.val) :
     equalityTestFormula.Realize Empty.elim
@@ -282,11 +284,12 @@ lemma equalityTest_mem (σ τ : M) : conditionSet P.val (equalityTest P.val σ.v
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Use the defining-formula theorem of §{sec:internal-forcing-formulas}. In each test, replace a syntactic
+    Use the theorem on defining formulas for syntactic forcing in §{sec:internal-forcing-formulas}.
+    In each test, replace a syntactic
     forcing assertion by its defining formula $\rho_\varphi(P,R,q,\vec\tau)$; in atomic assertions use
     $\delta_0$ or $\delta_1$. Expand order and pair membership by their verified first-order definitions.
     Condition quantifiers range over $P$, and quantification over names uses the internal predicate $\eta$.
-    Transitivity and the defining-formula theorem identify these parts with the actual forcing clauses.
+    Transitivity and the same theorem identify these parts with the actual forcing clauses.
 -/
 lemma implicationTest_defines {n : ℕ} (φ ψ : ForcingFormulas.Formula n)
     (xs : Fin n → Name P.val M) (p : Condition P.val) :
@@ -333,11 +336,12 @@ lemma existsNameForcing_defines {n : ℕ} (φ : ForcingFormulas.Formula (n + 1))
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Use the defining-formula theorem of §{sec:internal-forcing-formulas}. In each test, replace a syntactic
+    Use the theorem on defining formulas for syntactic forcing in §{sec:internal-forcing-formulas}.
+    In each test, replace a syntactic
     forcing assertion by its defining formula $\rho_\varphi(P,R,q,\vec\tau)$; in atomic assertions use
     $\delta_0$ or $\delta_1$. Expand order and pair membership by their verified first-order definitions.
     Condition quantifiers range over $P$, and quantification over names uses the internal predicate $\eta$.
-    Transitivity and the defining-formula theorem identify these parts with the actual forcing clauses.
+    Transitivity and the same theorem identify these parts with the actual forcing clauses.
 -/
 lemma universalTest_defines {n : ℕ} (φ : ForcingFormulas.Formula (n + 1))
     (xs : Fin n → Name P.val M) (p : Condition P.val) :

@@ -57,19 +57,20 @@ lemma forcingLowerClosure_dense_lower {P R D : ZFSet.{u}} [Preorder (Condition P
   source: polish-space-book/appendix-forcing.md
   target: statement
   kind: lemma
-  title: Open dense test for genericity
+  title: Dense open test for genericity
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    One implication is immediate. For the converse, let $D\IncludedIn P$ be dense and belong to $M$. Put
-    $$U:=\{q\in P:\exists p\in D\,(\langle q,p\rangle\in R)\}.$$
-    The displayed predicate is bounded, so Separation gives $U\in M$. Reflexivity gives $D\IncludedIn U$,
-    hence $U$ is dense; transitivity of the order makes $U$ downward closed.
-    Choose $q\in G\cap U$ and a witness $p\in D$ with $q\le p$.
-    Upward closure of the filter gives $p\in G$, so $G$ meets $D$.
+    One implication is immediate. For the converse, let $D\IncludedIn P$ be dense and belong to $M$, and put
+    $U:=\{q\in P:\varphi_D(q)\}$. Since $M$ is transitive and $\Pair{P}{\le}\in M$, both $P$ and the order relation belong to
+    $M$. Because $\varphi_D(q)$ is a bounded formula with parameters in $M$, its truth in $M$ agrees with actual truth by
+    §{sec:zfc-absoluteness}, and the assumed Separation instance for $\varphi_D(q)$ on $P\in M$ gives $U\in M$ by
+    §{sec:internal-transitive-closure}. Reflexivity gives $D\IncludedIn U$, hence
+    $U$ is dense; transitivity of the order makes $U$ downward closed. Choose $q\in G\cap U$ and a witness $p\in D$ with
+    $q\le p$. Upward closure of the filter gives $p\in G$, so $G$ meets $D$.
     \end{proof}
 -/
 theorem modelGeneric_iff_open_dense {M : ZFSet.{u}} (hM : M.IsTransitive)

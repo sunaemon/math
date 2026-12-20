@@ -69,7 +69,7 @@ lemma flip_not_meagre {D : Set Cantor} (hD : IsFlipSet D) : ¬ IsMeagre D := by
     meager, making the entire nonempty Baire space $\CantorSpace$ meager. Hence $D$ is non-meager.
     By the Baire property, there are an open set $U$ and a meager set $M$ with $\SymmetricDifference{D}{U}\IncludedIn M$.
     The set $U$ is nonempty, for otherwise $D\IncludedIn M$. Choose a nonempty basic cylinder $\cyl{s}\IncludedIn U$
-    and $n\ge |s|$. Then $h_n$ preserves $\cyl{s}$, so
+    and $n\ge \Length{s}$. Then $h_n$ preserves $\cyl{s}$, so
     $$
     \SetDifference{\cyl{s}}{D}\IncludedIn M,
     \qquad
@@ -77,7 +77,7 @@ lemma flip_not_meagre {D : Set Cantor} (hD : IsFlipSet D) : ¬ IsMeagre D := by
     $$
     For the second inclusion, apply the first to $h_n(x)$ and use that $h_n$ is its own inverse and exchanges the two
     sides of $D$. Thus $\cyl{s}\IncludedIn M\cup h_n[M]$, making this nonempty open cylinder meager,
-    contradicting the Baire category theorem. This proves that no strict descending sequence of Borel coarse Wadge degrees
+    contradicting the Baire category theorem. This proves that no strictly descending sequence of Borel coarse Wadge degrees
     exists.
     \end{proof}
 -/

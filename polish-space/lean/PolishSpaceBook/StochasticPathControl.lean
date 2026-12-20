@@ -93,7 +93,7 @@ theorem pathModulus_tendsto_zero {Ω : Type*} {F : Ω → RealPath} {K : Set Ω}
   source: polish-space-book/polish-embeddings-borel-refinements.md
   target: statement
   kind: example
-  title: Continuous dependence of sample paths on a set of large probability
+  title: Continuity of the sample-path map on a compact set of large probability
 -/
 /-- Probability-form compact Lusin continuity, retaining the book's path codomain. -/
 theorem exists_large_compact_path_control

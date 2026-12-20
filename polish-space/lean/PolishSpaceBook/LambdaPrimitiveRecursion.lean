@@ -89,14 +89,19 @@ theorem iterate_recursionUpdate {G : AlphaTerm} (hG : G.Closed) (V : ℕ → Alp
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    The pair state can carry an arbitrary closed value, not just the previous counter. Given a closed step term $G$, define
+    The \termdefineas{primitive recursive function}{primitive recursive functions} form the least class of numerical
+    functions containing zero, successor and the projections and closed under composition and primitive recursion.
+    The latter rule forms $h$ from $f$ and $g$ by
+    $$h(\vec a,0)=f(\vec a),\qquad h(\vec a,n+1)=g(\vec a,n,h(\vec a,n)).$$
+    To implement this rule, let the pair state carry an arbitrary closed value together with the counter.
+    Given a closed step term $G$, define
     $$\LambdaRecUpdate{G}:=\lambdaab{s}{\LambdaPair\,(\LambdaSucc(s\LambdaTrue))\,(G(s\LambdaTrue)(s\LambdaFalse))}.$$
     It reads the current index and value, increments the index, and applies $G$ to the old index and value. Define one
     closed \termdefine{lambda recursor} by
     $$\LambdaRecursor:=\lambdaab{g}{\lambdaab{a}{\lambdaab{n}{\bigl(n\LambdaRecUpdate{g}(\LambdaPair\,\ChurchNumeral{0}
     \,a)\bigr)\LambdaFalse}}}.$$
     In this expression, expand the definition of $\LambdaRecUpdate{g}$ using a binder $s$ distinct from $g,a,n$. The step
-    term and initial value are arguments of this single finite lambda term.
+    term and initial value are arguments of this single lambda term.
 -/
 def recursorTerm : AlphaTerm := lam 7 (lam 8 (lam 3
   (app (app (app (var 3) (recursionUpdate (var 7)))
@@ -298,7 +303,8 @@ Values may themselves be functions; no termination is required past n. -/
   target: prose
   excerpt: |
     Every natural number decodes to a finite list. The empty-list code is zero, and list access returns entry $j$ when
-    $j<|s|$, and zero otherwise. List recursion may return a numeral, a pair, or a function. Indexed recursion retains its
+    $j<\Length{s}$, and zero otherwise. List recursion may return a numeral, a pair, or a function. Indexed recursion
+    retains its
     parameters in both the initial value and the update; only the updates actually visited must terminate.
 -/
 theorem parameterRecursor_apply_bounded {B H X : AlphaTerm} (hB : B.Closed) (hH : H.Closed)

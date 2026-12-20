@@ -34,7 +34,8 @@ namespace NatListCode
     Use the numbering from §{sec:lambda-finite-lists}:
     $$\LambdaListCode{[]}=0,\qquad
     \LambdaListCode{a::s}=p(a,\LambdaListCode{s})+1,$$
-    where $p$ is the numerical pairing of the preceding section. Its inverse is $\LambdaListDecode{n}$.
+    where $p$ is the numerical pairing of the preceding section. The inverse of the list numbering sends $n$
+    to $\LambdaListDecode{n}$.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
@@ -56,7 +57,8 @@ def encode : List ℕ → ℕ
   target: prose
   excerpt: |
     Every natural number decodes to a finite list. The empty-list code is zero, and list access returns entry $j$ when
-    $j<|s|$, and zero otherwise. List recursion may return a numeral, a pair, or a function. Indexed recursion retains its
+    $j<\Length{s}$, and zero otherwise. List recursion may return a numeral, a pair, or a function. Indexed recursion
+    retains its
     parameters in both the initial value and the update; only the updates actually visited must terminate.
 -/
 /-@ booklink:
@@ -67,7 +69,8 @@ def encode : List ℕ → ℕ
     Use the numbering from §{sec:lambda-finite-lists}:
     $$\LambdaListCode{[]}=0,\qquad
     \LambdaListCode{a::s}=p(a,\LambdaListCode{s})+1,$$
-    where $p$ is the numerical pairing of the preceding section. Its inverse is $\LambdaListDecode{n}$.
+    where $p$ is the numerical pairing of the preceding section. The inverse of the list numbering sends $n$
+    to $\LambdaListDecode{n}$.
 -/
 def decode : ℕ → List ℕ
   | 0 => []
@@ -80,7 +83,7 @@ decreasing_by have := Nat.unpair_right_le e; omega
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Induction on the list proves the first identity using the inverse equations for pairing. For the second, use strong induction on the code. Zero is immediate. At a positive code, the tail has smaller code, so the induction hypothesis recovers it; pairing the unchanged head with that tail and adding one recovers the original code.
+    Induction on the list proves the first identity using the inverse equations for pairing. For the second, use induction on the code. Zero is immediate. At a positive code, the tail has smaller code, so the induction hypothesis recovers it; pairing the unchanged head with that tail and adding one recovers the original code.
     \end{proof}
 -/
 /-@ booklink:
@@ -354,7 +357,8 @@ theorem listFold_cons {Z H : AlphaTerm} (hZ : Z.Closed) (hH : H.Closed) (a d : �
   target: prose
   excerpt: |
     Every natural number decodes to a finite list. The empty-list code is zero, and list access returns entry $j$ when
-    $j<|s|$, and zero otherwise. List recursion may return a numeral, a pair, or a function. Indexed recursion retains its
+    $j<\Length{s}$, and zero otherwise. List recursion may return a numeral, a pair, or a function. Indexed recursion
+    retains its
     parameters in both the initial value and the update; only the updates actually visited must terminate.
 -/
 theorem listFold_apply {Z H : AlphaTerm} (hZ : Z.Closed) (hH : H.Closed)
@@ -526,13 +530,19 @@ theorem listMapBody_subst (F E W : AlphaTerm) (x : ℕ) :
     §{sec:edst-recursive-borel-completeness}. All computations use the original oracle argument $o$.
     In this subsection abbreviate
     $$\begin{aligned}
-    p_i&:=\LambdaNumericProjection{i},&A_i&:=\LambdaListMap\,p_i,\\
-    \langle X,Y\rangle_\lambda&:=\LambdaNumericPair\,X\,Y,&
-    \ell(X)&:=\LambdaListLength\,X,\\
-    C(X,Y;U,V)&:=\LambdaLeCase{X}{Y}{U}{V},&
-    L(X,Y)&:=C(\LambdaSucc\,X,Y;\ChurchNumeral{1},\ChurchNumeral{0}).
+    &\LambdaTermName{wordProjection}_i:=\LambdaListMap\,\LambdaNumericProjection{i},\\
+    &\LambdaNumericPairValue{ \LambdaTermName{left}}{ \LambdaTermName{right}}:= \LambdaNumericPair\,
+    \LambdaTermName{left}\, \LambdaTermName{right},\\
+    &\LambdaTermName{length}(\LambdaTermName{left}):=\LambdaListLength\,\LambdaTermName{left},\\
+    &\LambdaTermName{chooseLe}( \LambdaTermName{left}, \LambdaTermName{right}; \LambdaTermName{onLe},\\
+    &\LambdaTermName{onGt}):= \LambdaLeCase{ \LambdaTermName{left}}{ \LambdaTermName{right}}{
+    \LambdaTermName{onLe}}{ \LambdaTermName{onGt}},\\
+    &\LambdaTermName{less}( \LambdaTermName{left},\\
+    &\LambdaTermName{right}):= \LambdaTermName{chooseLe}(
+    \LambdaSucc\, \LambdaTermName{left}, \LambdaTermName{right}; \ChurchNumeral{1}, \ChurchNumeral{0}).
     \end{aligned}$$
-    Thus $A_i$ projects every entry of a word, and $L$ tests strict numerical inequality.
+    Thus $\LambdaTermName{wordProjection}_i$ projects every entry of a word, and $\LambdaTermName{less}$ tests
+    strict numerical inequality.
     Expand each abbreviation before abstraction, with fresh bound variables.
 -/
 def listMapTerm : AlphaTerm := (lam 30 (lam 31 (listMapBody (var 30) (var 31))))

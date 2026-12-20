@@ -7,7 +7,7 @@ public import PolishSpaceBook.FirstOrderLambdaEncoding
 /-! # Actual lambda tests for membership-formula data
 
 These interfaces connect the binding-preserving encoding to the existing closed
-alpha comparator, free-variable test and capture-avoiding substitution program.
+alpha comparator, free-variable test and capture-free substitution program.
 They do not constitute a proof-tree checker or a grammar recognizer.
 -/
 

@@ -142,7 +142,7 @@ theorem leastRankWitness_spec (P : ZFSet.{u} → Prop) (h : ∃ x, P x) :
     $r_\psi(\vec a)$ be the least rank of a counterexample to $\psi(x,\vec a)$ if one exists, and let it be $0$
     otherwise. This is the witness-rank construction for the existential formula $\exists x\,\neg\psi(x,\vec a)$.
     For each ordinal $\beta$, set
-    $$F_\psi(\beta)=\sup\{r_\psi(\vec a):\vec a\in V_\beta\}+1.$$
+    $$F_\psi(\beta)=\sup\{r_\psi(\vec a):\vec a\in V_\beta^{\lvert\vec y\rvert}\}+1.$$
     Here the tuples have the fixed finite length appropriate to the subformula, and the supremum of the empty
     set of ordinals is $0$. Replacement bounds the set of least witness ranks; choosing witnesses uniformly is
     unnecessary.

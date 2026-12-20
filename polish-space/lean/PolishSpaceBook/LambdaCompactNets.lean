@@ -44,7 +44,7 @@ theorem dyadicPrefixBallCode_covers (q : ℕ → X) (n m : ℕ) :
     $$K=\bigcup_{i\in\NN}\Ball{q_i}{2^{-n}}.$$
     Compactness supplies a finite subcover. Choose $m$ larger than every index in that subcover; then the first $m$
     balls already cover $K$. We therefore need only search the prefix lists
-    $$B_{n,m}:=((i,2^{-n}))_{i<m}.$$
+    $$B_{n,m}:=(\Pair{i}{2^{-n}})_{i<m}.$$
     No effective choice of the finite subcover or of this bound is used here: this argument only proves that a
     successful prefix exists.
 -/
@@ -110,7 +110,7 @@ theorem prefixCoverCertificateBit_sound {q : ℕ → X} {e : ℕ}
   source: polish-space-book/computable-analysis.md
   target: proof
   excerpt: |
-    Let $b(n,m)$ be the numerical code of $B_{n,m}$. It is computable by finite tabulation. Explicitly, put
+    Let $b(n,m)$ be the natural-number code of $B_{n,m}$. It is computable by finite tabulation. Explicitly, put
     $$\begin{aligned}
     H&:=\lambdaab{z}{\LambdaNumericPair\,(\LambdaNumericProjection{2}z)\,
       (\LambdaDyadic(\LambdaNumericProjection{1}z))},\\
@@ -180,7 +180,7 @@ theorem coverNetProgram_computes (e : ℕ)
     Consequently, $F_e\ChurchNumeral{n}$ returns the code of a finite list whose $2^{-n}$-balls cover $K$.
     Expanding the parameterized abbreviation $G_{e,n}$ in $F_e$ binds every variable; $e$ is inserted as a numeral.
     Thus $F_e$ is a closed term built by fixed compositions. Finite tabulation and the exact search theorem prove
-    the stated beta reductions. The syntax construction
+    the stated beta-reductions. The syntax construction
     retains the given semidecider index and requires no extra oracle. This proves the converse and the equivalence.
     \end{proof}
 -/

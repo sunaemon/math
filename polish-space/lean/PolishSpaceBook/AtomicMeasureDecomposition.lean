@@ -36,12 +36,12 @@ lemma atom_le_or_le_compl {a c : MeasureAlgebra μ} (ha : IsAtom a) : a ≤ c �
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    First let $E$ be an atom, and choose a countable point-separating Borel family $\Sequence{G_n}{n\in\omega}$.
+    First let $E$ be an atom, and choose a point-separating family of Borel sets $\Sequence{G_n}{n\in\omega}$.
     For each $n$, put
     $$V_n:=
     \begin{cases}
-    G_n,&\mu(E\cap G_n)=\mu(E),\\
-    \SetDifference{X}{G_n},&\mu(E\cap G_n)=0.
+    G_n,&\CaseIf{\mu(E\cap G_n)=\mu(E)},\\
+    \SetDifference{X}{G_n},&\CaseIf{\mu(E\cap G_n)=0}.
     \end{cases}$$
     Then $\mu(\SetDifference{E}{V_n})=0$. Consequently
     $$C:=E\cap\bigcap_n V_n\qquad\text{satisfies}\qquad\mu(C)=\mu(E)>0.$$
@@ -386,14 +386,14 @@ def atomicEquiv : MeasureAlgebra (subspaceMeasure μ (atomicPoints μ)) ≃o Set
   target: prose
   excerpt: |
     The isomorphism is
-    $$[B]\longmapsto\bigl([B\cap X_{\mathrm{na}}],\,B\cap A\bigr).$$
+    $$[B]\longmapsto\Pair{[B\cap X_{\mathrm{na}}]}{B\cap A}.$$
 -/
 /-@ booklink:
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
     Changing a representative on a null set changes neither the first class nor the second set, because every point of
-    $A$ has positive mass. Its inverse sends $([C],S)$ to $[C\cup S]$; every subset of the countable Borel set $A$ is
+    $A$ has positive mass. Its inverse sends $\Pair{[C]}{S}$ to $[C\cup S]$; every subset of the countable Borel set $A$ is
     Borel. These maps preserve Boolean operations because $X_{\mathrm{na}}$ and $A$ partition $X$.
     They preserve measure since
 -/

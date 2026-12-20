@@ -28,13 +28,13 @@ theorem SemidecidablePredicate.precompNumerical {ε : ℕ → ℕ} {R : ℕ → 
     ⟨(acceptanceTestProgram_computes e).1, (acceptanceTestProgram_computes e).2 ε⟩
   have ht := ha.comp ((hG.reindex (projection_computes true)).pair
     (ofNumerical (projection_computes false) ε))
-  refine ⟨relativeSearchProgram _, relativeSearchProgram_closed ht.1, fun n => ?_⟩
-  rw [relativeSearchProgram_runs_iff ht]
-  simp only [Nat.unpair_pair, true_and]
+  refine ⟨acceptSearch _, acceptSearch_closed ht.1, fun n => ?_⟩
+  rw [acceptSearch_iff ht]
+  simp only [Nat.unpair_pair]
   have hh : R (g n) ↔ ∃ k, acceptanceTest ε e (Nat.pair (g n) k) = true := by
     rw [hR, ← he]
     simpa only [acceptanceTest, Term.oracleOutputCandidate, Nat.unpair_pair, Encodable.encode_nat] using
-      (oracle_outputTest_exists_iff ε e (g n) 1).symm
+      (true_certificate_iff ε e (g n)).symm
   simpa using hh
 
 /-- Equality of two numeral coordinates is computed by the lambda equality term. -/
@@ -61,13 +61,13 @@ theorem SemidecidablePredicate.imageNumerical {ε : ℕ → ℕ} {R : ℕ → Pr
   have hg := hG.reindex ((projection_computes true).comp (projection_computes false))
   have hq := (hg.pair (ofNumerical (projection_computes true) ε)).map codeEqualityProgram_computes
   have ht := (hc.pair hq).map ((projection_computes true).mul (projection_computes false))
-  refine ⟨relativeSearchProgram _, relativeSearchProgram_closed ht.1, fun y => ?_⟩
-  rw [relativeSearchProgram_runs_iff ht]
-  simp only [Nat.unpair_pair, Bool.false_eq_true, ite_false, ite_true, true_and]
+  refine ⟨acceptSearch _, acceptSearch_closed ht.1, fun y => ?_⟩
+  rw [acceptSearch_iff ht]
+  simp only [Nat.unpair_pair, Bool.false_eq_true, ite_false, ite_true]
   have hh (n) : R n ↔ ∃ b, acceptanceTest ε e (Nat.pair n b) = true := by
     rw [hR, ← he]
     simpa only [acceptanceTest, Term.oracleOutputCandidate, Nat.unpair_pair, Encodable.encode_nat] using
-      (oracle_outputTest_exists_iff ε e n 1).symm
+      (true_certificate_iff ε e n).symm
   constructor
   · rintro ⟨n, hn, hny⟩
     obtain ⟨b, hb⟩ := (hh n).mp hn
@@ -98,7 +98,7 @@ theorem word_semidecidable_iff_code (ε : ℕ → ℕ) (W : Set (List ℕ)) :
   · rintro ⟨P, hP, h⟩
     refine ⟨P, hP, ?_⟩
     intro s
-    change s ∈ W ↔ OracleRuns ε P (NatListCode.encode s) 1
+    change s ∈ W ↔ LambdaRelative.ReturnsBool ε P (NatListCode.encode s) true
     simpa only [NatListCode.decode_encode, Encodable.encode_nat] using h (NatListCode.encode s)
 
 /-- A numerical listing of words with a semidecidable set of selected indices. -/

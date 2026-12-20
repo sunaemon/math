@@ -336,7 +336,7 @@ theorem value_successor (a : ℕ) (ha : Valid a) :
   excerpt: |
     \begin{proof}[Proof]
     Assign to a valid notation its rank for the candidate relation, namely the supremum of the successors of the
-    ranks of its immediate predecessors. The preceding proposition makes this recursion legitimate. Ranks strictly
+    ranks of its predecessors in the candidate relation. The preceding proposition justifies this recursion. Ranks strictly
     increase along candidate steps and hence along finite chains. The descriptions of the predecessors give zero
     at $1$ and the successor value at $2^a$. At a permitted limit, the rank is
     $\sup_n(\KleeneValue{\varphi_e(n)}+1)$. Consecutive values strictly increase, so each summand is at most

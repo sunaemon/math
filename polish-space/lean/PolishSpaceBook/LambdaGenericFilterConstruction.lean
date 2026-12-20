@@ -46,9 +46,9 @@ def pfilterOfAntitone {P : Type*} [Preorder P] (q : ℕ → P) (hq : Antitone q)
     filter: any two of its members have a common stronger member farther along the sequence.
 
     Apply analytic-condition fusion separately to the two coordinate sequences. This gives unique points
-    $x,y$ belonging to every chosen coordinate condition. Hence $(x,y)$ belongs to every rectangle of the
+    $x,y$ belonging to every chosen coordinate condition. Hence $\Pair{x}{y}$ belongs to every rectangle of the
     filter, including those outside the sequence. Conversely, any pair belonging to every filter member
-    belongs to every chosen rectangle, so coordinate uniqueness identifies it with $(x,y)$.
+    belongs to every chosen rectangle, so coordinate uniqueness identifies it with $\Pair{x}{y}$.
     For each $D_n$, the rectangle $P_{n+1}$ witnesses the required encounter.
     The sequence is chosen using density; its coordinate presentations retain the fixed parameter through
     the intersection and saturation programs already constructed.
@@ -134,9 +134,9 @@ filter and pair for any prescribed countable collection of lower dense tests. -/
     filter: any two of its members have a common stronger member farther along the sequence.
 
     Apply analytic-condition fusion separately to the two coordinate sequences. This gives unique points
-    $x,y$ belonging to every chosen coordinate condition. Hence $(x,y)$ belongs to every rectangle of the
+    $x,y$ belonging to every chosen coordinate condition. Hence $\Pair{x}{y}$ belongs to every rectangle of the
     filter, including those outside the sequence. Conversely, any pair belonging to every filter member
-    belongs to every chosen rectangle, so coordinate uniqueness identifies it with $(x,y)$.
+    belongs to every chosen rectangle, so coordinate uniqueness identifies it with $\Pair{x}{y}$.
     For each $D_n$, the rectangle $P_{n+1}$ witnesses the required encounter.
     The sequence is chosen using density; its coordinate presentations retain the fixed parameter through
     the intersection and saturation programs already constructed.

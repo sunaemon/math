@@ -47,6 +47,17 @@ dependency-graph-exclude:
 notation-watch:
   - WeihrauchReducesTo
   - StrongWeihrauchReducesTo
+  - StrictWeihrauchReducesTo
+  - WeihrauchEquivalent
+  - LesserOmniscienceProblem
+  - TwoPointChoice
+  - ParallelProblem
+  - LimitProblem
+  - ClosedChoiceOn
+  - WeakKonigProblem
+  - MaximizerProblem
+  - IntermediateValueProblem
+  - ConnectedChoiceOn
   - LimitedOmniscienceProblem
   - ClosedChoiceNaturals
   - NaturalChoiceSet
@@ -153,6 +164,7 @@ notation-watch:
   - TwoPointSpace
   - Homeomorphic
   - HilbertCube
+  - InnerProduct
   - OrthogonalComplement
   - MinMaxValue
   - PositiveSpectralCount
@@ -165,7 +177,19 @@ notation-watch:
   - finseq
   - emptySeq
   - infiniteSubsets
-  - setminus
+  - Pair
+  - Tuple
+  - OpenInterval
+  - SingletonSeq
+  - ClosedInterval
+  - LeftClosedInterval
+  - RightClosedInterval
+  - Length
+  - Abs
+  - Card
+  - UnderlyingSet
+  - Floor
+  - IndicatorFunction
   - disjointUnion
   - ExternalDisjointUnion
   - internalDisjointUnion
@@ -208,10 +232,12 @@ notation-watch:
   - cf
   - FreeVarsTerm
   - FreeVarsFormula
+  - FormulaLength
+  - turnpose
+  - TransitiveClosure
+  - EquivalenceClosure
   - FreeVarsLambda
   - LambdaNameCorrespondence
-  - FirstOrderNameCorrespondence
-  - FirstOrderBoundNames
   - FirstOrderOperationGraph
   - FirstOrderTermGraph
   - LambdaSyntaxSizeBound
@@ -381,6 +407,7 @@ notation-watch:
   - LambdaNamePrefix
   - LambdaTagBranch
   - LambdaCoproductCase
+  - Pairing
   - NamePair
   - NameProjection
   - NatProjection
@@ -407,6 +434,8 @@ notation-watch:
   - PCAAbstract
   - PCAPair
   - forces
+  - ForcingCompatible
+  - ForcingIncompatible
   - MartinMaximumPlusPlus
   - PmaxForcing
   - CodeForcingSet
@@ -466,6 +495,7 @@ notation-watch:
   - bethCard
   - LCountableInfinitaryLogic
   - ConsistentTheory
+  - SetRank
   - ArithmeticNumeral
   - RobinsonArithmetic
   - ADTheta

@@ -84,7 +84,8 @@ theorem syntaxFoldBody_subst (V A L R E W : AlphaTerm) (x : ℕ) :
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    Fix closed handler terms $V,A,L$ for variables, applications and abstractions. With fresh distinct variables $s,z$, define the following abbreviations, expanding them inside the abstractions:
+    Fix closed handler terms $V,A,L$ for variables, applications and abstractions. With fresh distinct variables $s,z$,
+    define the following abbreviations, expanding them inside the abstractions:
     $$\begin{aligned}
     X(z)&:=V(\LambdaSyntaxPayload\,z),\\
     Y(R,z)&:=A\bigl(R(\LambdaSyntaxField{1}\,z)\bigr)\bigl(R(\LambdaSyntaxField{2}\,z)\bigr),\\
@@ -93,7 +94,8 @@ theorem syntaxFoldBody_subst (V A L R E W : AlphaTerm) (x : ℕ) :
     K&:=\lambdaab{s}{\lambdaab{z}{B(ss,z)}},\\
     \LambdaSyntaxFold{V}{A}{L}&:=KK.
     \end{aligned}$$
-    Thus the recursive call is the same self-application, with a subterm code as its input. The three handlers are fixed parts of this finite term; they do not vary with the input code.
+    Thus the recursive call is the same self-application, with a subterm code as its input. The three handlers are fixed
+    parts of this term; they do not vary with the input code.
 -/
 def syntaxFoldKernel (V A L : AlphaTerm) : AlphaTerm :=
   lam 12 (lam 13 (syntaxFoldBody V A L (app (var 12) (var 12)) (var 13)))
@@ -303,7 +305,7 @@ theorem nodeAbstractionTerm_apply (x n : ℕ) :
       Beta.contract 3 successorTerm (numeral x)
   exact (Relation.ReflTransGen.single (.app_left _ h)).trans (successorTerm_apply n)
 
-/-- A computable bound for the capture-avoiding substitution procedure. -/
+/-- A computable bound for the capture-free substitution procedure. -/
 def syntaxNodesTerm : AlphaTerm :=
   syntaxFold nodeVariableTerm nodeApplicationTerm nodeAbstractionTerm
 

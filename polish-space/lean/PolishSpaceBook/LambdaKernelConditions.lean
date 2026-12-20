@@ -22,7 +22,7 @@ open Set
   target: proof
   excerpt: |
     First work on Baire space. Code pairs by coordinatewise numerical pairing, choose a closed witness
-    presentation of the nonrelation of $E$, and put its finite node tests in one parameter as in
+    presentation of the nonrelation of $E$, and put its node membership tests in one parameter as in
     §{sec:edst-generic-conditions}. The kernel construction then gives $H$ a pair-tree presentation at
     that same parameter, and uncountably many classes imply $H\ne\emptyset$. Thus the kernel itself is
     a condition in the fixed-parameter order. Enumerate the node witness tests and the product tests

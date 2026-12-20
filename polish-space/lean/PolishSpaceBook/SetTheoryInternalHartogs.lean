@@ -20,7 +20,7 @@ universe u
     For $x,y\in D$, write $x=j(a)$ and $y=j(b)$ with the uniquely determined $a,b\in H$.
     Then
     $$x=y\quad\Longleftrightarrow\quad a=b,\qquad
-     \langle x,y\rangle\in R\quad\Longleftrightarrow\quad a\in b.$$
+     \Pair{x}{y}\in R\quad\Longleftrightarrow\quad a\in b.$$
     Hence $g$ is an order-isomorphism and the recognition lemma gives $M\models\iota(D,R,H,g)$.
     Since $R\IncludedIn D\times D\IncludedIn W\times W$, the collection property gives $H\in T\IncludedIn H$.
     This contradicts $H\notin H$ and proves the bound.

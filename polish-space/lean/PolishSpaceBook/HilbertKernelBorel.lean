@@ -91,7 +91,7 @@ theorem norm_kernelProjection_eq_iInf (A : H →L[𝕜] H) (x : H) :
     $\ker(A)$. Fix a dense sequence $\Sequence{d_n}{n\in\omega}$ in $H$.
     Since $A$ is self-adjoint, the closure of its range is the orthogonal complement of its kernel.
     The projection theorem and density therefore give, for each $x\in H$,
-    $$\|P_Ax\|=\inf_{n\in\omega}\|x-Ad_n\|.$$
+    $$\Norm{P_Ax}=\inf_{n\in\omega}\Norm{x-Ad_n}.$$
 -/
 theorem norm_kernelProjection_eq_iInf_of_isSelfAdjoint
     (A : H →L[𝕜] H) (hA : IsSelfAdjoint A) (x : H) :

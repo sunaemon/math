@@ -5,7 +5,8 @@ formalization: skip-begin (引用・背景説明・読書案内:
 付録の内容とChoquet metrizationへの用途を案内する導入文。新たな数学的主張・証明はない。)
 -->
 This appendix collects the basic definitions of topology, density, compatible metrics, completeness, and countability
-used throughout the book. It then proves the metric-space cover refinements used in the Choquet metrization argument.
+used throughout the book. It then proves the metric-space cover refinement used in the Choquet metrization argument.
+It also relates clopen bases to the vanishing of three dimensions for nonempty metrizable spaces.
 <!--
 formalization: skip-end
 -->
@@ -20,7 +21,9 @@ formalization: skip-end
 A \termdefine{topology} on a set $X$ is a family $\tau\IncludedIn\PowerSet{X}$ containing $\emptyset$ and $X$ and
 closed under arbitrary unions and finite intersections. The pair $\Pair{X}{\tau}$ is a \termdefine{topological space};
 the members of $\tau$ are its \termdefineas{open set}{open sets}. A set is \termdefine{closed} if its complement in
-$X$ is open.
+$X$ is open. The \termdefine{closure} $\Closure{A}$ of $A\IncludedIn X$, written $\AmbientClosure{X}{A}$ when the
+ambient space must be indicated, is the intersection of all closed subsets of $X$ containing $A$; equivalently,
+$x\in\Closure{A}$ iff every neighborhood of $x$ meets $A$.
 
 A \termdefine{neighborhood} of $x\in X$ is a set containing an open set that contains $x$. A
 \termdefineas{base for a topology}{base} is a family $\mathcal B$ of open sets such that every open set is a union
@@ -53,7 +56,7 @@ Thus compatibility requires both that every ball be open and that every open set
 A topological space is \termdefine{metrizable} if it admits a compatible metric.
 
 A sequence $\Sequence{x_n}{n\in\omega}$ is a \termdefine{Cauchy sequence} for $d$ if
-$$\forall\varepsilon>0\;\exists N\in\omega\;\forall m,n\ge N\quad d(x_m,x_n)<\varepsilon.$$
+$$\forall\varepsilon>0\;\exists N\in\omega\;\forall m\ge N\;\forall n\ge N\quad d(x_m,x_n)<\varepsilon.$$
 The metric $d$ is \termdefineas{complete metric}{complete} if every $d$-Cauchy sequence converges to a point of $X$
 with respect to $d$. A topological space is \termuse{completely metrizable} if it admits a complete compatible metric.
 Completeness refers to the chosen metric; complete metrizability refers to the topology. In particular, the existence
@@ -65,7 +68,7 @@ of one complete compatible metric does not assert that every compatible metric i
 \begin{lemma*}[Distance to a nonempty set]
 Let $F$ be a nonempty subset of a metric space $\Pair{X}{d}$, and put
 $d(x,F):=\inf\{d(x,z):z\in F\}$. Then
-$$\Abs{d(x,F)-d(y,F)}\le d(x,y)\qquad\Pair{x}{y}\in X.$$
+$$\Abs{d(x,F)-d(y,F)}\le d(x,y)\qquad\text{for }x,y\in X.$$
 In particular, the function $x\mapsto d(x,F)$ is continuous.
 \end{lemma*}
 
@@ -88,8 +91,8 @@ A \termdefine{neighborhood base} at $x$ is a family $\mathcal N_x$ of open neigh
 neighborhood of $x$ contains a member of $\mathcal N_x$. A space is
 \termdefineas{first-countable space}{first countable} if every point has a countable neighborhood base.
 It is \termdefineas{second-countable space}{second countable} if its topology has a countable base.
-The first condition allows a different countable family at each point; the second requires one countable family for
-the entire space.
+First countability allows the neighborhood base to depend on the point. Second countability requires a single
+countable base for the whole space.
 <!-- formalization: skip-end -->
 
 \begin{proposition*}[Separability and second countability]
@@ -117,13 +120,13 @@ that $A$ is separable. This also covers the empty subspace, whose empty subset i
 \end{proof}
 
 \begin{lemma*}[Closed sets and sequences]
-In a first-countable space, a set is closed iff it contains the limit of every convergent sequence drawn from it.
+In a first-countable space, a set is closed iff it contains every limit of every sequence of its points.
 \end{lemma*}
 
 \begin{proof}
 A closed set contains every limit of a sequence of its points. Conversely, let $A$ contain every such limit and
 let $x\in\Closure{A}$. Choose a countable neighborhood base at $x$ and replace each member by the intersection of
-itself and all its predecessors to obtain a decreasing base $\Sequence{U_n}{n\in\omega}$.
+itself and all its predecessors to obtain a decreasing neighborhood base $\Sequence{U_n}{n\in\omega}$.
 Each $U_n$ meets $A$, so choose
 $x_n\in A\cap U_n$. Then $x_n\to x$, and hence $x\in A$. Thus $\Closure{A}\IncludedIn A$, so $A$ is closed.
 \end{proof}
@@ -134,10 +137,10 @@ convergence of sequences. In particular, this criterion applies when $X$ and $Y$
 \end{proposition*}
 
 \begin{proof}
-Continuity preserves convergence: the inverse image of a neighborhood of $f(x)$ is a neighborhood of $x$.
+Continuity preserves convergence: the preimage of a neighborhood of $f(x)$ is a neighborhood of $x$.
 Conversely, suppose $f$ preserves convergence, and let $C\IncludedIn Y$ be closed. If a sequence in $f^{-1}(C)$
-converges to $x$, its image converges to $f(x)\in C$, since $C$ is closed. Thus $f^{-1}(C)$ contains the limit of
-every convergent sequence drawn from it. The preceding lemma shows that $f^{-1}(C)$ is closed, so $f$ is continuous.
+converges to $x$, its image converges to $f(x)\in C$, since $C$ is closed. Thus $f^{-1}(C)$ contains every limit
+of every sequence of its points. The preceding lemma shows that $f^{-1}(C)$ is closed, so $f$ is continuous.
 Every metrizable space is first countable: for a compatible metric, the balls $\Ball{x}{1/(n+1)}$, $n\in\omega$,
 form a countable neighborhood base at $x$.
 \end{proof}
@@ -147,7 +150,12 @@ form a countable neighborhood base at $x$.
 \begin{mathmeta}
   \vars{n}{Nat}
 \end{mathmeta}
-\index{paracompactness}
+\termref{paracompactness}
+
+An open cover $\mathcal V$ is an \termdefine{open refinement} of an open cover $\mathcal U$ if each member of
+$\mathcal V$ is contained in some member of $\mathcal U$. Both families must cover the whole space.
+A family is \termdefineas{locally finite family}{locally finite} if each point has a neighborhood meeting
+only finitely many members of the family.
 
 \begin{theorem*}[Metric paracompactness]
 Every open cover of a metric space has a locally finite open refinement.
@@ -177,46 +185,6 @@ Then
 $$d(z',y')<2(r_m+r_N)\le 2(r_m+r_{m+1})=3r_m.$$
 Consequently $z'\in U_j$, contradicting the minimality of $i(z')=\ell$.
 The neighborhood $B$ therefore meets at most $N$ members of the refinement. This proves local finiteness.
-\end{proof}
-
-## Star-refinements {#sec:appendix-metric-star-refinements}
-\index{star-refinement}
-
-If $\mathcal V$ is an open cover and $V\in\mathcal V$, write
-$$\operatorname{St}(V,\mathcal V):=\bigcup\{V'\in\mathcal V:V'\cap V\ne\emptyset\}.$$
-An open cover $\mathcal V$ \termdefineas{star-refinement}{star-refines} an open cover $\mathcal U$ if for every
-$V\in\mathcal V$ there is $U\in\mathcal U$ such that $\operatorname{St}(V,\mathcal V)\IncludedIn U$.
-
-\begin{theorem*}[Metric star-refinement]
-Every open cover of a metric space has a locally finite open star-refinement.
-\end{theorem*}
-
-\begin{proof}
-The case of the empty space is immediate. If $X\in\mathcal U$, the one-element cover $\{X\}$ suffices, so assume every
-member of
-$\mathcal U$ is proper.
-Put
-$$\rho_U(x)=\min\{1,d(x,\SetDifference{X}{U})\},\qquad
-\rho(x)=\sup_{U\in\mathcal U}\rho_U(x),\qquad \delta(x)=\rho(x)/2.$$
-Each distance is now to a nonempty closed set. The functions $\rho_U$ take values in $\ClosedInterval{0}{1}$ and are
-$1$-Lipschitz.
-Taking their supremum preserves the Lipschitz bound: for every $U$,
-$$\rho_U(x)\le\rho_U(y)+d(x,y)\le\rho(y)+d(x,y),$$
-and then interchange $x,y$. Since the cover is open, $\rho(x)>0$.
-Choose $U$ with $\rho_U(x)>\delta(x)$; then $\Ball{x}{\delta(x)}\IncludedIn U$.
-Thus $\delta$ is positive and $1$-Lipschitz, and each of its radius balls refines the original cover.
-
-Apply §{sec:appendix-metric-paracompactness} to the cover $\{\Ball{x}{\delta(x)/16}:x\in X\}$.
-Let $\mathcal V$ be a locally finite open refinement of this cover. For each $V\in\mathcal V$, choose $c(V)$ with
-$V\IncludedIn\Ball{c(V)}{\delta(c(V))/16}$.
-If $V'\cap V\ne\emptyset$, put $a=\delta(c(V))$, $b=\delta(c(V'))$, and $t=d(c(V'),c(V))$.
-An intersection point and the Lipschitz estimate give
-$$t<(a+b)/16,\qquad b\le a+t.$$
-Hence $b<17a/15<2a$. Every $y\in V'$ consequently satisfies
-$$d(y,c(V))<b/16+t<(a+2b)/16<5a/16<a.$$
-It follows that $\operatorname{St}(V,\mathcal V)\IncludedIn\Ball{c(V)}{\delta(c(V))}$, and this ball is contained in a
-member of $\mathcal U$.
-Thus $\mathcal V$ is the required star-refinement.
 \end{proof}
 
 ## Zero Dimension {#sec:appendix-zero-dimension}
@@ -284,9 +252,6 @@ Again the value is the least integer bound, or $\infty$ if none exists.
 Consequently, $\LargeInductiveDimension{X}\le 0$ means that a clopen set can be inserted between any closed set and any
 open set containing it.
 
-An open cover $\mathcal V$ is an \termdefine{open refinement} of an open cover $\mathcal U$ if each member of
-$\mathcal V$ is contained in some member of $\mathcal U$. Both families must cover the whole space.
-
 \begin{definition*}[Lebesgue covering dimension]
 For $n\in\NN$, the condition $\CoveringDimension{X}\le n$ means that every finite open cover of $X$ has a finite open
 refinement
@@ -304,7 +269,7 @@ that the dimension is $0$.
 
 ### Why the conditions agree here {#sec:dimension-zero-equivalence}
 
-\begin{proposition*}[\termdefineas{zero-dimension equivalence}{The three conditions for zero dimension}]
+\begin{proposition*}[\termdefineas{zero-dimension equivalence}{Four conditions for zero dimension}]
 For a separable metrizable space $X$, the following conditions are equivalent:
 $X$ has a clopen base, $\SmallInductiveDimension{X}\le 0$, $\LargeInductiveDimension{X}\le 0$, and
 $\CoveringDimension{X}\le 0$.

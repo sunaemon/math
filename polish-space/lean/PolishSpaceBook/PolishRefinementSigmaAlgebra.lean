@@ -158,7 +158,7 @@ theorem ClopenRefinable.measurableSet {t : TopologicalSpace X} {B : Set X}
   source: polish-space-book/polish-embeddings-borel-refinements.md
   target: prose
   excerpt: |
-    For the given countable family $\{B_n\}$, choose for each $n$ a Polish refinement $\tau_n$ with the same Borel sets in
+    For the given family $\{B_n\}$, choose for each $n$ a Polish refinement $\tau_n$ with the same Borel sets in
     which $B_n$ is clopen. The joined topology $\tau'$ from the first paragraph is Polish, refines $\tau$, has $\mathcal
     B(\tau')=\mathcal B(\tau)$, and makes every $B_n$ clopen.
 -/

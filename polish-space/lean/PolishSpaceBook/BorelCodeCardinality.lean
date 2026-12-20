@@ -22,7 +22,7 @@ namespace BorelCode
   source: polish-space-book/standard-borel-classification-closed-sets.md
   target: prose
   excerpt: |
-    Fix a countable open basis for $X$. Record each Borel code by the label at every finite address, using $0$ for
+    Fix a countable base for $X$. Record each Borel code by the label at every finite address, using $0$ for
     absence, $1$ for a union, $2$ for a complement, and $n+3$ for a leaf naming the $n$th basic open set.
 -/
 def label : BorelCode → List ℕ → ℕ
@@ -75,7 +75,7 @@ theorem label_injective : Function.Injective label := by
   target: prose
   excerpt: |
     A fixed enumeration of the finite addresses turns this record into an element of $\BaireSpace$.
-    The record determines the root label and all labelled subtrees, so different codes give different records.
+    The record determines the root label and all labeled subtrees, so different codes give different records.
 -/
 def serialize (c : BorelCode) : ℕ → ℕ := fun n => label c ((Denumerable.eqv (List ℕ)).symm n)
 
@@ -159,7 +159,7 @@ theorem BorelCode.decodeSerialized_surjective {X : Type*} [MetricSpace X]
   target: prose
   excerpt: |
     Consequently,
-    $$|\mathcal B(X)|\le|\BorelCodes|\le|\BaireSpace|=2^{\alephNull}.$$
+    $$\Card{\mathcal B(X)}\le\Card{\BorelCodes}\le\Card{\BaireSpace}=2^{\alephNull}.$$
 -/
 theorem borelSets_cardinal_le_continuum {X : Type} [TopologicalSpace X]
     [PolishSpace X] [MeasurableSpace X] [BorelSpace X] :

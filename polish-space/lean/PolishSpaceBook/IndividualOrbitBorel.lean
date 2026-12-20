@@ -25,7 +25,7 @@ variable {G : Type} {X : Type*} [Group G] [TopologicalSpace G]
   target: proof
   excerpt: |
     Every individual orbit is nevertheless Borel: the continuous bijection from the Polish quotient by its
-    stabilizer has Borel image by the Lusin--Souslin theorem. This does not force the orbit equivalence relation
+    stabilizer has Borel image by the Lusin--Suslin theorem. This does not force the orbit equivalence relation
     $\OrbitER{G}{X}$ to be Borel; it may be properly analytic.
 -/
 /-- Individual orbits are Borel even when the orbit relation is not.

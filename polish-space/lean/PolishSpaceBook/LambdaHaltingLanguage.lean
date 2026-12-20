@@ -38,12 +38,16 @@ def binaryPairWord (e n : ℕ) : List Bool := List.replicate (Nat.pair e n) fals
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The same argument gives the usual halting language. Using a computable binary-string code
-    $\langle e,n\rangle_2\in\finseq{2}$ for pairs of natural numbers, set
+    For the halting language, let $\BinaryPair{e}{n}\in\finseq{2}$ be the word of $\NatPair{e}{n}$ zeros.
+    Numerical pairing followed by recursion that prepends a zero at each step computes its code. Put
     $$
-    H:=\{\langle e,n\rangle_2\in\finseq{2}:\varphi_e(n)\downarrow\}.
+    H:=\{\BinaryPair{e}{n}\in\finseq{2}:\varphi_e(n)\downarrow\}.
     $$
-    Then $H$ is recursively enumerable, because the universal evaluator semidecides it, but $H$ is not decidable.
+    At each stage compare the input with the all-zero word of the same length. If they differ, reject the
+    candidate at every stage. Otherwise decode the length by the two numerical projections and test the
+    corresponding output candidate as in §{sec:lambda-output-search}. Searching these stages halts exactly on
+    $H$, so $H$ is recursively enumerable. The computable map $e\mapsto\BinaryPair{e}{e}$ reduces $K$ to $H$.
+    A decider for the language would therefore decide diagonal halting.
 -/
 theorem binaryPairWord_code (e n : ℕ) :
     NatListCode.encode ((binaryPairWord e n).map Bool.toNat) = zeroWordCode (Nat.pair e n) := by
@@ -127,12 +131,16 @@ def semidecider : AlphaTerm := numericalSearch stageProgram
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The same argument gives the usual halting language. Using a computable binary-string code
-    $\langle e,n\rangle_2\in\finseq{2}$ for pairs of natural numbers, set
+    For the halting language, let $\BinaryPair{e}{n}\in\finseq{2}$ be the word of $\NatPair{e}{n}$ zeros.
+    Numerical pairing followed by recursion that prepends a zero at each step computes its code. Put
     $$
-    H:=\{\langle e,n\rangle_2\in\finseq{2}:\varphi_e(n)\downarrow\}.
+    H:=\{\BinaryPair{e}{n}\in\finseq{2}:\varphi_e(n)\downarrow\}.
     $$
-    Then $H$ is recursively enumerable, because the universal evaluator semidecides it, but $H$ is not decidable.
+    At each stage compare the input with the all-zero word of the same length. If they differ, reject the
+    candidate at every stage. Otherwise decode the length by the two numerical projections and test the
+    corresponding output candidate as in §{sec:lambda-output-search}. Searching these stages halts exactly on
+    $H$, so $H$ is recursively enumerable. The computable map $e\mapsto\BinaryPair{e}{e}$ reduces $K$ to $H$.
+    A decider for the language would therefore decide diagonal halting.
 -/
 theorem semidecider_exact (w : ℕ) :
     (∃ m, Relation.ReflTransGen Beta (app semidecider (numeral w)) (numeral m)) ↔ w ∈ haltingLanguage := by
@@ -151,12 +159,16 @@ theorem semidecider_exact (w : ℕ) :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The same argument gives the usual halting language. Using a computable binary-string code
-    $\langle e,n\rangle_2\in\finseq{2}$ for pairs of natural numbers, set
+    For the halting language, let $\BinaryPair{e}{n}\in\finseq{2}$ be the word of $\NatPair{e}{n}$ zeros.
+    Numerical pairing followed by recursion that prepends a zero at each step computes its code. Put
     $$
-    H:=\{\langle e,n\rangle_2\in\finseq{2}:\varphi_e(n)\downarrow\}.
+    H:=\{\BinaryPair{e}{n}\in\finseq{2}:\varphi_e(n)\downarrow\}.
     $$
-    Then $H$ is recursively enumerable, because the universal evaluator semidecides it, but $H$ is not decidable.
+    At each stage compare the input with the all-zero word of the same length. If they differ, reject the
+    candidate at every stage. Otherwise decode the length by the two numerical projections and test the
+    corresponding output candidate as in §{sec:lambda-output-search}. Searching these stages halts exactly on
+    $H$, so $H$ is recursively enumerable. The computable map $e\mapsto\BinaryPair{e}{e}$ reduces $K$ to $H$.
+    A decider for the language would therefore decide diagonal halting.
 -/
 theorem haltingLanguage_enumerable : LambdaEnumerable haltingLanguage :=
   (lambdaEnumerable_iff haltingLanguage).mpr
@@ -189,12 +201,16 @@ impossible. Thus the obstruction also applies to deciders with binary-word domai
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The same argument gives the usual halting language. Using a computable binary-string code
-    $\langle e,n\rangle_2\in\finseq{2}$ for pairs of natural numbers, set
+    For the halting language, let $\BinaryPair{e}{n}\in\finseq{2}$ be the word of $\NatPair{e}{n}$ zeros.
+    Numerical pairing followed by recursion that prepends a zero at each step computes its code. Put
     $$
-    H:=\{\langle e,n\rangle_2\in\finseq{2}:\varphi_e(n)\downarrow\}.
+    H:=\{\BinaryPair{e}{n}\in\finseq{2}:\varphi_e(n)\downarrow\}.
     $$
-    Then $H$ is recursively enumerable, because the universal evaluator semidecides it, but $H$ is not decidable.
+    At each stage compare the input with the all-zero word of the same length. If they differ, reject the
+    candidate at every stage. Otherwise decode the length by the two numerical projections and test the
+    corresponding output candidate as in §{sec:lambda-output-search}. Searching these stages halts exactly on
+    $H$, so $H$ is recursively enumerable. The computable map $e\mapsto\BinaryPair{e}{e}$ reduces $K$ to $H$.
+    A decider for the language would therefore decide diagonal halting.
 -/
 theorem no_decider_on_binary_pair_words : ¬ ∃ D : AlphaTerm, D.Closed ∧ ∀ e n : ℕ,
     Relation.ReflTransGen Beta
@@ -232,15 +248,20 @@ theorem no_decider_on_binary_pair_words : ¬ ∃ D : AlphaTerm, D.Closed ∧ ∀
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The same argument gives the usual halting language. Using a computable binary-string code
-    $\langle e,n\rangle_2\in\finseq{2}$ for pairs of natural numbers, set
+    For the halting language, let $\BinaryPair{e}{n}\in\finseq{2}$ be the word of $\NatPair{e}{n}$ zeros.
+    Numerical pairing followed by recursion that prepends a zero at each step computes its code. Put
     $$
-    H:=\{\langle e,n\rangle_2\in\finseq{2}:\varphi_e(n)\downarrow\}.
+    H:=\{\BinaryPair{e}{n}\in\finseq{2}:\varphi_e(n)\downarrow\}.
     $$
-    Then $H$ is recursively enumerable, because the universal evaluator semidecides it, but $H$ is not decidable.
+    At each stage compare the input with the all-zero word of the same length. If they differ, reject the
+    candidate at every stage. Otherwise decode the length by the two numerical projections and test the
+    corresponding output candidate as in §{sec:lambda-output-search}. Searching these stages halts exactly on
+    $H$, so $H$ is recursively enumerable. The computable map $e\mapsto\BinaryPair{e}{e}$ reduces $K$ to $H$.
+    A decider for the language would therefore decide diagonal halting.
 -/
 theorem haltingLanguage_not_decidable : ¬ LambdaDecidable haltingLanguage := by
   classical
+  rw [lambdaDecidable_iff_characteristic]
   rintro ⟨D, hd⟩
   apply no_decider_on_binary_pair_words
   exact ⟨D, hd.1, fun e n => by

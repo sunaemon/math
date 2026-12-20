@@ -82,7 +82,7 @@ theorem rectangle_requirement_coinitial {u v : V} (huv : u ≠ v)
   excerpt: |
     Construct nonempty analytic sets $A_s$ for $s\in\finseq{2}$, beginning with $A_\emptyset\IncludedIn H$, so that
     $$
-    A_{s\concat(i)}\IncludedIn A_s,\qquad A_s\in D_{|s|},\qquad
+    A_{s\concat(i)}\IncludedIn A_s,\qquad A_s\in D_{\Length{s}},\qquad
     A_s\times A_t\in J_n\quad(s\ne t\in 2^n).
 -/
 /-- First refine each node, then every ordered pair of distinct nodes.
@@ -213,7 +213,8 @@ theorem branchRectangle_antitone (S : SilverScheduledSystem Ω F J) (a b : ℕ �
   target: prose
   excerpt: |
     If $a\ne b$, their node labels are distinct at every sufficiently
-    large level. The sequence of their rectangles therefore meets every $J_n$, so $(\pi(a),\pi(b))$ is product generic.
+    large level. The sequence of their rectangles therefore meets every $J_n$, so $\Pair{\pi(a)}{\pi(b)}$ is product
+    generic.
 -/
 /-- Distinct branches have distinct labels at every sufficiently late level,
 so their rectangles eventually satisfy each product requirement. -/

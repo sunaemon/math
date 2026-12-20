@@ -30,7 +30,7 @@ def setDecision (P R S : ZFSet.{u}) : ZFSet.{u} :=
   source: polish-space-book/appendix-random-forcing.md
   target: prose
   excerpt: |
-    Replace $r\le p$ by $\langle r,p\rangle\in\mathcal O$. The displayed condition is bounded,
+    Replace $r\le p$ by $\Pair{r}{p}\in\mathcal O$. The displayed condition is bounded,
     so Separation constructs the decision test. Its density is the general decision lemma of
     §{sec:random-forcing-detail}: either a condition has a strengthening in $S$, or it already
     belongs to the negative alternative. For the family of lower cones, membership says

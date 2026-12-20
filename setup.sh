@@ -8,7 +8,7 @@
 #     (apt-get, dnf, paru, pacman, then Homebrew) is used only for build basics
 #     like curl/git/make, and mise itself is installed when needed.
 #   - mise then installs the pinned GHC, cabal, Python, Pandoc (from mise.toml)
-#     plus the Node/TypeScript/esbuild/tree-sitter/elan tooling. GHC and cabal
+#     plus the Node/TypeScript/esbuild/elan tooling. GHC and cabal
 #     use the ghcup backend (registered below), not mise's default conda backend,
 #     which lacks the pinned GHC on some platforms.
 #   - TeX is a repo-local TeX Live tree under .texlive/, with packages pulled by
@@ -18,10 +18,8 @@
 #   - The pinned Lean toolchain (lean-toolchain) is provisioned for the
 #     formalization viewer/LSP tooling only, not the PDF book build; skip it with
 #     PROVISION_LEAN=0.
-#   - po4a and GNU gettext maintain localized chapter catalogs and regenerate
-#     translated Markdown. po4a is a mise-managed tool (http:po4a in mise.toml);
-#     its two CPAN Perl dependencies are built against the system Perl into the
-#     repo-local .perllib/. GNU gettext is pinned in mise.toml (conda:gettext-tools).
+#   - Translation catalogs (.po/.pot) and generated Japanese Markdown are
+#     maintained entirely in Python (tools/po_markdown.py).
 #
 # `make` runs every tool through mise except TeX, so mise must be on PATH; if it
 # is reported missing, re-run ./setup.sh --run and restart your shell, or pass
@@ -86,33 +84,6 @@ TEXLIVE_PACKAGES=(
   xcolor
   xkeyval
   xurl
-)
-
-# po4a itself is pinned and provisioned by mise (see the http:po4a tool in
-# mise.toml); this minimum only guards against a resolved po4a that is somehow
-# older than what the translation workflow needs. The Makefile and po4a.cfg use
-# options (e.g. --wrap-po, --width) and rely on PO/POT output formatting that
-# older builds such as Ubuntu noble's 0.69 do not reproduce.
-PO4A_MIN_VERSION="0.74"
-
-# po4a is a Perl app whose two non-core CPAN dependencies mise does not manage.
-# They are installed against the system Perl into a repo-local library tree
-# (analogous to .texlive/) so no sudo or distribution Perl packages are needed;
-# the Makefile puts this on PERL5LIB when it runs po4a. YAML::Tiny is pure Perl;
-# Syntax::Keyword::Try is XS, so a C compiler and make (part of the build basics
-# below) are required to build it.
-PERL_MODULES=(YAML::Tiny Syntax::Keyword::Try)
-PERL_LOCAL_LIB="${PERL_LOCAL_LIB:-${PWD}/.perllib}"
-CPANM_URL="${CPANM_URL:-https://cpanmin.us}"
-
-GETTEXT_COMMANDS=(
-  msgattrib
-  msgcat
-  msgcmp
-  msgfmt
-  msggrep
-  msginit
-  msgmerge
 )
 
 log() {
@@ -245,94 +216,6 @@ set_brew_bin() {
   fi
 
   BREW_BIN=""
-}
-
-# GNU gettext is pinned in mise.toml (conda:gettext-tools); put its bin dir on PATH
-# so the gettext checks and po4a find it. A no-op before `mise install`.
-ensure_gettext_on_path() {
-  local mise home
-  mise="$(mise_cmd)" || return 0
-  home="$("${mise}" where "conda:gettext-tools" 2>/dev/null)" || return 0
-  [[ -n "${home}" && -d "${home}/bin" ]] || return 0
-  case ":${PATH}:" in
-  *":${home}/bin:"*) ;;
-  *)
-    PATH="${home}/bin:${PATH}"
-    export PATH
-    ;;
-  esac
-}
-
-# PERL5LIB for running the mise-managed po4a: the repo-local CPAN tree first,
-# then the po4a install's bundled Locale::Po4a modules, then any inherited path.
-# Mirrors the Makefile's PO4A_PERL5LIB.
-po4a_perl5lib() {
-  local home="$1"
-  printf '%s' "${PERL_LOCAL_LIB}/lib/perl5:${home}/lib${PERL5LIB:+:${PERL5LIB}}"
-}
-
-# Absolute path to the po4a script provisioned by mise's http backend, or a
-# non-zero exit when it is not installed yet.
-po4a_bin_path() {
-  local mise home
-  mise="$(mise_cmd)" || return 1
-  home="$("${mise}" where "http:po4a" 2>/dev/null)" || return 1
-  [[ -n "${home}" && -x "${home}/po4a" ]] || return 1
-  printf '%s' "${home}/po4a"
-}
-
-po4a_version_available() {
-  local po4a home
-  po4a="$(po4a_bin_path)" || return 1
-  home="$(dirname "${po4a}")"
-  PERL5LIB="$(po4a_perl5lib "${home}")" "${po4a}" --version
-}
-
-# True when a Perl module loads under the system Perl with the repo-local CPAN
-# tree prepended to @INC.
-perl_module_present() {
-  PERL5LIB="${PERL_LOCAL_LIB}/lib/perl5${PERL5LIB:+:${PERL5LIB}}" \
-    perl -M"$1" -e1 >/dev/null 2>&1
-}
-
-perl_modules_available() {
-  command -v perl >/dev/null 2>&1 || return 1
-  local module
-  for module in "${PERL_MODULES[@]}"; do
-    perl_module_present "${module}" || return 1
-  done
-}
-
-gettext_version_available() {
-  local command
-  if ! command="$(find_cmd "$1")"; then
-    return 1
-  fi
-  "${command}" --version
-}
-
-# Compare dotted numeric versions ("$1" >= "$2") without `sort -V`, which the
-# BSD sort on some macOS releases does not support.
-version_ge() {
-  local -a lhs rhs
-  local IFS=.
-  read -r -a lhs <<<"$1"
-  read -r -a rhs <<<"$2"
-  local i max="${#lhs[@]}"
-  ((${#rhs[@]} > max)) && max="${#rhs[@]}"
-  for ((i = 0; i < max; i++)); do
-    local l=$((10#${lhs[i]:-0})) r=$((10#${rhs[i]:-0}))
-    ((l > r)) && return 0
-    ((l < r)) && return 1
-  done
-  return 0
-}
-
-po4a_version_ok() {
-  local version
-  version="$(po4a_version_available 2>/dev/null | sed -n 's/^po4a version \([0-9][0-9.]*\).*$/\1/p')"
-  [[ -n "${version}" ]] || return 1
-  version_ge "${version}" "${PO4A_MIN_VERSION}"
 }
 
 mise_cmd() {
@@ -934,118 +817,61 @@ install_mise_linux() {
   set_mise_bin
 }
 
-# Commands the Linux build needs from the system: a C compiler for GHC and the
-# XS Perl module, make, and curl/git for fetching tools.
+# Commands the Linux build needs from the system: a C compiler (with gmp.h for
+# linking GHC binaries), make, and curl/git for fetching tools.
 LINUX_BUILD_BASICS=(cc make curl git)
+
+linux_gmp_headers_available() {
+  command -v cc >/dev/null 2>&1 || return 1
+  printf '#include <gmp.h>\n' | cc -E - >/dev/null 2>&1
+}
 
 linux_build_basics_available() {
   local cmd
   for cmd in "${LINUX_BUILD_BASICS[@]}"; do
     command -v "${cmd}" >/dev/null 2>&1 || return 1
   done
+  linux_gmp_headers_available
 }
 
 install_linux() {
   log "✅ Running on Linux"
   local found_system_manager=0
 
-  # Only the build basics come from the system; gettext and libgmp (for linking
-  # book-filter) are pinned in mise.toml. Skip the package manager, and with it
-  # sudo, when the basics are already present (e.g. a rootless VM).
+  # Only the build basics (including libgmp headers for linking book-filter)
+  # come from the system. Skip the package manager, and with it sudo, when the
+  # basics are already present (e.g. a rootless VM).
   if linux_build_basics_available; then
-    log "--- 📦 System build tools already installed (${LINUX_BUILD_BASICS[*]}) ---"
+    log "--- 📦 System build tools already installed (${LINUX_BUILD_BASICS[*]} + gmp.h) ---"
     found_system_manager=1
   elif command -v apt-get >/dev/null 2>&1; then
     found_system_manager=1
     log "--- 📦 Installing System Tools via apt ---"
     sudo_cmd apt-get update
-    sudo_cmd apt-get install -y build-essential ca-certificates curl git make
+    sudo_cmd apt-get install -y build-essential ca-certificates curl git libgmp-dev make
   elif command -v dnf >/dev/null 2>&1; then
     found_system_manager=1
     log "--- 📦 Installing System Tools via dnf ---"
-    sudo_cmd dnf install -y ca-certificates curl gcc gcc-c++ git make
+    sudo_cmd dnf install -y ca-certificates curl gcc gcc-c++ git gmp-devel make
   elif command -v paru >/dev/null 2>&1; then
     found_system_manager=1
     log "--- 📦 Installing System Tools via paru ---"
-    run_cmd paru -S --needed --noconfirm base-devel ca-certificates curl git make
+    run_cmd paru -S --needed --noconfirm base-devel ca-certificates curl git gmp make
   elif command -v pacman >/dev/null 2>&1; then
     found_system_manager=1
     log "--- 📦 Installing System Tools via pacman ---"
-    sudo_cmd pacman -S --needed --noconfirm base-devel ca-certificates curl git make
+    sudo_cmd pacman -S --needed --noconfirm base-devel ca-certificates curl git gmp make
   else
     set_brew_bin
   fi
 
   if [[ "${found_system_manager}" -eq 0 && -z "${BREW_BIN}" ]]; then
     log "❌ Unsupported Linux distribution."
-    log "Install curl, git, make, and mise, then rerun this script."
+    log "Install curl, git, make, libgmp development headers (gmp.h), and mise, then rerun this script."
     exit 1
   fi
 
   install_mise_linux
-}
-
-# po4a itself is a mise-managed tool (http:po4a in mise.toml) installed by the
-# later `mise install` step, as is GNU gettext (conda:gettext-tools).
-# This function provisions only po4a's CPAN Perl modules.
-install_translation_tools() {
-  install_perl_modules
-}
-
-# Install po4a's CPAN dependencies against the system Perl into the repo-local
-# ${PERL_LOCAL_LIB} (no sudo, no distribution Perl packages). Uses a system
-# cpanm when present, otherwise the self-contained App::cpanminus script fetched
-# over curl; both only need core Perl plus the C toolchain from the build
-# basics. Like the mise.run bootstrap, the fallback cpanmin.us script is a
-# floating HTTPS installer, not a checksum-locked download. Prefer a packaged
-# system cpanm when bootstrap reproducibility is required. The XS module (Syntax::Keyword::Try) is compiled here.
-install_perl_modules() {
-  if perl_modules_available; then
-    log "--- 🌐 po4a Perl modules already installed (${PERL_MODULES[*]}) ---"
-    return
-  fi
-
-  if ! command -v perl >/dev/null 2>&1; then
-    if [[ "${DRY_RUN}" -eq 1 ]]; then
-      log "Dry-run: perl not found; it is required to build po4a's Perl modules."
-      return
-    fi
-    log "❌ perl not found; install a system Perl (with a C compiler and make) and rerun setup."
-    exit 1
-  fi
-
-  # Reaching here means some module does not load, which after a system Perl
-  # upgrade is true of every compiled object in the tree: the .so files no
-  # longer match the interpreter's ABI, while the .pm files still record the
-  # current version. cpanm reads those versions, calls the distributions up to
-  # date and skips them, and the stale objects of transitive XS dependencies
-  # break the next build anyway. The tree is a derived cache, so discard it and
-  # let cpanm compile everything against the Perl now installed.
-  if [[ -d "${PERL_LOCAL_LIB}" ]]; then
-    log "--- 🌐 Discarding the unusable Perl tree in ${PERL_LOCAL_LIB} ---"
-    run_cmd bash tools/remove_setup_cache.sh "${PWD}" "${PERL_LOCAL_LIB}"
-  fi
-
-  log "--- 🌐 Installing po4a Perl modules into ${PERL_LOCAL_LIB} (${PERL_MODULES[*]}) ---"
-  local cpanm
-  if cpanm="$(find_cmd cpanm)"; then
-    run_cmd "${cpanm}" --notest --local-lib "${PERL_LOCAL_LIB}" "${PERL_MODULES[@]}"
-  elif [[ "${DRY_RUN}" -eq 1 ]]; then
-    log "Dry-run: would download ${CPANM_URL} and run" \
-      "'perl cpanm --notest --local-lib ${PERL_LOCAL_LIB} ${PERL_MODULES[*]}'."
-    return
-  else
-    local workdir
-    workdir="$(mktemp -d)"
-    run_cmd curl -fsSL -o "${workdir}/cpanm" "${CPANM_URL}"
-    run_cmd perl "${workdir}/cpanm" --notest --local-lib "${PERL_LOCAL_LIB}" "${PERL_MODULES[@]}"
-    rm -rf "${workdir}"
-  fi
-
-  if [[ "${DRY_RUN}" -eq 0 ]] && ! perl_modules_available; then
-    log "❌ Failed to install po4a's Perl modules (${PERL_MODULES[*]})."
-    exit 1
-  fi
 }
 
 install_texlive_packages() {
@@ -1123,7 +949,6 @@ run_doctor() {
   log "--- 🔎 Checking repository setup ---"
 
   set_mise_bin
-  ensure_gettext_on_path
   if [[ -n "${MISE_BIN}" ]]; then
     doctor_ok "mise found at ${MISE_BIN}"
   else
@@ -1134,21 +959,15 @@ run_doctor() {
 
   doctor_check "C compiler available" command -v cc
   doctor_check "make available" command -v make
+  if [[ "$(uname -s)" == "Linux" ]]; then
+    doctor_check "GMP development headers available (gmp.h)" linux_gmp_headers_available
+  fi
   doctor_check "mise.toml present" test -f mise.toml
   doctor_mise_trust_check
   doctor_mise_check "GHC available through mise" ghc --version
   doctor_mise_check "cabal available through mise" cabal --version
   doctor_mise_check "Python available through mise" python --version
   doctor_mise_check "Pandoc available through mise" pandoc --version
-  doctor_check "po4a >= ${PO4A_MIN_VERSION} available (mise http:po4a)" po4a_version_ok
-  local perl_module
-  for perl_module in "${PERL_MODULES[@]}"; do
-    doctor_check "Perl module ${perl_module} available (.perllib)" perl_module_present "${perl_module}"
-  done
-  local gettext_command
-  for gettext_command in "${GETTEXT_COMMANDS[@]}"; do
-    doctor_check "GNU gettext ${gettext_command} --version succeeds" gettext_version_available "${gettext_command}"
-  done
   doctor_tex_check "LuaLaTeX available" lualatex --version
   doctor_tex_check "latexdiff available" latexdiff --version
   doctor_tex_available_check "makeindex available" makeindex
@@ -1162,7 +981,6 @@ run_doctor() {
   doctor_mise_check "Node available through mise" node --version
   doctor_mise_check "TypeScript (tsc) available through mise" tsc --version
   doctor_mise_check "esbuild available through mise" esbuild --version
-  doctor_mise_check "tree-sitter available through mise" tree-sitter --version
   doctor_mise_check "watchexec available through mise" watchexec --version
   doctor_mise_check "lefthook available through mise" lefthook version
   doctor_lefthook_hook_check
@@ -1214,8 +1032,6 @@ Linux)
   exit 1
   ;;
 esac
-
-install_translation_tools
 
 set_mise_bin
 if [[ -z "${MISE_BIN}" && "${DRY_RUN}" -eq 0 ]]; then

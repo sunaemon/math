@@ -23,7 +23,7 @@ variable {A : Type u} (K : PartialCombinatoryAlgebra A) {I : Type v}
     For an assembly $X$ over $A$, put
     $$\begin{aligned}
     E(x)&:=\{a\in A:a\Vdash_X x\},\\
-    \delta(x,y)&:=\begin{cases}E(x),&x=y,\\\emptyset,&x\ne y,\end{cases}\\
+    \delta(x,y)&:=\begin{cases}E(x),&\CaseIf{x=y},\\\emptyset,&\CaseIf{x\ne y},\end{cases}\\
     D(x,y)&:=E(x)\land E(y).
     \end{aligned}$$
     In the PER presentation, $\neg\neg$-separation says that equality is stable under double negation
@@ -101,7 +101,7 @@ variable {A : Type u} {K : PartialCombinatoryAlgebra A}
     For an assembly $X$ over $A$, put
     $$\begin{aligned}
     E(x)&:=\{a\in A:a\Vdash_X x\},\\
-    \delta(x,y)&:=\begin{cases}E(x),&x=y,\\\emptyset,&x\ne y,\end{cases}\\
+    \delta(x,y)&:=\begin{cases}E(x),&\CaseIf{x=y},\\\emptyset,&\CaseIf{x\ne y},\end{cases}\\
     D(x,y)&:=E(x)\land E(y).
     \end{aligned}$$
     In the PER presentation, $\neg\neg$-separation says that equality is stable under double negation
@@ -122,7 +122,7 @@ def existence (X : Assembly.{u,v} K) : RealizabilityPredicate A X.Carrier :=
     For an assembly $X$ over $A$, put
     $$\begin{aligned}
     E(x)&:=\{a\in A:a\Vdash_X x\},\\
-    \delta(x,y)&:=\begin{cases}E(x),&x=y,\\\emptyset,&x\ne y,\end{cases}\\
+    \delta(x,y)&:=\begin{cases}E(x),&\CaseIf{x=y},\\\emptyset,&\CaseIf{x\ne y},\end{cases}\\
     D(x,y)&:=E(x)\land E(y).
     \end{aligned}$$
     In the PER presentation, $\neg\neg$-separation says that equality is stable under double negation
@@ -143,7 +143,7 @@ def diagonal (X : Assembly.{u,v} K) : RealizabilityPredicate A (X.Carrier × X.C
     For an assembly $X$ over $A$, put
     $$\begin{aligned}
     E(x)&:=\{a\in A:a\Vdash_X x\},\\
-    \delta(x,y)&:=\begin{cases}E(x),&x=y,\\\emptyset,&x\ne y,\end{cases}\\
+    \delta(x,y)&:=\begin{cases}E(x),&\CaseIf{x=y},\\\emptyset,&\CaseIf{x\ne y},\end{cases}\\
     D(x,y)&:=E(x)\land E(y).
     \end{aligned}$$
     In the PER presentation, $\neg\neg$-separation says that equality is stable under double negation
@@ -192,7 +192,7 @@ theorem mem_doubleNeg_diagonal_iff (X : Assembly.{u,v} K) (x y : X.Carrier) (a :
     For an assembly $X$ over $A$, put
     $$\begin{aligned}
     E(x)&:=\{a\in A:a\Vdash_X x\},\\
-    \delta(x,y)&:=\begin{cases}E(x),&x=y,\\\emptyset,&x\ne y,\end{cases}\\
+    \delta(x,y)&:=\begin{cases}E(x),&\CaseIf{x=y},\\\emptyset,&\CaseIf{x\ne y},\end{cases}\\
     D(x,y)&:=E(x)\land E(y).
     \end{aligned}$$
     In the PER presentation, $\neg\neg$-separation says that equality is stable under double negation
@@ -237,8 +237,9 @@ theorem doubleNeg_diagonal_eq_constant (X : Assembly.{u,v} K) :
   target: proof
   excerpt: |
     The identity combinator tracks the underlying identity
-    map into $C$. Equality in $C$ is exactly $\neg\neg\delta$, so the same tracker reflects equality
-    on the two source extents; this is the monomorphism condition in the PER presentation.
+    map into $C$. Equality in $C$ is exactly $\neg\neg\delta$. To reflect equality in the presence of both
+    source extents, use the displayed tracker that takes the first projection twice. This proves the
+    monomorphism condition in the PER presentation.
 -/
 theorem constant_diagonal_reflects (X : Assembly.{u,v} K) :
     K.Entails (K.predAnd (pairExistence X) (diagonal (constant K X.Carrier))) (diagonal X) := by
@@ -257,7 +258,7 @@ def constantImage (X : Assembly.{u,v} K) : RealizabilityPredicate A X.Carrier :=
   target: proof
   excerpt: |
     Let $\delta_C$ denote equality in $C$. The image predicate of this map is
-    $$J(y):=\bigcup_{x\in|X|}\bigl(E(x)\land\delta_C(x,y)\bigr).$$
+    $$J(y):=\bigcup_{x\in\UnderlyingSet{X}}\bigl(E(x)\land\delta_C(x,y)\bigr).$$
     A realizer in this union is a pair whose first component realizes $x$ and whose second component
     forces $x=y$. First projection therefore tracks $J\le E$.
 -/

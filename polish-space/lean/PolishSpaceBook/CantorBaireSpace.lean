@@ -58,8 +58,9 @@ variable {A : Type u}
   target: prose
   excerpt: |
     We write $\finseq{A} = \bigcup_{n \in \omega} \seqPower{A}{n}$ for finite sequences with entries in $A$. If $s \in
-    \seqPower{A}{n}$, then $|s| := n$; the empty sequence $\emptySeq$ is the unique element of $\seqPower{A}{0}$. For a
-    finite sequence $s$ and a finite or infinite sequence $t$ with matching entries, $s \concat t$ denotes concatenation.
+    \seqPower{A}{n}$, then $\Length{s} := n$; the empty sequence $\emptySeq$ is the unique element of $\seqPower{A}{0}$. For
+    a finite sequence $s$ and a finite or infinite sequence $t$ over the same alphabet,
+    $s \concat t$ denotes concatenation.
 -/
 /-- Book notation `\finseq{A}`: finite words over the alphabet `A`. -/
 abbrev finseq (A : Type u) : Type u :=
@@ -109,7 +110,8 @@ abbrev notPrefixOfSeq (s : finseq A) (x : ℕ → A) : Prop :=
   source: polish-space-book/cantor-baire-space.md
   target: prose
   excerpt: |
-    For a finite word or symbol $w$ and $n\in\omega$, $\wordRepeat{w}{n}$ is the concatenation of $n$ copies of $w$.
+    For a finite word $w$ and $n\in\omega$, $\wordRepeat{w}{n}$ denotes $n$ copies of $w$
+    concatenated in order.
     For $n=0$, the result is the empty word $\emptySeq$.
 -/
 /-- Book notation `\wordRepeat{w}{n}` for repeating a finite word `w`, `n` times. -/
@@ -123,6 +125,12 @@ theorem prefixOfSeq_nil (x : ℕ → A) :
   intro i hi
   cases hi
 
+/-@ booklink:
+  source: polish-space-book/cantor-baire-space.md
+  target: prose
+  excerpt: |
+    We identify each letter with the word of length one consisting of that letter.
+-/
 @[simp]
 theorem prefixOfSeq_singleton {a : A} {x : ℕ → A} :
     prefixOfSeq ([a] : finseq A) x ↔ x 0 = a := by
@@ -371,9 +379,9 @@ theorem prefixOf_of_cyl_subset [Nontrivial A] {s t : finseq A}
     The cylinders under reverse inclusion give the same tree:
     $$
     \begin{aligned}
-    (\finseq{A},\prefixOf)
+    \Pair{\finseq{A}}{\prefixOf}
     &\xrightarrow{\;\sim\;}
-    (\{\cyl{s}:s\in\finseq{A}\},\supseteq),\\
+    \Pair{\{\cyl{s}:s\in\finseq{A}\}}{\supseteq},\\
     s&\mapsto\cyl{s}.
     \end{aligned}
     $$
@@ -451,7 +459,7 @@ theorem cylinder_family_countable [Countable A] :
     Indeed, $\finseq{A}$ is countable, since it is a countable union of finite powers of the countable alphabet $A$. Each
     cylinder is product-open because
     $$
-    \cyl{s}=\bigcap_{i<|s|}\pi_i^{-1}(\{s_i\}),
+    \cyl{s}=\bigcap_{i<\Length{s}}\pi_i^{-1}(\{s_i\}),
     $$
     where $\pi_i:A^\omega\to A$ is the $i$-th coordinate projection and $A$ is discrete. Conversely, a basic product
     neighborhood of $x$ restricts only finitely many coordinates. If those coordinates lie below $n$, then
@@ -473,7 +481,7 @@ theorem cylinder_family_countable [Countable A] :
   target: prose
   excerpt: |
     For a finite sequence $s$, write $\cyl{s}$ for the set of all names beginning with $s$. These prefix cylinders form a
-    basis for the product topology on Baire space.
+    base for the product topology on Baire space.
 -/
 theorem isTopologicalBasis_cyl [TopologicalSpace A] [DiscreteTopology A] :
     IsTopologicalBasis ({U : Set (ℕ → A) | ∃ s : finseq A, U = cyl s}) := by
@@ -543,7 +551,7 @@ theorem isOpen_eq_iUnion_cyl [TopologicalSpace A] [DiscreteTopology A]
     $$
     \SetDifference{A^\omega}{\cyl{s}}
     =
-    \bigcup\{\cyl{t}:t\in\seqPower{A}{|s|},\ t\ne s\},
+    \bigcup\{\cyl{t}:t\in\seqPower{A}{\Length{s}},\ t\ne s\},
     $$
     which is open as a union of cylinders. Hence every cylinder is clopen, and both $\CantorSpace$ and $\BaireSpace$ are
     zero-dimensional.
@@ -577,7 +585,7 @@ theorem compl_cyl_eq_iUnion_same_length_ne (s : finseq A) :
     $$
     \CantorSpace=\InternalDisjointUnion_{t\in\seqPower{2}{n}}\cyl{t},
     \qquad
-    |\seqPower{2}{n}|=2^n<\infty.
+    \Card{\seqPower{2}{n}}=2^n<\infty.
     $$
     By contrast, in Baire space the partition at level $n$ is countable:
     $$
@@ -662,8 +670,8 @@ variable {A : Type u} [DecidableEq A]
     $$
     \SeqMetric{x}{y}:=
     \begin{cases}
-    0, & x=y,\\
-    2^{-\min\{i:x_i\ne y_i\}}, & x\ne y.
+    0, & \CaseIf{x=y},\\
+    2^{-\min\{i:x_i\ne y_i\}}, & \CaseIf{x\ne y}.
     \end{cases}
     $$
 -/
@@ -720,17 +728,18 @@ theorem firstDiffIndex_comm (x y : ℕ → A) :
 
 theorem min_firstDiffIndex_le {x y z : ℕ → A} (hxz : x ≠ z) :
     min (firstDiffIndex x y) (firstDiffIndex y z) ≤ firstDiffIndex x z := by
+  let k := firstDiffIndex x z
   by_contra hnot
-  have hlt : firstDiffIndex x z < min (firstDiffIndex x y) (firstDiffIndex y z) :=
+  have hlt : k < min (firstDiffIndex x y) (firstDiffIndex y z) :=
     Nat.lt_of_not_ge hnot
-  have hxy : firstDiffIndex x z < firstDiffIndex x y := lt_of_lt_of_le hlt (Nat.min_le_left _ _)
-  have hyz : firstDiffIndex x z < firstDiffIndex y z := lt_of_lt_of_le hlt (Nat.min_le_right _ _)
-  have hxyeq : x (firstDiffIndex x z) = y (firstDiffIndex x z) := by
+  have hxy : k < firstDiffIndex x y := lt_of_lt_of_le hlt (Nat.min_le_left _ _)
+  have hyz : k < firstDiffIndex y z := lt_of_lt_of_le hlt (Nat.min_le_right _ _)
+  have hxyeq : x (k) = y (k) := by
     by_cases hxy' : x = y
     · subst y
       rfl
     · exact firstDiffIndex_min hxy' hxy
-  have hyzeq : y (firstDiffIndex x z) = z (firstDiffIndex x z) := by
+  have hyzeq : y (k) = z (k) := by
     by_cases hyz' : y = z
     · subst z
       rfl
@@ -892,8 +901,10 @@ theorem seqMetric_lt_cylinderBallRadius_iff {s : finseq A} {x y : ℕ → A}
     (hx : x ∈ cyl s) :
     seqMetric x y < cylinderBallRadius s.length ↔ y ∈ cyl s := by
   classical
-  by_cases hlen : s.length = 0
-  · have hs : s = [] := List.length_eq_zero_iff.mp hlen
+  let k := s.length
+  by_cases hlen : k = 0
+  · change s.length = 0 at hlen
+    have hs : s = [] := List.length_eq_zero_iff.mp hlen
     subst s
     constructor
     · intro _
@@ -902,7 +913,8 @@ theorem seqMetric_lt_cylinderBallRadius_iff {s : finseq A} {x y : ℕ → A}
       have hle := seqMetric_le_one x y
       simp [cylinderBallRadius]
       linarith
-  · constructor
+  · change s.length ≠ 0 at hlen
+    constructor
     · intro hdist
       rw [mem_cyl_iff_eq_or_length_le_firstDiffIndex hx]
       by_cases hxy : x = y
@@ -1010,12 +1022,12 @@ theorem cyl_eq_metric_ball [TopologicalSpace A] [DiscreteTopology A]
   source: polish-space-book/cantor-baire-space.md
   target: proof
   excerpt: |
-    It remains to compare the metric balls with cylinders. Fix $x\in\cyl{s}$ and put $k=|s|$. A point $y$ belongs to
+    It remains to compare the metric balls with cylinders. Fix $x\in\cyl{s}$ and put $k=\Length{s}$. A point $y$ belongs to
     $\cyl{s}$ exactly when $x$ and $y$ agree on the first $k$ coordinates. If $k=0$, this says only that
     $\cyl{\emptySeq}=A^\omega$. If $k>0$, agreement on the first $k$ coordinates is equivalent to
     $\SeqMetric{x}{y}<2^{-(k-1)}$: any disagreement before coordinate $k$ has distance at least $2^{-(k-1)}$, while
     agreement through coordinate $k-1$ gives distance at most $2^{-k}$ unless $x=y$. Hence, for nonempty $s$,
-    $\cyl{s}=\MetricBall{\SeqMetricName}{x}{2^{-(|s|-1)}}$.
+    $\cyl{s}=\MetricBall{\SeqMetricName}{x}{2^{-(\Length{s}-1)}}$.
 -/
 /-@ booklink:
   source: polish-space-book/cantor-baire-space.md
@@ -1272,8 +1284,10 @@ theorem saturated_upSet_open_correspondence [TopologicalSpace A] [DiscreteTopolo
   source: polish-space-book/cantor-baire-space.md
   target: prose
   excerpt: |
-    A \termdefine{subtree} is a set $T\IncludedIn\finseq{\omega}$ downward closed under initial segments:
+    A \termdefine{subtree} is a set $T\IncludedIn\finseq{\omega}$ closed under taking prefixes:
     if $t\in T$ and $s\prefixOf t$, then $s\in T$.
+    The elements of $T$ are its nodes. A child of a node is a node obtained by appending one entry.
+    A proper extension may append more than one entry.
     Write $\PrefixSubtrees{\omega}$ for the poset of subtrees of the full prefix tree, ordered by inclusion.
 -/
 /-- Downward-closed subtree of the full prefix tree. -/
@@ -2299,7 +2313,7 @@ theorem clopenSchemeMetricCore_branchPointEquiv_symm_apply {X : Type u} [MetricS
     $$
 
     \begin{itemize}
-    \item \emph{Surjectivity}: given $z\in X$, start with $s_0=\emptySeq$ and choose the unique successor $s_{n+1}$ of $s_n$
+    \item \emph{Surjectivity}: given $z\in X$, start with $s_0=\emptySeq$ and choose the unique child $s_{n+1}$ of $s_n$
     with $z\in U_{s_{n+1}}$. The compatible nodes define a branch $b\in\TreeBody{T}$, and
     $z\in\bigcap_n U_{\restrict{b}{n}}=\{h(b)\}$.
     \item \emph{Injectivity}: if $b\ne c$, take the first coordinate at which they differ. The corresponding one-step
@@ -2431,7 +2445,7 @@ theorem boundedBranchingCantorSchemeCore {k : finseq ℕ → ℕ}
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Each $s\in T_k$ has precisely the immediate successors $s\concat(i)$ with $i<k(s)$. Apply the binary prefix coding
+    Each $s\in T_k$ has precisely the children $s\concat(i)$ with $i<k(s)$. Apply the binary prefix coding
     in the proof of Brouwer's characterization.
     \end{proof}
 -/
@@ -2661,7 +2675,7 @@ theorem closedTreeCode_treeBody_eq_of_pruned {T : Set (finseq A)} (hT : IsPruned
   target: prose
   excerpt: |
     Cantor space $\CantorSpace$ is the binary version of the same tree picture. Its full prefix tree is
-    $(\finseq{2},\prefixOf)$, and a subtree $T\IncludedIn\finseq{2}$ has body
+    $\Pair{\finseq{2}}{\prefixOf}$, and a subtree $T\IncludedIn\finseq{2}$ has body
     $$
     \TreeBody{T}:=\{x\in\CantorSpace:\restrict{x}{n}\in T\text{ for every }n\in\omega\}.
     $$
@@ -2747,9 +2761,9 @@ theorem cantor_space_compact_recall :
     \CantorSpace=\bigcup\{\cyl{s}:s\notin T\}.
     $$
     Compactness gives a finite subcover by cylinders $\cyl{s_0},\ldots,\cyl{s_{m-1}}$ with each $s_i\notin T$.
-    Let $N=\max_i |s_i|$. If some $t\in T$ had length $N$, choose any branch $x\in\cyl{t}$.
+    Let $N=\max_i \Length{s_i}$. If some $t\in T$ had length $N$, choose any branch $x\in\cyl{t}$.
     The finite subcover puts $x$ in some $\cyl{s_i}$.
-    Since $|s_i|\le N$, this means $s_i\prefixOf t$, contradicting downward closure of $T$.
+    Since $\Length{s_i}\le N$, this means $s_i\prefixOf t$, contradicting downward closure of $T$.
     \end{proof}
 -/
 theorem konig_binary_tree_bounded_of_empty_body {T : Set (finseq Bool)}
@@ -2916,10 +2930,6 @@ theorem baire_closed_iff_exists_pruned_tree_body (F : Set baire_space) :
   closed_sets_pruned_subtrees_correspond F
 
 end CylinderCodesPrefixTrees
-
-/-- Book phrase "no point has a compact neighborhood." -/
-def NoCompactNeighborhoods (Y : Type*) [TopologicalSpace Y] : Prop :=
-  ∀ y : Y, ¬ ∃ K : Set Y, IsCompact K ∧ K ∈ 𝓝 y
 
 theorem noCompactNeighborhoods_open_subtype {X : Type u} [TopologicalSpace X]
     {s : Set X} (hs : IsOpen s) (hX : NoCompactNeighborhoods X) :
@@ -3185,7 +3195,8 @@ theorem exists_countable_disjoint_clopen_cover_small_of_open
   obtain ⟨B, hB_cover⟩ :=
     exists_countable_clopen_cover_small_of_open (X := X) hzero hU_open hε
   let A : ℕ → Set X := fun n => (B n).1
-  refine ⟨disjointSeq A, ?_, disjointSeq_pairwiseDisjoint A, ?_⟩
+  let W := disjointSeq A
+  refine ⟨W, ?_, disjointSeq_pairwiseDisjoint A, ?_⟩
   · intro n
     refine ⟨?_, ?_, ?_⟩
     · exact disjointSeq_isClopen (A := A) (fun n => (B n).2.1) n
@@ -3194,7 +3205,7 @@ theorem exists_countable_disjoint_clopen_cover_small_of_open
         (A := A) (ε := ε) (fun n => (B n).2.2.2) n
   · intro x hxU
     have hxA : x ∈ ⋃ n : ℕ, A n := hB_cover hxU
-    simpa [A, iUnion_disjointSeq_eq_iUnion] using hxA
+    simpa [W, A, iUnion_disjointSeq_eq_iUnion] using hxA
 
 theorem exists_countable_disjoint_clopen_cover_small_of_noncompact_clopen
     {X : Type u} [MetricSpace X] [SecondCountableTopology X]
@@ -3934,38 +3945,39 @@ theorem exists_brouwer_perfect_boundedBranchingTree_homeomorph [Nonempty X]
     \item $\emptySeq\in T$ and $U_{\emptySeq}=X$;
     \item the set $\{i\in\omega:s\concat(i)\in T\}$ is finite and has at least two elements for each $s\in T$;
     \item $U_s=\InternalDisjointUnion\{U_{s\concat(i)}: i\in\omega \text{ and } s\concat(i)\in T\}$ for each $s\in T$;
-    \item $\MetricDiameter{d}{U_s}\le 2^{-|s|}$.
+    \item $\MetricDiameter{d}{U_s}\le 2^{-\Length{s}}$.
     \end{enumerate}
 
     Inductively, suppose $s\in T$ and $U_s$ is already defined. Compactness and zero-dimensionality give a finite clopen
-    cover of $U_s$ by sets of diameter $\le 2^{-|s|-1}$. Disjointify the cover and discard empty sets to obtain a finite
+    cover of $U_s$ by sets of diameter $\le 2^{-\Length{s}-1}$. Disjointify the cover and discard empty sets to obtain a
+    finite
     clopen partition with the same diameter bound. If the partition has only one piece, split that piece into two nonempty
     clopen subsets; this is possible because $U_s$ is a nonempty open subspace of a perfect zero-dimensional space. Declare
-    the resulting partition to be $\{U_{s\concat(i)}:i<k_s\}$, where $2\le k_s<\omega$, and put those successors into $T$.
+    the resulting partition to be $\{U_{s\concat(i)}:i<k_s\}$, where $2\le k_s<\omega$, and put those children into $T$.
 
     \emph{Applying the common lemma.} The \termuseas{clopen scheme lemma}{clopen-scheme lemma} gives
     $X\cong\TreeBody{T}$. It remains only to identify
-    $\TreeBody{T}$ with $\CantorSpace$. At a node $s$, list the immediate successors as
+    $\TreeBody{T}$ with $\CantorSpace$. At a node $s$, list the children as
     $s\concat(i_0),\ldots,s\concat(i_{m-1})$, with $m\ge 2$. If the current binary cylinder is $\cyl{q_s}$, split it into
     the $m$ cylinders with stems $q_s\concat c_j$, where
     $$
     c_j=
     \begin{cases}
-    \wordRepeat{1}{j}\concat(0),&j+1<m,\\
-    \wordRepeat{1}{j},&j+1=m.
+    \wordRepeat{1}{j}\concat(0),&\CaseIf{j+1<m},\\
+    \wordRepeat{1}{j},&\CaseIf{j+1=m}.
     \end{cases}
     $$
     These cylinders are pairwise disjoint and cover $\cyl{q_s}$: a binary tail either has a first $0$ before position
-    $m-1$, or it begins with $m-1$ many $1$'s. Assign the cylinder with stem $q_s\concat c_j$ to the successor
+    $m-1$, or it begins with $m-1$ many $1$'s. Assign the cylinder with stem $q_s\concat c_j$ to the child
     $s\concat(i_j)$. Starting with $q_{\emptySeq}=\emptySeq$ and recursing down the tree produces a binary cylinder scheme
-    indexed by $T$, and each successor step appends a nonempty word.
+    indexed by $T$, and each step from a node to a child appends a nonempty word.
 
     Now each binary stream determines a unique branch through $T$ by following the unique cylinder that contains it at every
     level. Conversely, a branch through $T$ determines nested binary cylinders whose stem lengths tend to infinity, hence a
     unique binary stream. These assignments are inverse, and the tree cylinder determined by $s$ corresponds to $\cyl{q_s}$.
-    The cylinders $\cyl{q_s}$ form a basis for $\CantorSpace$: along the branch determined by any binary stream, their
+    The cylinders $\cyl{q_s}$ form a base for $\CantorSpace$: along the branch determined by any binary stream, their
     stem lengths tend to infinity, so they refine every cylinder neighborhood of that stream. Thus the bijection carries a
-    basis of $\TreeBody{T}$ onto a basis of $\CantorSpace$, making both it and its inverse continuous.
+    base of $\TreeBody{T}$ onto a base of $\CantorSpace$, making both it and its inverse continuous.
     Hence $\CantorSpace\cong\TreeBody{T}$, and therefore $X\cong\CantorSpace$.
     \end{proof}
 -/
@@ -4085,10 +4097,13 @@ theorem baireSchemeU_node_props [Nonempty X]
             y (by simpa [concat, baireSchemeU_concat] using hy)
         simpa [concat, baireSchemeU_concat] using hsmall
 
+/-- The tree T of all finite sequences used in the Baire-space construction. -/
+abbrev fullBaireTree : Set (finseq ℕ) := Set.univ
+
 theorem baireScheme_clopenSchemeMetricCore [Nonempty X]
     (hcomplete : IsMetricComplete X) (hzero : IsZeroDimensional X)
     (hnlc : NoCompactNeighborhoods X) (hbounded : ∀ x y : X, dist x y ≤ 1) :
-    ClopenSchemeMetricCore (Set.univ : Set (finseq ℕ))
+    ClopenSchemeMetricCore fullBaireTree
       (baireSchemeU hcomplete hzero hnlc) where
   root_mem := mem_univ []
   root_eq := baireSchemeU_nil hcomplete hzero hnlc
@@ -4145,7 +4160,8 @@ theorem baireScheme_clopenSchemeMetricCore [Nonempty X]
     zero-dimensional because cylinders are clopen.
     For nowhere local compactness: every neighborhood of $x$ contains a cylinder $\cyl{s}$, and the sequence $\Sequence{s
     \concat (n)
-    \concat \wordRepeat{0}{\omega}}{n\in\omega}$ inside $\cyl{s}$ disagrees pairwise at coordinate $|s|$, so admits no
+    \concat \wordRepeat{0}{\omega}}{n\in\omega}$ inside $\cyl{s}$ disagrees pairwise at coordinate $\Length{s}$, so admits
+    no
     convergent subsequence. Any compact set containing this neighborhood would contain the sequence and force
     a convergent subsequence in itself; so no neighborhood of $x$ lies in a compact set.
 
@@ -4155,7 +4171,7 @@ theorem baireScheme_clopenSchemeMetricCore [Nonempty X]
     \begin{enumerate}
     \item $\emptySeq\in T$ and $U_{\emptySeq}=X$;
     \item $U_s=\InternalDisjointUnion\{U_{s\concat(n)}: n\in\omega\}$ for each $s\in T$;
-    \item $\MetricDiameter{d}{U_s}\le 2^{-|s|}$.
+    \item $\MetricDiameter{d}{U_s}\le 2^{-\Length{s}}$.
     \end{enumerate}
 
     Inductively, suppose a nonempty clopen set $U_s$ is given. As an open subspace of $X$, $U_s$ inherits
@@ -4163,7 +4179,7 @@ theorem baireScheme_clopenSchemeMetricCore [Nonempty X]
     neighborhood of each of its points, contradicting nowhere local compactness of $X$. Since $U_s$ is closed in the
     complete metric space $X$, it is complete; noncompactness therefore means it is not totally bounded. Pick $\epsilon_s >
     0$ such that $U_s$ admits no finite cover by sets of diameter $\le \epsilon_s$, and put
-    $\eta_s=\min(2^{-|s|-1},\epsilon_s)$.
+    $\eta_s=\min(2^{-\Length{s}-1},\epsilon_s)$.
 
     By zero-dimensionality and second countability, choose a countable clopen cover $\IndexedFamily{B_n}{n\in\omega}$ of
     $U_s$ by
@@ -4178,8 +4194,8 @@ theorem baireScheme_clopenSchemeMetricCore [Nonempty X]
     after allowing empty pieces, and each $W_n$ has diameter at most $\eta_s$. Infinitely many $W_n$ are nonempty: otherwise
     the nonempty $W_n$ would form a finite cover of $U_s$ by sets of diameter $\le \epsilon_s$, contradicting the choice of
     $\epsilon_s$. Choose a bijective enumeration $e:\omega\to\{n\in\omega:W_n\ne\emptyset\}$ and set
-    $U_{s\concat(n)}:=W_{e(n)}$. The resulting successor family is a countable pairwise disjoint clopen cover of $U_s$ by
-    nonempty sets, and every successor has diameter at most $2^{-|s|-1}$.
+    $U_{s\concat(n)}:=W_{e(n)}$. The resulting family is a countable pairwise disjoint clopen cover of $U_s$ by
+    nonempty sets, and each member has diameter at most $2^{-\Length{s}-1}$.
 
     \emph{Applying the common lemma.} The \termuseas{clopen scheme lemma}{clopen-scheme lemma}, applied to $T$, gives
     $X\cong\TreeBody{\finseq{\omega}}=\BaireSpace$.

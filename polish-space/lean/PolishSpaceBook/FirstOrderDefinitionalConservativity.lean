@@ -44,7 +44,7 @@ Constants are the arity-zero members of the function family. -/
   excerpt: |
     In each case every old model admits an expansion satisfying the new axioms, so the
     \termuse{model-expansion criterion for conservativity} applies. To combine relation definitions with function
-    definitions, first add the relations and then the functions, including constants as the nullary case.
+    definitions, first add the relation symbols and then the function symbols, including constant symbols.
     The defining graphs may use the relations already added, provided the intermediate theory proves their
     unique-existence assertions. A sentence of the original language provable in the final theory is first
     provable in the intermediate theory, by conservativity of the function definitions, and then in $T$,
@@ -59,7 +59,7 @@ Constants are the arity-zero members of the function family. -/
     example in this book. Officially ZFC is written in $L_\in$, whose only non-logical symbol is $\in$, but ordinary
     set-theoretic prose uses $\emptyset$, $\{a,b\}$, $\bigcup x$, ordered pairs, functions, domains, restrictions, products,
     and many other notations. The mechanism that justifies this practice is
-    \termdefineas{definitional extension}{extension by definition}. It adds names for objects, operations, or relations
+    \termdefine{definitional extension}. It adds names for objects, operations, or relations
     that the old theory already
     defines uniquely, and it does not create new theorems in the old language.
 -/

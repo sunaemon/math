@@ -1,6 +1,16 @@
 module Main where
 
-import Control.Exception (IOException, bracket, catch, evaluate)
+import Control.Concurrent (
+  forkIO,
+  getNumCapabilities,
+  newEmptyMVar,
+  newQSem,
+  putMVar,
+  signalQSem,
+  takeMVar,
+  waitQSem,
+ )
+import Control.Exception (IOException, SomeException, bracket, bracket_, catch, evaluate)
 import Control.Monad (forM_, unless, when)
 import Data.List (intercalate)
 import Data.Maybe (fromMaybe, isNothing)
@@ -29,6 +39,7 @@ import System.Process (
   readCreateProcessWithExitCode,
   readProcessWithExitCode,
  )
+import Text.Read (readMaybe)
 
 data Golden = Golden
   { goldenName :: String
@@ -66,186 +77,207 @@ runSuite = do
     when (isNothing found) $ do
       hPutStrLn stderr ("book-filter golden tests require executable: " <> command)
       exitFailure
+  jobs <- resolveJobs
   tmpBase <- getTemporaryDirectory
   bracket (createTestDirectory tmpBase) removeDirectoryRecursive $ \tmp -> do
-    goldenFailures <-
-      mapM
-        (runGolden root tmp filterBin)
-        [ Golden
-            "section references and notation links"
-            ("tests" </> "fixtures" </> "section-notation.md")
-            ("tests" </> "golden" </> "section-notation.tex")
-        , Golden
-            "semantic header math has readable PDF bookmarks without changing body math"
-            ("tests" </> "fixtures" </> "header-math-bookmarks.md")
-            ("tests" </> "golden" </> "header-math-bookmarks.tex")
-        , Golden
-            "notation links preserve relation, binary, and large-operator classes"
-            ("tests" </> "fixtures" </> "notation-math-spacing.md")
-            ("tests" </> "golden" </> "notation-math-spacing.tex")
-        , Golden
-            "table cells process block-form math metadata"
-            ("tests" </> "fixtures" </> "table-mathmeta.md")
-            ("tests" </> "golden" </> "table-mathmeta.tex")
-        , Golden
-            "theorem titles omit repeated English and Japanese environment labels"
-            ("tests" </> "fixtures" </> "theorem-heading-labels.md")
-            ("tests" </> "golden" </> "theorem-heading-labels.tex")
-        , Golden
-            "mathmeta inside a proof registers notation at its source position"
-            ("tests" </> "fixtures" </> "mathmeta-in-proof.md")
-            ("tests" </> "golden" </> "mathmeta-in-proof.tex")
-        , Golden
-            "mathmeta typed free-variable notation"
-            ("tests" </> "fixtures" </> "mathmeta-freevars.md")
-            ("tests" </> "golden" </> "mathmeta-freevars.tex")
-        , Golden
-            "mathmeta with scope preserves nested directives"
-            ("tests" </> "fixtures" </> "mathmeta-with-nested.md")
-            ("tests" </> "golden" </> "mathmeta-with-nested.tex")
-        , Golden
-            "mathmeta with scope applies inside nested block lists"
-            ("tests" </> "fixtures" </> "mathmeta-with-nested-local-scope.md")
-            ("tests" </> "golden" </> "mathmeta-with-nested-local-scope.tex")
-        , Golden
-            "half-open intervals after commands keep their brackets"
-            ("tests" </> "fixtures" </> "math-bracket-intervals.md")
-            ("tests" </> "golden" </> "math-bracket-intervals.tex")
-        , Golden
-            "repeated definitions share one anchor and external terms have no dangling links"
-            ("tests" </> "fixtures" </> "term-anchor-scope.md")
-            ("tests" </> "golden" </> "term-anchor-scope.tex")
-        , Golden
-            "a malformed index does not stop later Japanese localization"
-            ("tests" </> "fixtures" </> "index-localization-malformed.md")
-            ("tests" </> "golden" </> "index-localization-malformed.tex")
-        , Golden
-            "a malformed term marker does not block later well-formed markers"
-            ("tests" </> "fixtures" </> "term-marker-malformed-recovery.md")
-            ("tests" </> "golden" </> "term-marker-malformed-recovery.tex")
-        , Golden
-            "a term argument ending in an escaped backslash parses correctly"
-            ("tests" </> "fixtures" </> "term-arg-trailing-backslash.md")
-            ("tests" </> "golden" </> "term-arg-trailing-backslash.tex")
-        , Golden
-            "Japanese index uses canonical translated definitions and glossary labels"
-            ("tests" </> "fixtures" </> "japanese-index.md")
-            ("tests" </> "golden" </> "japanese-index.tex")
-        , Golden
-            "raw hierarchical \\index subentries pass through; flat entries become term entries"
-            ("tests" </> "fixtures" </> "raw-index-entries.md")
-            ("tests" </> "golden" </> "raw-index-entries.tex")
-        ]
+    let goldens =
+          [ Golden
+              "section references and notation links"
+              ("tests" </> "fixtures" </> "section-notation.md")
+              ("tests" </> "golden" </> "section-notation.tex")
+          , Golden
+              "semantic header math has readable PDF bookmarks without changing body math"
+              ("tests" </> "fixtures" </> "header-math-bookmarks.md")
+              ("tests" </> "golden" </> "header-math-bookmarks.tex")
+          , Golden
+              "notation links preserve relation, binary, and large-operator classes"
+              ("tests" </> "fixtures" </> "notation-math-spacing.md")
+              ("tests" </> "golden" </> "notation-math-spacing.tex")
+          , Golden
+              "table cells process block-form math metadata"
+              ("tests" </> "fixtures" </> "table-mathmeta.md")
+              ("tests" </> "golden" </> "table-mathmeta.tex")
+          , Golden
+              "theorem titles omit repeated English and Japanese environment labels"
+              ("tests" </> "fixtures" </> "theorem-heading-labels.md")
+              ("tests" </> "golden" </> "theorem-heading-labels.tex")
+          , Golden
+              "mathmeta inside a proof registers notation at its source position"
+              ("tests" </> "fixtures" </> "mathmeta-in-proof.md")
+              ("tests" </> "golden" </> "mathmeta-in-proof.tex")
+          , Golden
+              "mathmeta typed free-variable notation"
+              ("tests" </> "fixtures" </> "mathmeta-freevars.md")
+              ("tests" </> "golden" </> "mathmeta-freevars.tex")
+          , Golden
+              "mathmeta with scope preserves nested directives"
+              ("tests" </> "fixtures" </> "mathmeta-with-nested.md")
+              ("tests" </> "golden" </> "mathmeta-with-nested.tex")
+          , Golden
+              "mathmeta with scope applies inside nested block lists"
+              ("tests" </> "fixtures" </> "mathmeta-with-nested-local-scope.md")
+              ("tests" </> "golden" </> "mathmeta-with-nested-local-scope.tex")
+          , Golden
+              "half-open intervals after commands keep their brackets"
+              ("tests" </> "fixtures" </> "math-bracket-intervals.md")
+              ("tests" </> "golden" </> "math-bracket-intervals.tex")
+          , Golden
+              "local definitions link normally and external terms have no dangling links"
+              ("tests" </> "fixtures" </> "term-anchor-scope.md")
+              ("tests" </> "golden" </> "term-anchor-scope.tex")
+          , Golden
+              "a malformed index does not stop later Japanese localization"
+              ("tests" </> "fixtures" </> "index-localization-malformed.md")
+              ("tests" </> "golden" </> "index-localization-malformed.tex")
+          , Golden
+              "a malformed term marker does not block later well-formed markers"
+              ("tests" </> "fixtures" </> "term-marker-malformed-recovery.md")
+              ("tests" </> "golden" </> "term-marker-malformed-recovery.tex")
+          , Golden
+              "a term argument ending in an escaped backslash parses correctly"
+              ("tests" </> "fixtures" </> "term-arg-trailing-backslash.md")
+              ("tests" </> "golden" </> "term-arg-trailing-backslash.tex")
+          , Golden
+              "Japanese index uses canonical translated definitions and glossary labels"
+              ("tests" </> "fixtures" </> "japanese-index.md")
+              ("tests" </> "golden" </> "japanese-index.tex")
+          , Golden
+              "raw hierarchical \\index subentries pass through; flat entries become term entries"
+              ("tests" </> "fixtures" </> "raw-index-entries.md")
+              ("tests" </> "golden" </> "raw-index-entries.tex")
+          ]
+        failureCases =
+          [ FailureCase
+              "distinct term keys cannot share a hyperlink slug"
+              ("tests" </> "fixtures" </> "term-anchor-collision.md")
+              "colliding term anchors"
+          , FailureCase
+              "case-distinct term keys cannot share a hyperlink slug"
+              ("tests" </> "fixtures" </> "term-anchor-case-collision.md")
+              "colliding term anchors"
+          , FailureCase
+              "duplicate termdefine keys are rejected"
+              ("tests" </> "fixtures" </> "bad-term-duplicate-define.md")
+              "[term-filter] duplicate \\termdefine:"
+          , FailureCase
+              "notation use before definition is rejected"
+              ("tests" </> "fixtures" </> "bad-notation-before-define.md")
+              "[notation-filter] notation used before \\define or \\forward:"
+          , FailureCase
+              "later embedded metadata does not authorize earlier notation"
+              ("tests" </> "fixtures" </> "bad-mathmeta-in-proof-order.md")
+              "[notation-filter] notation used before \\define or \\forward:"
+          , FailureCase
+              "malformed embedded metadata is rejected"
+              ("tests" </> "fixtures" </> "bad-mathmeta-in-proof.md")
+              "malformed mathmeta block"
+          , FailureCase
+              "forwarded notation must later be defined"
+              ("tests" </> "fixtures" </> "bad-forward-without-define.md")
+              "[notation-filter] notation forwarded but never defined:"
+          , FailureCase
+              "forwarded terms must later be defined"
+              ("tests" </> "fixtures" </> "bad-term-forward-without-define.md")
+              "[term-filter] term forwarded but never defined:"
+          , FailureCase
+              "dangling section references are rejected"
+              ("tests" </> "fixtures" </> "bad-section-ref.md")
+              "[ref-filter] dangling section reference(s):"
+          , FailureCase
+              "scope end without scope begin is rejected"
+              ("tests" </> "fixtures" </> "bad-decl-scope-end.md")
+              "\\scopeend without matching \\scopebegin"
+          , FailureCase
+              "export end without export begin is rejected"
+              ("tests" </> "fixtures" </> "bad-decl-export-end.md")
+              "\\exportend without matching \\export{...}"
+          , FailureCase
+              "import of an unknown export is rejected"
+              ("tests" </> "fixtures" </> "bad-decl-import.md")
+              "\\import{missing} references an unknown export"
+          , FailureCase
+              "nested declaration exports are rejected"
+              ("tests" </> "fixtures" </> "bad-decl-nested-export.md")
+              "\\export{inner} started before closing active \\export{outer}"
+          , FailureCase
+              "unclosed declaration scope is rejected"
+              ("tests" </> "fixtures" </> "bad-decl-unclosed-scope.md")
+              "\\scopebegin without matching \\scopeend"
+          , FailureCase
+              "unclosed declaration export is rejected"
+              ("tests" </> "fixtures" </> "bad-decl-unclosed-export.md")
+              "\\export{dangling} without matching \\exportend"
+          , FailureCase
+              "mathmeta notationtype requires a declared type"
+              ("tests" </> "fixtures" </> "bad-mathmeta-unknown-notation-type.md")
+              "references an unknown type; add \\type{typo-type} before using it"
+          , FailureCase
+              "mathmeta with rejects notation directives"
+              ("tests" </> "fixtures" </> "bad-mathmeta-with-define.md")
+              "malformed mathmeta block"
+          , FailureCase
+              "mathmeta with inside nested block does not leak outward"
+              ("tests" </> "fixtures" </> "bad-mathmeta-with-nested-leak.md")
+              "could not infer the syntactic type of a typed notation argument"
+          ]
+        successCases =
+          [
+            ( "dependency graph tolerates a chapter outside any \\part"
+            , "tests" </> "fixtures" </> "dependency-graph-partless-chapter.md"
+            )
+          ]
+        allTasks =
+          map (\g caseDir -> runGolden root caseDir filterBin g) goldens
+            ++ map (\f _caseDir -> runExpectedFailure root filterBin f) failureCases
+            ++ map (\s caseDir -> runExpectedSuccess root caseDir filterBin s) successCases
+            ++ [ \_caseDir -> pure semanticExprFailures
+               , runDependencyPlanTests
+               , (`runParserBoundaryTests` filterBin)
+               , \caseDir -> runCachePathOverride root caseDir filterBin
+               , \caseDir -> runDependencyLayoutCollision root caseDir filterBin
+               ]
+            ++ lintTasks filterBin
+            ++ injectBooklinksTasks filterBin
 
-    expectedFailures <-
-      mapM
-        (runExpectedFailure root filterBin)
-        [ FailureCase
-            "distinct term keys cannot share a hyperlink slug"
-            ("tests" </> "fixtures" </> "term-anchor-collision.md")
-            "colliding term anchors"
-        , FailureCase
-            "case-distinct term keys cannot share a hyperlink slug"
-            ("tests" </> "fixtures" </> "term-anchor-case-collision.md")
-            "colliding term anchors"
-        , FailureCase
-            "notation use before definition is rejected"
-            ("tests" </> "fixtures" </> "bad-notation-before-define.md")
-            "[notation-filter] notation used before \\define or \\forward:"
-        , FailureCase
-            "later embedded metadata does not authorize earlier notation"
-            ("tests" </> "fixtures" </> "bad-mathmeta-in-proof-order.md")
-            "[notation-filter] notation used before \\define or \\forward:"
-        , FailureCase
-            "malformed embedded metadata is rejected"
-            ("tests" </> "fixtures" </> "bad-mathmeta-in-proof.md")
-            "malformed mathmeta block"
-        , FailureCase
-            "forwarded notation must later be defined"
-            ("tests" </> "fixtures" </> "bad-forward-without-define.md")
-            "[notation-filter] notation forwarded but never defined:"
-        , FailureCase
-            "forwarded terms must later be defined"
-            ("tests" </> "fixtures" </> "bad-term-forward-without-define.md")
-            "[term-filter] term forwarded but never defined:"
-        , FailureCase
-            "dangling section references are rejected"
-            ("tests" </> "fixtures" </> "bad-section-ref.md")
-            "[ref-filter] dangling section reference(s):"
-        , FailureCase
-            "scope end without scope begin is rejected"
-            ("tests" </> "fixtures" </> "bad-decl-scope-end.md")
-            "\\scopeend without matching \\scopebegin"
-        , FailureCase
-            "export end without export begin is rejected"
-            ("tests" </> "fixtures" </> "bad-decl-export-end.md")
-            "\\exportend without matching \\export{...}"
-        , FailureCase
-            "import of an unknown export is rejected"
-            ("tests" </> "fixtures" </> "bad-decl-import.md")
-            "\\import{missing} references an unknown export"
-        , FailureCase
-            "nested declaration exports are rejected"
-            ("tests" </> "fixtures" </> "bad-decl-nested-export.md")
-            "\\export{inner} started before closing active \\export{outer}"
-        , FailureCase
-            "unclosed declaration scope is rejected"
-            ("tests" </> "fixtures" </> "bad-decl-unclosed-scope.md")
-            "\\scopebegin without matching \\scopeend"
-        , FailureCase
-            "unclosed declaration export is rejected"
-            ("tests" </> "fixtures" </> "bad-decl-unclosed-export.md")
-            "\\export{dangling} without matching \\exportend"
-        , FailureCase
-            "mathmeta notationtype requires a declared type"
-            ("tests" </> "fixtures" </> "bad-mathmeta-unknown-notation-type.md")
-            "references an unknown type; add \\type{typo-type} before using it"
-        , FailureCase
-            "mathmeta with rejects notation directives"
-            ("tests" </> "fixtures" </> "bad-mathmeta-with-define.md")
-            "malformed mathmeta block"
-        , FailureCase
-            "mathmeta with inside nested block does not leak outward"
-            ("tests" </> "fixtures" </> "bad-mathmeta-with-nested-leak.md")
-            "could not infer the syntactic type of a typed notation argument"
-        ]
-
-    successFailures <-
-      mapM
-        (runExpectedSuccess root tmp filterBin)
-        [
-          ( "dependency graph tolerates a chapter outside any \\part"
-          , "tests" </> "fixtures" </> "dependency-graph-partless-chapter.md"
-          )
-        ]
-
-    planFailures <- runDependencyPlanTests tmp
-
-    layoutFailures <- runDependencyLayoutCollision root tmp filterBin
-    cachePathFailures <- runCachePathOverride root tmp filterBin
-
-    parserFailures <- runParserBoundaryTests tmp filterBin
-
-    lintFailures <- runLintTests tmp filterBin
-
-    injectFailures <- runInjectBooklinksTests tmp filterBin
-
-    let failures =
-          concat goldenFailures
-            ++ concat expectedFailures
-            ++ concat successFailures
-            ++ semanticExprFailures
-            ++ planFailures
-            ++ parserFailures
-            ++ cachePathFailures
-            ++ layoutFailures
-            ++ lintFailures
-            ++ injectFailures
+    results <- runTasksParallel jobs tmp allTasks
+    let failures = concat results
     unless (null failures) $ do
       hPutStrLn stderr ""
       hPutStrLn stderr "book-filter golden tests failed:"
       forM_ failures (hPutStrLn stderr . ("  " <>))
       exitFailure
+    putStrLn ("PASS: book-filter-golden ran " <> show (length allTasks) <> " cases")
+
+resolveJobs :: IO Int
+resolveJobs = do
+  envVal <- lookupEnv "TEST_JOBS"
+  caps <- getNumCapabilities
+  let fallback = max 1 (min 8 caps)
+  pure $ case envVal >>= readMaybe of
+    Just n | n >= 1 -> n
+    _ -> fallback
+
+runTasksParallel :: Int -> FilePath -> [FilePath -> IO [String]] -> IO [[String]]
+runTasksParallel jobs tmp tasks = do
+  sem <- newQSem (max 1 jobs)
+  vars <-
+    mapM
+      ( \(idx, task) -> do
+          let caseDir = tmp </> ("case-" <> show idx)
+          createDirectoryIfMissing True caseDir
+          done <- newEmptyMVar
+          _ <-
+            forkIO $
+              bracket_ (waitQSem sem) (signalQSem sem) $ do
+                let handleTaskErr :: SomeException -> IO [String]
+                    handleTaskErr exc = pure ["case-" <> show idx <> " threw exception: " <> show exc]
+                res <- task caseDir `catch` handleTaskErr
+                _ <- evaluate (length (concat res))
+                putMVar done res
+          pure done
+      )
+      (zip [1 :: Int ..] tasks)
+  mapM takeMVar vars
 
 createTestDirectory :: FilePath -> IO FilePath
 createTestDirectory parent = do
@@ -401,7 +433,7 @@ runParserBoundaryTests tmp filterBin = do
       "\\begin{proof}\n[@Repeated] and [@Repeated] and [@] and [@].\n\\end{proof}\n"
   (code, output, errors) <- readCreateProcessWithExitCode parserProcess input
   calls <- readTestFile counter
-  let cacheFailures = ["raw citation cache did not reuse equal candidates: " <> show (length calls) <> "\n" <> errors | code /= ExitSuccess || length calls /= 2 || not ("Cite" `isInfixOf` output)]
+  let cacheFailures = ["raw citation batch cache did not parse distinct candidates in one subprocess call: " <> show (length calls) <> "\n" <> errors | code /= ExitSuccess || length calls /= 1 || not ("Cite" `isInfixOf` output) || not ("[@]" `isInfixOf` output)]
   let glossary = tmp </> "glossary.yaml"
   writeFile glossary "terms: []\n"
   (_, glossaryInput, _) <- readProcessWithExitCode pandoc ["-f", "markdown", "-t", "json", "-M", "index-glossary:" <> glossary] "Text."
@@ -413,30 +445,29 @@ runParserBoundaryTests tmp filterBin = do
   (lintCode, _, lintErrors) <- readProcessWithExitCode filterBin ["lint", fenced] ""
   pure (cacheFailures ++ decodeFailures ++ ["headings inside fenced code incorrectly resolved references\n" <> lintErrors | lintCode == ExitSuccess || not ("dangling section reference sec:fake" `isInfixOf` lintErrors) || not ("dangling section reference sec:also-fake" `isInfixOf` lintErrors)])
 
-runLintTests :: FilePath -> FilePath -> IO [String]
-runLintTests tmp filterBin = do
-  let okInput = tmp </> "lint-ok.md"
-      badInput = tmp </> "lint-bad.md"
-      fixInput = tmp </> "lint-fix.md"
-      rawNotationInput = tmp </> "lint-raw-notation.md"
-      rawNotationFixInput = tmp </> "lint-raw-notation-fix.md"
-  writeFile okInput "short line\n"
-  writeFile badInput "short line\nthis line is too long\n"
-  writeFile fixInput "short line\nthis line is too long\n"
-  writeFile rawNotationInput "Use $\\mathbb{N}$, $\\omega_1^{CK}$, $\\aleph_1$, $\\beth_\\alpha$, and $A \\subseteq B \\setminus C$ here.\n"
-  writeFile rawNotationFixInput "Use $\\mathbb{N}$, $\\mathbb{R}$, $\\omega_1$, $\\omega_1^{CK}$, $\\aleph_0$, $\\aleph_1$, $\\beth_\\alpha$, and $A \\subsetneq B \\setminus (C \\setminus D) \\subseteq E$ here.\n"
-  okFailures <- runLintSuccess filterBin okInput
-  badFailures <- runLintExpectedFailure filterBin badInput
-  fixFailures <- runLintFix filterBin fixInput
-  rawNotationFailures <- runLintRawNotationExpectedFailure filterBin rawNotationInput
-  rawNotationFixFailures <- runLintRawNotationFix filterBin rawNotationFixInput
-  pure
-    ( okFailures
-        ++ badFailures
-        ++ fixFailures
-        ++ rawNotationFailures
-        ++ rawNotationFixFailures
-    )
+lintTasks :: FilePath -> [FilePath -> IO [String]]
+lintTasks filterBin =
+  [ \tmp -> do
+      let okInput = tmp </> "lint-ok.md"
+      writeFile okInput "short line\n"
+      runLintSuccess filterBin okInput
+  , \tmp -> do
+      let badInput = tmp </> "lint-bad.md"
+      writeFile badInput "short line\nthis line is too long\n"
+      runLintExpectedFailure filterBin badInput
+  , \tmp -> do
+      let fixInput = tmp </> "lint-fix.md"
+      writeFile fixInput "short line\nthis line is too long\n"
+      runLintFix filterBin fixInput
+  , \tmp -> do
+      let rawNotationInput = tmp </> "lint-raw-notation.md"
+      writeFile rawNotationInput "Use $\\mathbb{N}$, $\\omega_1^{CK}$, $\\aleph_1$, $\\beth_\\alpha$, and $A \\subseteq B \\setminus C$ here.\n"
+      runLintRawNotationExpectedFailure filterBin rawNotationInput
+  , \tmp -> do
+      let rawNotationFixInput = tmp </> "lint-raw-notation-fix.md"
+      writeFile rawNotationFixInput "Use $\\mathbb{N}$, $\\mathbb{R}$, $\\omega_1$, $\\omega_1^{CK}$, $\\aleph_0$, $\\aleph_1$, $\\beth_\\alpha$, and $A \\subsetneq B \\setminus (C \\setminus D) \\subseteq E$ here.\n"
+      runLintRawNotationFix filterBin rawNotationFixInput
+  ]
 
 runLintSuccess :: FilePath -> FilePath -> IO [String]
 runLintSuccess filterBin input = do
@@ -523,17 +554,31 @@ runLintRawNotationFix filterBin input = do
 -- The inject-booklinks subcommand consumes a sourcemap whose match.source must
 -- equal the --source path, so the fixtures are generated in the temp dir (like
 -- the lint tests) rather than checked in.
-runInjectBooklinksTests :: FilePath -> FilePath -> IO [String]
-runInjectBooklinksTests tmp filterBin = do
-  happy <- happyPath
-  anonymous <- anonymousPath
-  structured <- structuredPath
-  inlineMath <-
-    expectedError "inline-math" "Value $x$ here.\n" [(7, 13)] "falls inside inline math"
-  overlap <-
-    expectedError "overlap" "alpha beta gamma\n" [(0, 10), (6, 16)] "overlapping source-map spans"
-  skip <- skipPath
-  pure (happy ++ anonymous ++ structured ++ inlineMath ++ overlap ++ skip)
+injectBooklinksTasks :: FilePath -> [FilePath -> IO [String]]
+injectBooklinksTasks filterBin =
+  [ \tmp -> runInjectSubcase tmp filterBin InjectHappy
+  , \tmp -> runInjectSubcase tmp filterBin InjectAnonymous
+  , \tmp -> runInjectSubcase tmp filterBin InjectStructured
+  , \tmp -> runInjectSubcase tmp filterBin (InjectError "inline-math" "Value $x$ here.\n" [(7, 13)] "falls inside inline math")
+  , \tmp -> runInjectSubcase tmp filterBin (InjectError "overlap" "alpha beta gamma\n" [(0, 10), (6, 16)] "overlapping source-map spans")
+  , \tmp -> runInjectSubcase tmp filterBin InjectSkip
+  ]
+
+data InjectSubcase
+  = InjectHappy
+  | InjectAnonymous
+  | InjectStructured
+  | InjectError String String [(Int, Int)] String
+  | InjectSkip
+
+runInjectSubcase :: FilePath -> FilePath -> InjectSubcase -> IO [String]
+runInjectSubcase tmp filterBin subcase =
+  case subcase of
+    InjectHappy -> happyPath
+    InjectAnonymous -> anonymousPath
+    InjectStructured -> structuredPath
+    InjectError name source spans needle -> expectedError name source spans needle
+    InjectSkip -> skipPath
  where
   sourceFile = tmp </> "inject-source.md"
   mapFile = tmp </> "inject-map.json"

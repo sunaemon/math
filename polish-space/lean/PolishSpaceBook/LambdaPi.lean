@@ -313,21 +313,22 @@ theorem piName_represents : realRepresentation.toFun piNamePoint = Real.pi :=
     $$T_N(t):=\sum_{j<N}(-1)^j\frac{t^{2j+1}}{2j+1}.$$
     The nonnegative magnitudes $t^{2j+1}/(2j+1)$ decrease and are bounded by $t^j$, so they form a summable sequence.
     The series sums to $\arctan t$, and the alternating-series estimate bounds the error by the next term:
-    $$|T_N(t)-\arctan t|\le\frac{t^{2N+1}}{2N+1}.$$
+    $$\Abs{T_N(t)-\arctan t}\le\frac{t^{2N+1}}{2N+1}.$$
     Both arguments in Machin's formula are at most $1/2$. For $N=n+4$, we have $2N+1\ge n+8$, so each arctangent error
     is at most $2^{-(n+8)}$. Consequently the rational
     $$q_n:=16T_{n+4}(1/5)-4T_{n+4}(1/239)$$
     satisfies
-    $$|q_n-\pi|\le(16+4)2^{-(n+8)}\le2^{-(n+3)}.$$
+    $$\Abs{q_n-\pi}\le(16+4)2^{-(n+8)}\le2^{-(n+3)}.$$
     As in the preceding examples, this proves convergence to $\pi$ and the pairwise bounds for a fast Cauchy name.
 
     We next implement these rational partial sums. Represent the alternating sign by two natural numbers:
-    $$(u_0,v_0)=(1,0),\qquad (u_{j+1},v_{j+1})=(v_j,u_j).$$
+    $$\Pair{u_0}{v_0}=\Pair{1}{0},\qquad \Pair{u_{j+1}}{v_{j+1}}=\Pair{v_j}{u_j}.$$
     Taking the difference in the integers, induction gives $u_j-v_j=(-1)^j$. For a fixed positive integer $b$, set
     $$c_{b,j}:=\RationalCode{u_j}{v_j}{(2j+1)b^{2j+1}-1}.$$
     Its denominator is positive, and its rational value is
     $$\RationalValue{c_{b,j}}=\frac{(-1)^j}{(2j+1)b^{2j+1}}.$$
-    The two sign components are computed by swapping numerical projections in a recursion starting at the code of $(1,0)$.
+    The two sign components are computed by swapping numerical projections in a recursion starting at the code of
+    $\Pair{1}{0}$.
     A second recursion, starting at $1$ and multiplying by $b$ at each step, computes $k\mapsto b^k$.
     Compose these recursions with addition, multiplication, predecessor, and pairing. This constructs a closed term $B_b$
     with

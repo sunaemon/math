@@ -48,8 +48,8 @@ theorem earlierWord_decidable (ε : ℕ → ℕ) : LambdaRelative.DecidablePredi
     and their guards. For a bounded intersection use the whole space outside the bound; for a bounded
     union use the empty set there. The parameter-preserving countable programs then implement both
     bounded operations. The finite-prefix lemma supplies both presentations of
-    $$D_{e,s}:=\{y:(\restrict{y}{|s|},s)\in T_e\}.$$
-    Its predicate is the joint finite-node decider for the indexed trees, with the graph index and the
+    $$D_{e,s}:=\{y:\Pair{\restrict{y}{\Length{s}}}{s}\in T_e\}.$$
+    Its predicate is the joint node membership decider for the indexed trees, with the graph index and the
     word code supplied as numerical data.
 -/
 def competitorCodeTerm := pairNumerical (codeFirst (numericalProjectionTerm true))
@@ -70,8 +70,8 @@ def competitorCodeTerm := pairNumerical (codeFirst (numericalProjectionTerm true
     and their guards. For a bounded intersection use the whole space outside the bound; for a bounded
     union use the empty set there. The parameter-preserving countable programs then implement both
     bounded operations. The finite-prefix lemma supplies both presentations of
-    $$D_{e,s}:=\{y:(\restrict{y}{|s|},s)\in T_e\}.$$
-    Its predicate is the joint finite-node decider for the indexed trees, with the graph index and the
+    $$D_{e,s}:=\{y:\Pair{\restrict{y}{\Length{s}}}{s}\in T_e\}.$$
+    Its predicate is the joint node membership decider for the indexed trees, with the graph index and the
     word code supplied as numerical data.
 -/
 theorem competitorCode_computes : NumericalComputes competitorCodeTerm
@@ -94,8 +94,8 @@ theorem competitorCode_computes : NumericalComputes competitorCodeTerm
     and their guards. For a bounded intersection use the whole space outside the bound; for a bounded
     union use the empty set there. The parameter-preserving countable programs then implement both
     bounded operations. The finite-prefix lemma supplies both presentations of
-    $$D_{e,s}:=\{y:(\restrict{y}{|s|},s)\in T_e\}.$$
-    Its predicate is the joint finite-node decider for the indexed trees, with the graph index and the
+    $$D_{e,s}:=\{y:\Pair{\restrict{y}{\Length{s}}}{s}\in T_e\}.$$
+    Its predicate is the joint node membership decider for the indexed trees, with the graph index and the
     word code supplied as numerical data.
 -/
 def restrictedWordCodeTerm := pairNumerical (codeFirst (numericalProjectionTerm true))
@@ -117,8 +117,8 @@ def restrictedWordCodeTerm := pairNumerical (codeFirst (numericalProjectionTerm 
     and their guards. For a bounded intersection use the whole space outside the bound; for a bounded
     union use the empty set there. The parameter-preserving countable programs then implement both
     bounded operations. The finite-prefix lemma supplies both presentations of
-    $$D_{e,s}:=\{y:(\restrict{y}{|s|},s)\in T_e\}.$$
-    Its predicate is the joint finite-node decider for the indexed trees, with the graph index and the
+    $$D_{e,s}:=\{y:\Pair{\restrict{y}{\Length{s}}}{s}\in T_e\}.$$
+    Its predicate is the joint node membership decider for the indexed trees, with the graph index and the
     word code supplied as numerical data.
 -/
 theorem restrictedWordCode_computes : NumericalComputes restrictedWordCodeTerm
@@ -145,14 +145,15 @@ theorem withinWord_decidable (ε : ℕ → ℕ) : LambdaRelative.DecidablePredic
     C'_s:=\pi_0([T_{d(e,\LambdaListCode{s})}]).$$
     Construct the first and coherent prefix tests, together with their negative counterparts, by
     $$\begin{aligned}
-    B_s&:=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\|t_j|=|s|}}C_{t_j}},\\
-    B_s^-&:=C'_s\cup\bigcup_{\substack{j<\LambdaListCode{s}\\|t_j|=|s|}}C_{t_j},\\
-    H_s&:=\bigcap_{0\le k\le|s|}B_{\restrict{s}{k}},\\
-    H_s^-&:=\bigcup_{0\le k\le|s|}B_{\restrict{s}{k}}^-.
+    B_s&:=C_s\cap\bigcap_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C'_{t_j},\\
+    B_s^-&:=C'_s\cup\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j},\\
+    H_s&:=\bigcap_{0\le k\le\Length{s}}B_{\restrict{s}{k}},\\
+    H_s^-&:=\bigcup_{0\le k\le\Length{s}}B_{\restrict{s}{k}}^-.
     \end{aligned}$$
-    The negative tests are complements of the corresponding positive tests whenever the separated
-    input presentations are complementary. All families are nevertheless constructed on every numerical
-    input. The index generator does not check that hypothesis.
+    When $C'_t$ is the complement of $C_t$ for every word $t$, De Morgan's laws give
+    $$B_s=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j}}$$
+    and make both negative tests complements of their positive counterparts. The index generator builds
+    the four families on every numerical input without testing this hypothesis.
 -/
 def firstPrefixPair (A : UniformSetPair ε) : UniformSetPair ε :=
   A.inter (((UniformSetPair.guard (earlierWord_decidable ε)).swap.union
@@ -169,14 +170,15 @@ def firstPrefixPair (A : UniformSetPair ε) : UniformSetPair ε :=
     C'_s:=\pi_0([T_{d(e,\LambdaListCode{s})}]).$$
     Construct the first and coherent prefix tests, together with their negative counterparts, by
     $$\begin{aligned}
-    B_s&:=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\|t_j|=|s|}}C_{t_j}},\\
-    B_s^-&:=C'_s\cup\bigcup_{\substack{j<\LambdaListCode{s}\\|t_j|=|s|}}C_{t_j},\\
-    H_s&:=\bigcap_{0\le k\le|s|}B_{\restrict{s}{k}},\\
-    H_s^-&:=\bigcup_{0\le k\le|s|}B_{\restrict{s}{k}}^-.
+    B_s&:=C_s\cap\bigcap_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C'_{t_j},\\
+    B_s^-&:=C'_s\cup\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j},\\
+    H_s&:=\bigcap_{0\le k\le\Length{s}}B_{\restrict{s}{k}},\\
+    H_s^-&:=\bigcup_{0\le k\le\Length{s}}B_{\restrict{s}{k}}^-.
     \end{aligned}$$
-    The negative tests are complements of the corresponding positive tests whenever the separated
-    input presentations are complementary. All families are nevertheless constructed on every numerical
-    input. The index generator does not check that hypothesis.
+    When $C'_t$ is the complement of $C_t$ for every word $t$, De Morgan's laws give
+    $$B_s=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j}}$$
+    and make both negative tests complements of their positive counterparts. The index generator builds
+    the four families on every numerical input without testing this hypothesis.
 -/
 def coherentPrefixPair (A : UniformSetPair ε) : UniformSetPair ε :=
   ((UniformSetPair.guard (withinWord_decidable ε)).swap.union
@@ -193,14 +195,15 @@ def coherentPrefixPair (A : UniformSetPair ε) : UniformSetPair ε :=
     C'_s:=\pi_0([T_{d(e,\LambdaListCode{s})}]).$$
     Construct the first and coherent prefix tests, together with their negative counterparts, by
     $$\begin{aligned}
-    B_s&:=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\|t_j|=|s|}}C_{t_j}},\\
-    B_s^-&:=C'_s\cup\bigcup_{\substack{j<\LambdaListCode{s}\\|t_j|=|s|}}C_{t_j},\\
-    H_s&:=\bigcap_{0\le k\le|s|}B_{\restrict{s}{k}},\\
-    H_s^-&:=\bigcup_{0\le k\le|s|}B_{\restrict{s}{k}}^-.
+    B_s&:=C_s\cap\bigcap_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C'_{t_j},\\
+    B_s^-&:=C'_s\cup\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j},\\
+    H_s&:=\bigcap_{0\le k\le\Length{s}}B_{\restrict{s}{k}},\\
+    H_s^-&:=\bigcup_{0\le k\le\Length{s}}B_{\restrict{s}{k}}^-.
     \end{aligned}$$
-    The negative tests are complements of the corresponding positive tests whenever the separated
-    input presentations are complementary. All families are nevertheless constructed on every numerical
-    input. The index generator does not check that hypothesis.
+    When $C'_t$ is the complement of $C_t$ for every word $t$, De Morgan's laws give
+    $$B_s=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j}}$$
+    and make both negative tests complements of their positive counterparts. The index generator builds
+    the four families on every numerical input without testing this hypothesis.
 -/
 theorem correct_firstPrefixPair (A : UniformSetPair ε) {e : ℕ}
     (hA : ∀ s, A.CorrectAt (Nat.pair e s)) (s : ℕ) :
@@ -224,14 +227,15 @@ theorem correct_firstPrefixPair (A : UniformSetPair ε) {e : ℕ}
     C'_s:=\pi_0([T_{d(e,\LambdaListCode{s})}]).$$
     Construct the first and coherent prefix tests, together with their negative counterparts, by
     $$\begin{aligned}
-    B_s&:=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\|t_j|=|s|}}C_{t_j}},\\
-    B_s^-&:=C'_s\cup\bigcup_{\substack{j<\LambdaListCode{s}\\|t_j|=|s|}}C_{t_j},\\
-    H_s&:=\bigcap_{0\le k\le|s|}B_{\restrict{s}{k}},\\
-    H_s^-&:=\bigcup_{0\le k\le|s|}B_{\restrict{s}{k}}^-.
+    B_s&:=C_s\cap\bigcap_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C'_{t_j},\\
+    B_s^-&:=C'_s\cup\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j},\\
+    H_s&:=\bigcap_{0\le k\le\Length{s}}B_{\restrict{s}{k}},\\
+    H_s^-&:=\bigcup_{0\le k\le\Length{s}}B_{\restrict{s}{k}}^-.
     \end{aligned}$$
-    The negative tests are complements of the corresponding positive tests whenever the separated
-    input presentations are complementary. All families are nevertheless constructed on every numerical
-    input. The index generator does not check that hypothesis.
+    When $C'_t$ is the complement of $C_t$ for every word $t$, De Morgan's laws give
+    $$B_s=\SetDifference{C_s}{\bigcup_{\substack{j<\LambdaListCode{s}\\\Length{t_j}=\Length{s}}}C_{t_j}}$$
+    and make both negative tests complements of their positive counterparts. The index generator builds
+    the four families on every numerical input without testing this hypothesis.
 -/
 theorem correct_coherentPrefixPair (A : UniformSetPair ε) {e : ℕ}
     (hA : ∀ s, A.CorrectAt (Nat.pair e s)) (s : ℕ) :
@@ -302,8 +306,8 @@ theorem graphNode_decidable (ε : ℕ → ℕ) : LambdaRelative.DecidablePredica
     and their guards. For a bounded intersection use the whole space outside the bound; for a bounded
     union use the empty set there. The parameter-preserving countable programs then implement both
     bounded operations. The finite-prefix lemma supplies both presentations of
-    $$D_{e,s}:=\{y:(\restrict{y}{|s|},s)\in T_e\}.$$
-    Its predicate is the joint finite-node decider for the indexed trees, with the graph index and the
+    $$D_{e,s}:=\{y:\Pair{\restrict{y}{\Length{s}}}{s}\in T_e\}.$$
+    Its predicate is the joint node membership decider for the indexed trees, with the graph index and the
     word code supplied as numerical data.
 -/
 def graphNodePair (ε : ℕ → ℕ) : UniformSetPair ε :=
@@ -331,12 +335,13 @@ def imageFormulaPair (A : UniformSetPair ε) : UniformSetPair ε :=
   excerpt: |
     Finally set
     $$\begin{aligned}
-    R_{e,n,s}^+&:=\begin{cases}H_s\cap D_{e,s},&\Length{s}=n,\\\emptyset,&\Length{s}\ne n,\end{cases}\\
-    R_{e,n,s}^-&:=\begin{cases}H_s^-\cup D_{e,s}^{\complement},&\Length{s}=n,\\\BaireSpace,&\Length{s}\ne n,\end{cases}\\
+    R_{e,n,s}^+&:=\begin{cases}H_s\cap D_{e,s},&\CaseIf{\Length{s}=n},\\\emptyset,&\CaseIf{\Length{s}\ne n},\end{cases}\\
+    R_{e,n,s}^-&:=\begin{cases}H_s^-\cup D_{e,s}^{\complement},&\CaseIf{\Length{s}=n},\\\BaireSpace,&
+    \CaseIf{\Length{s}\ne n},\end{cases}\\
     A_e^+&:=\bigcap_{n\in\NN}\bigcup_{j\in\NN}R_{e,n,t_j}^+,\\
     A_e^-&:=\bigcup_{n\in\NN}\bigcap_{j\in\NN}R_{e,n,t_j}^-.
     \end{aligned}$$
-    The length guard and both countable operations preserve joint finite-node decidability, including
+    The length guard and both countable operations preserve joint decidability of node membership, including
     the outer graph index. The image formula gives the positive set, and complementarity of the input
     prefix tests gives the negative set. The inverse prefix sets and their negative presentations are
     $$A_e^+\cap C_s,\qquad A_e^-\cup C'_s.$$
@@ -365,11 +370,11 @@ theorem correct_imageFormulaPair (A : UniformSetPair ε) {e : ℕ}
   target: prose
   excerpt: |
     If $\Pair{y}{x}\in[T_e]$, choose $s=\restrict{x}{n}$ at every length. The graph-prefix equivalence gives
-    $y\in H_s$, and the branch condition gives membership of the finite pair.
+    $y\in H_s$, and the branch condition gives membership of the corresponding pair of prefixes.
     Conversely, choose a word $s_n$ at every length on the right-hand side. For $n\le m$, the word
     $\restrict{s_m}{n}$ has length $n$, and the output belongs to its coherent test. Disjointness at that
     length forces $s_n=\restrict{s_m}{n}$. These compatible words define a sequence $x$ with
-    $\restrict{x}{n}=s_n$ for all $n$. Every finite pair belongs to the tree, so $\Pair{y}{x}\in[T_e]$.
+    $\restrict{x}{n}=s_n$ for all $n$. Every such pair of prefixes belongs to the tree, so $\Pair{y}{x}\in[T_e]$.
     The argument includes the empty-graph case: satisfying the right-hand side would produce a branch.
 -/
 theorem mem_imageFormulaPair (A : UniformSetPair ε) {e : ℕ}
@@ -420,7 +425,7 @@ def inverseFormulaPair (A : UniformSetPair ε) : UniformSetPair ε :=
     identities prove that the negative presentation projects to its complement. Intersect the image with
     each separated prefix test to obtain the inverse prefix sets, and take the union of the two negative
     presentations for their complements. Every stage retains the graph index and the relevant word and
-    length codes as numerical inputs. Specialize the resulting fixed joint finite-node programs and compose
+    length codes as numerical inputs. Specialize the resulting fixed joint node membership programs and compose
     with the graph-index generator. This gives all four total index maps without testing injectivity,
     nonemptiness, or termination of the supplied map program.
 -/
@@ -491,7 +496,7 @@ theorem uniform_effective_lusin_suslin_indices (ε : ℕ → ℕ) :
     ∃ (M N I J : AlphaTerm) (m n i j : ℕ → ℕ),
       NumericalComputes M m ∧ NumericalComputes N n ∧
       NumericalComputes I i ∧ NumericalComputes J j ∧
-      ∀ e p (T : Set (List ℕ)), LambdaRelative.Decides ε (Term.closedProgram p) (· ∈ T) →
+      ∀ e p (T : Set (List ℕ)), LambdaRelative.ComputesDecisionBit ε (Term.closedProgram p) (· ∈ T) →
       ∀ F : treeBody T → (ℕ → ℕ),
         (∀ x k, OracleRuns (pairBaire ε x.val) (Term.closedProgram e) k (F x k)) →
         Function.Injective F →

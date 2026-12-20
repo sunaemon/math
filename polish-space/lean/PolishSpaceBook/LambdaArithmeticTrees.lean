@@ -39,14 +39,22 @@ private theorem prefix_getD (p : ℕ → ℕ) {n i : ℕ} (h : i < n) :
     \end{aligned}$$
     Then the two row testers are the closed terms obtained by expanding
     $$\begin{aligned}
-    \LambdaTermName{numberRow}_{ \forall \exists}&:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{numberPredicate}o
+    &\LambdaTermName{numberRow}_{ \forall \exists}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{numberPredicate}o
     \bigl( \LambdaNumericPair\, \LambdaTermName{firstEntry}(z)\,
-     ( \LambdaNumericPair\, \LambdaTermName{rowIndex}(z)\, \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z),
-    \LambdaTermName{rowIndex}(z))) \bigr)}},\\
-    \LambdaTermName{numberRow}_{ \exists \forall}&:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{numberPredicate}o
+     ( \LambdaNumericPair\, \LambdaTermName{rowIndex}(z)\,\\
+    &\quad \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z),
+    \LambdaTermName{rowIndex}(z))) \bigr)
+    \end{aligned}}},\\
+    &\LambdaTermName{numberRow}_{ \exists \forall}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{numberPredicate}o
     \bigl( \LambdaNumericPair\, \LambdaTermName{firstEntry}(z)\,
-     ( \LambdaNumericPair\, \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z), \ChurchNumeral{0})\,
-    \LambdaTermName{rowIndex}(z)) \bigr)}}.
+     ( \LambdaNumericPair\,\\
+    &\quad \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z), \ChurchNumeral{0})\,
+    \LambdaTermName{rowIndex}(z)) \bigr)
+    \end{aligned}}}.
     \end{aligned}$$
 -/
 def forallExistsInputTerm : AlphaTerm := pairNumerical
@@ -58,9 +66,8 @@ def forallExistsInputTerm : AlphaTerm := pairNumerical
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Numerical projections recover the row number and both word codes. List access reads the indicated
     entries, returning zero when an entry is missing. Pairing therefore feeds $\LambdaTermName{numberPredicate}$ the code of
     $\Tuple{s(0),i,t(i)}$ in the first case and $\Tuple{s(0),t(0),i}$ in the second. Two outer beta contractions expose
@@ -68,7 +75,6 @@ def forallExistsInputTerm : AlphaTerm := pairNumerical
     $i+1$, every indicated entry is present, so these tests have exactly the meanings asserted in the
     numerical-quantifier lemma. Use the successor program for the prefix bound. To obtain the complement
     of the first projection, apply the second construction to the decision program for $\neg \mathcal R$.
-    \end{proof}
 -/
 theorem forallExistsInput_computes : NumericalComputes forallExistsInputTerm
     (fun z => Nat.pair ((NatListCode.decode z.unpair.2.unpair.1).getD 0 0)
@@ -99,14 +105,22 @@ theorem forallExistsInput_computes : NumericalComputes forallExistsInputTerm
     \end{aligned}$$
     Then the two row testers are the closed terms obtained by expanding
     $$\begin{aligned}
-    \LambdaTermName{numberRow}_{ \forall \exists}&:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{numberPredicate}o
+    &\LambdaTermName{numberRow}_{ \forall \exists}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{numberPredicate}o
     \bigl( \LambdaNumericPair\, \LambdaTermName{firstEntry}(z)\,
-     ( \LambdaNumericPair\, \LambdaTermName{rowIndex}(z)\, \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z),
-    \LambdaTermName{rowIndex}(z))) \bigr)}},\\
-    \LambdaTermName{numberRow}_{ \exists \forall}&:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{numberPredicate}o
+     ( \LambdaNumericPair\, \LambdaTermName{rowIndex}(z)\,\\
+    &\quad \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z),
+    \LambdaTermName{rowIndex}(z))) \bigr)
+    \end{aligned}}},\\
+    &\LambdaTermName{numberRow}_{ \exists \forall}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{numberPredicate}o
     \bigl( \LambdaNumericPair\, \LambdaTermName{firstEntry}(z)\,
-     ( \LambdaNumericPair\, \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z), \ChurchNumeral{0})\,
-    \LambdaTermName{rowIndex}(z)) \bigr)}}.
+     ( \LambdaNumericPair\,\\
+    &\quad \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z), \ChurchNumeral{0})\,
+    \LambdaTermName{rowIndex}(z)) \bigr)
+    \end{aligned}}}.
     \end{aligned}$$
 -/
 def existsForallInputTerm : AlphaTerm := pairNumerical
@@ -119,9 +133,8 @@ def existsForallInputTerm : AlphaTerm := pairNumerical
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Numerical projections recover the row number and both word codes. List access reads the indicated
     entries, returning zero when an entry is missing. Pairing therefore feeds $\LambdaTermName{numberPredicate}$ the code of
     $\Tuple{s(0),i,t(i)}$ in the first case and $\Tuple{s(0),t(0),i}$ in the second. Two outer beta contractions expose
@@ -129,7 +142,6 @@ def existsForallInputTerm : AlphaTerm := pairNumerical
     $i+1$, every indicated entry is present, so these tests have exactly the meanings asserted in the
     numerical-quantifier lemma. Use the successor program for the prefix bound. To obtain the complement
     of the first projection, apply the second construction to the decision program for $\neg \mathcal R$.
-    \end{proof}
 -/
 theorem existsForallInput_computes : NumericalComputes existsForallInputTerm
     (fun z => Nat.pair ((NatListCode.decode z.unpair.2.unpair.1).getD 0 0)
@@ -153,7 +165,8 @@ theorem existsForallInput_computes : NumericalComputes existsForallInputTerm
     In either case row $i$ reads only the first $i+1$ entries of the point and witness. On arbitrary finite
     words, read missing entries as zero; this makes each row a total decidable predicate on word codes.
     The bounded-prefix construction of §{sec:lambda-recursive-borel-separation} turns these rows, with bound
-    $i+1$, into a decidable pair tree. A branch satisfies every row, and every pair satisfying the rows is
+    $i+1$, into a pair tree with decidable node membership.
+    A branch satisfies every row, and every pair satisfying the rows is
     a branch. Projecting the first tree yields $A$: existence of all the numerical witnesses permits choosing
     the sequence $q$. Projecting the second yields its complement: a single failed input can be stored in
     a constant sequence. This is an existence argument for witnesses, not a procedure selecting them.
@@ -178,14 +191,22 @@ theorem existsForallInput_computes : NumericalComputes existsForallInputTerm
     \end{aligned}$$
     Then the two row testers are the closed terms obtained by expanding
     $$\begin{aligned}
-    \LambdaTermName{numberRow}_{ \forall \exists}&:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{numberPredicate}o
+    &\LambdaTermName{numberRow}_{ \forall \exists}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{numberPredicate}o
     \bigl( \LambdaNumericPair\, \LambdaTermName{firstEntry}(z)\,
-     ( \LambdaNumericPair\, \LambdaTermName{rowIndex}(z)\, \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z),
-    \LambdaTermName{rowIndex}(z))) \bigr)}},\\
-    \LambdaTermName{numberRow}_{ \exists \forall}&:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{numberPredicate}o
+     ( \LambdaNumericPair\, \LambdaTermName{rowIndex}(z)\,\\
+    &\quad \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z),
+    \LambdaTermName{rowIndex}(z))) \bigr)
+    \end{aligned}}},\\
+    &\LambdaTermName{numberRow}_{ \exists \forall}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{numberPredicate}o
     \bigl( \LambdaNumericPair\, \LambdaTermName{firstEntry}(z)\,
-     ( \LambdaNumericPair\, \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z), \ChurchNumeral{0})\,
-    \LambdaTermName{rowIndex}(z)) \bigr)}}.
+     ( \LambdaNumericPair\,\\
+    &\quad \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z), \ChurchNumeral{0})\,
+    \LambdaTermName{rowIndex}(z)) \bigr)
+    \end{aligned}}}.
     \end{aligned}$$
 -/
 theorem projected_forall_exists {ε : ℕ → ℕ} {R : ℕ → ℕ → ℕ → Prop}
@@ -216,7 +237,8 @@ theorem projected_forall_exists {ε : ℕ → ℕ} {R : ℕ → ℕ → ℕ → 
     In either case row $i$ reads only the first $i+1$ entries of the point and witness. On arbitrary finite
     words, read missing entries as zero; this makes each row a total decidable predicate on word codes.
     The bounded-prefix construction of §{sec:lambda-recursive-borel-separation} turns these rows, with bound
-    $i+1$, into a decidable pair tree. A branch satisfies every row, and every pair satisfying the rows is
+    $i+1$, into a pair tree with decidable node membership.
+    A branch satisfies every row, and every pair satisfying the rows is
     a branch. Projecting the first tree yields $A$: existence of all the numerical witnesses permits choosing
     the sequence $q$. Projecting the second yields its complement: a single failed input can be stored in
     a constant sequence. This is an existence argument for witnesses, not a procedure selecting them.
@@ -241,14 +263,22 @@ theorem projected_forall_exists {ε : ℕ → ℕ} {R : ℕ → ℕ → ℕ → 
     \end{aligned}$$
     Then the two row testers are the closed terms obtained by expanding
     $$\begin{aligned}
-    \LambdaTermName{numberRow}_{ \forall \exists}&:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{numberPredicate}o
+    &\LambdaTermName{numberRow}_{ \forall \exists}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{numberPredicate}o
     \bigl( \LambdaNumericPair\, \LambdaTermName{firstEntry}(z)\,
-     ( \LambdaNumericPair\, \LambdaTermName{rowIndex}(z)\, \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z),
-    \LambdaTermName{rowIndex}(z))) \bigr)}},\\
-    \LambdaTermName{numberRow}_{ \exists \forall}&:= \lambdaab{o}{ \lambdaab{z}{ \LambdaTermName{numberPredicate}o
+     ( \LambdaNumericPair\, \LambdaTermName{rowIndex}(z)\,\\
+    &\quad \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z),
+    \LambdaTermName{rowIndex}(z))) \bigr)
+    \end{aligned}}},\\
+    &\LambdaTermName{numberRow}_{ \exists \forall}:=\\
+    &\quad \lambdaab{o}{\lambdaab{z}{\begin{aligned}[t]
+    &\LambdaTermName{numberPredicate}o
     \bigl( \LambdaNumericPair\, \LambdaTermName{firstEntry}(z)\,
-     ( \LambdaNumericPair\, \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z), \ChurchNumeral{0})\,
-    \LambdaTermName{rowIndex}(z)) \bigr)}}.
+     ( \LambdaNumericPair\,\\
+    &\quad \LambdaTermName{entry}( \LambdaTermName{witnessWord}(z), \ChurchNumeral{0})\,
+    \LambdaTermName{rowIndex}(z)) \bigr)
+    \end{aligned}}}.
     \end{aligned}$$
 -/
 theorem projected_exists_forall {ε : ℕ → ℕ} {R : ℕ → ℕ → ℕ → Prop}

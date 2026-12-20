@@ -112,6 +112,8 @@ def _yaml_range(text: str) -> tuple[int, int] | None:
 
 
 def _fenced_code_ranges(text: str) -> list[tuple[int, int]]:
+    if "```" not in text and "~~~" not in text:
+        return []
     ranges: list[tuple[int, int]] = []
     active: tuple[str, int, int, bool, int] | None = None
     for line_match in re.finditer(r".*(?:\n|\Z)", text):
@@ -139,12 +141,11 @@ def _fenced_code_ranges(text: str) -> list[tuple[int, int]]:
 
 
 def _inline_code_ranges(text: str) -> list[tuple[int, int]]:
+    if "`" not in text:
+        return []
     ranges: list[tuple[int, int]] = []
-    index = 0
-    while index < len(text):
-        if text[index] != "`":
-            index += 1
-            continue
+    index = text.find("`")
+    while index >= 0:
         end_marks = index + 1
         while end_marks < len(text) and text[end_marks] == "`":
             end_marks += 1
@@ -156,10 +157,10 @@ def _inline_code_ranges(text: str) -> list[tuple[int, int]]:
         ):
             close = text.find(delimiter, close + len(delimiter))
         if close < 0:
-            index = end_marks
+            index = text.find("`", end_marks)
             continue
         ranges.append((index, close + len(delimiter)))
-        index = close + len(delimiter)
+        index = text.find("`", close + len(delimiter))
     return ranges
 
 

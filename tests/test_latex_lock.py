@@ -35,6 +35,51 @@ def make_lock(parent: str, pid: int | None) -> Path:
     return lock
 
 
+class BuildLockTests(unittest.TestCase):
+    def test_typesetter_inherits_exclusive_lock_until_exit(self):
+        # Probe from another open file description, without using the
+        # holder's PID (which may be invisible in another container).
+        probe = """
+import fcntl
+import sys
+with open(sys.argv[1], "a") as handle:
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        print("locked")
+    else:
+        print("free")
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            command = [sys.executable, "-c", probe, str(ll.BUILD_LOCK)]
+            wrapper = [sys.executable, str(REPO_ROOT / "tools/latex_lock.py"), "--"]
+            self.assertEqual(subprocess.check_output(wrapper + command, cwd=tmp, text=True).strip(), "locked")
+            self.assertEqual(subprocess.check_output(command, cwd=tmp, text=True).strip(), "free")
+
+    def test_scoped_lock_allows_independent_book_directories(self):
+        probe = """
+import fcntl
+import sys
+def state(path):
+    with open(path, "a") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return "locked"
+        return "free"
+print(f"{state(sys.argv[1])},{state(sys.argv[2])}")
+"""
+        with tempfile.TemporaryDirectory() as tmp:
+            lock_a = Path(tmp) / "book-a" / "build" / ".latex-build.flock"
+            lock_b = Path(tmp) / "book-b" / "build" / ".latex-build.flock"
+            lock_b.parent.mkdir(parents=True, exist_ok=True)
+            env = {**os.environ, "TEXMFVAR": ""}
+            command = [sys.executable, "-c", probe, str(lock_a), str(lock_b)]
+            wrapper = [sys.executable, str(REPO_ROOT / "tools/latex_lock.py"), "--lock", str(lock_a), "--"]
+            out = subprocess.check_output(wrapper + command, cwd=tmp, env=env, text=True).strip()
+            self.assertEqual(out, "locked,free")
+
+
 class StaleLockTests(unittest.TestCase):
     def test_remove_lock_removes_dead_holder(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,5 +1,5 @@
 # Cauchy Names and Polish Representations {#sec:cauchy-representation-admissibility}
-\index{admissibility}
+\termref{admissibility}
 
 <!-- formalization: skip-begin (chapter motivation, comparison with concrete models, and overview table) -->
 §{sec:closed-sets-trees} above explained the prefix-and-tree coding role of $\BaireSpace$. A complementary
@@ -12,14 +12,15 @@ admissibility up to continuous translation, and the binary versus signed-digit e
 computability test case.
 
 This should be read as the naming counterpart to the concrete models above. The earlier models presented spaces
-homeomorphic to $\BaireSpace$ itself: irrationals, Stern--Brocot boundary paths, and infinite subsets of $\omega$.
+homeomorphic to $\BaireSpace$ itself. These include the irrationals, the Stern--Brocot paths that are not
+eventually constant, and the infinite subsets of $\omega$.
 Continued fractions name an irrational by partial quotients; Stern--Brocot paths name it by nested rational intervals.
-After fixing the initial L/R letter, infinite subsets record the path by switch positions and gap data. A Cauchy
-representation uses the same path idea
-for an arbitrary Polish space $X$: it carves out a \termdefine{Cauchy space of names}
+After fixing the initial L/R letter, infinite subsets record the path by switch positions and gap data.
+For any nonempty Polish space $X$, number the points of a countable dense set. A sequence of indices $p$ specifies
+a sequence of approximating points. If these satisfy the Cauchy condition in §{sec:cauchy-names}, then $p$ is a
+Cauchy name of their limit. The \termdefine{Cauchy space of names}
 $$\DomainOf{\rho_X} \IncludedIn \BaireSpace$$
-whose points are fast approximation processes in a fixed countable dense set. The representation map then forgets the
-particular approximation process and keeps only its limit:
+consists of these names. The map $\rho_X$ sends each name to the limit of its approximating sequence:
 $$\DomainOf{\rho_X} \IncludedIn \BaireSpace
 \;\xrightarrow{\;\rho_X\;}\;
 X.$$
@@ -50,10 +51,10 @@ Fix a nonempty Polish space $X$ with complete compatible metric $d$ and a counta
 $D = \IndexedFamily{q_n}{n\in\omega}$.
 Call $p \in \BaireSpace$ a **\termdefine{Cauchy name}** if, for all $m\ge n\ge0$,
 $$d(q_{p(n)},\, q_{p(m)}) \;\le\; 2^{-n}.$$
-Let $\DomainOf{\rho_X} \IncludedIn \BaireSpace$ be the set of Cauchy names. The
-\termdefine{Cauchy representation} is the map
-$$\rho_X : \DomainOf{\rho_X} \twoheadrightarrow X, \qquad \rho_X(p) \;=\; \lim_{n \to \infty} q_{p(n)},$$
-where the limit exists because the Cauchy-name condition makes $(q_{p(n)})$ a $d$-Cauchy sequence and $X$ is complete.
+Let $\DomainOf{\rho_X} \IncludedIn \BaireSpace$ consist of the Cauchy names. Sending each name to the limit of its
+approximating sequence defines the \termdefine{Cauchy representation}
+$$\rho_X : \DomainOf{\rho_X} \twoheadrightarrow X, \qquad \rho_X(p) \;=\; \lim_{n \to \infty} q_{p(n)}.$$
+The limit exists because the Cauchy-name condition makes $(q_{p(n)})$ a $d$-Cauchy sequence and $X$ is complete.
 Letting $m \to \infty$ in the defining inequality yields the workhorse bound
 $$d(q_{p(n)},\, \rho_X(p)) \;\le\; 2^{-n},$$
 used repeatedly below.
@@ -107,8 +108,9 @@ because it fixes every point of $F$ and always lands in $F$.
 It is continuous. If $x \notin F$, the same first failure of membership in $T_F$ occurs throughout the cylinder
 $\cyl{\restrict{x}{n+1}}$, so $r$ is locally constant there. If $x \in F$ and a basic neighborhood
 $\cyl{\restrict{x}{k}}$ of $r(x)=x$ is given, then every $y \in \cyl{\restrict{x}{k}}$ either belongs to $F$, in which
-case $r(y)=y \in \cyl{\restrict{x}{k}}$, or first leaves $T_F$ at some stage $m \ge k$ (since $\restrict{y}{k} =
-\restrict{x}{k} \in T_F$), in which case $r(y)=b_{\restrict{y}{m}} \in \cyl{\restrict{y}{m}} \IncludedIn
+case $r(y)=y \in \cyl{\restrict{x}{k}}$, or has a last prefix in $T_F$ of length $m \ge k$ because
+$\restrict{y}{k} = \restrict{x}{k} \in T_F$. In the latter case the first missing prefix has length $m+1$, so
+$r(y)=b_{\restrict{y}{m}} \in \cyl{\restrict{y}{m}} \IncludedIn
 \cyl{\restrict{y}{k}} = \cyl{\restrict{x}{k}}$. Thus $r$ is continuous at every point. Therefore $\rho_X \circ r :
 \BaireSpace \to X$ is a continuous surjection.
 \end{proof}
@@ -135,7 +137,8 @@ Two uses:
 
 A \termdefine{representation} of a set $X$ is a partial function $\PartialFunctionMap{\delta}{\BaireSpace}{X}$
 whose range is all of $X$. Its domain carries the subspace topology inherited from $\BaireSpace$.
-The Cauchy representation is one example. Compare two representations $\PartialFunctionMap{\delta_1}{\BaireSpace}{X}$
+For example, the Cauchy representation sends each name to the limit of its approximating sequence.
+Compare two representations $\PartialFunctionMap{\delta_1}{\BaireSpace}{X}$
 and $\PartialFunctionMap{\delta_2}{\BaireSpace}{X}$ of the same set $X$ via continuous translation. Say that $\delta_1$
 is
 \termdefineas{continuous reducibility of representations}{continuously reducible} to $\delta_2$, written
@@ -207,15 +210,15 @@ $$
 so $f(p)$ is a Cauchy name. Moreover $q_{f(p)(n)} \to \delta(p)$, so $\rho_X(f(p))=\delta(p)$. Thus
 $\delta \ContinuouslyReducesTo \rho_X$, and since $\delta$ was arbitrary, $\rho_X$ is admissible.
 
-If $\alpha$ and $\beta$ are admissible representations of the same space, applying admissibility first to $\beta$ and
-then to $\alpha$ gives $\beta \ContinuouslyReducesTo \alpha$ and $\alpha \ContinuouslyReducesTo \beta$, so
+If $\alpha$ and $\beta$ are admissible representations of the same space, admissibility of $\alpha$ gives
+$\beta \ContinuouslyReducesTo \alpha$ and admissibility of $\beta$ gives $\alpha \ContinuouslyReducesTo \beta$. Hence
 $\alpha \ContinuouslyEquivalentTo \beta$. In particular, every admissible representation is equivalent to $\rho_X$.
 Conversely, if $\delta \ContinuouslyEquivalentTo \rho_X$, then $\delta$ is continuous because
 $\delta = \rho_X \circ f$ for a continuous translator $f$, and every continuous representation $\gamma$ satisfies
 $\gamma \ContinuouslyReducesTo \rho_X \ContinuouslyReducesTo \delta$; hence $\delta$ is admissible.
 \end{proof}
 
-Changing the complete compatible metric or the countable dense sequence gives a continuously equivalent Cauchy
+Changing the complete compatible metric or the dense sequence gives a continuously equivalent Cauchy
 representation, since each such representation is admissible. No effectiveness of these choices is required here.
 
 \begin{corollary*}[Recovery of the topology]
@@ -231,7 +234,7 @@ converging to $x$.
 In $\BaireSpace$, define
 $$
 e_\infty(k)=0,\qquad
- e_n(k)=\begin{cases}1&k=n,\\0&k\ne n.\end{cases}
+ e_n(k)=\begin{cases}1&\CaseIf{k=n},\\0&\CaseIf{k\ne n}.\end{cases}
 $$
 The subspace $E:=\{e_\infty\}\cup\{e_n:n\in\omega\}$ has isolated points $e_n$ and $e_n\to e_\infty$.
 Hence the map $g:E\to X$ defined by $g(e_\infty)=x$ and $g(e_n)=x_n$ is continuous.
@@ -310,7 +313,7 @@ $x^+>1/2$, a contradiction.
 
 <!-- formalization: skip (computability preview of the binary-expansion obstruction) -->
 The same obstruction later becomes a computability obstruction: binary notation forces an infinite-carry decision at
-dyadic boundary points. §{sec:tte-binary-signed-digit} revisits this example after Type-Two lambda realizers have been
+dyadic boundary points. §{sec:tte-binary-signed-digit} revisits this example after Type-2 lambda realizers have been
 introduced.
 
 ### Signed-Digit Representation {#sec:signed-digit-representation}
@@ -320,11 +323,11 @@ introduced.
   \vars{x}{Real}
 \end{mathmeta}
 
-The standard repair is the **\termdefine{signed-digit representation}**
+The standard repair is the \termdefine{signed-digit representation}
 $$\rho_{\mathrm{sd}} : \funcspace{\omega}{\{-1,0,1\}} \to \ClosedInterval{0}{1}, \qquad
 \rho_{\mathrm{sd}}(a)
 = \frac12 + \sum_{n \in \omega} a(n)\,2^{-(n+2)}.$$
-Here $\funcspace{\omega}{\{-1,0,1\}}$ is a finite-alphabet sequence space, hence naturally homeomorphic to a closed
+Here $\funcspace{\omega}{\{-1,0,1\}}$ is a sequence space over a finite alphabet, hence homeomorphic to a closed
 subspace of $\BaireSpace$ after coding $-1,0,1$ by natural numbers.
 The centering at $1/2$ ensures that every value lies in $\ClosedInterval{0}{1}$, since
 $$\sum_{n \in \omega}2^{-(n+2)}=\frac12$$
@@ -351,9 +354,9 @@ Let $r:=q_{p(n+4)}-c_n$, and choose
 $$
 a(n)=
 \begin{cases}
--1, & r < -h/2,\\
-1, & r > h/2,\\
-0, & \Abs{r} \le h/2.
+-1, & \CaseIf{r < -h/2},\\
+1, & \CaseIf{r > h/2},\\
+0, & \CaseIf{\Abs{r} \le h/2}.
 \end{cases}
 $$
 If $a(n)=-1$, then $x-c_n < -h/4$, while the induction hypothesis gives $x-c_n \ge -2h$, so

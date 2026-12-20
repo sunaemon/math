@@ -28,7 +28,7 @@ universe u
   source: polish-space-book/appendix-forcing.md
   target: proof
   excerpt: |
-    Induct on $\mathrm{rank}(\tau)$. If $x\in\tau^G$, choose $\langle\sigma,p\rangle\in\tau$ with $p\in G$
+    Induct on $\mathrm{rank}(\tau)$. If $x\in\tau^G$, choose $\Pair{\sigma}{p}\in\tau$ with $p\in G$
     and $x=\sigma^G$. The induction hypothesis and the rank decrease for first coordinates give
     $$\begin{aligned}
     \mathrm{rank}(x)&=\mathrm{rank}(\sigma^G)\\

@@ -119,7 +119,7 @@ theorem isBaireClass_pointwiseLimit_succ
   source: polish-space-book/baire-class-functions.md
   target: prose
   excerpt: |
-    The same induction on the Baire class also gives the expected closure under composition.
+    Composition with a continuous map on either side cannot raise the Baire class.
 -/
 /-@ booklink:
   source: polish-space-book/baire-class-functions.md
@@ -218,7 +218,7 @@ theorem borelPi_iInter {X : Type*} [MetricSpace X] {alpha : Ordinal}
   source: polish-space-book/baire-class-functions.md
   target: statement
   kind: theorem
-  title: Inverse-image bound
+  title: Preimage bound
 -/
 /-@ booklink:
   source: polish-space-book/baire-class-functions.md
@@ -262,7 +262,7 @@ theorem borelPi_iInter {X : Type*} [MetricSpace X] {alpha : Ordinal}
     lies in $\bPi^0_\alpha(X)$ by the monotonicity proved in §{sec:borel-hierarchy}. Countable intersections of
     $\bPi^0_\alpha$ sets remain in
     $\bPi^0_\alpha$: after taking complements, this is the closure of $\bSigma^0_\alpha$ under countable unions, which
-    follows directly from the recursive definition for $\alpha\ge 2$, and is the ordinary closure of open sets under
+    follows directly from the definition for $\alpha\ge 2$, and is the ordinary closure of open sets under
     countable unions when $\alpha=1$. The displayed formula writes $f^{-1}(V)$ as a countable union of $\bPi^0_\alpha$ sets,
     hence $f^{-1}(V)\in\bSigma^0_{\alpha+1}(X)$.
     \end{proof}
@@ -309,7 +309,7 @@ theorem IsBaireClass.preimage_open {X Y : Type*} [MetricSpace X] [MetricSpace Y]
   source: polish-space-book/baire-class-functions.md
   target: proof
   excerpt: |
-    \begin{proof}[Proof] Apply the inverse-image bound above with $\alpha=1$. The class $\bSigma^0_2$ is exactly the
+    \begin{proof}[Proof] Apply the preimage bound above with $\alpha=1$. The class $\bSigma^0_2$ is exactly the
     $\Fsigma$ class, and the open-set criterion in §{sec:borel-hierarchy} gives Borel measurability.
     \end{proof}
 -/
@@ -368,24 +368,24 @@ theorem isBaireClass_one_closed_indicator {X : Type*} [MetricSpace X]
   rcases F.eq_empty_or_nonempty with rfl | hne
   · simpa using (IsBaireClass.continuous (continuous_const (y := (0 : ℝ)))).mono
       (show (0 : Ordinal.{0}) ≤ 1 from bot_le)
-  let u : ℕ → X → ℝ := fun n x ↦ max 0 (1 - ((n : ℝ) + 1) * Metric.infDist x F)
-  have hu : ∀ n, Continuous (u n) := fun n ↦
+  let f : ℕ → X → ℝ := fun n x ↦ max 0 (1 - ((n : ℝ) + 1) * Metric.infDist x F)
+  have hf : ∀ n, Continuous (f n) := fun n ↦
     continuous_const.max (continuous_const.sub
       (continuous_const.mul (Metric.continuous_infDist_pt F)))
-  have hlim : ∀ x, Tendsto (fun n ↦ u n x) atTop (nhds (F.indicator (fun _ ↦ (1 : ℝ)) x)) := by
+  have hlim : ∀ x, Tendsto (fun n ↦ f n x) atTop (nhds (F.indicator (fun _ ↦ (1 : ℝ)) x)) := by
     intro x
     by_cases hx : x ∈ F
-    · simp only [Set.indicator_of_mem hx, u, Metric.infDist_zero_of_mem hx, mul_zero, sub_zero,
+    · simp only [Set.indicator_of_mem hx, f, Metric.infDist_zero_of_mem hx, mul_zero, sub_zero,
         max_eq_right (show (0 : ℝ) ≤ 1 by norm_num)]
       exact tendsto_const_nhds
     · rw [Set.indicator_of_notMem hx]
       have hr := (hF.notMem_iff_infDist_pos hne).mp hx
       apply tendsto_const_nhds.congr'
       filter_upwards [eventually_one_le_nat_mul hr] with n hn
-      dsimp [u]
+      dsimp [f]
       exact (max_eq_left (by linarith)).symm
   simpa using isBaireClass_pointwiseLimit_succ (alpha := (0 : Ordinal.{0}))
-    (fun n ↦ IsBaireClass.continuous (hu n)) hlim
+    (fun n ↦ IsBaireClass.continuous (hf n)) hlim
 
 /-- Small open intervals about one and zero recover the set and its complement. -/
 theorem continuous_real_indicator_iff_isClopen {X : Type*} [TopologicalSpace X]

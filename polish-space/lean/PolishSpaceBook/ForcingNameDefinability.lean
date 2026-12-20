@@ -43,7 +43,7 @@ lemma nameStep_mono {P W S T τ : ZFSet.{u}} (hST : S ⊆ T) (h : nameStep P W S
   excerpt: |
     We prove by induction on $\mathrm{rank}(\tau)$, for $\tau\in W$, that
     $$\tau\in C\quad\Longleftrightarrow\quad\tau\in M^P.$$
-    The fixed-point equation says that every element of $\tau$ must be a pair $\langle\sigma,p\rangle$ with
+    The fixed-point equation says that every element of $\tau$ must be a pair $\Pair{\sigma}{p}$ with
     $p\in P$ and $\sigma\in C$. Every such child has smaller rank.
     By induction, membership of the child in $C$ is equivalent to its being a name, giving the forward implication.
     Conversely, if $\tau$ is a name, every element has this pair form with a child name.
@@ -78,7 +78,7 @@ termination_by τ.rank
     Choose a transitive $W\in M$. For each candidate $T$, define the positive step
     $$\begin{aligned}
     \psi(P,W,T,\tau)\;:\equiv\;&\forall z\in\tau\;\exists\sigma\in W\;\exists p\in P\\
-    &\bigl(z=\langle\sigma,p\rangle\land\sigma\in T\bigr),\\
+    &\bigl(z=\Pair{\sigma}{p}\land\sigma\in T\bigr),\\
     \Psi(T)&:=\{\tau\in W:\psi(P,W,T,\tau)\}.
     \end{aligned}$$
 -/

@@ -58,9 +58,9 @@ theorem supportBit_eq (p a : ℕ → ℕ) (m k : ℕ) (w : List Bool) :
     $$\mu(K\cap\cyl{w_k})\ge t_k.$$
     Use the local-measure program of §{sec:tte-cantor-open-measure} at the word $w_k\concat0$ and precision
     $m+2k+2$. Its rational output value $r_k$ satisfies
-    $$|r_k-\mu(K\cap\cyl{w_k\concat0})|\le t_k/8.$$
+    $$\Abs{r_k-\mu(K\cap\cyl{w_k\concat0})}\le t_k/8.$$
     Choose
-    $$b_k:=\begin{cases}0,&r_k\ge t_k/2,\\1,&r_k<t_k/2,\end{cases}
+    $$b_k:=\begin{cases}0,&\CaseIf{r_k\ge t_k/2},\\1,&\CaseIf{r_k<t_k/2},\end{cases}
     \qquad w_{k+1}:=w_k\concat b_k.$$
     In the first case the chosen child's mass is at least $3t_k/8$.
     In the second, the zero-child's mass is less than $5t_k/8$, so the other child's mass is greater than

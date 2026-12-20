@@ -15,15 +15,14 @@ universe u
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Fix $\varepsilon:\NN\to\NN$ and an injective numerical coding $c:S\to\NN$. A closed term $P$ decides a predicate
-    $R$ on $S$ relative to $\varepsilon$ when, for every $s\in S$, it returns one on code $c(s)$ if $R(s)$ holds and
-    zero otherwise, using the beta/query rule with input $\varepsilon$. Both alternatives must terminate. This definition
-    requires no decision procedure for the range of $c$ and says nothing about other numerical inputs.
+    Fix $\varepsilon:\NN\to\NN$ and an injective natural-number coding $c:S\to\NN$. A closed term $P$ decides a predicate
+    $R$ on $S$ relative to $\varepsilon$ when, for every $s\in S$, it returns $\LambdaTrue$ on code $c(s)$ if $R(s)$ holds
+    and $\LambdaFalse$ otherwise, using the beta/query rule with input $\varepsilon$. Both alternatives must terminate.
+    This definition requires no decision procedure for the range of $c$ and says nothing about other numerical inputs.
 -/
 def DecidesOnCode {S : Type u} (c : S → ℕ) (ε : ℕ → ℕ)
     (P : AlphaTerm) (R : S → Prop) : Prop :=
-  P.Closed ∧ ∀ s, (R s → OracleRuns ε P (c s) 1) ∧
-    (¬ R s → OracleRuns ε P (c s) 0)
+  DecidesOn c ε P R
 
 /-- An injective coding fits the existing relative-predicate interface exactly.
 The classical partial inverse supplies mathematical encoding data only; it is
@@ -33,10 +32,10 @@ never run by a lambda program or claimed to decide the range of the coding. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Fix $\varepsilon:\NN\to\NN$ and an injective numerical coding $c:S\to\NN$. A closed term $P$ decides a predicate
-    $R$ on $S$ relative to $\varepsilon$ when, for every $s\in S$, it returns one on code $c(s)$ if $R(s)$ holds and
-    zero otherwise, using the beta/query rule with input $\varepsilon$. Both alternatives must terminate. This definition
-    requires no decision procedure for the range of $c$ and says nothing about other numerical inputs.
+    Fix $\varepsilon:\NN\to\NN$ and an injective natural-number coding $c:S\to\NN$. A closed term $P$ decides a predicate
+    $R$ on $S$ relative to $\varepsilon$ when, for every $s\in S$, it returns $\LambdaTrue$ on code $c(s)$ if $R(s)$ holds
+    and $\LambdaFalse$ otherwise, using the beta/query rule with input $\varepsilon$. Both alternatives must terminate.
+    This definition requires no decision procedure for the range of $c$ and says nothing about other numerical inputs.
 -/
 theorem decidesOnCode_iff {S : Type u} (c : S → ℕ) (hc : Function.Injective c)
     (ε : ℕ → ℕ) (P : AlphaTerm) (R : S → Prop) :

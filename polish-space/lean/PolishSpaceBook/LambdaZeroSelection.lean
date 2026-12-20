@@ -24,7 +24,7 @@ open NamedLambda NamedLambda.AlphaTerm LambdaIndexPCA Filter Topology
   excerpt: |
     The intermediate value theorem guarantees existence, but does not supply one procedure for selecting an exact zero
     from every named function. We prove this distinction with one explicit family. The input functions below are defined
-    on $\R$, so their names provide even more information than their restrictions to $[0,1]$.
+    on $\R$, so their names provide even more information than their restrictions to $\ClosedInterval{0}{1}$.
 -/
 noncomputable def plateauFunction (a x : ℝ) : ℝ := max (x-3/4) 0 - max (1/4-x) 0 + a
 
@@ -36,7 +36,7 @@ theorem plateauFunction_continuous (a : ℝ) : Continuous (plateauFunction a) :=
   source: polish-space-book/inside-effective-topos.md
   target: statement
   kind: lemma
-  title: A computable family with a flat zero interval
+  title: A computable family whose zero set contains an interval when $a=0$
 -/
 /-@ booklink:
   source: polish-space-book/inside-effective-topos.md
@@ -46,16 +46,27 @@ theorem plateauFunction_continuous (a : ℝ) : Continuous (plateauFunction a) :=
     Continuity follows from continuity of maximum, subtraction, and addition. The endpoints have values
     $-1/4+a$ and $1/4+a$. If $a>0$ and $x\ge1/4$, the second maximum vanishes and $f_a(x)\ge a>0$.
     If $a<0$ and $x\le3/4$, the first maximum vanishes and $f_a(x)\le a<0$. Also, since each maximum changes
-    by at most $|x-y|$,
-    $$|f_a(x)-f_b(y)|\le2|x-y|+|a-b|.$$
+    by at most $\Abs{x-y}$,
+    $$\Abs{f_a(x)-f_b(y)}\le2\Abs{x-y}+\Abs{a-b}.$$
     Setting $a=b$ gives the stated modulus. In particular,
-    $|x-y|\le2^{-(n+1)}$ implies $|f_a(x)-f_a(y)|\le2^{-n}$.
+    $\Abs{x-y}\le2^{-(n+1)}$ implies $\Abs{f_a(x)-f_a(y)}\le2^{-n}$.
 -/
 theorem plateauFunction_endpoints {a : ℝ} (ha : |a| < 1/4) :
     plateauFunction a 0 < 0 ∧ 0 < plateauFunction a 1 := by
   obtain ⟨hl,hu⟩ := abs_lt.mp ha
   norm_num [plateauFunction]
   constructor <;> linarith
+
+/-@ booklink:
+  source: polish-space-book/inside-effective-topos.md
+  target: statement
+  kind: lemma
+  title: A computable family whose zero set contains an interval when $a=0$
+-/
+theorem plateauFunction_zero_interval {x : ℝ} (hx : x ∈ Set.Icc (1/4 : ℝ) (3/4)) :
+    plateauFunction 0 x = 0 := by
+  rw [plateauFunction, max_eq_right (sub_nonpos.mpr hx.2), max_eq_right (sub_nonpos.mpr hx.1)]
+  simp
 
 theorem plateauFunction_positive_root {a x : ℝ} (ha : 0 < a)
     (hx : plateauFunction a x = 0) : x < 1/4 := by
@@ -188,7 +199,7 @@ theorem plateauName_limit (p q : realRepresentation.domain) :
   source: polish-space-book/inside-effective-topos.md
   target: statement
   kind: lemma
-  title: A computable family with a flat zero interval
+  title: A computable family whose zero set contains an interval when $a=0$
 -/
 /-@ booklink:
   source: polish-space-book/inside-effective-topos.md
@@ -203,7 +214,7 @@ theorem plateauName_limit (p q : realRepresentation.domain) :
     §{sec:lambda-rational-arithmetic}. On the paired name $w=\NamePair{p}{r}$, use
     $$E:=\lambdaab{o}{\lambdaab{n}{Q\bigl(o(\LambdaSucc(\LambdaSucc n))\bigr)}}.$$
     Thus its $n$-th output is a code for $f_{q_{p(n+2)}}(q_{r(n+2)})$. For $m\ge n$, the preceding estimate gives
-    $$\bigl|f_{q_{p(n+2)}}(q_{r(n+2)})-f_{q_{p(m+2)}}(q_{r(m+2)})\bigr|
+    $$\Abs{f_{q_{p(n+2)}}(q_{r(n+2)})-f_{q_{p(m+2)}}(q_{r(m+2)})}
     \le3\cdot2^{-(n+2)}\le2^{-n}.$$
     The output is therefore a valid Cauchy name, and its limit is $f_a(x)$ when $p,r$ name $a,x$.
     Two beta contractions, the successor computations, one query, and the rational computation give each output of $E$.
@@ -245,19 +256,19 @@ def SelectsPlateauZeros (P : AlphaTerm) : Prop :=
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    First suppose that a fixed program $S$, given any computable Cauchy name $p$ of $a$ with $|a|<1/4$,
+    First suppose that a fixed program $S$, given any computable Cauchy name $p$ of $a$ with $\Abs{a}<1/4$,
     outputs a Cauchy name of a zero of $f_a$. Run it on the constant-zero name $p_0(n)=0$ until output coordinate $3$
     returns a code $c$. By finite use, there is $N$ such that every input agreeing with $p_0$ below $N$ admits the
     same finite reduction to $\ChurchNumeral{c}$ at that coordinate.
 
     Put $\varepsilon:=2^{-(N+4)}$, and choose rational codes $j_+,j_-$ for $\varepsilon,-\varepsilon$.
     Define
-    $$p_\pm(n):=\begin{cases}0,&n<N,\\j_\pm,&n\ge N.\end{cases}$$
+    $$p_\pm(n):=\begin{cases}0,&\CaseIf{n<N},\\j_\pm,&\CaseIf{n\ge N}.\end{cases}$$
     These are computable names: compare $n$ with the fixed numeral $N$ and return one of two fixed codes.
     They are valid Cauchy names because $\varepsilon\le2^{-N}$, and they represent $\pm\varepsilon$.
     Moreover, $0<\varepsilon\le1/16<1/4$. By finite use and confluence, both output names have code $c$ at coordinate $3$.
     If their represented zeros are $x_+,x_-$, the Cauchy error bound yields
-    $$|x_+-q_c|\le1/8,\qquad |x_--q_c|\le1/8,\qquad |x_+-x_-|\le1/4.$$
+    $$\Abs{x_+-q_c}\le1/8,\qquad \Abs{x_--q_c}\le1/8,\qquad \Abs{x_+-x_-}\le1/4.$$
     But the lemma gives $x_+<1/4$ and $x_->3/4$, contradicting this last bound.
 -/
 theorem no_uniform_plateau_zero_selection (P : AlphaTerm) : ¬ SelectsPlateauZeros P := by
@@ -368,7 +379,7 @@ def SelectsIntervalZeros (P : AlphaTerm) : Prop :=
   excerpt: |
     The intermediate value theorem guarantees existence, but does not supply one procedure for selecting an exact zero
     from every named function. We prove this distinction with one explicit family. The input functions below are defined
-    on $\R$, so their names provide even more information than their restrictions to $[0,1]$.
+    on $\R$, so their names provide even more information than their restrictions to $\ClosedInterval{0}{1}$.
 -/
 theorem no_uniform_interval_zero_selection (P : AlphaTerm) (hP : P.Closed) :
     ¬ SelectsIntervalZeros P := by

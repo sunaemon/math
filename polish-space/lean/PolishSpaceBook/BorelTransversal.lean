@@ -24,15 +24,16 @@ variable {X : Type} [MeasurableSpace X] [StandardBorelSpace X]
     For the corollary, let $T$ be a Borel transversal and define $c(x)$ to be the unique point of $T$ in the $E$-class of
     $x$. The graph of $c$ is
     $$
-    \{(x,t)\in X\times T:x\mathrel E t\}.
+    \{\Pair{x}{t}\in X\times T:x\mathrel E t\}.
     $$
     Equivalently, it is the Borel subset $E\cap(X\times T)$ of $X\times X$. Its vertical section over $x$ is the singleton
     consisting of the unique representative of the $E$-class of $x$ in $T$. Applying the
     \termuse{Lusin--Suslin theorem} from §{sec:lusin-souslin-theorem} to the injective projection
     $$
-    E\cap(X\times T)\longrightarrow X,\qquad (x,t)\longmapsto x,
+    E\cap(X\times T)\longrightarrow X,\qquad \Pair{x}{t}\longmapsto x,
     $$
-    shows that its image is Borel and that the inverse map $x\mapsto (x,c(x))$ is Borel. The image is all of $X$ because $T$
+    shows that its image is Borel and that the inverse map $x\mapsto \Pair{x}{c(x)}$ is Borel. The image is all of $X$
+    because $T$
     meets every class, so $c$ is Borel and separates exactly the $E$-classes.
     \end{proof}
 -/

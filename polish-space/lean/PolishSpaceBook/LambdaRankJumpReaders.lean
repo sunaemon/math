@@ -32,7 +32,7 @@ theorem predecessorNotation_computable (W : WellOrderPresentation (fun _ => 0))
   have hr := W.relation_decidable.precompNumerical
     ((projection_computes false).pair (projection_computes true))
     (g := fun z : ℕ => (z.unpair.2,z.unpair.1)) (by simp)
-  obtain ⟨C,hC⟩ := hd.and hr
+  obtain ⟨C,hC⟩ := LambdaRelative.decidablePredicate_iff_bits.mp (hd.and hr)
   have ht := hC.toPure (numericalConstant_computes 0)
   have hc : NumericalComputes (app C (numericalConstant 0))
       (fun z : ℕ => if W.domain z.unpair.2 ∧ W.relation z.unpair.2 z.unpair.1 then 1 else 0) := by
@@ -169,7 +169,7 @@ theorem predecessorNotationTemplate_subst (D R G P : AlphaTerm) (hP : P.Closed)
   target: prose
   excerpt: |
     Build this composite term using three fresh free variables in place of the domain, relation, and upper-notation
-    programs, and fix a named representative once. Three successive capture-avoiding substitutions from
+    programs, and fix a named representative once. Three successive capture-free substitutions from
     §{sec:lambda-code-substitution} compute its code $\eta(d,r,e)$. Each substitution receives the code produced by
     the preceding substitution. The numerical parameter construction in §{sec:lambda-index-recursion} now gives
     $$\mu(d,r,e,k):=\sigma(\eta(d,r,e),k).$$
@@ -442,8 +442,8 @@ noncomputable def predecessorJumpRows (W : WellOrderPresentation (fun _ => 0))
     \end{gathered}$$
     The numerical function
     $$\ell(a,b):=\begin{cases}
-    \KleeneSuccIter{g(b)}{2}&b\in D,\ bRa,\\
-    1&b\notin D\lor\neg(bRa)
+    \KleeneSuccIter{g(b)}{2}&\CaseIf{b\in D,\ bRa},\\
+    1&\CaseIf{b\notin D\lor\neg(bRa)}
     \end{cases}$$
     is total and computable: decide domain membership and comparison, compute $g(b)$ when needed, and apply
     the successor constructor twice. For $a\in D$, every $\ell(a,b)$ therefore has a finite certified path
@@ -459,7 +459,7 @@ noncomputable def predecessorJumpRows (W : WellOrderPresentation (fun _ => 0))
   source: polish-space-book/effective-dst-ranks-effective-refinements.md
   target: prose
   excerpt: |
-    For a recursive well order, the following construction supplies the input functions
+    For a recursive well-order, the following construction supplies the input functions
     for the lower stages, together with a computable map of reader indices.
 -/
 theorem recursive_order_twoJump_readers (W : WellOrderPresentation (fun _ => 0)) :

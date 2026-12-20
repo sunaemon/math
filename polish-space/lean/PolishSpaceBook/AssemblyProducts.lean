@@ -93,7 +93,7 @@ def productLift {X Y Z : Assembly.{u,v} K} (f : Z ⟶ X) (g : Z ⟶ Y) : Z ⟶ p
   target: proof
   excerpt: |
     For the product, take the usual set product and put
-    $$\PCAPair{a}{b}\Vdash_{X\times Y}(x,y)
+    $$\PCAPair{a}{b}\Vdash_{X\times Y}\Pair{x}{y}
     \quad\text{when }a\Vdash_X x\text{ and }b\Vdash_Y y.$$
     These are exactly the realizers of the product. Every pair of elements has one because each component has a
     realizer. The two projection elements track the set projections. If two maps into the factors have trackers

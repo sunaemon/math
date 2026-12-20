@@ -7,7 +7,7 @@ public import PolishSpaceBook.FirstOrderFunctionDefinitions
 /-!
 # Eliminating a function value by its defining graph
 
-This is the single-witness step of the formula translation. Capture-avoiding
+This is the single-witness step of the formula translation. Capture-free
 substitution connects the original occurrence with the existential witness.
 FirstOrderTermGraphs and FirstOrderFunctionElimination give the recursive syntax
 translation. Its action on derivations is separate.
@@ -70,7 +70,8 @@ theorem graph_iff_function_value [(L.sum (functionSymbols ι)).Structure M]
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Constants are the $0$-ary function case. If $T \vdash \exists! y\,\theta(y)$, a new constant $c$ may be added with axiom
+    Constant symbols are $0$-ary function symbols. If $T \vdash \exists! y\,\theta(y)$, we may add a constant symbol $c$
+    with axiom
     $\theta(c)$, and each occurrence of $c$ can be eliminated by replacing it with a fresh witness satisfying $\theta$.
 -/
 /-@ booklink:
@@ -78,8 +79,9 @@ theorem graph_iff_function_value [(L.sum (functionSymbols ι)).Structure M]
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    To eliminate a chosen occurrence of $f(\vec{t})$, replace it by a variable fresh for the original formula,
-    rename bound variables to avoid capture, and apply this equivalence with the graph at $\vec{t}$. For example,
+    To eliminate a chosen occurrence of $f(\vec{t})$ in an atomic formula, or in any subformula that binds no variable of
+    $\vec{t}$, replace it by a variable fresh for that formula, rename bound variables to avoid capture, and apply this
+    equivalence with the graph at $\vec{t}$. For example,
     one truth-preserving elimination of
     $$
     P(f(x),z)

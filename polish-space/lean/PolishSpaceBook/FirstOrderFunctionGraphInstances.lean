@@ -55,8 +55,9 @@ variable {M : Type w} [L.Structure M] [(L.sum (functionSymbols ι)).Structure M]
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    To eliminate a chosen occurrence of $f(\vec{t})$, replace it by a variable fresh for the original formula,
-    rename bound variables to avoid capture, and apply this equivalence with the graph at $\vec{t}$. For example,
+    To eliminate a chosen occurrence of $f(\vec{t})$ in an atomic formula, or in any subformula that binds no variable of
+    $\vec{t}$, replace it by a variable fresh for that formula, rename bound variables to avoid capture, and apply this
+    equivalence with the graph at $\vec{t}$. For example,
     one truth-preserving elimination of
     $$
     P(f(x),z)

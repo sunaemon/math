@@ -162,7 +162,7 @@ theorem OracleHeadStep.app_inv {p : ℕ → ℕ} {M N : AlphaTerm} (h : OracleHe
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Expand a grouped query into its argument reduction followed by the query; lift through the operator context when necessary. For determinism, inspect the operator. An abstraction permits the root contraction and has no head step of its own. The input variable permits a grouped query and has no head step of its own. If the query argument reduces to two numerals, confluence makes their values equal, so both queries give the same answer. In every other case, any head step comes from the operator, where induction gives uniqueness.
+    Expand a grouped query into its argument reduction followed by the query; lift through the operator context when necessary. For determinism, inspect the operator. An abstraction permits the root contraction and has no head step of its own. The input variable itself has no head step. In operator position it permits a grouped query only when the argument reduces to a Church numeral. If two numerals are reachable, confluence makes their values equal, so both queries give the same answer. In every other case, any head step comes from the operator, where induction gives uniqueness.
     \end{proof}
 -/
 theorem OracleHeadStep.deterministic {p : ℕ → ℕ} {M N P : AlphaTerm}
@@ -189,7 +189,7 @@ theorem OracleHeadStep.deterministic {p : ℕ → ℕ} {M N P : AlphaTerm}
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Use the inductive standard-reduction rules of §{sec:lambda-head-exposure}, replacing their head prefixes by the present
+    Use the standard-reduction rules of §{sec:lambda-head-exposure}, replacing their head prefixes by the present
     head prefixes. More explicitly, define $\LambdaInputStandardSteps{p}{L}{M}$ by
     $$\frac{\LambdaInputHeadSteps{p}{L}{x}}{\LambdaInputStandardSteps{p}{L}{x}},$$
     $$\frac{\LambdaInputHeadSteps{p}{L}{AB}\quad
@@ -414,7 +414,7 @@ theorem OracleStandard.oracle_right {p : ℕ → ℕ} {L M N : AlphaTerm}
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Use the inductive standard-reduction rules of §{sec:lambda-head-exposure}, replacing their head prefixes by the present
+    Use the standard-reduction rules of §{sec:lambda-head-exposure}, replacing their head prefixes by the present
     head prefixes. More explicitly, define $\LambdaInputStandardSteps{p}{L}{M}$ by
     $$\frac{\LambdaInputHeadSteps{p}{L}{x}}{\LambdaInputStandardSteps{p}{L}{x}},$$
     $$\frac{\LambdaInputHeadSteps{p}{L}{AB}\quad
@@ -437,7 +437,7 @@ theorem standard_of_oracle_steps {p : ℕ → ℕ} {M N : AlphaTerm}
   source: polish-space-book/appendix-type-two-computation.md
   target: statement
   kind: lemma
-  title: Inductive standard reduction with input queries
+  title: Standard reduction with input queries
 -/
 
 /-@ booklink:
@@ -445,7 +445,7 @@ theorem standard_of_oracle_steps {p : ℕ → ℕ} {M N : AlphaTerm}
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Fresh-binder induction proves reflexivity, and expanding head steps shows that every standard derivation is a finite beta/query reduction. A head prefix may be prepended to any standard derivation. For the substitution property, use two finite substitution lists that leave $o$ fixed and relate their images of each variable by standard reduction. Head prefixes are preserved by either list: root contractions use capture-avoiding substitution, and a grouped query uses the substitution property for its finite argument reduction, with $o$ and the closed numeral fixed. Induction on a standard derivation now proves compatibility with the two lists. At an abstraction, rename its binder outside both bodies, both lists' forbidden variables, and $\{o\}$; prepend this renaming to each list. The old binder differs from $o$, so both extended lists still preserve the input.
+    Fresh-binder induction proves reflexivity, and expanding head steps shows that every standard derivation is a finite beta/query reduction. A head prefix may be prepended to any standard derivation. For the substitution property, use two substitution lists that leave $o$ fixed and relate their images of each variable by standard reduction. Head prefixes are preserved by either list: root contractions use capture-free substitution, and a grouped query uses the substitution property for its finite argument reduction, with $o$ and the closed numeral fixed. Induction on a standard derivation now proves compatibility with the two lists. At an abstraction, rename its binder outside both bodies, both lists' forbidden variables, and $\{o\}$; prepend this renaming to each list. The old binder differs from $o$, so both extended lists still preserve the input.
 
     Next show closure under appending one beta/query step. For a root beta contraction, invert the application and abstraction rules. Their head prefixes expose a root redex; contract it and apply the substitution property to the related bodies and arguments. For a query, invert the application and variable rules to expose $AB$ with a head reduction from $A$ to $o$ and a standard reduction from $B$ to the queried numeral. Reduce the operator to $o$ and use the grouped query rule on $B$. Application contexts use the corresponding subderivation. For an abstraction context, strengthen the argument to a substitution list and choose a common binder fresh also for the earlier source. This is possible because finite reductions introduce no free variables. The body induction then lifts through a binder different from $o$. The same argument handles beta steps originally written with binder $o$ by first renaming that binder. Induction on a finite reduction proves the forward implication. Finally, invert the last standard rule when the target is an abstraction: its head prefix gives the required exposure. Every Church numeral is an abstraction.
     \end{proof}

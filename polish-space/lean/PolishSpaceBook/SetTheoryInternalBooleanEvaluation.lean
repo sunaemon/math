@@ -86,12 +86,12 @@ lemma collected_agree {M T R U C L : ZFSet.{u}}
   target: proof
   excerpt: |
     We first show $\sigma(D_*,E_*)$. Certainly $E_*\IncludedIn D_*\IncludedIn T$.
-    If $s\in D_*$, choose an internal partial evaluation $(D,E)$ whose domain contains $s$.
+    If $s\in D_*$, choose an internal partial evaluation $\Pair{D}{E}$ whose domain contains $s$.
     Every child of $s$ belongs to $D$, hence to $D_*$.
-    On $D$, membership in $E_*$ agrees with membership in $E$: one direction follows by using $(D,E)$ as a
+    On $D$, membership in $E_*$ agrees with membership in $E$: one direction follows by using $\Pair{D}{E}$ as a
     witness, and the other by comparing it with any internal partial evaluation witnessing membership in $E_*$.
     The same agreement holds at every child of $s$, so $\theta(E_*,s)$ agrees with $\theta(E,s)$.
-    The equation for $(D,E)$ therefore proves the required equation at $s$.
+    The equation for $\Pair{D}{E}$ therefore proves the required equation at $s$.
 -/
 theorem collected_partial {M T R U C L : ZFSet.{u}}
     (hw : WellFounded (fun t s : T => pair t.val s.val ∈ R)) :
@@ -122,7 +122,7 @@ theorem collected_partial {M T R U C L : ZFSet.{u}}
     Now prove $D_*=T$ by well-founded induction. Suppose every child of $s\in T$ is in $D_*$.
     If $s\notin D_*$, extend the domain by $s$ and put
     $$D':=D_*\cup\{s\},\qquad
-    E':=\begin{cases}E_*\cup\{s\},&\theta(E_*,s),\\E_*,&\neg\theta(E_*,s).\end{cases}$$
+    E':=\begin{cases}E_*\cup\{s\},&\CaseIf{\theta(E_*,s)},\\E_*,&\CaseIf{\neg\theta(E_*,s)}.\end{cases}$$
     Both sets belong to $M$ by Pairing and Union.
 -/
 /-@ booklink:

@@ -27,7 +27,8 @@ def finiteSectionNode (T : Set (finseq ℕ × finseq ℕ)) (s t : finseq ℕ) : 
   target: prose
   excerpt: |
     Here we give the programs used for effective separation. A pair tree is a downward-closed set of equal-length
-    pairs of finite words. Its section at $x$ consists of the words $u$ with $(\restrict{x}{|u|},u)$ in the tree,
+    pairs of finite words. Its section at $x$ consists of the words $s$ with $\Pair{\restrict{x}{\Length{s}}}{s}$ in the
+    tree,
     with the empty word added. Suppose closed programs $P_T,P_S$ decide two families of pair trees at the same
     parameter, on input $\NatPair{i}{\NatPair{a}{b}}$, where $a,b$ are word codes. In this subsection,
     expand all abbreviations before abstraction and choose fresh binders. The symbol $Z$ denotes the numerical
@@ -56,12 +57,12 @@ theorem finiteSectionNode_prefix {ε : ℕ → ℕ} (T : PairTree ε)
   target: prose
   excerpt: |
     For the uniformity assertion we make the finite comparison tests explicit. If $T$ is a pair tree, put
-    $$T_x:=\{u:u=[]\lor(\restrict{x}{|u|},u)\in T\}.$$
+    $$T_x:=\{u:u=[]\lor\Pair{\restrict{x}{\Length{u}}}{u}\in T\}.$$
     Adding the empty root does not add a branch: membership at length $n+1$ in the original tree implies
     membership at length $n$ by downward closure. Thus $T_x$ has a branch exactly when $x\in\pi_0([T])$.
-    Write $c(u)=\LambdaListCode{u}$, and let $u_i$ be the unique word with code $i$.
-    For a finite word $t$, let $f_t(u)$ be the word coded by its entry $t_{c(u)}$, using code zero when that
-    entry is absent. For an infinite sequence $q$, let $f_q(u)$ be the word coded by $q(c(u))$.
+    Let $u_i$ be the unique word with code $i$.
+    For a finite word $t$, let $f_t(u)$ be the word coded by its entry $t_{\LambdaListCode{u}}$, using code zero when that
+    entry is absent. For an infinite sequence $q$, let $f_q(u)$ be the word coded by $q(\LambdaListCode{u})$.
     Every map on finite words has this form for some $q$.
 -/
 theorem treeBody_rootedSection {ε : ℕ → ℕ} (T : PairTree ε)
@@ -142,15 +143,15 @@ theorem finiteWordMap_prefix (q : ℕ → ℕ) (t : finseq ℕ) (n : ℕ) (ht : 
   target: prose
   excerpt: |
     Define the finite section test by
-    $$R_T(s,u)\quad\Longleftrightarrow\quad u=[]\lor(\restrict{s}{|u|},u)\in T.$$
+    $$R_T(s,u)\quad\Longleftrightarrow\quad u=[]\lor\Pair{\restrict{s}{\Length{u}}}{u}\in T.$$
     Fix a root condition $r$, either $r(u)\Longleftrightarrow u=[]$ or $r(u)\Longleftrightarrow u\ne[]$.
-    At a pair $(s,t)$, with $n=|s|$, require $r(f_t([]))$ when $0<n$.
-    For each $i<n$, put $u=u_i$. If $c(u)<n$, $|u|\le n$, and $R_T(s,u)$, require both
-    $$|f_t(u)|\le n\quad\Longrightarrow\quad R_S(s,f_t(u))$$
+    At a pair $\Pair{s}{t}$, with $n=\Length{s}$, require $r(f_t([]))$ when $0<n$.
+    For each $i<n$, put $u=u_i$. If $\LambdaListCode{u}<n$, $\Length{u}\le n$, and $R_T(s,u)$, require both
+    $$\Length{f_t(u)}\le n\quad\Longrightarrow\quad R_S(s,f_t(u))$$
     and, for every $j<n$ with $v=u_j$,
     $$\begin{gathered}
-    c(v)<n,\quad v\prefixOf u,\quad |v|<|u|\\
-    \Longrightarrow\quad f_t(v)\prefixOf f_t(u),\quad |f_t(v)|<|f_t(u)|.
+    \LambdaListCode{v}<n,\quad v\prefixOf u,\quad \Length{v}<\Length{u}\\
+    \Longrightarrow\quad f_t(v)\prefixOf f_t(u),\quad \Length{f_t(v)}<\Length{f_t(u)}.
     \end{gathered}$$
     Let $R_r(s,t)$ denote the conjunction of these requirements. The code guards are redundant inside the
     bounded loops but indicate exactly which entries of an infinite map are available on synchronized prefixes.
@@ -237,11 +238,14 @@ theorem witness_of_treeMapFiniteTest {ε : ℕ → ℕ}
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    A genuine map passes every test: if $c(u)<n$, then $f_{\restrict{q}{n}}(u)=f_q(u)$, and if $|u|\le n$,
+    A genuine map passes every test: if $\LambdaListCode{u}<n$, then $f_{\restrict{q}{n}}(u)=f_q(u)$, and if
+    $\Length{u}\le n$,
     the finite section test at $\restrict{x}{n}$ agrees with membership in $T_x$.
     Conversely, suppose every prefix test passes. The root is checked at length one. For any $u\in T_x$,
-    choose $n\ge\max\{c(u)+1,|u|,|f_q(u)|\}$. The image-membership test then proves $f_q(u)\in S_x$.
-    For a strict prefix $v$ of $u$, choose $n\ge\max\{c(u)+1,c(v)+1,|u|\}$; the edge test proves strict
+    choose $n\ge\max\{\LambdaListCode{u}+1,\Length{u},\Length{f_q(u)}\}$. The image-membership test then proves
+    $f_q(u)\in S_x$.
+    For a proper prefix $v$ of $u$, choose $n\ge\max\{\LambdaListCode{u}+1,\LambdaListCode{v}+1,\Length{u}\}$; the edge
+    test proves proper
     extension preservation. These bounds are used to verify the construction, not to compute the infinite map.
     The finite tests use only list access, lengths, prefixes, the two tree deciders, and two bounded loops.
     Their explicit lambda programs in §{sec:lambda-comparison-programs} use the original parameter throughout.

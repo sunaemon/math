@@ -253,7 +253,7 @@ theorem natRunLengthCoordinates_mem_runWord (b : cantorNonEventuallyConstantBran
     quotients. Hence $\MediantLimitMap$ is a bijection from $S$ onto the positive irrationals, given by
     $$\wordRepeat{R}{a_0}\wordRepeat{L}{a_1}\wordRepeat{R}{a_2}\wordRepeat{L}{a_3}\cdots
     \longleftrightarrow
-    (a_0,a_1,a_2,\ldots) \in \NN \times \funcspace{\omega}{\RestrictedSet{\NN}{\ge 1}},$$
+    \Tuple{a_0,a_1,a_2,\ldots} \in \NN \times \funcspace{\omega}{\RestrictedSet{\NN}{\ge 1}},$$
     with
     $\MediantLimitMap(\wordRepeat{R}{a_0}\wordRepeat{L}{a_1}\wordRepeat{R}{a_2}\wordRepeat{L}{a_3}\cdots)
     =[a_0;a_1,a_2,\ldots]$.
@@ -300,13 +300,13 @@ theorem mediantIntervalLimit_eq_sternBrocotMediantLimitValue (b : cantor_space) 
   excerpt: |
     On the nonconstant eventually constant branches in $\SetDifference{\CantorSpace}{S}$,
     $\MediantLimitMap$ is $2$-to-$1$ onto
-    $\RestrictedSet{\QQ}{>0}$. The rational at finite node $b$ has the two endpoint branches
+    $\RestrictedSet{\QQ}{>0}$. The rational at node $b$ has the two endpoint branches
     $b\concat(L)\concat\wordRepeat{R}{\omega}$ and $b\concat(R)\concat\wordRepeat{L}{\omega}$, analogous to the dyadic
     ambiguity $0.0\overline{1}=0.1\overline{0}$.
-    
+
     To see this, let $r$ be the mediant at node $b$. After choosing L, retaining $r$ as an endpoint forces every later
     choice to be R; after choosing R, every later choice must be L. Choosing the other child at any later step excludes
-    $r$ from the closed interval. At depth $|b|$, $r$ lies in the interior of $J_b$, so a branch with limit $r$ must
+    $r$ from the closed interval. At depth $\Length{b}$, $r$ lies in the interior of $J_b$, so a branch with limit $r$ must
     first pass through $b$. These are therefore its only two preimages. Conversely, every nonconstant eventually-constant
     branch has a last change of letter and hence has one of these two forms.
 -/

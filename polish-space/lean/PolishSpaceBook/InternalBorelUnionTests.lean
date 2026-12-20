@@ -68,7 +68,7 @@ include hM hinf hpair hunion hpower hsep hrep in
     sequence of Baire interpretations. Intersect each value with $Y_M$ to obtain the Cantor interpretations.
     This operation preserves an internal whole graph: apply the fixed-difference construction twice,
     using $A\cap Y_M=\SetDifference{Y_M}{(\SetDifference{Y_M}{A})}$.
-    The Borel node equation gives $A_s=\bigcup_n A_{s\concat\langle n\rangle}$ exactly as sets of old point graphs.
+    The Borel node equation gives $A_s=\bigcup_n A_{s\concat\SingletonSeq{n}}$ exactly as sets of old point graphs.
     The preceding theorem now applies to this constructed sequence.
 -/
 /-@ booklink:

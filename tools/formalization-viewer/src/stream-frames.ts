@@ -6,7 +6,13 @@
 
 export interface BuildStatus {
   dir: string;
-  state: "building" | "done" | "failed";
+  state: "building" | "done" | "failed" | "fast-preview";
+  pdf?: string;
+  chapter?: string;
+  sectionId?: string | null;
+  sectionTitle?: string;
+  dark?: boolean;
+  elapsedMs?: number;
 }
 
 // A "watch" frame is `{ path }` with a repository-relative path. Returns the

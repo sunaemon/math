@@ -29,12 +29,12 @@ theorem Map.map_of {X Y : RealizerPER} (f : Map X Y) {I : Type*} {Γ : I → Set
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: proof
   excerpt: |
-    For products, use representatives $(x,y)\in|X|\times|Y|$ and equality
-    $$(x,y)\sim_{X\times Y}(x',y')=(x\sim_X x')\land(y\sim_Y y').$$
+    For products, use representatives $\Pair{x}{y}\in\UnderlyingSet{X}\times\UnderlyingSet{Y}$ and equality
+    $$\Pair{x}{y}\sim_{X\times Y}\Pair{x'}{y'}=(x\sim_X x')\land(y\sim_Y y').$$
     Symmetry and transitivity act on each component. The projection relations are
     $$\begin{aligned}
-    P_X((x,y),x')&=E_{X\times Y}(x,y)\land(x\sim_X x'),\\
-    P_Y((x,y),y')&=E_{X\times Y}(x,y)\land(y\sim_Y y').
+    P_X(\Pair{x}{y},x')&=E_{X\times Y}(x,y)\land(x\sim_X x'),\\
+    P_Y(\Pair{x}{y},y')&=E_{X\times Y}(x,y)\land(y\sim_Y y').
     \end{aligned}$$
     The extent factors ensure strictness even when a coordinate has empty extent. More generally, if a function $f$ on
     representatives uniformly preserves equality, its relation
@@ -105,12 +105,12 @@ def terminalIsTerminal : IsTerminal terminal.{u} :=
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: proof
   excerpt: |
-    For products, use representatives $(x,y)\in|X|\times|Y|$ and equality
-    $$(x,y)\sim_{X\times Y}(x',y')=(x\sim_X x')\land(y\sim_Y y').$$
+    For products, use representatives $\Pair{x}{y}\in\UnderlyingSet{X}\times\UnderlyingSet{Y}$ and equality
+    $$\Pair{x}{y}\sim_{X\times Y}\Pair{x'}{y'}=(x\sim_X x')\land(y\sim_Y y').$$
     Symmetry and transitivity act on each component. The projection relations are
     $$\begin{aligned}
-    P_X((x,y),x')&=E_{X\times Y}(x,y)\land(x\sim_X x'),\\
-    P_Y((x,y),y')&=E_{X\times Y}(x,y)\land(y\sim_Y y').
+    P_X(\Pair{x}{y},x')&=E_{X\times Y}(x,y)\land(x\sim_X x'),\\
+    P_Y(\Pair{x}{y},y')&=E_{X\times Y}(x,y)\land(y\sim_Y y').
     \end{aligned}$$
     The extent factors ensure strictness even when a coordinate has empty extent. More generally, if a function $f$ on
     representatives uniformly preserves equality, its relation
@@ -150,7 +150,7 @@ open RealizerPER
   target: proof
   excerpt: |
     Given $F:Z\to X$ and $G:Z\to Y$, define
-    $$H(z,(x,y)):=F(z,x)\land G(z,y).$$
+    $$H(z,\Pair{x}{y}):=F(z,x)\land G(z,y).$$
     Strictness, extensionality, and single-valuedness follow componentwise; for totality, apply the two totality trackers
     to the same extent realizer and pair their outputs. Projection of a composite realizer, followed by extensionality of
     $F$, proves $P_X\circ H\le F$. Conversely, from $a\in F(z,x)$ compute $u_G(\ell_F(a))$; it belongs to $G(z,y)$
@@ -198,7 +198,7 @@ theorem pairing_congr {Z X Y : RealizerPER.{u}} {F F' : FunctionalRelation Z X}
   target: proof
   excerpt: |
     Given $F:Z\to X$ and $G:Z\to Y$, define
-    $$H(z,(x,y)):=F(z,x)\land G(z,y).$$
+    $$H(z,\Pair{x}{y}):=F(z,x)\land G(z,y).$$
     Strictness, extensionality, and single-valuedness follow componentwise; for totality, apply the two totality trackers
     to the same extent realizer and pair their outputs. Projection of a composite realizer, followed by extensionality of
     $F$, proves $P_X\circ H\le F$. Conversely, from $a\in F(z,x)$ compute $u_G(\ell_F(a))$; it belongs to $G(z,y)$
@@ -232,7 +232,7 @@ theorem pairing_fst {Z X Y : RealizerPER.{u}} (F : FunctionalRelation Z X) (G : 
   target: proof
   excerpt: |
     Given $F:Z\to X$ and $G:Z\to Y$, define
-    $$H(z,(x,y)):=F(z,x)\land G(z,y).$$
+    $$H(z,\Pair{x}{y}):=F(z,x)\land G(z,y).$$
     Strictness, extensionality, and single-valuedness follow componentwise; for totality, apply the two totality trackers
     to the same extent realizer and pair their outputs. Projection of a composite realizer, followed by extensionality of
     $F$, proves $P_X\circ H\le F$. Conversely, from $a\in F(z,x)$ compute $u_G(\ell_F(a))$; it belongs to $G(z,y)$
@@ -268,11 +268,11 @@ theorem pairing_snd {Z X Y : RealizerPER.{u}} (F : FunctionalRelation Z X) (G : 
   target: proof
   excerpt: |
     For uniqueness, let $K:Z\to X\times Y$ be any functional relation. Its strictness outputs give
-    $$K(z,(x,y))\le(P_X\circ K)(z,x)\land(P_Y\circ K)(z,y).$$
+    $$K(z,\Pair{x}{y})\le(P_X\circ K)(z,x)\land(P_Y\circ K)(z,y).$$
     For the reverse inequality, the two composite realizers supply intermediate points $p,p'$ with realizers of
     $K(z,p)$ and $K(z,p')$, together with $p_1\sim_X x$ and $p'_2\sim_Y y$. Single-valuedness of $K$ gives
     $p\sim_{X\times Y}p'$, hence $p_2\sim_Y p'_2$. Transitivity yields $p_2\sim_Y y$, and pairing it with
-    $p_1\sim_X x$ gives $p\sim_{X\times Y}(x,y)$. Extensionality of $K$ now supplies $K(z,(x,y))$.
+    $p_1\sim_X x$ gives $p\sim_{X\times Y}\Pair{x}{y}$. Extensionality of $K$ now supplies $K(z,\Pair{x}{y})$.
     Each step uses a fixed tracker on the given numerical realizers. Consequently $K$ is uniformly equivalent to the
     pairing of its two projections, proving uniqueness.
 -/
@@ -331,11 +331,11 @@ theorem pairHom_eta {Z X Y : RealizerPER.{u}} (h : Z ⟶ product X Y) :
   target: proof
   excerpt: |
     For uniqueness, let $K:Z\to X\times Y$ be any functional relation. Its strictness outputs give
-    $$K(z,(x,y))\le(P_X\circ K)(z,x)\land(P_Y\circ K)(z,y).$$
+    $$K(z,\Pair{x}{y})\le(P_X\circ K)(z,x)\land(P_Y\circ K)(z,y).$$
     For the reverse inequality, the two composite realizers supply intermediate points $p,p'$ with realizers of
     $K(z,p)$ and $K(z,p')$, together with $p_1\sim_X x$ and $p'_2\sim_Y y$. Single-valuedness of $K$ gives
     $p\sim_{X\times Y}p'$, hence $p_2\sim_Y p'_2$. Transitivity yields $p_2\sim_Y y$, and pairing it with
-    $p_1\sim_X x$ gives $p\sim_{X\times Y}(x,y)$. Extensionality of $K$ now supplies $K(z,(x,y))$.
+    $p_1\sim_X x$ gives $p\sim_{X\times Y}\Pair{x}{y}$. Extensionality of $K$ now supplies $K(z,\Pair{x}{y})$.
     Each step uses a fixed tracker on the given numerical realizers. Consequently $K$ is uniformly equivalent to the
     pairing of its two projections, proving uniqueness.
 -/

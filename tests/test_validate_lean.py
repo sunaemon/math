@@ -80,6 +80,38 @@ class LeanValidationTests(unittest.TestCase):
         finally:
             os.chdir(previous)
 
+    def test_passing_build_is_cached_until_source_or_olean_changes_and_warnings_never_cache(self):
+        olean = self.project / ".lake" / "build" / "lib" / "lean" / "Example" / "Part.olean"
+        olean.parent.mkdir(parents=True)
+        olean.write_bytes(b"compiled")
+        previous = Path.cwd()
+        os.chdir(self.root)
+        try:
+            with patch.object(
+                validator.subprocess, "run", side_effect=self.fake_build("Build completed successfully")
+            ) as run:
+                self.assertEqual(validator.main(["--project", "book"]), 0)
+                self.assertEqual(validator.main(["--project", "book"]), 0)
+                self.assertEqual(run.call_count, 1)
+                # Source edit invalidates cache.
+                (self.project / "lean" / "Example" / "Part.lean").write_text("-- edited\n")
+                self.assertEqual(validator.main(["--project", "book"]), 0)
+                self.assertEqual(run.call_count, 2)
+                # --no-cache forces execution.
+                self.assertEqual(validator.main(["--project", "book", "--no-cache"]), 0)
+                self.assertEqual(run.call_count, 3)
+
+            # Warnings fail and must not overwrite or create a passing cache entry.
+            (self.project / "lean" / "Example" / "Part.lean").write_text("-- warning\n")
+            with patch.object(
+                validator.subprocess, "run", side_effect=self.fake_build("warning: declaration uses 'sorry'", 0)
+            ) as warn_run:
+                self.assertEqual(validator.main(["--project", "book"]), 1)
+                self.assertEqual(validator.main(["--project", "book"]), 1)
+                self.assertEqual(warn_run.call_count, 2)
+        finally:
+            os.chdir(previous)
+
 
 if __name__ == "__main__":
     unittest.main()

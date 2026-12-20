@@ -110,15 +110,15 @@ theorem addressFoldProgram_computes {H : AlphaTerm} {g : ℕ → ℕ → ℕ}
   excerpt: |
     Let $G_b$ be the rows of a jump witness table with domain $D$. Use the closed certificate decider
     $\LambdaTermName{cert}$
-    from §{sec:lambda-certified-descent}. A certificate has numerical code
+    from §{sec:lambda-certified-descent}. A certificate has natural-number code
     $$z=\NatPair{p}{\NatPair{b}{\NatPair{e}{\NatPair{i}{s}}}}.$$
-    Write $\chi(z),\delta(z),\zeta(z)$ for the corresponding numerical projections. An accepted certificate describes
+    Use the numerical projections $\chi(z)=p$, $\delta(z)=b$ and $\zeta(z)=i$. An accepted certificate describes
     an edge from $\delta(z)$ up to $\chi(z)$. Fix the pure numerical program $F$ and its function $f$ from
     §{sec:lambda-relative-jump}, so that $f(m)\in K^\varepsilon$ exactly when $\varepsilon(m)\ne0$.
     Define the address change
     $$\tau(z,m):=\begin{cases}
-    f(m)&\chi(z)=2^{\delta(z)},\\
-    \NatPair{\zeta(z)}{m}&\chi(z)\ne2^{\delta(z)}.
+    f(m)&\CaseIf{\chi(z)=2^{\delta(z)}},\\
+    \NatPair{\zeta(z)}{m}&\CaseIf{\chi(z)\ne2^{\delta(z)}}.
     \end{cases}$$
     It is total even on rejected certificates. On an accepted certificate whose upper endpoint belongs to $D$,
     $$G_{\chi(z)}(\tau(z,m))=G_{\delta(z)}(m).$$
@@ -147,15 +147,15 @@ def addressComponent := numericalCompose (numericalProjectionTerm true)
     $\LambdaTermName{powTwo}$ be the closed term computing $b\mapsto2^b$ used in the certificate decider. Inside a term with
     argument $w$, abbreviate
     $$\begin{aligned}
-    \LambdaTermName{upperTarget}(w)&:=\LambdaTermName{parent}(\LambdaNumericProjection{1}w),\\
-    \LambdaTermName{successorTarget}(w)&:=\LambdaTermName{powTwo}(\LambdaTermName{child}(\LambdaNumericProjection{1}w)),\\
-    \LambdaTermName{jumpInput}(w)&:=F(\LambdaNumericProjection{2}w),\\
-    \LambdaTermName{joinInput}(w)&:=\LambdaNumericPair\,
+    &\LambdaTermName{U}(w):=\LambdaTermName{parent}(\LambdaNumericProjection{1}w),\\
+    &\LambdaTermName{S}(w):=\LambdaTermName{powTwo}(\LambdaTermName{child}(\LambdaNumericProjection{1}w)),\\
+    &\LambdaTermName{J}(w):=F(\LambdaNumericProjection{2}w),\\
+    &\LambdaTermName{I}(w):=\LambdaNumericPair\,
      (\LambdaTermName{position}(\LambdaNumericProjection{1}w))\,(\LambdaNumericProjection{2}w),\\
-    \LambdaTermName{edgeAddr}&:= \lambdaab{w}{ \LambdaLeCase{ \LambdaTermName{upperTarget}(w)}{
-    \LambdaTermName{successorTarget}(w)}{
-    \LambdaLeCase{ \LambdaTermName{successorTarget}(w)}{ \LambdaTermName{upperTarget}(w)}{
-    \LambdaTermName{jumpInput}(w)}{ \LambdaTermName{joinInput}(w)}}{ \LambdaTermName{joinInput}(w)}}.
+    &\LambdaTermName{edgeAddr}:= \lambdaab{w}{ \LambdaLeCase{ \LambdaTermName{U}(w)}{
+    \LambdaTermName{S}(w)}{
+    \LambdaLeCase{ \LambdaTermName{S}(w)}{ \LambdaTermName{U}(w)}{
+    \LambdaTermName{J}(w)}{ \LambdaTermName{I}(w)}}{ \LambdaTermName{I}(w)}}.
     \end{aligned}$$
     The field expressions stand for compositions of numerical projection terms. Expand them before abstraction.
     The two comparisons in $\LambdaTermName{edgeAddr}$ test equality, so $\LambdaTermName{edgeAddr}$ computes
@@ -177,15 +177,15 @@ def edgeAddressProgram (F : AlphaTerm) : AlphaTerm :=
     $\LambdaTermName{powTwo}$ be the closed term computing $b\mapsto2^b$ used in the certificate decider. Inside a term with
     argument $w$, abbreviate
     $$\begin{aligned}
-    \LambdaTermName{upperTarget}(w)&:=\LambdaTermName{parent}(\LambdaNumericProjection{1}w),\\
-    \LambdaTermName{successorTarget}(w)&:=\LambdaTermName{powTwo}(\LambdaTermName{child}(\LambdaNumericProjection{1}w)),\\
-    \LambdaTermName{jumpInput}(w)&:=F(\LambdaNumericProjection{2}w),\\
-    \LambdaTermName{joinInput}(w)&:=\LambdaNumericPair\,
+    &\LambdaTermName{U}(w):=\LambdaTermName{parent}(\LambdaNumericProjection{1}w),\\
+    &\LambdaTermName{S}(w):=\LambdaTermName{powTwo}(\LambdaTermName{child}(\LambdaNumericProjection{1}w)),\\
+    &\LambdaTermName{J}(w):=F(\LambdaNumericProjection{2}w),\\
+    &\LambdaTermName{I}(w):=\LambdaNumericPair\,
      (\LambdaTermName{position}(\LambdaNumericProjection{1}w))\,(\LambdaNumericProjection{2}w),\\
-    \LambdaTermName{edgeAddr}&:= \lambdaab{w}{ \LambdaLeCase{ \LambdaTermName{upperTarget}(w)}{
-    \LambdaTermName{successorTarget}(w)}{
-    \LambdaLeCase{ \LambdaTermName{successorTarget}(w)}{ \LambdaTermName{upperTarget}(w)}{
-    \LambdaTermName{jumpInput}(w)}{ \LambdaTermName{joinInput}(w)}}{ \LambdaTermName{joinInput}(w)}}.
+    &\LambdaTermName{edgeAddr}:= \lambdaab{w}{ \LambdaLeCase{ \LambdaTermName{U}(w)}{
+    \LambdaTermName{S}(w)}{
+    \LambdaLeCase{ \LambdaTermName{S}(w)}{ \LambdaTermName{U}(w)}{
+    \LambdaTermName{J}(w)}{ \LambdaTermName{I}(w)}}{ \LambdaTermName{I}(w)}}.
     \end{aligned}$$
     The field expressions stand for compositions of numerical projection terms. Expand them before abstraction.
     The two comparisons in $\LambdaTermName{edgeAddr}$ test equality, so $\LambdaTermName{edgeAddr}$ computes
@@ -217,15 +217,15 @@ theorem edgeAddressProgram_computes {F : AlphaTerm} {f : ℕ → ℕ}
   excerpt: |
     Let $G_b$ be the rows of a jump witness table with domain $D$. Use the closed certificate decider
     $\LambdaTermName{cert}$
-    from §{sec:lambda-certified-descent}. A certificate has numerical code
+    from §{sec:lambda-certified-descent}. A certificate has natural-number code
     $$z=\NatPair{p}{\NatPair{b}{\NatPair{e}{\NatPair{i}{s}}}}.$$
-    Write $\chi(z),\delta(z),\zeta(z)$ for the corresponding numerical projections. An accepted certificate describes
+    Use the numerical projections $\chi(z)=p$, $\delta(z)=b$ and $\zeta(z)=i$. An accepted certificate describes
     an edge from $\delta(z)$ up to $\chi(z)$. Fix the pure numerical program $F$ and its function $f$ from
     §{sec:lambda-relative-jump}, so that $f(m)\in K^\varepsilon$ exactly when $\varepsilon(m)\ne0$.
     Define the address change
     $$\tau(z,m):=\begin{cases}
-    f(m)&\chi(z)=2^{\delta(z)},\\
-    \NatPair{\zeta(z)}{m}&\chi(z)\ne2^{\delta(z)}.
+    f(m)&\CaseIf{\chi(z)=2^{\delta(z)}},\\
+    \NatPair{\zeta(z)}{m}&\CaseIf{\chi(z)\ne2^{\delta(z)}}.
     \end{cases}$$
     It is total even on rejected certificates. On an accepted certificate whose upper endpoint belongs to $D$,
     $$G_{\chi(z)}(\tau(z,m))=G_{\delta(z)}(m).$$

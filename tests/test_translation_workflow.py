@@ -36,8 +36,6 @@ class WorkflowCliTest(unittest.TestCase):
         with patch.object(checker, "check_workflow", side_effect=error), contextlib.redirect_stderr(stderr):
             result = checker.main(
                 [
-                    "--po4a",
-                    "po4a",
                     "--config",
                     "config",
                     "--l10n-dir",
@@ -113,7 +111,24 @@ class TranslationRenderTest(unittest.TestCase):
             ]
             for path in paths:
                 path.parent.mkdir(exist_ok=True)
-                path.write_text("old content\n", encoding="utf-8")
+            paths[0].write_text("old content\n", encoding="utf-8")
+            paths[1].write_text("old content\n", encoding="utf-8")
+            po_body = (
+                'msgid ""\n'
+                'msgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                "#, no-wrap\n"
+                'msgid "old content\\n"\n'
+                'msgstr "checked translation\\n"\n'
+            )
+            pot_body = (
+                'msgid ""\n'
+                'msgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                "#, no-wrap\n"
+                'msgid "old content\\n"\n'
+                'msgstr ""\n'
+            )
+            paths[2].write_text(po_body, encoding="utf-8")
+            paths[3].write_text(pot_body, encoding="utf-8")
             self.chapters.append(checker.Chapter(f"{name}.md", *paths, "unused"))
         (self.root / "po4a.cfg").write_text(
             "\n".join(
@@ -122,33 +137,38 @@ class TranslationRenderTest(unittest.TestCase):
             ),
             encoding="utf-8",
         )
+        (self.root / "glossary-ja.yaml").write_text("version: 1\nlanguage: ja\nterms: []\n", encoding="utf-8")
         self.content = b"checked translation\n"
         self.render_calls = 0
 
     def run_workflow(self, *, write_generated=False, diagnostics=None, catalog_error=False, terminology_error=False):
-        def render(command, **_kwargs):
+        empty_glossary = checker.check_translation_terms.Glossary(0, ())
+        orig_extract = checker.po_markdown.extract_and_translate_text
+
+        def counted_extract(*args, **kwargs):
             self.render_calls += 1
-            output = Path(next(arg.removeprefix("output=") for arg in command if arg.startswith("output=")))
-            for chapter in self.chapters:
-                (output / chapter.filename).write_bytes(self.content)
+            return orig_extract(*args, **kwargs)
 
         with (
             patch.object(checker, "_load_status", return_value=self.chapters),
-            patch.object(checker, "_check_catalogs") as check_catalogs,
-            patch.object(checker, "_check_terminology") as check_terminology,
-            patch.object(checker, "_run", side_effect=render),
-            patch.object(checker, "_compare_message_sets") as compare_catalogs,
+            patch.object(checker.check_translation_terms, "load_glossary", return_value=empty_glossary),
             patch.object(
-                checker.check_translation_structure, "compare_files", side_effect=diagnostics or [[], []]
+                checker.check_translation_terms,
+                "check_message",
+                side_effect=(lambda *_: ["terminology differs"]) if terminology_error else (lambda *_: []),
+            ),
+            patch.object(checker.po_markdown, "extract_and_translate_text", side_effect=counted_extract),
+            patch.object(
+                checker,
+                "_compare_message_sets",
+                side_effect=[None, None, checker.TranslationCheckError("stale catalog")] if catalog_error else None,
+            ),
+            patch.object(
+                checker.check_translation_structure, "compare_texts", side_effect=diagnostics or [[], []]
             ) as compare_structure,
         ):
-            if catalog_error:
-                compare_catalogs.side_effect = [None, None, checker.TranslationCheckError("stale catalog")]
-            if terminology_error:
-                check_terminology.side_effect = checker.TranslationCheckError("terminology differs")
             checker.check_workflow(
                 repo_root=self.root,
-                po4a="po4a",
                 config=self.root / "po4a.cfg",
                 l10n_dir=self.root,
                 translated_dir=self.root / "output",
@@ -156,11 +176,8 @@ class TranslationRenderTest(unittest.TestCase):
                 catalogs_only=False,
                 write_generated=write_generated,
             )
-            check_catalogs.assert_called_once_with(self.root, self.chapters)
-            check_terminology.assert_called_once_with(self.chapters, self.root / "glossary-ja.yaml")
-            self.assertTrue(compare_catalogs.called)
             self.assertTrue(compare_structure.called)
-        self.assertEqual(self.render_calls, 1)
+        self.assertEqual(self.render_calls, len(self.chapters))
 
     def test_config_chapter_sets_must_match_in_both_directions(self):
         config = self.root / "po4a.cfg"

@@ -29,14 +29,15 @@ theorem fourierKernel_continuous (ξ : ℝ) : Continuous (fourierKernel ξ) := b
   target: prose
   excerpt: |
     For functions on the whole real line, specify how the input controls the integral. Let $L^1(\R,\C)$ consist of
-    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}|f(x)|\,dx$. Use finite sums
+    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}\Abs{f(x)}\,dx$. Use finite
+    sums
     of interval indicators with rational endpoints and coefficients in $\QQ+\mathrm i\QQ$ as dense approximants; each such
     step function vanishes outside a bounded interval. An input name supplies such functions $s_n$ with
     $\LpNorm{1}{f-s_n}\le2^{-n}$. Define
     $$\FourierTransform{f}(\xi):=\int_{\R}f(x)e^{-2\pi\mathrm i x\xi}\,dx.$$
     For the output in $C(\R,\C)$, a name supplies, for each positive integer $R$ and precision $n$, a polynomial with
-    rational complex coefficients approximating the function uniformly on $[-R,R]$ within $2^{-n}$. This is the locally
-    uniform representation.
+    rational complex coefficients approximating the function uniformly on $\ClosedInterval{-R}{R}$ within $2^{-n}$. This
+    representation corresponds to locally uniform convergence, that is, uniform convergence on each compact interval.
 -/
 theorem fourier_eq_kernel (f : ℝ → ℂ) (ξ : ℝ) :
     𝓕 f ξ = ∫ x, fourierKernel ξ x * f x := by
@@ -70,15 +71,15 @@ theorem fourier_continuous_from_kernel {f : ℝ → ℂ} (hf : Integrable f) : C
   target: prose
   excerpt: |
     \begin{proof}[Proof]
-    Since $|e^{-2\pi\mathrm i x\xi}|=1$, multiplying an integrable function by this kernel preserves integrability.
+    Since $\Abs{e^{-2\pi\mathrm i x\xi}}=1$, multiplying an integrable function by this kernel preserves integrability.
     Linearity and the norm inequality for the integral therefore give
     $$\begin{aligned}
-    |\FourierTransform{f}(\xi)-\FourierTransform{g}(\xi)|
-     &=\left|\int_{\R}(f(x)-g(x))e^{-2\pi\mathrm i x\xi}\,dx\right|\\
-     &\le\int_{\R}|f(x)-g(x)|\,dx=\LpNorm{1}{f-g}.
+    \Abs{\FourierTransform{f}(\xi)-\FourierTransform{g}(\xi)}
+     &=\Abs{\int_{\R}(f(x)-g(x))e^{-2\pi\mathrm i x\xi}\,dx}\\
+     &\le\int_{\R}\Abs{f(x)-g(x)}\,dx=\LpNorm{1}{f-g}.
     \end{aligned}$$
     The bound is independent of the frequency. Almost-everywhere equal representatives have the same integral, so this
-    estimate is well defined on $L^1$. Dominated convergence, with integrable majorant $|f|$, also proves that
+    estimate is well defined on $L^1$. Dominated convergence, with integrable majorant $\Abs{f}$, also proves that
     $\FourierTransform{f}$ is continuous.
 -/
 theorem fourier_difference_le_L1_integral {f g : ℝ → ℂ} (hf : Integrable f) (hg : Integrable g) (ξ : ℝ) :
@@ -129,7 +130,8 @@ theorem stepRowFunction_fourier (row : ℕ)
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
-    Fix an output window $[-R,R]$ and precision $n$, and take the input approximant $s_{n+2}$. Write it as a finite sum
+    Fix an output window $\ClosedInterval{-R}{R}$ and precision $n$, and take the input approximant $s_{n+2}$. Write it as a
+    finite sum
     of interval indicators with rational complex coefficients $v_\ell$ and rational endpoints $a_\ell\le b_\ell$, for
     $\ell<L$. Every summand is integrable, since its support is bounded and its value is constant on the interval.
     Multiplication by the kernel commutes with the finite sum. Integrating each indicator over the real line restricts
@@ -156,14 +158,15 @@ theorem stepFunction_fourier (s : ℕ) (hs : ValidStepCode s) (ξ : ℝ) :
   target: prose
   excerpt: |
     For functions on the whole real line, specify how the input controls the integral. Let $L^1(\R,\C)$ consist of
-    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}|f(x)|\,dx$. Use finite sums
+    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}\Abs{f(x)}\,dx$. Use finite
+    sums
     of interval indicators with rational endpoints and coefficients in $\QQ+\mathrm i\QQ$ as dense approximants; each such
     step function vanishes outside a bounded interval. An input name supplies such functions $s_n$ with
     $\LpNorm{1}{f-s_n}\le2^{-n}$. Define
     $$\FourierTransform{f}(\xi):=\int_{\R}f(x)e^{-2\pi\mathrm i x\xi}\,dx.$$
     For the output in $C(\R,\C)$, a name supplies, for each positive integer $R$ and precision $n$, a polynomial with
-    rational complex coefficients approximating the function uniformly on $[-R,R]$ within $2^{-n}$. This is the locally
-    uniform representation.
+    rational complex coefficients approximating the function uniformly on $\ClosedInterval{-R}{R}$ within $2^{-n}$. This
+    representation corresponds to locally uniform convergence, that is, uniform convergence on each compact interval.
 -/
 noncomputable abbrev ComplexL1 := Lp ℂ 1 (volume : Measure ℝ)
 
@@ -197,14 +200,15 @@ theorem stepFunctionLp_fourier (s : ℕ) (hs : ValidStepCode s) (ξ : ℝ) :
   target: prose
   excerpt: |
     For functions on the whole real line, specify how the input controls the integral. Let $L^1(\R,\C)$ consist of
-    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}|f(x)|\,dx$. Use finite sums
+    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}\Abs{f(x)}\,dx$. Use finite
+    sums
     of interval indicators with rational endpoints and coefficients in $\QQ+\mathrm i\QQ$ as dense approximants; each such
     step function vanishes outside a bounded interval. An input name supplies such functions $s_n$ with
     $\LpNorm{1}{f-s_n}\le2^{-n}$. Define
     $$\FourierTransform{f}(\xi):=\int_{\R}f(x)e^{-2\pi\mathrm i x\xi}\,dx.$$
     For the output in $C(\R,\C)$, a name supplies, for each positive integer $R$ and precision $n$, a polynomial with
-    rational complex coefficients approximating the function uniformly on $[-R,R]$ within $2^{-n}$. This is the locally
-    uniform representation.
+    rational complex coefficients approximating the function uniformly on $\ClosedInterval{-R}{R}$ within $2^{-n}$. This
+    representation corresponds to locally uniform convergence, that is, uniform convergence on each compact interval.
 -/
 def IsL1StepName (f : ComplexL1) (p : ℕ → ℕ) : Prop :=
   ∀ n, ValidStepCode (p n) ∧ ‖f-stepFunctionLp (p n)‖ ≤ (1/2:ℝ)^n
@@ -215,14 +219,15 @@ def IsL1StepName (f : ComplexL1) (p : ℕ → ℕ) : Prop :=
   target: prose
   excerpt: |
     For functions on the whole real line, specify how the input controls the integral. Let $L^1(\R,\C)$ consist of
-    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}|f(x)|\,dx$. Use finite sums
+    integrable functions modulo equality almost everywhere, with norm $\LpNorm{1}{f}:=\int_{\R}\Abs{f(x)}\,dx$. Use finite
+    sums
     of interval indicators with rational endpoints and coefficients in $\QQ+\mathrm i\QQ$ as dense approximants; each such
     step function vanishes outside a bounded interval. An input name supplies such functions $s_n$ with
     $\LpNorm{1}{f-s_n}\le2^{-n}$. Define
     $$\FourierTransform{f}(\xi):=\int_{\R}f(x)e^{-2\pi\mathrm i x\xi}\,dx.$$
     For the output in $C(\R,\C)$, a name supplies, for each positive integer $R$ and precision $n$, a polynomial with
-    rational complex coefficients approximating the function uniformly on $[-R,R]$ within $2^{-n}$. This is the locally
-    uniform representation.
+    rational complex coefficients approximating the function uniformly on $\ClosedInterval{-R}{R}$ within $2^{-n}$. This
+    representation corresponds to locally uniform convergence, that is, uniform convergence on each compact interval.
 -/
 def IsLocallyUniformPolynomialName (g : C(ℝ,ℂ)) (q : ℕ → ℕ) : Prop :=
   ∀ R : ℕ, 0 < R → ∀ n : ℕ, ∀ ξ : ℝ, |ξ| ≤ R →
@@ -233,7 +238,7 @@ def IsLocallyUniformPolynomialName (g : C(ℝ,ℂ)) (q : ℕ → ℕ) : Prop :=
   target: prose
   excerpt: |
     Combining the input error, the series tail, and the coefficient error gives
-    $$\sup_{|\xi|\le R}|\FourierTransform{f}(\xi)-P(\xi)|\le3\cdot2^{-(n+2)}<2^{-n}.
+    $$\sup_{\Abs{\xi}\le R}\Abs{\FourierTransform{f}(\xi)-P(\xi)}\le3\cdot2^{-(n+2)}<2^{-n}.
 -/
 theorem fourierNameTransform_correct (f : ComplexL1) (p : ℕ → ℕ) (hp : IsL1StepName f p) :
     IsLocallyUniformPolynomialName (Real.Lp.fourierTransform f).toContinuousMap (fourierNameTransform p) := by
@@ -352,24 +357,25 @@ theorem exists_complexPolynomial_code_near (g : C(ℝ,ℂ)) (R : ℕ) {ε : ℝ}
   excerpt: |
     \begin{proof}[Proof]
     Fix $g\in C(\R,\C)$, a positive integer $R$, and $\varepsilon>0$. Apply the real Weierstrass approximation theorem
-    separately to the real and imaginary parts of $g$ on $[-R,R]$, with error less than $\varepsilon/4$ for each part.
+    separately to the real and imaginary parts of $g$ on $\ClosedInterval{-R}{R}$, with error less than $\varepsilon/4$ for
+    each part.
     Combining the two real polynomials gives a complex polynomial $A$ satisfying
-    $$\sup_{|x|\le R}|A(x)-g(x)|<\varepsilon/2.$$
+    $$\sup_{\Abs{x}\le R}\Abs{A(x)-g(x)}<\varepsilon/2.$$
     Take $N\ge1$ large enough to include all coefficients of $A$, and approximate each coefficient by a rational complex
     number within
     $$\delta:=\frac{\varepsilon}{2N(R+1)^N}.$$
     Such approximations exist by the density of rational real and imaginary parts. For the resulting rational complex
-    polynomial $P$, the triangle inequality and $|x|^j\le(R+1)^N$ for $j<N$ give
+    polynomial $P$, the triangle inequality and $\Abs{x}^j\le(R+1)^N$ for $j<N$ give
     $$\begin{aligned}
-    \sup_{|x|\le R}|P(x)-A(x)|&\le N\delta(R+1)^N=\varepsilon/2,\\
-    \sup_{|x|\le R}|P(x)-g(x)|&<\varepsilon.
+    \sup_{\Abs{x}\le R}\Abs{P(x)-A(x)}&\le N\delta(R+1)^N=\varepsilon/2,\\
+    \sup_{\Abs{x}\le R}\Abs{P(x)-g(x)}&<\varepsilon.
     \end{aligned}$$
     Choosing such a polynomial with $\varepsilon=2^{-n}$ for each $R,n$ produces the required name. These choices prove
     existence; no procedure for making them is assumed.
 
     For uniqueness, suppose the same name represents $g$ and $h$, and fix $x\in\R$. Choose a positive integer
-    $R>|x|$. If $P_{R,n}$ is the polynomial supplied by that name, then
-    $$|g(x)-h(x)|\le|g(x)-P_{R,n}(x)|+|h(x)-P_{R,n}(x)|\le2\cdot2^{-n}.$$
+    $R>\Abs{x}$. If $P_{R,n}$ is the polynomial supplied by that name, then
+    $$\Abs{g(x)-h(x)}\le\Abs{g(x)-P_{R,n}(x)}+\Abs{h(x)-P_{R,n}(x)}\le2\cdot2^{-n}.$$
     Letting $n\to\infty$ proves $g(x)=h(x)$. Since $x$ was arbitrary, the two functions are equal.
     \end{proof}
 -/
@@ -396,7 +402,8 @@ theorem eq_of_common_dyadic_approximants {E : Type*} [NormedAddCommGroup E]
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
-    Take each interval indicator to be one on $(a,b]$, with $a\le b$, and zero elsewhere. Changing either endpoint's
+    Take each interval indicator to be one on $\RightClosedInterval{a}{b}$, with $a\le b$, and zero elsewhere. Changing
+    either endpoint's
     value does not change its almost-everywhere class. An input name determines at most one element of $L^1$: if the same
     step functions name both $f$ and $g$, then
     $$\LpNorm{1}{f-g}\le\LpNorm{1}{f-s_n}+\LpNorm{1}{g-s_n}\le2\cdot2^{-n}$$

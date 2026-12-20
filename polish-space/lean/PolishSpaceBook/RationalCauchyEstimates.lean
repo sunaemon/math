@@ -57,7 +57,8 @@ def invalidNameStage (p : ℕ → ℕ) (j : ℕ) : Bool :=
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    Enumerate all triples $(n,m,k)$ by the stage index $j=\NatPair{n}{\NatPair{m}{k}}$. For each triple, read $p(n)$ and
+    Enumerate all triples $\Tuple{n,m,k}$ by the stage index $j=\NatPair{n}{\NatPair{m}{k}}$. For each triple, read $p(n)$
+    and
     $p(m)$ and test
     $$
     n\le m

@@ -71,7 +71,8 @@ variable (hM : M.IsTransitive)
   source: polish-space-book/appendix-random-forcing.md
   target: prose
   excerpt: |
-    For the membership criterion, a witness $d$ for $p\in G_r$ satisfies $[A_d]\le\eta(p)=[A_c]$.
+    For the membership criterion, a witness $d$ for $p\in G_r$ satisfies
+    $\MeasureClass{\mu}{A_d}\le\eta(p)=\MeasureClass{\mu}{A_c}$.
     The preceding lemma therefore gives $r\in A_c$.
     Conversely, if $r\in A_c$, the code $c$ itself is a witness. The equality case of the preceding lemma gives
     independence of representatives.

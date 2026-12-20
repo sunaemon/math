@@ -58,20 +58,17 @@ def incompatible (p r : Condition P) : Prop := ¬ ∃ q : Condition P, q ≤ p �
   excerpt: |
     \textbf{Atomic clauses.} Define $p \forces^* \sigma \in \tau$ and $p \forces^* \sigma = \tau$ for $P$-names $\sigma,
     \tau \in M^P$ by recursion on the lexicographic order $\prec$ on the rank-pair
-    $$(\sigma,\tau) \;\longmapsto\; \big(\max(\mathrm{rank}\sigma, \mathrm{rank}\tau),\; \min(\mathrm{rank}\sigma,
-    \mathrm{rank}\tau)\big).$$
+    $$\Pair{\sigma}{\tau} \;\longmapsto\; \Pair{\max(\mathrm{rank}\sigma, \mathrm{rank}\tau)}{\min(\mathrm{rank}\sigma,
+    \mathrm{rank}\tau)}.$$
     This order is well-founded because pairs of ordinals are well-ordered lexicographically:
 
     \begin{itemize}
     \item $p \forces^* \sigma \in \tau$ iff the set
-    \end{itemize}
-        $$\{q \le p \;:\; \exists \langle \pi,r\rangle \in \tau,\; q \le r \text{ and } q \forces^* \sigma = \pi\}$$
-        is dense below $p$.
-    \begin{itemize}
-    \item $p \forces^* \sigma = \tau$ iff for every $\langle \pi,r\rangle \in \sigma$ the set
-    \end{itemize}
-        $$\{q \le p : q \perp r \text{ or } q \forces^* \pi \in \tau\}$$
-        is dense below $p$, \emph{and} the same condition holds with $\sigma,\tau$ swapped.
+    $$\{q \le p \;:\; \exists \Pair{\pi}{r} \in \tau,\; q \le r \text{ and } q \forces^* \sigma = \pi\}$$
+    is dense below $p$.
+    \item $p \forces^* \sigma = \tau$ iff for every $\Pair{\pi}{r} \in \sigma$ the set
+    $$\{q \le p : q \ForcingIncompatible r \text{ or } q \forces^* \pi \in \tau\}$$
+    is dense below $p$, \emph{and} the same condition holds with $\sigma,\tau$ swapped.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md
@@ -101,12 +98,11 @@ decreasing_by
   excerpt: |
     For $\sigma,\tau\in M^P$, put
     $$W(\sigma,\tau):=
-    \{q:\exists\langle\pi,r\rangle\in\tau,\;q\le r\text{ and }q\forces^*\sigma=\pi\}.$$
+    \{q:\exists\Pair{\pi}{r}\in\tau,\;q\le r\text{ and }q\forces^*\sigma=\pi\}.$$
     Then $p\forces^*\sigma\in\tau$ means that $W(\sigma,\tau)$ is dense below $p$.
     The membership test is
     $$W(\sigma,\tau)\;\cup\;
     \{q:\forall s\le q,\;s\notin W(\sigma,\tau)\}.$$
-
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md
@@ -137,8 +133,8 @@ lemma equality_iff (σ τ : ZFSet.{u}) (p : Condition P) : p ∈ atomic P true �
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    the universal-style clauses ($\neg, \to, \forall$) inherit by reusing $q
-    \le p$ as a stronger universal hypothesis.
+    the universal-style clauses ($\neg, \to, \forall$) inherit from $q
+    \le p$ by transitivity.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md
@@ -204,9 +200,9 @@ lemma membership_of_witness {σ τ : ZFSet.{u}} {p : Condition P} (h : p ∈ mem
   target: prose
   excerpt: |
     Equality is symmetric directly from its two clauses. It is also reflexive, by induction on the rank of $\sigma$.
-    Fix $\langle\pi,r\rangle\in\sigma$ and $q\le p$. If $q\perp r$, the required alternative already holds.
-    Otherwise choose $t\le q,r$. The induction hypothesis gives $t\forces^*\pi=\pi$.
-    Every strengthening of $t$ is therefore a witness for the membership clause $\pi\in\sigma$,
+    Fix $\Pair{\pi}{r}\in\sigma$ and $q\le p$. If $q\ForcingIncompatible r$, the required alternative already holds.
+    Otherwise choose $t\le q$ and $t\le r$. The induction hypothesis gives $t\forces^*\pi=\pi$.
+    Every $s\le t$ is therefore a witness for the membership clause $\pi\in\sigma$,
     so $t\forces^*\pi\in\sigma$. This verifies the dense requirement for every pair in $\sigma$ and proves
     $p\forces^*\sigma=\sigma$.
 -/
@@ -258,15 +254,15 @@ lemma failed_half_refinement (σ τ : ZFSet.{u}) {p : Condition P}
   excerpt: |
     For equality, define the one-sided defect set and the test
     $$\begin{aligned}
-    F(\sigma,\tau):=\{q:{}&\exists\langle\pi,r\rangle\in\sigma,\;q\le r,\\
+    F(\sigma,\tau):=\{q:{}&\exists\Pair{\pi}{r}\in\sigma,\;q\le r,\\
     &\forall s\le q,\;\neg(s\forces^*\pi\in\tau)\},\\
     D(\sigma,\tau):={}&\{q:q\forces^*\sigma=\tau\}
     \cup F(\sigma,\tau)\cup F(\tau,\sigma).
     \end{aligned}$$
     The set $D(\sigma,\tau)$ is dense. If $p$ fails the equality clause, one half has a pair
-    $\langle\pi,r\rangle$ whose dense requirement fails. There is then $q\le p$ such that no $s\le q$ is incompatible
+    $\Pair{\pi}{r}$ whose dense requirement fails. There is then $q\le p$ such that no $s\le q$ is incompatible
     with $r$ or forces the required membership. In particular $q$ is compatible with $r$.
-    Choose $t\le q,r$. No strengthening of $t$ forces that membership, so $t$ lies in the corresponding defect set.
+    Choose $t\le q$ and $t\le r$. No condition below $t$ forces that membership, so $t$ lies in the corresponding defect set.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md

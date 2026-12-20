@@ -232,8 +232,8 @@ theorem borelSBUnion_step {X Y : Type*} {f : X → Y} {g : Y → X}
     Define $h : X \to Y$ piecewise:
     $$h(x) =
     \begin{cases}
-    f(x) & x \in X_\infty, \\[2pt]
-    g^{-1}(x) & x \in \SetDifference{X}{X_\infty}.
+    f(x) & \CaseIf{x \in X_\infty}, \\[2pt]
+    g^{-1}(x) & \CaseIf{x \in \SetDifference{X}{X_\infty}}.
     \end{cases}$$
 -/
 /-@ booklink:
@@ -357,7 +357,8 @@ theorem borelSchroederBernstein_exists
   source: polish-space-book/standard-borel-classification-closed-sets.md
   target: proof
   excerpt: |
-    (i) \emph{Code points of $X$ by Cantor reals.} Fix a countable base $\IndexedFamily{U_n}{n\in\NN}$ for $X$ and define
+    (i) \emph{Code points of $X$ by points of Cantor space.} Fix a countable base $\IndexedFamily{U_n}{n\in\NN}$
+    for $X$ and define
     $$
     \varphi:X\to\CantorSpace,
     \qquad
@@ -517,7 +518,8 @@ class whose field is a compatible Polish topology. -/
   source: polish-space-book/perfect-sets-standard-borel-coding.md
   target: statement
   excerpt: |
-    \begin{definition*} \emph{A measurable space $(X, \mathcal B)$ is a \termdefine{standard Borel space} [@Kechris1995,
+    \begin{definition*}
+    \emph{A measurable space $\Pair{X}{\mathcal B}$ is a \termdefine{standard Borel space} [@Kechris1995,
 -/
 def IsStandardBorelSpace (X : Type*) [MeasurableSpace X] : Prop :=
   StandardBorelSpace X
@@ -527,8 +529,8 @@ def IsStandardBorelSpace (X : Type*) [MeasurableSpace X] : Prop :=
   target: prose
   excerpt: |
     Consequently, every bijection between countable standard Borel spaces, as well as its inverse, is Borel.
-    A finite space with $n$ points is therefore Borel-isomorphic to $(n,\PowerSet{n})$, including $n=0$;
-    a countably infinite space is Borel-isomorphic to $(\NN,\PowerSet{\NN})$.
+    A finite space with $n$ points is therefore Borel-isomorphic to $\Pair{n}{\PowerSet{n}}$, including $n=0$;
+    a countably infinite space is Borel-isomorphic to $\Pair{\NN}{\PowerSet{\NN}}$.
 -/
 /-@ booklink:
   source: polish-space-book/standard-borel-classification-closed-sets.md
@@ -601,7 +603,7 @@ theorem cantorSpace_cardinal : Cardinal.mk cantor_space = 𝔠 := by
   source: polish-space-book/standard-borel-classification-closed-sets.md
   target: prose
   excerpt: |
-    If $X$ is uncountable, the cardinality dichotomy gives $|X|=2^{\alephNull}$.
+    If $X$ is uncountable, the cardinality dichotomy gives $\Card{X}=2^{\alephNull}$.
 -/
 theorem uncountable_polish_cardinal {X : Type} [TopologicalSpace X]
     [PolishSpace X] (hX : ¬ Countable X) : Cardinal.mk X = 𝔠 := by
@@ -645,7 +647,7 @@ theorem cardinal_le_borelSets {X : Type} [MeasurableSpace X] [MeasurableSingleto
   target: prose
   excerpt: |
     Together with the upper bound, this yields
-    $$2^{\alephNull}=|X|\le|\mathcal B(X)|\le2^{\alephNull},\qquad |\mathcal B(X)|=2^{\alephNull}.$$
+    $$2^{\alephNull}=\Card{X}\le\Card{\mathcal B(X)}\le2^{\alephNull},\qquad \Card{\mathcal B(X)}=2^{\alephNull}.$$
 -/
 theorem uncountable_borelSets_cardinal {X : Type} [TopologicalSpace X]
     [PolishSpace X] [MeasurableSpace X] [BorelSpace X] (hX : ¬ Countable X) :
@@ -662,7 +664,7 @@ theorem real_powerset_cardinal : #(Set ℝ) = 2 ^ 𝔠 := by
   target: prose
   excerpt: |
     In contrast, Cantor's theorem gives
-    $$|\PowerSet{\R}|=2^{2^{\alephNull}}>2^{\alephNull}.$$
+    $$\Card{\PowerSet{\R}}=2^{2^{\alephNull}}>2^{\alephNull}.$$
 -/
 theorem continuum_lt_real_powerset : 𝔠 < #(Set ℝ) := by
   rw [real_powerset_cardinal]
@@ -672,7 +674,7 @@ theorem continuum_lt_real_powerset : 𝔠 < #(Set ℝ) := by
   source: polish-space-book/standard-borel-classification-closed-sets.md
   target: prose
   excerpt: |
-    Thus $(\R,\PowerSet{\R})$ is *not* a standard Borel space. Any Polish topology on the underlying set $\R$ has only
+    Thus $\Pair{\R}{\PowerSet{\R}}$ is *not* a standard Borel space. Any Polish topology on the underlying set $\R$ has only
     $2^{\alephNull}$ Borel sets, so none can generate the full power set. The standard Borel hypothesis therefore
     restricts the $\sigma$-algebra, not merely the cardinality of the underlying set.
 -/

@@ -49,26 +49,26 @@
     {
       "book": "\\alpha\\le\\mathrm{rank}(\\tau).",
       "lean": "PolishSpaceBook.ForcingNames.rank_valuation_le",
-      "interpretation": "First α.rank ≤ τ.rank via he; β := τ.rank.toZFSet has rank τ.rank. For ordinal sets this means α ⊆ β, hence the printed ordinal ≤.",
-      "unresolvedReason": "The printed ≤ mixes a ZFSet ordinal with Ordinal rank. The proof bridge is checked, but choosing α.rank ≤ τ.rank versus α ⊆ τ.rank.toZFSet needs an explicit expression-level convention."
+      "interpretation": "Compare in Ordinal. Since α is an ordinal set, its rank represents that ordinal. Rewriting the valuation bound by he yields the displayed inequality.",
+      "term": "α.rank ≤ τ.rank"
     },
     {
       "book": "\\beta:=\\mathrm{rank}(\\tau)\\in M",
       "lean": "PolishSpaceBook.SetTheoryModels.rank_mem_of_axioms",
-      "interpretation": "Use a := ⟨τ,hτM⟩ : M. Result β := τ.rank.toZFSet ∈ M; β.IsOrdinal and β.rank = τ.rank are explicit Lean facts.",
-      "unresolvedReason": "This formula introduces β and asserts membership; it is not a single ordinary term. The checked proof uses β := τ.rank.toZFSet, but the inventory does not yet represent binding effects."
+      "interpretation": "Bind β to the set representing τ.rank and assert membership of that set in M. The rank-closure lemma applies to ⟨τ,hτM⟩.",
+      "term": "let β := τ.rank.toZFSet; β ∈ M"
     },
     {
       "book": "\\alpha=\\beta",
       "lean": "PolishSpaceBook.ForcingNames.ordinal_valuation_mem_ground",
       "interpretation": "ZFSet.IsOrdinal.subset_iff_eq_or_mem gives the equality branch α = β.",
-      "term": "α = β"
+      "term": "let β := τ.rank.toZFSet; α = β"
     },
     {
       "book": "\\alpha\\in\\beta",
       "lean": "PolishSpaceBook.ForcingNames.ordinal_valuation_mem_ground",
       "interpretation": "The same disjunction gives α ∈ β in the other branch.",
-      "term": "α ∈ β"
+      "term": "let β := τ.rank.toZFSet; α ∈ β"
     },
     {
       "book": "\\alpha\\in M",
@@ -111,7 +111,7 @@
     "SortPilot.ordinalSourceClasses": "0a90efe64921fa8c74430cf17adc6d8387f087c36c18976a0c573fe3e5c1cc75",
     "SortPilot.internalExtensionOrdinal": "4d968d2392077df1132dc552de007e38c60e3f82b3e031d1e36943eb61895683"
   },
-  "sourceHash": "2cb35bcba1618f9aff7383348d4f9d5b89d485c73aff204c2163cd02955e986f",
+  "sourceHash": "0a56da595c457797a7ee4063451fae38b0e0a806338a85d0dbac87e11aa87b20",
   "coverage": {
     "mode": "complete-dollar-math",
     "sourceReview": "Reviewed against the complete proposition and proof. Formula/role interpretations are human judgments, not inferred from prose.",

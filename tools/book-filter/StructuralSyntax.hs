@@ -282,9 +282,7 @@ alignedRows node
     | otherwise =
         let without = filter ((/= "&") . label "text") row
             stripped = if not (null without) && label "text" (last without) `elem` [",", "."] then init without else without
-         in if null stripped then Nothing else Just (object ["kind" .= ("sequence" :: Text), "items" .= stripped, "start" .= start (headSafe stripped), "end" .= field "end" (last stripped)])
-  headSafe (x : _) = x
-  headSafe [] = Null
+         in if null stripped then Nothing else Just (sequenceNode stripped)
 
 expressionList :: Value -> Either String Value
 expressionList node
@@ -795,20 +793,21 @@ lexicalWalk root = walk root ([], [])
     | otherwise = (stack, effects)
   child (variables, effects, decoration, previous) node
     | isKind "command" node, label "name" node == "hat", null (items "args" node) = Right (variables, effects, Just node, Just node)
+    | isKind "script" node
+    , let base = field "base" node
+    , isKind "text" base
+    , let baseText = label "text" base
+    , not (T.null baseText)
+    , T.all (== '\'') baseText
+    , Just primed <- attachCommandPrimes previous variables base = do
+        let marked
+              | label "marker" node == "_" = updateLast [("subscriptBase", Bool True)] primed
+              | label "marker" node == "^" = updateLast [("superscriptBase", Bool True)] primed
+              | otherwise = primed
+        (vars, guards) <- walk (field "argument" node) (marked, effects)
+        pure (vars, guards, decoration, Just node)
     | otherwise = do
-        let primed = case previous of
-              Just command
-                | isKind "text" node
-                , "'" `T.isPrefixOf` label "text" node
-                , isKind "command" command
-                , label "name" command `elem` variableCommands
-                , null (items "args" command)
-                , field "optional" command == Null
-                , final : _ <- reverse variables
-                , field "end" final == number (start node) ->
-                    let primes = T.takeWhile (== '\'') (label "text" node)
-                     in updateLast [("symbol", String (label "symbol" final <> primes)), ("end", number (start node + T.length primes))] variables
-              _ -> variables
+        let primed = fromMaybe variables (if isKind "text" node then attachCommandPrimes previous variables node else Nothing)
             before = length primed
         (vars, guards) <- walk node (primed, effects)
         pure $ case decoration of
@@ -817,6 +816,18 @@ lexicalWalk root = walk root ([], [])
                 let decorated = [if index == before then patch v [("symbol", String ("\\hat " <> label "symbol" v)), ("start", field "start" hat)] else v | (index, v) <- zip [0 ..] vars]
                  in (decorated, guards, Nothing, Just node)
           _ -> (vars, guards, decoration, Just node)
+  attachCommandPrimes previous variables target = case previous of
+    Just command
+      | isKind "command" command
+      , label "name" command `elem` variableCommands
+      , null (items "args" command)
+      , field "optional" command == Null
+      , final : _ <- reverse variables
+      , field "end" final == number (start target)
+      , let primes = T.takeWhile (== '\'') (label "text" target)
+      , not (T.null primes) ->
+          Just (updateLast [("symbol", String (label "symbol" final <> primes)), ("end", number (start target + T.length primes))] variables)
+    _ -> Nothing
 
 -- Binding registration follows lexical extraction, without resolving Lean names.
 extractBindings :: Value -> Either String ([Value], [Value])
@@ -1077,7 +1088,14 @@ casesNode payload = do
   branch occupied begin (index, row) = case [i | (i, token) <- zip [0 ..] row, label "text" token == "&"] of
     [position] -> do
       body <- clean (take position row)
-      condition <- clean (drop (position + 1) row)
+      raw <- clean (drop (position + 1) row)
+      -- CaseIf contributes only the word "if". Keep its argument's original
+      -- spans and tokenize the condition exactly as for an unwrapped row.
+      condition <- case items "items" raw of
+        [wrapper] | label "name" wrapper == "CaseIf" -> case items "args" wrapper of
+          [argument] -> traverse expressionTokens (items "items" argument) >>= clean . concat
+          _ -> Left "CaseIf requires exactly one condition."
+        _ -> Right raw
       let fresh candidateName = if candidateName `elem` occupied then fresh (candidateName <> "_") else candidateName
           name = fresh ("book_case_" <> T.pack (show begin) <> "_" <> T.pack (show index))
       pure (object ["body" .= body, "condition" .= condition, "separator" .= (row !! position), "kind" .= ("case-branch" :: Text), "proofName" .= name, "equality" .= (index == 0), "start" .= field "start" body, "end" .= field "end" condition])

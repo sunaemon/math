@@ -57,7 +57,6 @@ jobs:
             ~/.local/share/mise
             ~/.cache/mise
             ~/.elan
-            .perllib
           key: setup-${{ runner.os }}-ubuntu-24.04-${{ hashFiles('mise.toml', 'lean-toolchain', 'setup.sh') }}
 
       # Provision the mise binary and put it on PATH. Tool installs are covered
@@ -107,7 +106,6 @@ jobs:
             ~/.local/share/mise
             ~/.cache/mise
             ~/.elan
-            .perllib
           key: setup-${{ runner.os }}-ubuntu-24.04-${{ hashFiles('mise.toml', 'lean-toolchain', 'setup.sh') }}
 
       - name: Save TeX Live snapshot
@@ -123,21 +121,16 @@ jobs:
       - name: Test
         run: make test
 
-      # Full polish-space Lean consistency check: batch-compile all 30
+      # Full polish-space Lean consistency check: batch-compile all
       # PolishSpaceBook modules. This replaces building the full-book infoview
       # cache, which elaborates every file through the Lean LSP (much slower than
       # `lake build`) — on the runner that ran ~3h and hit the per-file
       # elaboration timeout. `make lean` gives the same "does it all compile"
       # coverage without the per-file timeout.
-      # Only the full book (LAKE_PROJECTS=polish-space): ch1's single Lean module
-      # is a byte-identical subset, and building both clones mathlib twice, which
-      # overflows the runner disk. ch1's standalone build is covered by the math
-      # repo's deploy-pages run.
       - name: Verify all polish-space Lean (make lean)
         run: make lean LAKE_PROJECTS=polish-space
 
       # Exercise the PDF + viewer dist pipeline with no Pages upload and no Lean
-      # infoview elaboration (--skip-lsp-cache). The infoview cache is only needed
-      # for the published ch1 viewer (deploy-pages.yml), not this consistency run.
+      # infoview elaboration (--skip-lsp-cache).
       - name: Build full-book viewer dist (pipeline check)
         run: make dist BOOKLINK_PROJECT=polish-space BOOKLINK_DIST_FLAGS=--skip-lsp-cache

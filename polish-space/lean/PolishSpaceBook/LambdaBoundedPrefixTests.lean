@@ -31,19 +31,22 @@ def boundedPrefixTest (p : ℕ → PrefixPair → Prop) (b : ℕ → ℕ) (z : P
     \LambdaListCode{s}}{ \LambdaListCode{t}}$.
     For a trial $i$, put
     $$\begin{aligned}
-    \LambdaTermName{trialPair}(v)&:= \LambdaNumericProjection{1}v, \qquad \LambdaTermName{trialIndex}(v):=
+    &\LambdaTermName{t}(v):= \LambdaNumericProjection{1}v,\\
+    &\LambdaTermName{i}(v):=
     \LambdaNumericProjection{2}v,\\
-    \LambdaTermName{pairLength}(w)&:=\LambdaListLength(\LambdaNumericProjection{1}w),\\
-    \LambdaTermName{boundedPrefixes}(w,i)&:=\LambdaNumericPair\,
-     (\LambdaListTake(\LambdaNumericPair\,(\LambdaNumericProjection{1}w)\,(\LambdaTermName{prefixBound}i)))\\
-     &\qquad\qquad (\LambdaListTake(\LambdaNumericPair\,(\LambdaNumericProjection{2}w)\,(\LambdaTermName{prefixBound}i))),\\
-    \LambdaTermName{clauseAt}(o,w,i)&:= \LambdaTermName{clausePredicate}o( \LambdaNumericPair\,i\,
-    \LambdaTermName{boundedPrefixes}(w,i)),\\
-    \LambdaTermName{guardedClause}&:= \lambdaab{o}{ \lambdaab{v}{ \LambdaLeCase{ \LambdaTermName{prefixBound}
-    \LambdaTermName{trialIndex}(v)}{ \LambdaTermName{pairLength}( \LambdaTermName{trialPair}(v))}
-     {\LambdaTermName{clauseAt}(o,\LambdaTermName{trialPair}(v),\LambdaTermName{trialIndex}(v))}{\ChurchNumeral{1}}}},\\
-    \LambdaTermName{boundedClauses}&:=\lambdaab{o}{\lambdaab{w}{\LambdaRelativeProduct{\LambdaTermName{guardedClause}}\,o\,
-     (\LambdaNumericPair\,w\,\LambdaTermName{pairLength}(w))}}.
+    &\LambdaTermName{L}(w):=\LambdaListLength(\LambdaNumericProjection{1}w),\\
+    &\LambdaTermName{B}(w,i):=\\
+    &\quad \LambdaNumericPair\,
+     (\LambdaListTake(\LambdaNumericPair\,(\LambdaNumericProjection{1}w)\,(\LambdaTermName{prefixBound}i)))
+    (\LambdaListTake(\LambdaNumericPair\,\\
+    &\quad (\LambdaNumericProjection{2}w)\,(\LambdaTermName{prefixBound}i))),\\
+    &\LambdaTermName{C}(o,w,i):= \LambdaTermName{clausePredicate}o( \LambdaNumericPair\,i\,
+    \LambdaTermName{B}(w,i)),\\
+    &\LambdaTermName{guardedClause}:= \lambdaab{o}{ \lambdaab{v}{ \LambdaLeCase{ \LambdaTermName{prefixBound}
+    \LambdaTermName{i}(v)}{ \LambdaTermName{L}( \LambdaTermName{t}(v))}
+     {\LambdaTermName{C}(o,\LambdaTermName{t}(v),\LambdaTermName{i}(v))}{\ChurchNumeral{1}}}},\\
+    &\LambdaTermName{boundedClauses}:=\lambdaab{o}{\lambdaab{w}{\LambdaRelativeProduct{\LambdaTermName{guardedClause}}\,o\,
+     (\LambdaNumericPair\,w\,\LambdaTermName{L}(w))}}.
     \end{aligned}$$
     The bounded product checks exactly $i<\Length{s}$, skipping a row when its bound exceeds $\Length{s}$,
     and otherwise
@@ -112,19 +115,22 @@ theorem boundedPrefixTest_family_decidable {ε : ℕ → ℕ} {p : ℕ → ℕ �
     \LambdaListCode{s}}{ \LambdaListCode{t}}$.
     For a trial $i$, put
     $$\begin{aligned}
-    \LambdaTermName{trialPair}(v)&:= \LambdaNumericProjection{1}v, \qquad \LambdaTermName{trialIndex}(v):=
+    &\LambdaTermName{t}(v):= \LambdaNumericProjection{1}v,\\
+    &\LambdaTermName{i}(v):=
     \LambdaNumericProjection{2}v,\\
-    \LambdaTermName{pairLength}(w)&:=\LambdaListLength(\LambdaNumericProjection{1}w),\\
-    \LambdaTermName{boundedPrefixes}(w,i)&:=\LambdaNumericPair\,
-     (\LambdaListTake(\LambdaNumericPair\,(\LambdaNumericProjection{1}w)\,(\LambdaTermName{prefixBound}i)))\\
-     &\qquad\qquad (\LambdaListTake(\LambdaNumericPair\,(\LambdaNumericProjection{2}w)\,(\LambdaTermName{prefixBound}i))),\\
-    \LambdaTermName{clauseAt}(o,w,i)&:= \LambdaTermName{clausePredicate}o( \LambdaNumericPair\,i\,
-    \LambdaTermName{boundedPrefixes}(w,i)),\\
-    \LambdaTermName{guardedClause}&:= \lambdaab{o}{ \lambdaab{v}{ \LambdaLeCase{ \LambdaTermName{prefixBound}
-    \LambdaTermName{trialIndex}(v)}{ \LambdaTermName{pairLength}( \LambdaTermName{trialPair}(v))}
-     {\LambdaTermName{clauseAt}(o,\LambdaTermName{trialPair}(v),\LambdaTermName{trialIndex}(v))}{\ChurchNumeral{1}}}},\\
-    \LambdaTermName{boundedClauses}&:=\lambdaab{o}{\lambdaab{w}{\LambdaRelativeProduct{\LambdaTermName{guardedClause}}\,o\,
-     (\LambdaNumericPair\,w\,\LambdaTermName{pairLength}(w))}}.
+    &\LambdaTermName{L}(w):=\LambdaListLength(\LambdaNumericProjection{1}w),\\
+    &\LambdaTermName{B}(w,i):=\\
+    &\quad \LambdaNumericPair\,
+     (\LambdaListTake(\LambdaNumericPair\,(\LambdaNumericProjection{1}w)\,(\LambdaTermName{prefixBound}i)))
+    (\LambdaListTake(\LambdaNumericPair\,\\
+    &\quad (\LambdaNumericProjection{2}w)\,(\LambdaTermName{prefixBound}i))),\\
+    &\LambdaTermName{C}(o,w,i):= \LambdaTermName{clausePredicate}o( \LambdaNumericPair\,i\,
+    \LambdaTermName{B}(w,i)),\\
+    &\LambdaTermName{guardedClause}:= \lambdaab{o}{ \lambdaab{v}{ \LambdaLeCase{ \LambdaTermName{prefixBound}
+    \LambdaTermName{i}(v)}{ \LambdaTermName{L}( \LambdaTermName{t}(v))}
+     {\LambdaTermName{C}(o,\LambdaTermName{t}(v),\LambdaTermName{i}(v))}{\ChurchNumeral{1}}}},\\
+    &\LambdaTermName{boundedClauses}:=\lambdaab{o}{\lambdaab{w}{\LambdaRelativeProduct{\LambdaTermName{guardedClause}}\,o\,
+     (\LambdaNumericPair\,w\,\LambdaTermName{L}(w))}}.
     \end{aligned}$$
     The bounded product checks exactly $i<\Length{s}$, skipping a row when its bound exceeds $\Length{s}$,
     and otherwise
@@ -161,19 +167,22 @@ theorem boundedPrefixTest_iff (p : ℕ → PrefixPair → Prop) (b : ℕ → ℕ
     \LambdaListCode{s}}{ \LambdaListCode{t}}$.
     For a trial $i$, put
     $$\begin{aligned}
-    \LambdaTermName{trialPair}(v)&:= \LambdaNumericProjection{1}v, \qquad \LambdaTermName{trialIndex}(v):=
+    &\LambdaTermName{t}(v):= \LambdaNumericProjection{1}v,\\
+    &\LambdaTermName{i}(v):=
     \LambdaNumericProjection{2}v,\\
-    \LambdaTermName{pairLength}(w)&:=\LambdaListLength(\LambdaNumericProjection{1}w),\\
-    \LambdaTermName{boundedPrefixes}(w,i)&:=\LambdaNumericPair\,
-     (\LambdaListTake(\LambdaNumericPair\,(\LambdaNumericProjection{1}w)\,(\LambdaTermName{prefixBound}i)))\\
-     &\qquad\qquad (\LambdaListTake(\LambdaNumericPair\,(\LambdaNumericProjection{2}w)\,(\LambdaTermName{prefixBound}i))),\\
-    \LambdaTermName{clauseAt}(o,w,i)&:= \LambdaTermName{clausePredicate}o( \LambdaNumericPair\,i\,
-    \LambdaTermName{boundedPrefixes}(w,i)),\\
-    \LambdaTermName{guardedClause}&:= \lambdaab{o}{ \lambdaab{v}{ \LambdaLeCase{ \LambdaTermName{prefixBound}
-    \LambdaTermName{trialIndex}(v)}{ \LambdaTermName{pairLength}( \LambdaTermName{trialPair}(v))}
-     {\LambdaTermName{clauseAt}(o,\LambdaTermName{trialPair}(v),\LambdaTermName{trialIndex}(v))}{\ChurchNumeral{1}}}},\\
-    \LambdaTermName{boundedClauses}&:=\lambdaab{o}{\lambdaab{w}{\LambdaRelativeProduct{\LambdaTermName{guardedClause}}\,o\,
-     (\LambdaNumericPair\,w\,\LambdaTermName{pairLength}(w))}}.
+    &\LambdaTermName{L}(w):=\LambdaListLength(\LambdaNumericProjection{1}w),\\
+    &\LambdaTermName{B}(w,i):=\\
+    &\quad \LambdaNumericPair\,
+     (\LambdaListTake(\LambdaNumericPair\,(\LambdaNumericProjection{1}w)\,(\LambdaTermName{prefixBound}i)))
+    (\LambdaListTake(\LambdaNumericPair\,\\
+    &\quad (\LambdaNumericProjection{2}w)\,(\LambdaTermName{prefixBound}i))),\\
+    &\LambdaTermName{C}(o,w,i):= \LambdaTermName{clausePredicate}o( \LambdaNumericPair\,i\,
+    \LambdaTermName{B}(w,i)),\\
+    &\LambdaTermName{guardedClause}:= \lambdaab{o}{ \lambdaab{v}{ \LambdaLeCase{ \LambdaTermName{prefixBound}
+    \LambdaTermName{i}(v)}{ \LambdaTermName{L}( \LambdaTermName{t}(v))}
+     {\LambdaTermName{C}(o,\LambdaTermName{t}(v),\LambdaTermName{i}(v))}{\ChurchNumeral{1}}}},\\
+    &\LambdaTermName{boundedClauses}:=\lambdaab{o}{\lambdaab{w}{\LambdaRelativeProduct{\LambdaTermName{guardedClause}}\,o\,
+     (\LambdaNumericPair\,w\,\LambdaTermName{L}(w))}}.
     \end{aligned}$$
     The bounded product checks exactly $i<\Length{s}$, skipping a row when its bound exceeds $\Length{s}$,
     and otherwise

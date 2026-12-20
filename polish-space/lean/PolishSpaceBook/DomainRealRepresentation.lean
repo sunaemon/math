@@ -53,9 +53,11 @@ their values are the real numbers identified with these singleton intervals. -/
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    Computationally, an element $[a, b] \in \IntervalDomain$ represents "the real $x$ is known to within precision
-    $|b-a|$."
-    A directed family $[a_n, b_n]$ refining toward $[x, x]$ is the domain-theoretic analogue of a
+    Computationally, an element $\ClosedInterval{a}{b} \in \IntervalDomain$ represents "the real $x$ is known to within
+    precision
+    $\Abs{b-a}$."
+    A directed family $\ClosedInterval{a_n}{b_n}$ refining toward $\ClosedInterval{x}{x}$ is the domain-theoretic analogue
+    of a
     \termuse{Cauchy name}. The maximal-element presentation induced by $\IntervalDomain$ gives a domain model of $\R$.
     To obtain names in the sense of TTE, use countable rational-interval chains converging to a singleton.
     Their supremum map gives a representation equivalent to the \termuse{Cauchy representation}, as explained below.
@@ -69,9 +71,11 @@ noncomputable def realIntervalChainRepresentation : Representation ℝ :=
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    Computationally, an element $[a, b] \in \IntervalDomain$ represents "the real $x$ is known to within precision
-    $|b-a|$."
-    A directed family $[a_n, b_n]$ refining toward $[x, x]$ is the domain-theoretic analogue of a
+    Computationally, an element $\ClosedInterval{a}{b} \in \IntervalDomain$ represents "the real $x$ is known to within
+    precision
+    $\Abs{b-a}$."
+    A directed family $\ClosedInterval{a_n}{b_n}$ refining toward $\ClosedInterval{x}{x}$ is the domain-theoretic analogue
+    of a
     \termuse{Cauchy name}. The maximal-element presentation induced by $\IntervalDomain$ gives a domain model of $\R$.
     To obtain names in the sense of TTE, use countable rational-interval chains converging to a singleton.
     Their supremum map gives a representation equivalent to the \termuse{Cauchy representation}, as explained below.
@@ -95,9 +99,11 @@ theorem realIntervalChainRepresentation_admissible :
   source: polish-space-book/domain-theory-quasi-polish-spaces.md
   target: prose
   excerpt: |
-    Computationally, an element $[a, b] \in \IntervalDomain$ represents "the real $x$ is known to within precision
-    $|b-a|$."
-    A directed family $[a_n, b_n]$ refining toward $[x, x]$ is the domain-theoretic analogue of a
+    Computationally, an element $\ClosedInterval{a}{b} \in \IntervalDomain$ represents "the real $x$ is known to within
+    precision
+    $\Abs{b-a}$."
+    A directed family $\ClosedInterval{a_n}{b_n}$ refining toward $\ClosedInterval{x}{x}$ is the domain-theoretic analogue
+    of a
     \termuse{Cauchy name}. The maximal-element presentation induced by $\IntervalDomain$ gives a domain model of $\R$.
     To obtain names in the sense of TTE, use countable rational-interval chains converging to a singleton.
     Their supremum map gives a representation equivalent to the \termuse{Cauchy representation}, as explained below.

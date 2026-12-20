@@ -110,12 +110,12 @@ lemma realize_borelMeasureCutPairFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
     The product $\omega\times\omega$ belongs to $M$. Apply internal Separation on this product with the formula
     $$\begin{aligned}
     P(B,z):\equiv{}&\exists a,b\in\omega\;[\\
-    &z=\langle a,b\rangle\land0\in b\land L(B,a,b)].
+    &z=\Pair{a}{b}\land0\in b\land L(B,a,b)].
     \end{aligned}$$
     All parameters of $L$ belong to $M$. The common bounded-interpretation theorem handles the ordered pair
     and the positive-denominator test. The preceding lower-cut theorem handles $L$.
     Thus, for every $a,b\in\omega$,
-    $$M\models P(B,\langle a,b\rangle)
+    $$M\models P(B,\Pair{a}{b})
     \quad\Longleftrightarrow\quad 0<b\land a/b<\mu(A).$$
     Since every element of the product is such a pair, the separated set is exactly
     $\NonnegativeRealCut{\mu(A)}$. Hence it belongs to $M$.

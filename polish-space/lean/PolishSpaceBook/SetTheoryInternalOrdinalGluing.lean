@@ -23,7 +23,7 @@ universe u
   excerpt: |
     Replacement for $\psi$ collects the values, and Replacement for its ordered-pair selector collects the graph:
     $$\alpha:=\{\beta_a:a\in W\}\in M,\qquad
-      F:=\{\langle a,\beta_a\rangle:a\in W\}\in M.$$
+      F:=\{\Pair{a}{\beta_a}:a\in W\}\in M.$$
     The graph construction is the definable-graph lemma in §{sec:internal-model-closure}; Pairing supplies
     its ordered-pair witnesses. These are explicit Replacement instances, so no external choice of a graph in $M$
     is being assumed.

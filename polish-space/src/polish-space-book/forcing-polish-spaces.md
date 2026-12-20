@@ -1,76 +1,115 @@
 # Forcing and Polish Spaces {#sec:forcing}
 
 <!-- formalization: skip-begin (chapter synthesis) -->
-Forcing turns topology into a method for changing the set-theoretic universe. Cohen forcing is Baire category written as
-finite-prefix extension; \termforward{random forcing} is measure theory written as positive-measure refinement.
-This lets
-one prove independence results about familiar Polish-space objects without leaving the language of dense open sets, null
-ideals, Borel codes, and generic points.
+Suppose we want to construct an infinite binary sequence in a given dense open subset $U$ of Cantor space
+$\CantorSpace$. We have already chosen a finite binary word $s$. The cylinder $\cyl{s}$ consists of all infinite
+sequences beginning with $s$. Since $U$ is dense, some sequence in $\cyl{s}$ belongs to $U$. Since $U$ is open,
+some finite prefix $t$ of that sequence extends $s$ and satisfies $\cyl{t}\IncludedIn U$. After choosing $t$,
+we can choose the remaining bits freely and still satisfy the requirement that the sequence belong to $U$.
 
-The chapter also explains why regularity theorems have exact set-theoretic limits. ZFC proves regularity at the Borel
-and analytic levels, but forcing shows that higher projective regularity depends on additional axioms. Thus forcing is
-not an external detour from descriptive set theory; it is the mechanism that tells us which parts of the Polish-space
-picture are absolute and which parts are contingent on the surrounding universe.
+This is the basic step in Cohen \termdefine{forcing}. A condition specifies a finite prefix, and extending it
+gives a stronger condition. Given countably many dense open sets, we can deal with them in turn, choosing
+successively longer prefixes. Their union is an infinite sequence belonging to every one of the sets. This is
+where Baire category enters. A meager set is covered by countably many closed sets with empty interior. Their
+complements are dense and open, so the same construction produces a point outside the meager set.
+
+In \termforward{random forcing}, a condition is represented by a Borel set of positive measure. Strengthening
+a condition amounts to passing to a smaller set of positive measure, with sets that differ by a null set identified.
+The two constructions give different ways to add a real to a model of set theory. A Cohen real avoids every
+meager Borel set coded in the model. A random real avoids every Borel null set coded there.
 <!-- formalization: skip-end -->
 
 <!-- formalization: skip-begin (chapter overview and external forcing infrastructure) -->
-The deepest interactions between Polish spaces and 20th-century set theory go through Paul Cohen's method of
-**\termdefine{forcing}**, introduced in 1963 to prove the independence of the continuum hypothesis. Forcing builds a
-controlled extension $M[G]$ of a ground model $M$ by adjoining a generic object. In Polish-space applications the
-generic object is usually a point of a familiar space — a Cohen real in $\CantorSpace$, a random real in
-$\ClosedInterval{0}{1}$, or a
-branch through a tree — and the forcing conditions are finite or approximate pieces of information about that point.
+In our concrete constructions, the ground model $M$ is a countable transitive model of the fragment of set theory
+needed for the argument. The conditions form a partial order $P$ in $M$, with $p\le q$ meaning that $p$ is
+stronger than $q$. A subset of $P$ is dense if every condition has a strengthening in it. A filter $G$ on
+$P$ is nonempty, contains every weakening of each member and contains a common strengthening of any two members.
+It is generic over $M$ if it meets every dense subset of $P$ belonging to $M$. We choose such a filter in
+the surrounding universe and form the extension $M[G]$.
+In Cohen forcing the union of its prefixes is the new real.
 
-The construction has two layers:
+When a Borel set has a code in $M$, we use the code in two ways. In $M$ we can ask whether the set is meager
+or has measure zero. In $M[G]$ we interpret the same code to ask whether the new real belongs to the set.
+For Cantor space with its fair-coin measure, §{sec:forcing-absoluteness} proves that nullity is absolute.
+For category, the closed nowhere-dense covers in §{sec:forcing-cohen-reconstruction} transfer to the extension,
+so a meager Borel set stays meager. If the set is nonmeager, the Baire property in the ground model gives a
+nonempty basic cylinder on which the complement is meager. Transfer the cover of this part of the complement.
+The cylinder stays nonempty and is a Baire space, so the set remains nonmeager.\termref{absoluteness}
 
-1.  **Combinatorial layer.** A partial order $P$ describes finite information. Dense subsets of $P$ describe
-    requirements. A generic filter meets all requirements visible in the ground model.
 \begin{mathmeta}
   \define{forces}
 \end{mathmeta}
-
-2.  **Semantic layer.** $P$-names describe objects in the future extension. The forcing relation $p \forces \varphi$
-    says that the finite information $p$ already guarantees the truth of $\varphi$ in every generic extension containing
-    $p$.
-
-The general set-theoretic infrastructure for forcing — ground models, names, valuation, the forcing relation, the
-forcing theorem, and generic extensions — is collected in Appendix §{sec:appendix-forcing-background}. This chapter
-keeps only the Polish-space uses in view: forcing notions whose conditions are finite, topological, or measure-theoretic
-approximations to points of Polish spaces, and the absoluteness and regularity consequences that
-follow.\termref{absoluteness}
-
-Throughout the concrete forcing subsections, $M$ denotes a countable transitive ground model of enough set theory and
-$G$ denotes an $M$-generic filter in the surrounding universe. Statements such as "the generic real is new" or "the
-generic real avoids every ground-model null set" are external statements about the extension $M[G]$ and the objects
-coded in $M$, not internal assertions about all reals in the surrounding universe.
-
-Whenever a meager or null Borel set is coded in $M$, smallness means the value computed in $M$ from that code. The
-external interpretation agrees by the Borel-code absoluteness in §{sec:borel-codes-why}. If a new real is tested for
-membership, the Borel set likewise means the interpretation of its code in the extension, not the ground-model set of
-old reals obtained by evaluating its check name.
-
-Proof scope: this chapter proves the local Polish-space facts about Cohen cylinders, positive-measure Borel
-conditions, dense-set requirements, and null/meager avoidance. The basis theorem, generic absoluteness, and
-Solovay's regularity theorem are explicitly cited external results. The forcing theorem, the truth lemma, and
-the internal recursion defining $p\forces\varphi$ are external infrastructure from Appendix
-§{sec:appendix-forcing-background}.
-
+A $P$-name in $M$ specifies an object of $M[G]$ once $G$ is chosen. For a statement $\varphi$ about such names,
+$p \forces \varphi$ means that the statement holds under this interpretation for every $M$-generic filter
+containing $p$.
 <!-- formalization: skip-end -->
 
-For Polish-space applications, the main working principle is: to show that every generic extension satisfies a statement
-about a named Polish-space object, it suffices to show that every condition has a stronger condition forcing that
-statement. This is the forcing form of a dense-set argument.
+Fix a formula and a tuple of names in $M$. By §{sec:internal-forcing-formulas} and §{sec:internal-generic-truth},
+the set of conditions forcing this instance by the recursive definition belongs to $M$. External countability
+of $M$ gives a generic filter through each condition, identifying recursive and semantic forcing.
+Thus if every condition has a strengthening forcing the statement, every generic filter meets this dense set
+and the statement holds in every generic extension.
 
 <!-- formalization: skip-begin (chapter prerequisites and learning goals) -->
+We begin with relative consistency and the role of the ground model. We then prove the avoidance properties
+of Cohen and random reals, using the finite-prefix trees of §{sec:closed-sets-trees}, Baire category from
+§{sec:baire-category}, the Borel codes of §{sec:borel-codes},
+and the measure algebra of §{sec:measure-algebras-maharam}.
+These examples lead to two questions. Which statements about reals are preserved on passing from $M$ to $M[G]$?
+Which regularity properties of projective sets depend on additional axioms? For these questions we draw on the
+basis theorem, generic absoluteness, and Solovay's regularity theorem. The chapter ends by comparing random
+reals with reals that pass the tests of algorithmic randomness.
 
-Begin with finite-prefix trees, Baire category, and Borel codes in §{sec:closed-sets-trees},
-§{sec:baire-category}, and §{sec:borel-codes}. Random forcing also uses the measure-algebra results in
-§{sec:measure-algebras-maharam}. Read the statements about names, valuation, and forcing truth in
-§{sec:forcing-names-valuation} and §{sec:forcing-relation} before using generic extensions. To verify those
-foundations, first study §{sec:internal-model-closure}; for the random case, continue through
-§{sec:appendix-borel-absoluteness}, §{sec:appendix-measure-absoluteness}, and §{sec:appendix-random-forcing}.
-These internal constructions can be deferred while learning the generic-point examples. The goal is to
-separate topological genericity from the model-dependent assertion that all coded requirements have been met.
+For the set-theoretic foundations, Appendix §{sec:appendix-forcing-background} develops the forcing theorem and
+the truth lemma. The definitions of names, valuation, and forcing are in §{sec:forcing-names-valuation} and
+§{sec:forcing-relation}. Readers following the constructions inside the model can start with
+§{sec:internal-model-closure}. For random forcing, §{sec:appendix-borel-absoluteness},
+§{sec:appendix-measure-absoluteness},
+and §{sec:appendix-random-forcing} give the details for Borel codes and the internal measure algebra.
+<!-- formalization: skip-end -->
+
+## Independence, Relative Consistency, and Ground Models {#sec:forcing-independence-metamathematics}
+
+\begin{mathmeta}
+  \forward{ConsistentTheory}
+\end{mathmeta}
+
+<!-- formalization: skip-begin (metamathematical guide connecting incompleteness, relative consistency, ground models,
+  and consistency strength) -->
+Before building generic reals, we clarify how the independence and consistency statements in this chapter and in
+§{sec:determinacy} are read.
+
+*   **General incompleteness and specific independence.** The Gödel--Rosser first incompleteness theorem in
+    §{sec:first-incompleteness} shows that every consistent effectively axiomatized theory $T$ extending arithmetic
+    leaves some sentence $G$ undecided, so both $T\cup\{G\}$ and $T\cup\{\neg G\}$ are consistent and have models by
+    §{sec:fol-completeness}. That diagonal argument constructs $G$ from a proof-certificate search and does not decide
+    whether a given descriptive-set-theoretic statement is independent. Showing that ZFC leaves projective Lebesgue
+    measurability, the Baire property, or the perfect set property undecided requires explicit model constructions
+    such as Gödel's constructible universe $L$ and forcing extensions $M[G]$.
+*   **Second incompleteness and countable transitive ground models.** By soundness in §{sec:fol-soundness}, exhibiting
+    a set model of a theory $T$ proves $\ConsistentTheory{T}$. Gödel's second incompleteness theorem, recalled in
+    §{sec:inaccessible-universes}, applies to a consistent, effectively axiomatized extension of sufficient
+    arithmetic with the usual proof predicate. Such a theory cannot prove its own formalized consistency.
+    Thus, if ZFC is consistent, it cannot prove that all of ZFC has a set model. Ordinary forcing results prove
+    *relative consistency*: $\ConsistentTheory{\mathrm{ZFC}}$ implies $\ConsistentTheory{\mathrm{ZFC}+\varphi}$.
+    A hypothetical contradiction from $\mathrm{ZFC}+\varphi$ uses only finitely many ZFC axioms. Fix those target
+    axioms and the sentence $\varphi$ to be forced. Collect the Separation and Replacement instances used to
+    construct the extension and prove these statements, including those needed for the forcing theorem, and
+    close the relevant formulas under subformulas. Apply finite reflection in §{sec:zfc-cumulative-hierarchy}
+    and countable transitive reduction in §{sec:internal-countable-reduction} to this enlarged finite list.
+    Within ZFC this gives a countable transitive model $M$ from which we can construct $M[G]$ and verify that
+    $M[G]$ satisfies those target axioms and $\varphi$. This is why our
+    concrete forcing arguments fix a countable transitive ground model $M$ of enough set theory rather than a set model
+    of full ZFC.
+*   **Consistency strength and equiconsistency.** Suppose the theory $T=\mathrm{ZFC}+H$ is consistent and proves
+    $\ConsistentTheory{\mathrm{ZFC}}$. ZFC cannot prove $\ConsistentTheory{\mathrm{ZFC}}\to\ConsistentTheory{T}$,
+    since then $T$ would prove its own consistency. For example, an inaccessible cardinal $\kappa$ makes
+    $V_\kappa$ a transitive model of full ZFC by §{sec:inaccessible-universes}. Assuming consistency, adding its
+    existence to ZFC thus strictly increases *consistency strength*. Two theories $T_1$ and $T_2$ are
+    *equiconsistent* when $\ConsistentTheory{T_1}$ and $\ConsistentTheory{T_2}$ are provably equivalent in the finite
+    metatheory. Calibration results such as the Solovay--Shelah theorem in §{sec:forcing-independence-regularity} and
+    the Woodin-cardinal theorems in §{sec:axiom-of-determinacy} and §{sec:martin-steel-pd} match regularity and
+    determinacy principles with large-cardinal hypotheses on this scale.
 
 <!-- formalization: skip-end -->
 
@@ -88,9 +127,9 @@ The poset called \termdefine{Cohen forcing} is
 $$P=\finseq{2}$$
 ordered by extension:
 $$t \le s \quad\Longleftrightarrow\quad s \prefixOf t.$$
-Thus stronger conditions are longer binary strings.
+Thus stronger conditions are longer binary words.
 
-Two conditions are compatible iff one is an initial segment of the other.
+Two conditions are compatible iff one is a prefix of the other.
 
 For $s \in P$, the corresponding basic open set in Cantor space is the cylinder
 $$\cyl{s}=\{x\in\CantorSpace:s\prefixOf x\}.$$
@@ -132,7 +171,7 @@ $n$, some prefix of $c$ belongs to $E_n$.
 \end{lemma*}
 
 \begin{proof}[Proof]
-Put $p_0=p$. Given $p_n$, first extend it to a string of length greater than $n$, then use density to choose a
+Put $p_0=p$. Given $p_n$, first extend it to a word of length greater than $n$, then use density to choose a
 further extension $p_{n+1}\in E_n$. Put
 $$G=\{s\in P:\exists n\ (s\prefixOf p_n)\}.$$
 This set contains $p$ and is closed toward weaker conditions. If $s\prefixOf p_n$ and $t\prefixOf p_m$, then
@@ -181,7 +220,7 @@ $M$-generic filter meets it.
 
 The forcing relation matches the cylinder interpretation. If $s\in\finseq{2}$ and $n<\Length{s}$, then
 $$s\forces \dot c(n)=s(n).$$
-If $n\ge \Length{s}$, neither value is forced by $s$, but first extend $s$ to a string $t$ of length $n$. The
+If $n\ge \Length{s}$, neither value is forced by $s$, but first extend $s$ to a word $t$ of length $n$. The
 refinements $t\concat(0)$ and
 $t\concat(1)$ then force opposite values at coordinate $n$. In this sense \termuse{Cohen forcing} is the
 model-theoretic version of the product topology on
@@ -376,21 +415,21 @@ Intersecting with that cell gives a condition in $C_n$ below the original condit
 The definition of $C_n$ also shows that it is closed under strengthening.
 \end{proof}
 
-\begin{lemma*}[\termdefineas{random filter union lemma}{Random filter union}]
+\begin{lemma*}[\termdefineas{random filter union lemma}{Recovering the random real from cylinder conditions}]
 Let $G$ be a filter on $Q_+$ meeting every $C_n$. There is a unique $r_G\in\CantorSpace$ such that, for every finite
-binary string $s$,
+binary word $s$,
 $$r_G\in\cyl{s}\quad\Longleftrightarrow\quad[\cyl{s}]\in G.$$
 At each length $n$, exactly one cylinder $[\cyl{s_n}]$ belongs to $G$, and $r_G=\bigcup_n s_n$.
 This is the \termdefine{random real} associated with the filter when it satisfies the required genericity tests.
 \end{lemma*}
 
 \begin{proof}[Proof]
-Put $H=\{s:\exists p\in G\ (p\le[\cyl{s}])\}$. It contains the empty string and every prefix of any of its members.
+Put $H=\{s:\exists p\in G\ (p\le[\cyl{s}])\}$. It contains the empty word and every prefix of any of its members.
 If $s,t\in H$, choose witnessing conditions in $G$ and a common strengthening in $G$.
 This positive condition lies below both cylinder classes, so their intersection has positive measure and is nonempty.
-A point in the intersection extends both strings; hence one is a prefix of the other. The longer string is a common
+A point in the intersection extends both words; hence one is a prefix of the other. The longer word is a common
 extension in $H$.
-Thus $H$ is a Cohen filter. Meeting every $C_n$ gives strings of every length in $H$.
+Thus $H$ is a Cohen filter. Meeting every $C_n$ gives words of every length in $H$.
 The Cohen filter union lemma yields a unique real whose prefixes are exactly $H$.
 Upward closure of $G$ gives $s\in H$ iff $[\cyl{s}]\in G$, proving the displayed equivalence.
 At each length the real has exactly one prefix, so the last assertions follow as well.
@@ -424,8 +463,8 @@ $$r_G\in B_c\quad\Longleftrightarrow\quad
 \end{lemma*}
 
 \begin{proof}[Proof]
-Induct on the code. For a cylinder leaf, the equivalence is the random filter union lemma and upward closure of the
-filter.
+Induct on the code. For a cylinder leaf, apply the lemma on recovering the random real from cylinder conditions
+and use upward closure of the filter.
 At a complement node with child $d$, the filter meets $\ForcingDecision{\CodeForcingSet{d}}$.
 The positive and negative alternatives cannot both occur in the filter: a common strengthening would belong to the
 child's forcing set and also exclude every such strengthening.
@@ -450,7 +489,7 @@ Under the hypotheses of the Borel truth lemma, if $\mu(B_c)=0$, then $r_G\notin 
 
 \begin{proof}[Proof]
 Otherwise the truth lemma supplies a positive condition below $[B_c]=0$, which is impossible.
-For a singleton, a code is given by the intersection of the cylinders of all finite prefixes of the point.
+For a singleton, a code is given by the intersection of the cylinders of all prefixes of the point.
 Their measures tend to zero, so the singleton is null. Meeting its tests therefore excludes that point.
 \end{proof}
 
@@ -465,7 +504,8 @@ Its real therefore satisfies Borel truth for all those codes and avoids every nu
 The combined family of dense requirements is countable. Enumerate it, adding the whole order if necessary to handle an
 empty family.
 Start at the prescribed condition and successively choose a stronger condition in the next dense set.
-Take the upward closure of the resulting descending chain. Two members of this closure have a common strengthening
+Take the upward closure of the resulting nonincreasing sequence of conditions. Two members of this closure have
+a common strengthening
 farther along the chain,
 so it is a filter. The chosen condition in each dense set belongs to the filter itself; no closure assumption on the
 prescribed dense sets is needed.
@@ -509,8 +549,10 @@ $\BorelCodeName{c}$ with
 $$\bigl(\BorelCodeName{c}\bigr)^G=\BorelInterpretation{c}{M[G]}$$
 for every $M$-generic filter $G$.
 It first constructs a name for all binary point graphs in the extension, then applies the uniform
-Borel membership formula by Separation. This is the convention of §{sec:borel-codes-why};
-unlike $\check{\BorelInterpretation{c}{M}}$, the valuation of $\BorelCodeName{c}$ may contain new reals.
+Borel membership formula by Separation. In random forcing, for both $K=M$ and $K=M[G]$, intersect the
+Baire-space interpretation of §{sec:borel-codes-why} with the set $Y_K$ of binary sequence graphs in $K$
+as in §{sec:internal-cantor-borel-sets}. Unlike $\check{\BorelInterpretation{c}{M}}$, the valuation of
+$\BorelCodeName{c}$ may contain new reals.
 
 For countable unions, §{sec:internal-random-union-tests} constructs the required decision sets inside $M$.
 A generic filter contains a condition below the class of an internal union exactly when it contains a condition
@@ -541,7 +583,7 @@ $$
 \end{proposition*}
 
 \begin{proof}[Proof]
-By the internal Borel truth theorem of §{sec:internal-random-borel-truth}, membership would give a
+By the theorem on internal Borel truth at every node in §{sec:internal-random-borel-truth}, membership would give a
 positive condition below $q(\BorelInterpretation{c_N}{M})$.
 The measure is zero, so this class is zero, a contradiction.
 \end{proof}
@@ -660,7 +702,7 @@ regularity-theoretic side of that asymmetry.
 
 
 ## Absoluteness {#sec:forcing-absoluteness}
-\index{absoluteness}
+\termref{absoluteness}
 
 For cylinder codes on Baire space, the basic membership comparison is supplied by the explicit construction
 in §{sec:internal-borel-sets}. Given the label and basis graphs in a transitive model $M$, one fixed formula
@@ -672,7 +714,7 @@ Both models test each common point against the same external evaluation. This ar
 the models to have the same ordinals. Transfer of the measure of a coded set is a further assertion.
 
 For the binary cylinders used in random forcing, §{sec:internal-cantor-borel-sets} restricts this construction
-to the internal Cantor space. Inverse images under the inclusion into Baire space commute with every node equation,
+to the internal Cantor space. Preimages under the inclusion into Baire space commute with every node equation,
 including complements. Consequently, for Cantor-space codes the corresponding identity is
 $$\BorelInterpretation{c}{N}\cap(\CantorSpace\cap M)=\BorelInterpretation{c}{M}.$$
 Here again points are identified with their function graphs. This proves membership agreement on old binary points;
@@ -757,7 +799,7 @@ $N$. Consequently, analytic and coanalytic truth with parameters in $M$ is absol
 
 \begin{proof}[Proof] If $M$ has a branch, its function graph belongs to $M$ and therefore to $N$.
 Conversely, suppose $M$ has no branch through $T$. The internal dependent-choice argument in
-§{sec:internal-tree-branches} shows that the strict-extension relation on its nodes satisfies the internal
+§{sec:internal-tree-branches} shows that the proper-extension relation on its nodes satisfies the internal
 subset-minimum condition: a nonempty internal subset without a minimum would produce a branch in $M$.
 The construction in §{sec:internal-rank-existence} therefore gives an ordinal $\alpha\in M$ and a function graph
 $\rho:T\to\alpha$ in $M$ that strictly decreases along proper extensions. We use this decreasing-rank property;
@@ -795,8 +837,11 @@ Put the formula in normal form
 $$
 \exists x\,\forall y\,\psi(x,y,a),
 $$
-where $a$ is the real parameter and $\psi$ is arithmetic. For fixed $x$ and $a$, the assertion $\forall y\,\psi(x,y,a)$
-is coanalytic. Equivalently, there is a tree $T_{x,a}$, recursive from $x\oplus a$, such that
+where $a$ is the real parameter and $\psi$ is arithmetic. Before choosing $x$, apply the normal form of
+§{sec:edst-arithmetic-normal-form} to $\exists y\,\neg\psi(x,y,a)$. This gives a single pair tree $T$
+recursive in $a$. Each node test is a finite computation absolute between the transitive models. Separation
+on the set of finite pairs therefore puts the same tree code in $M$ and $N$. For each $x$, its section
+$T_{x,a}$ is recursive in $x\oplus a$, and
 $$
 \forall y\,\psi(x,y,a)
 \quad\Longleftrightarrow\quad
@@ -864,7 +909,7 @@ the present discussion; this result illustrates how the absoluteness program ext
 statements considered above.
 <!-- formalization: skip-end -->
 
-## Genericity Is Topological {#sec:forcing-genericity-topological}
+## Characterizing Genericity by Category and Measure {#sec:forcing-genericity-topological}
 
 \begin{mathmeta}
   \vars{c}{Name}
@@ -879,7 +924,7 @@ The standard forcing notions on Polish spaces are exactly the elementary topolog
 
 <!-- formalization: skip-end -->
 
-*   \termuse{Cohen forcing} $P = \finseq{2}$ (finite binary sequences ordered by extension) adds a *Cohen real* $c \in
+*   \termuse{Cohen forcing} $P = \finseq{2}$ (finite binary words ordered by extension) adds a *Cohen real* $c \in
     \CantorSpace$. Each dense open subset $D \IncludedIn P$ determines the dense open set $\bigcup_{s \in D} \cyl{s}
     \IncludedIn \CantorSpace$, and a Cohen real is precisely a point lying in every such dense open set coded in the
     ground model — equivalently, a real avoiding every meager Borel set coded in the ground model. This is a
@@ -894,9 +939,11 @@ The whole vocabulary of forcing and genericity is the model-theoretic shadow of 
 Polish spaces.
 <!-- formalization: skip-end -->
 
-For Cohen forcing, any real $c$ determines the filter of its finite prefixes
+### Reconstructing the Cohen Filter from Prefixes {#sec:forcing-cohen-reconstruction}
+
+For Cohen forcing, any real $c$ determines the filter of its prefixes
 $$G_c := \{s \in \finseq{2} : s \prefixOf c\}.$$
-It contains the empty string and every shorter prefix of each member. Any two members have a common extension
+It contains the empty word and every shorter prefix of each member. Any two members have a common extension
 in $G_c$, namely the prefix of $c$ whose length is the maximum of their lengths. Thus it is indeed a filter.
 
 \begin{lemma*}[\termdefineas{Cohen dense-open correspondence}{Cohen dense-open correspondence}]
@@ -958,8 +1005,8 @@ Define
 $$
 \ell_n:=
 \begin{cases}
-n,&s_n\in D,\\
-k,&s_n\notin D.
+n,&\CaseIf{s_n\in D},\\
+k,&\CaseIf{s_n\notin D}.
 \end{cases}
 $$
 Every selected word belongs to $D$, and each word in $D$ is selected at its own index. Hence
@@ -1083,9 +1130,11 @@ Conversely, let $D\in M$ be dense in $P$. The earlier construction supplies an i
 nowhere-dense set $\SetDifference{\CantorSpace}{U_D}$. Its internal interpretation satisfies $C$ and $N$:
 external closedness supplies the required finite neighborhoods, and density supplies the avoiding extensions.
 Repeating this internal set gives an internal constant sequence witnessing its meagerness.
-Avoidance therefore gives $c\in U_D$, so a finite prefix of $c$ belongs to $D$.
+Avoidance therefore gives $c\in U_D$, so a prefix of $c$ belongs to $D$.
 Since this holds for every such $D$, the prefix filter is $M$-generic.
 \end{proof}
+
+### Reconstructing the Filter on the Measure Algebra {#sec:forcing-random-reconstruction}
 
 The converse for random forcing rests on a measure-theoretic reconstruction. We first make it explicit in the ambient
 measure algebra $Q$.
@@ -1182,7 +1231,7 @@ Choose representatives $B_a$ on $A$, and form the preceding exceptional set $E$ 
 representatives with the actual cylinders, also exclude
 $$C:=\bigcup_{s\in\finseq{2}}\left(\SymmetricDifference{B_{[\cyl{s}]}}{\cyl{s}}\right).$$
 Each symmetric difference is Borel and null because its two sets represent the same class. There are countably many
-finite strings, so $N:=E\cup C$ is Borel and null.
+finite binary words, so $N:=E\cup C$ is Borel and null.
 
 For $r\notin N$, the point filter $G_r^A$ meets every $J_i$. Extend it to the full positive order by upward closure:
 $$G:=\{p\in Q_+:\exists a\in G_r^A\ (a\le p)\}.$$
@@ -1193,7 +1242,7 @@ closure within that subalgebra. In particular, $G$ meets every $D_i$.
 Since every cylinder class belongs to $A$ and $r$ avoids $C$, we have
 $$[\cyl{s}]\in G\quad\Longleftrightarrow\quad r\in B_{[\cyl{s}]}\quad\Longleftrightarrow\quad r\in\cyl{s}.$$
 For each length, the class of the cylinder containing $r$ therefore lies in $G$ and witnesses that it meets $C_n$. The
-random filter union lemma now applies, and the displayed cylinder decisions identify its unique real with $r$.
+lemma on recovering the random real from cylinder conditions now identifies the unique real with $r$.
 \end{proof}
 
 <!--
@@ -1223,8 +1272,8 @@ or a representative of a condition in $\Delta$, whose union is internally conull
 
 The selection theorem in §{sec:internal-borel-code-recognition} expresses the relation
 $\BorelInterpretation{c}{M}=V_j$ by one formula on the internal set of valid label graphs.
-Internal choice gives a selector on the range of the sequence $V_j$; reading that same selector along the
-sequence gives the entire table of chosen label graphs in $M$. The internal union constructor therefore
+Internal choice gives a selector on the range of the sequence $V_j$. Applying this single function to
+each term gives the entire table of chosen label graphs in $M$. The internal union constructor therefore
 produces a Borel code in $M$ for the cover.
 Its complement is internally null, so measure absoluteness makes its full external interpretation null as well.
 Thus $r$ belongs to a representative of a positive condition in $\Delta$, and $G_r$ meets $\Delta$.
@@ -1246,24 +1295,24 @@ property is decided not by ZFC alone, but by additional set-theoretic principles
     §{sec:regularity-independence}.
 *   **At $\bSigma^1_2$ and beyond**: independence sets in. In Gödel's constructible universe $L$ there is a
     $\bSigma^1_2$ well-ordering of $\R$, producing $\bSigma^1_2$ sets without the Baire property and without Lebesgue
-    measurability [@Kunen1980]. Conversely, the consistency of an inaccessible cardinal yields Solovay's model of
-    ZF + DC in which every set of reals is Lebesgue measurable and has the property of Baire.
+    measurability [@Kunen1980]. For the positive direction over ZFC, §{sec:regularity-independence} uses the
+    collapse extension of a model with an inaccessible cardinal. There all projective sets are Lebesgue
+    measurable and have the Baire property.
 
 <!-- formalization: skip-end -->
 
-The mechanism behind the negative direction is simple once a definable well-order of the reals is available. A
-projectively definable well-order lets one choose canonical representatives from equivalence classes that normally admit
-no definable selector. For example, applying the first-in-the-well-order choice to the cosets of $\QQ$ in $\R$ gives a
-projectively definable Vitali selector. Such a selector cannot be Lebesgue measurable and cannot have the Baire
-property. Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
+A projectively definable well-order lets us choose a canonical representative from each equivalence class
+by taking its least element. For example, take the least element of each coset of $\QQ$ in $\R$.
+The set of these representatives is a projectively definable Vitali set. It meets each coset in exactly one
+point and is thus a transversal. It is not Lebesgue measurable and does not have the Baire property.
+Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
 counterexamples to regularity.
 
 <!-- formalization: skip-begin (constructibility and Solovay-model independence results) -->
-The positive direction has the opposite flavor. Solovay's construction starts from an inaccessible cardinal $\kappa$,
-forces with the Lévy collapse that makes $\kappa=\omegaOneOrd$, and then takes an inner model whose sets are
-hereditarily definable from ordinals and reals [@Solovay1970]. Starting from a ground model with such an inaccessible,
-the resulting Solovay model satisfies ZF + DC, and every set of reals is Lebesgue measurable, has the property of Baire,
-and has the perfect set property.
+Starting with an inaccessible cardinal $\kappa$, Solovay uses the Lévy collapse making $\kappa=\omegaOneOrd$.
+The extension satisfies ZFC and gives regularity for all projective sets. Inside it, the sets hereditarily
+definable from ordinals and reals form a model of ZF + DC [@Solovay1970]. In this inner model every set of
+reals is Lebesgue measurable, has the property of Baire and has the perfect set property.
 
 The defining real parameters of a set in the Solovay model appear at a bounded stage of the collapse.
 The set itself need not belong to that intermediate extension, since it may contain later reals. Solovay's
@@ -1274,9 +1323,10 @@ ccc alone.
 Shelah proved that, for Lebesgue measurability under DC, the inaccessible strength in Solovay's theorem is not a
 cosmetic assumption [@Shelah1984]. More precisely, the consistency of ZF + DC + "every set of reals is Lebesgue
 measurable" implies the consistency of an inaccessible cardinal. The reverse direction supplied by Solovay and this
-lower-bound direction supplied by Shelah make the theorem an equiconsistency result for universal Lebesgue measurability
-with dependent choice. The property of Baire alone has lower consistency strength, so the three regularity properties
-should not be conflated at the level of metamathematical cost.
+lower-bound direction supplied by Shelah make the theorem an equiconsistency result, in the sense of
+§{sec:forcing-independence-metamathematics}, for universal Lebesgue measurability with dependent choice. The property
+of Baire alone has lower consistency strength, so the three regularity properties should not be conflated at the level
+of metamathematical cost.
 
 Projective determinacy gives another route for projective sets specifically: games on $\omega$ impose enough structure
 that projective sets regain regularity far beyond the analytic level.
@@ -1312,7 +1362,7 @@ formalization: skip-end
 \begin{mathmeta}
   \vars{n}{Nat}
 \end{mathmeta}
-\index{Martin-Löf randomness}
+\termref{Martin-Lof randomness}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:

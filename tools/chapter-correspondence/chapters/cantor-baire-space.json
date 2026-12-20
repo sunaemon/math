@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "pilot": true,
+  "chapter": "cantor-baire-space",
+  "source": "polish-space/src/polish-space-book/cantor-baire-space.md",
+  "leanProject": "polish-space",
+  "leanModules": [
+    "PolishSpaceBook.CantorBaireSpace",
+    "PolishSpaceBook.PartIScope",
+    "PolishSpaceBook.TopologyScopeFacts"
+  ],
+  "universes": ["u"],
+  "openNamespaces": ["PolishSpaceBook", "Set", "Topology"],
+  "review": "tools/chapter-correspondence/reviews/cantor-baire-space.json",
+  "notationProfiles": ["core", "polish-spaces", "finite-words"]
+}

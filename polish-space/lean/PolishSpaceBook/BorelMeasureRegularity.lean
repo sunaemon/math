@@ -179,6 +179,8 @@ variable [MetrizableSpace X]
 lemma approximable_open {U : Set X} (hU : IsOpen U) : Approximable μ U := by
   let := TopologicalSpace.metrizableSpaceMetric X
   intro ε hε
+  rcases eq_or_ne U univ with rfl | _
+  · exact ⟨univ, univ, isClosed_univ, isOpen_univ, Subset.rfl, Subset.rfl, by simpa using hε⟩
   obtain ⟨F, hF, hFU, hUnion, hMono⟩ := hU.exists_iUnion_isClosed
   obtain ⟨N, hN⟩ := exists_finite_union_remainder μ F
     (fun n => (hF n).measurableSet) hε

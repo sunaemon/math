@@ -52,7 +52,7 @@ lemma matched_equality_half_back {σ τ σ' τ' : ZFSet.{u}} (hσ : DenseNameMat
   excerpt: |
     For matched pairs of name parameters, prove atomic forcing correspondence by induction on the pair
     of source ranks, sorted in decreasing order. In the membership clause, refine a witnessing condition
-    into the image and use a matching child; the recursive equality assertion has smaller rank.
+    into the image and use a matching child; the rank pair for the resulting equality is smaller.
     For equality, apply the induction hypothesis to the membership assertions for each child, in both
     directions. Density supplies the image refinements, and downward closure preserves the forced assertions.
 -/

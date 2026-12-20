@@ -37,7 +37,7 @@ set_option maxHeartbeats 1000000
     implication then give the row bit. In the bounded-prefix loop, retain the family index alongside
     the word pair when forming each row query; truncate both words to the row's prescribed bound.
     A relative bounded product combines the finitely many bits. Finally apply the finite-check-tree
-    construction. Each query uses the original parameter, and every finite node requires only finitely
+    construction. Each query uses the original parameter, and every node requires only finitely
     many terminating tests. Specializing this joint decider gives the graph-index generator.
 -/
 /-@ booklink:
@@ -81,6 +81,7 @@ theorem graphClause_family_decidable (ε : ℕ → ℕ) :
       Term.oracleOutputCandidate (fun j => Nat.pair (ε j)
         (((NatListCode.decode z.unpair.2.unpair.2.unpair.1).getD j 0).unpair.1))
         z.unpair.1 z.unpair.2.unpair.1.unpair.1 z.unpair.2.unpair.1.unpair.2 = true) := by
+    apply LambdaRelative.decidablePredicate_iff_bits.mpr
     refine ⟨_,hc.1,fun z => ⟨?_,?_⟩⟩ <;> intro hz
     · simpa only [Encodable.encode_nat,Nat.unpair_pair,ite_true,Bool.false_eq_true,ite_false,hz] using hc.2 ε z
     · simpa only [Encodable.encode_nat,Nat.unpair_pair,ite_true,Bool.false_eq_true,ite_false,hz] using hc.2 ε z
@@ -234,7 +235,7 @@ theorem pairTreeBody_closedGraphTree (ε : ℕ → ℕ) (e d : ℕ) (y x : ℕ �
 -/
 theorem uniform_closed_graph_indices (ε : ℕ → ℕ) :
     ∃ G g, NumericalComputes G g ∧ ∀ e p (T : Set (List ℕ)),
-      LambdaRelative.Decides ε (Term.closedProgram p) (· ∈ T) →
+      LambdaRelative.ComputesDecisionBit ε (Term.closedProgram p) (· ∈ T) →
       ∀ F : treeBody T → (ℕ → ℕ),
         (∀ x n, OracleRuns (pairBaire ε x.val) (Term.closedProgram e) n (F x n)) →
         ∀ y x, (y,x) ∈ pairTreeBody (indexedTree ε (g (Nat.pair e p))).tree ↔
@@ -275,7 +276,7 @@ theorem uniform_closed_graph_indices (ε : ℕ → ℕ) :
 theorem uniform_map_prefix_indices (ε : ℕ → ℕ) :
     ∃ (G C D : AlphaTerm) (g c d : ℕ → ℕ),
       NumericalComputes G g ∧ NumericalComputes C c ∧ NumericalComputes D d ∧
-      ∀ e p (T : Set (List ℕ)), LambdaRelative.Decides ε (Term.closedProgram p) (· ∈ T) →
+      ∀ e p (T : Set (List ℕ)), LambdaRelative.ComputesDecisionBit ε (Term.closedProgram p) (· ∈ T) →
       ∀ F : treeBody T → (ℕ → ℕ),
         (∀ x n, OracleRuns (pairBaire ε x.val) (Term.closedProgram e) n (F x n)) →
         Function.Injective F →

@@ -50,7 +50,7 @@ abbrev inclusion : L →ᴸ L.sum (functionSymbols ι) := LHom.sumInl
     \quad:\equiv\quad
     \exists y\,\bigl(\theta(\vec{x},y)\land
     \forall z\,(\theta(\vec{x},z)\to z=y)\bigr),$$
-    where $z$ is fresh, and $\theta(\vec{x},z)$ is obtained by capture-avoiding substitution for $y$.
+    where $z$ is fresh, and $\theta(\vec{x},z)$ is obtained by capture-free substitution for $y$.
     The substitution lemma and assignment locality show that this formula says exactly that there is one and only one
     possible value of $y$. The comparison variable introduces no additional free parameter.
 -/
@@ -74,7 +74,8 @@ def application {n : ℕ} (f : ι n) : (L.sum (functionSymbols ι)).Term ℕ :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Constants are the $0$-ary function case. If $T \vdash \exists! y\,\theta(y)$, a new constant $c$ may be added with axiom
+    Constant symbols are $0$-ary function symbols. If $T \vdash \exists! y\,\theta(y)$, we may add a constant symbol $c$
+    with axiom
     $\theta(c)$, and each occurrence of $c$ can be eliminated by replacing it with a fresh witness satisfying $\theta$.
 -/
 def definingAxiom {n : ℕ} (f : ι n) : AlphaFormula (L.sum (functionSymbols ι)) :=

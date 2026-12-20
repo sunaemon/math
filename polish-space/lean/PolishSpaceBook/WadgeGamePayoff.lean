@@ -28,7 +28,7 @@ abbrev Play := ℕ → ℕ × ℕ
   excerpt: |
     \begin{proof}[Proof]
     Encode a pass by $0$ and a genuine move $k$ by $k+1$. The space of round-by-round plays is
-    $$P:=\seqPower{(\omega\times\omega)}{\omega},\qquad p=((a_0,c_0),(a_1,c_1),\ldots).$$
+    $$P:=\seqPower{(\omega\times\omega)}{\omega},\qquad p=\Tuple{\Pair{a_0}{c_0},\Pair{a_1}{c_1},\ldots}.$$
     All coordinates have the discrete topology. The plays on which II produces infinitely many genuine moves form
     $$L:=\bigcap_{N\in\omega}\bigcup_{n\ge N}\{p\in P:c_n\ne0\}.$$
     Each set in braces is a countable union of basic cylinders, hence open.
@@ -255,7 +255,7 @@ theorem firstPayoff_measurable {A B : Set (ℕ → ℕ)} (hA : MeasurableSet A) 
   target: prose
   excerpt: |
     Finally, pass to the alternating integer presentation. The map
-    $$\rho:\BaireSpace\to P,\qquad \rho(z)(n):=(z(2n),z(2n+1))$$
+    $$\rho:\BaireSpace\to P,\qquad \rho(z)(n):=\Pair{z(2n)}{z(2n+1)}$$
     is continuous and bijective; its inverse interleaves the two coordinates of each round.
     I's integer payoff is $\rho^{-1}(\SetDifference{P}{W_{II}})$, which is Borel by continuity.
     This is the ordinary integer game to which Borel determinacy applies.
@@ -286,12 +286,13 @@ lemma interleave_roundPlay (a : ℕ → ℕ) : interleave (roundPlay a) = a := b
   source: polish-space-book/wadge-hierarchy.md
   target: prose
   excerpt: |
-    Wadge degrees are computed by games. For $A, B \IncludedIn \BaireSpace$, the \termdefine{Wadge game} $G_W(A, B)$ is
+    Wadge degrees are computed by games. For $A \IncludedIn \BaireSpace$ and $B \IncludedIn \BaireSpace$, the \termdefine{Wadge game} $G_W(A, B)$ is
     played as follows. At round $n$, Player I plays a natural number $a_n$, and Player II replies with a natural number
     or a *pass*. Every finite sequence of such moves is allowed. II must make infinitely many non-pass moves to win:
     II may wait any finite number of rounds for the next output coordinate, but must eventually produce every coordinate.
     A play satisfying this output condition produces
-    $$x \;:=\; (a_0, a_1, \ldots) \in \BaireSpace, \qquad y \;:=\; (\text{II's genuine moves in order}) \in \BaireSpace.$$
+    $$x \;:=\; \Tuple{a_0, a_1, \ldots} \in \BaireSpace, \qquad y \;:=\; (\text{II's genuine moves in order}) \in
+    \BaireSpace.$$
     *II wins* iff
     $$x \in A \;\Longleftrightarrow\; y \in B.$$
     The pass option is the technical mechanism that lets II observe enough of $x$ before committing to coordinates of $y$.

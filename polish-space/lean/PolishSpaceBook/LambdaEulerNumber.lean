@@ -216,9 +216,9 @@ theorem eulerName_represents : realRepresentation.toFun eulerNamePoint = Real.ex
     \end{aligned}$$
     The same factorial inequality with initial factorial $1!$ gives $(J+1)!\ge2^J$.
     Thus the explicit choice $J=n+4$ suffices: the rational $q_n:=S_{n+4}$ satisfies
-    $$|q_n-e|\le\frac2{(n+5)!}\le2^{-(n+3)}.$$
+    $$\Abs{q_n-e}\le\frac2{(n+5)!}\le2^{-(n+3)}.$$
     In particular $q_n\to e$, and the triangle inequality gives
-    $$|q_n-q_m|\le2^{-(n+3)}+2^{-(m+3)}\le2^{-n}\qquad(m\ge n).$$
+    $$\Abs{q_n-q_m}\le2^{-(n+3)}+2^{-(m+3)}\le2^{-n}\qquad(m\ge n).$$
     These estimates specify the precision in advance; they require no test on an unknown real-valued error.
 
     Here are closed terms for the two integer recurrences. Define

@@ -3756,7 +3756,7 @@ example (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
     def test_source_two_point_space_is_the_cantor_coordinate_type(self):
         c = operators.chapter
         rows = [r for r in c.occurrences(c.SOURCE.read_text()) if r["book"] == r"\TwoPointSpace"]
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 3)
         for row in rows:
             tree, _ = c.located(c.syntax([row["book"]])[0]["tree"])
             self.assertEqual(c.leaves(tree)[0], [])
@@ -3955,9 +3955,27 @@ example : PolishSpace ({term}) := PolishSpaceBook.continuous_unit_interval_polis
         text = c.SOURCE.read_text()
         scopes = c.scopes(text)
         selected = [s for s in scopes if s["scope"] in {"polish-examples", "sequence-spaces"}]
+        by_name = {s["scope"]: s for s in selected}
         records = c.evidence(c.source_declarations(selected))
-        rows = [r for r in c.occurrences(text) if r["index"] in {9, 398, 399}]
-        self.assertEqual(len(rows), 3)
+        all_rows = c.occurrences(text)
+        metric_rows = [
+            r
+            for r in all_rows
+            if by_name["polish-examples"]["start"] <= r["start"] < by_name["polish-examples"]["end"]
+            and r["book"] == r"d(x, y) = \Abs{x - y}"
+        ]
+        singleton_rows = [
+            r
+            for r in all_rows
+            if by_name["sequence-spaces"]["start"] <= r["start"] < by_name["sequence-spaces"]["end"]
+            and r["book"] == r"\{x\}"
+        ]
+        self.assertEqual(len(metric_rows), 1)
+        self.assertEqual(len(singleton_rows), 1)
+        point_row = all_rows[singleton_rows[0]["index"] - 1]
+        self.assertEqual(point_row["book"], "x")
+        self.assertTrue(by_name["sequence-spaces"]["start"] <= point_row["start"] < by_name["sequence-spaces"]["end"])
+        rows = [metric_rows[0], point_row, singleton_rows[0]]
         source = operators.HEADER
         for row in rows:
             tree, _ = c.located(c.syntax([row["book"]])[0]["tree"])
@@ -3977,11 +3995,9 @@ example : PolishSpace ({term}) := PolishSpaceBook.continuous_unit_interval_polis
                 if checked:
                     self.assertEqual(node["implicitArgumentStatus"], "matched")
             term, context = c.translate(tree, variables, records)
-            if row["index"] == 9:
-                self.assertEqual(row["book"], r"d(x, y) = \Abs{x - y}")
+            if row["book"] == r"d(x, y) = \Abs{x - y}":
                 proof = f"(show ({term}) from Real.dist_eq x y)"
-            elif row["index"] == 398:
-                self.assertEqual(row["book"], "x")
+            elif row["book"] == "x":
                 proof = f"(show ({term}) = x from rfl)"
             else:
                 self.assertEqual(row["book"], r"\{x\}")
@@ -4023,19 +4039,18 @@ example : PolishSpace ({term}) := PolishSpaceBook.continuous_unit_interval_polis
         found = c.export(inspection_source("PolishSpaceBook.polish_subspace_isGdelta", "hA_subset_V"))
         inclusion_context = next(k for k in found if "@" in k)
         records = c.evidence(c.source_declarations([scope]) | {inclusion_context})
-        expected = {
-            303: r"n \in \omega",
-            309: "V_n",
-            318: r"A \IncludedIn V_n",
-            319: r"n \in \omega",
-            325: "V_n",
-            368: "V_n",
-        }
+        target_books = {r"n \in \omega", "V_n", r"A \IncludedIn V_n"}
         source = operators.HEADER
-        rows = [r for r in c.occurrences(text) if r["index"] in expected]
+        rows = [
+            r
+            for r in c.occurrences(text)
+            if r["book"] in target_books
+            and [s["scope"] for s in scopes if s["start"] <= r["start"] < s["end"]][-1:]
+            == ["alexandrov-converse-metrics"]
+        ]
         self.assertEqual(len(rows), 6)
+        self.assertEqual({r["book"] for r in rows}, target_books)
         for row in rows:
-            self.assertEqual(row["book"], expected[row["index"]])
             tree, _ = c.located(c.syntax([row["book"]])[0]["tree"])
             variables, effects = c.leaves(tree)
             variables = c.resolve_variables(variables, effects, row, scopes, records)
@@ -4058,7 +4073,7 @@ example : PolishSpace ({term}) := PolishSpaceBook.continuous_unit_interval_polis
             term, context = c.translate(tree, variables, records)
             if row["book"] == "V_n":
                 proof = f"(show ({term}) = V n from rfl)"
-            elif row["index"] == 318:
+            elif row["book"] == r"A \IncludedIn V_n":
                 context = inclusion_context
                 proof = f"(show (∀ n : ℕ, {term}) from by intro n x hx; exact Set.mem_iInter.mp (hA_subset_V hx) n)"
             else:
@@ -4071,13 +4086,25 @@ example : PolishSpace ({term}) := PolishSpaceBook.continuous_unit_interval_polis
         c = operators.chapter
         text = c.SOURCE.read_text()
         scopes = c.scopes(text)
-        expected = {23: "1", 24: "1/3", 44: "0", 64: "1"}
-        rows = [r for r in c.occurrences(text) if r["index"] in expected]
+        by_name = {s["scope"]: s for s in scopes}
+        all_rows = c.occurrences(text)
+        rows = [
+            r
+            for r in all_rows
+            if (
+                by_name["polish-non-examples"]["start"] <= r["start"] < by_name["polish-non-examples"]["end"]
+                and r["book"] in {"1", "1/3"}
+            )
+            or (
+                by_name["bounded-metric-proof"]["start"] <= r["start"] < by_name["bounded-metric-proof"]["end"]
+                and r["book"] in {"0", "1"}
+            )
+        ]
+        self.assertEqual([r["book"] for r in rows], ["1", "1/3", "0", "1"])
         selected = [s for s in scopes if any(s["start"] <= r["start"] < s["end"] for r in rows)]
         records = c.evidence(c.source_declarations(selected))
         source = operators.HEADER
         for row in rows:
-            self.assertEqual(row["book"], expected[row["index"]])
             tree, _ = c.located(c.syntax([row["book"]])[0]["tree"])
             tree = c.resolve_numeric_domain(tree, row, scopes)
             nodes = operators.inspect(tree, [], records)

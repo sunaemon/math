@@ -23,7 +23,7 @@ def Splits (T : Set (List Bool)) (s : List Bool) (m : ℕ) : Prop :=
   target: prose
   excerpt: |
     For the forward implication, choose $m$ distinct points of $F\cap\cyl{s}$. At a sufficiently large
-    common length $N\ge|s|$, their prefixes are distinct. Use these prefixes for $U$, and their prefixes
+    common length $N\ge\Length{s}$, their prefixes are distinct. Use these prefixes for $U$, and their prefixes
     of length $N+n$ for $V$. Conversely, fix $m$ and the corresponding $c$. The same candidates $u_i$
     then have extensions at every depth, so König's lemma gives a branch through each. Their common
     length and distinctness make these branches distinct. There are therefore at least $m$ points of

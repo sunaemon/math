@@ -27,7 +27,7 @@ set_option backward.isDefEq.respectTransparency.types false
     Use the named lambda syntax codes of §{sec:lambda-syntax-codes} as finite data. Encode a source variable by the
     corresponding lambda variable and a quantifier by a tagged lambda abstraction with the same binder. Function and
     relation applications carry a constructor tag, a closed tag for the symbol code, and a finite argument list.
-    Logical constructors have fixed closed tags. All binders inside canonical tags have index zero.
+    Logical constructors have fixed closed tags. All binders inside canonical tags have index $0$.
 -/
 /-- A finite argument spine ends in the closed tag nine. -/
 def encodeVector : {n : ℕ} → (Fin n → LTerm) → LTerm
@@ -51,9 +51,10 @@ def encodeFormula : Formula L → LTerm
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Comparison of names through corresponding binders shows
-    that this encoding preserves and reflects $\alpha$-equivalence, preserves free variables, and commutes with
-    capture-avoiding substitution up to $\alpha$-equivalence. Thus the lambda programs for these operations in
+    Each bound occurrence is bound by the abstraction encoding its quantifier, and free names are unchanged.
+    The tags recover every symbol and argument position. Thus the encoding
+    preserves and reflects $\alpha$-equivalence, preserves free variables, and commutes with
+    capture-free substitution up to $\alpha$-equivalence. Thus the lambda programs for these operations in
     §{sec:appendix-lambda-computability} apply to the encoded first-order syntax.
 -/
 @[simp] theorem encodeVector_fv {n : ℕ} (ts : Fin n → LTerm) :

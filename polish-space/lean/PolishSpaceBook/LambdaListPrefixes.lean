@@ -53,7 +53,7 @@ theorem NumericalComputes.ifLe {A B X Y : AlphaTerm} {a b x y : ℕ → ℕ}
     \LambdaListTake&:=\lambdaab{z}{\LambdaParamRec{B}{H}\,
      (\LambdaNumericProjection{1}z)\,(\LambdaNumericProjection{2}z)}.
     \end{aligned}$$
-    The comparison in $J$ is $k+1\le|\LambdaListDecode{e}|$. If it fails, the previous output code is retained.
+    The comparison in $J$ is $k+1\le\Length{\LambdaListDecode{e}}$. If it fails, the previous output code is retained.
 -/
 def listTakeStepIndex := numericalCompose (numericalProjectionTerm true) (numericalProjectionTerm false)
 def listTakeStepValue := numericalCompose (numericalProjectionTerm false) (numericalProjectionTerm false)
@@ -99,11 +99,11 @@ def listTakeTerm := numericalRecursion (numericalConstant 0) listTakeStep
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: proof
   excerpt: |
-    Induct on the number of recursion steps. Initially the accumulator is the empty-list code. If $k<|s|$, list
+    Induct on the number of recursion steps. Initially the accumulator is the empty-list code. If $k<\Length{s}$, list
     access returns the $k$th entry, the constructor makes its singleton list, and concatenation appends that entry
-    to the prefix already accumulated. If $k\ge|s|$, the comparison selects the unchanged accumulator, which
+    to the prefix already accumulated. If $k\ge\Length{s}$, the comparison selects the unchanged accumulator, which
     already codes all of $s$. These are exactly the two cases for taking $k+1$ entries. Numerical primitive
-    recursion realizes this recurrence by beta reduction. Every component is closed and total, including list
+    recursion realizes this recurrence by beta-reduction. Every component is closed and total, including list
     access outside its range, so the construction works for every code and every requested length.
 -/
 theorem listTake_recursion (e n : ℕ) :
@@ -162,7 +162,7 @@ def listPrefixTerm := numericalCombine equalityTerm (numericalProjectionTerm tru
   excerpt: |
     A list is a prefix of another exactly when it equals the first list's length of entries taken from the second.
     The extraction term computes that prefix, and injectivity of list coding turns list equality into equality
-    of the numerical codes. The numerical equality term supplies the stated answer. This includes the empty list
+    of the natural-number codes. The numerical equality term supplies the stated answer. This includes the empty list
     and the case where the first list is longer than the second.
 -/
 /-@ booklink:

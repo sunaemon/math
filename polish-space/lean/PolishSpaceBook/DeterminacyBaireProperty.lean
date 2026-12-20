@@ -30,7 +30,7 @@ variable {X : Type*} [TopologicalSpace X]
     The coded game is therefore determined. By the coding equivalence, so is $G^{**}(A;W)$.
     Define
     $$U^*:=\bigcup\{V\IncludedIn X:V\text{ open and }A\cap V\text{ is comeager in }V\}.$$
-    This set is open. For an open $V$, meagreness in $V$ and ambient meagreness agree for subsets of $V$.
+    This set is open. For an open $V$, meagerness in $V$ and ambient meagerness agree for subsets of $V$.
     Thus the defining condition says equivalently that $\SetDifference{V}{A}$ is meager in $X$.
 
     Second countability gives a countable subfamily $V_n$ with the same union $U^*$. Hence

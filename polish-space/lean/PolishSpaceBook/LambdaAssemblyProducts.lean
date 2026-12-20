@@ -62,10 +62,10 @@ theorem Hom.prod_unique {A B C : Assembly.{u}} (h : Hom C (prod A B)) :
     Each pair has a realizer because each coordinate does. The two numerical projections track the coordinate maps.
     If $g:C\to A$ and $h:C\to B$ have trackers $a,b$, the program
     $$\lambdaab{z}{\LambdaNumericPair\,((U\ChurchNumeral{a})z)\,((U\ChurchNumeral{b})z)}$$
-    tracks $c\mapsto(g(c),h(c))$, where $U:=\LambdaOutputSearch$. Both evaluations terminate on every realizer of $c$.
+    tracks $c\mapsto\Pair{g(c)}{h(c)}$, where $U:=\LambdaOutputSearch$. Both evaluations terminate on every realizer of $c$.
     Composing with the projections recovers $g,h$. Every map with these two coordinates has this underlying
     function, so uniqueness follows from the definition of assembly morphisms.
-    For the embedding, a number $z$ realizes equality between $(x,y)$ and $(x',y')$ precisely when
+    For the embedding, a number $z$ realizes equality between $\Pair{x}{y}$ and $\Pair{x'}{y'}$ precisely when
     $$x=x',\quad y=y',\quad
     \pi_1(z)\in E_A(x),\quad\pi_2(z)\in E_B(y).$$
     The product of the two embedded PERs has exactly the same equality realizers. The product construction in
@@ -103,10 +103,10 @@ end Assembly
     For $z=\NatPair{e}{f}$, construct the code
     $$s(z):=\LambdaSyntaxCode{\lambdaab{n}{\LambdaNumericPair\,((U\ChurchNumeral{e})n)\,((U\ChurchNumeral{f})n)}}.$$
     Fix named representatives of $U$ and numerical pairing. Numerical projections extract $e,f$ from $z$;
-    numeral-code, application-code, and abstraction-code construction then produce the displayed finite syntax.
+    numeral-code, application-code, and abstraction-code construction then produce the displayed syntax code.
     Every stage terminates on every $z$, independently of whether either index computes a total name.
     If the two indices compute $p,q$, applying the constructed term to $\ChurchNumeral{n}$ first substitutes $n$,
-    then evaluates the two names, and finally pairs their outputs. These finite beta reductions return
+    then evaluates the two names, and finally pairs their outputs. These finite beta-reductions return
     $\ChurchNumeral{\NatPair{p(n)}{q(n)}}$ for every $n$.
     \end{proof}
 -/
@@ -219,8 +219,8 @@ theorem computablePointSplit_pair :
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Given computable names of $x,y$, the preceding lemma produces a computable paired name of $(x,y)$. The total
-    function $s$ tracks this map on the product assembly. Conversely, the two TTE coordinate projections induce
+    Given computable names of $x,y$, the preceding lemma produces a computable paired name of $\Pair{x}{y}$. The function
+    $s$ tracks this map on the product assembly. Conversely, the two TTE coordinate projections induce
     assembly maps by the computable-point construction above. Pair these maps using the assembly product. The two
     composites are identity functions on the underlying points, hence identity assembly morphisms. This proves the
     claimed isomorphism without identifying a pair of name indices with an index of a paired name.

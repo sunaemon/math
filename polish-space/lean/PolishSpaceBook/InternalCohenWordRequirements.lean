@@ -137,8 +137,9 @@ theorem modelGeneric_meets_word
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Given $u$, choose $s\in G\cap D_u$ and write $s=a\concat u\concat b$. For every $i<|u|$, the union lemma gives
-    $c_G(|a|+i)=s(|a|+i)=u(i)$. Thus $u$ occurs in $c_G$ at position $|a|$. Every finite binary word and its dense
+    Given $u$, choose $s\in G\cap D_u$ and write $s=a\concat u\concat b$. For every $i<\Length{u}$, the union lemma gives
+    $c_G(\Length{a}+i)=s(\Length{a}+i)=u(i)$. Thus $u$ occurs in $c_G$ at position $\Length{a}$. Every finite binary word
+    and its dense
     requirement belong to the transitive model $M$, so every Cohen real over $M$ is disjunctive.
     \end{proof}
 -/

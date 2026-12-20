@@ -40,7 +40,7 @@ def orderMinimumFormula {n : ℕ} (B R : Fin n) : ForcingFormulas.Formula n :=
     \chi(W,R)\;:\equiv\;\forall B\,\bigl[&
      (B\IncludedIn W\land\exists b\in B\;(b=b))\\
      &\longrightarrow\exists a\in B\,\forall b\in B\;
-       \langle b,a\rangle\notin R\bigr].
+       \Pair{b}{a}\notin R\bigr].
     \end{aligned}$$
     When interpreted in $M$, the variable $B$ ranges only over sets belonging to $M$.
     We do not assume that every external subset of $W$ belongs to $M$.
@@ -57,7 +57,7 @@ def orderMinimumFormula {n : ℕ} (B R : Fin n) : ForcingFormulas.Formula n :=
     \chi(W,R)\;:\equiv\;\forall B\,\bigl[&
      (B\IncludedIn W\land B\ne\emptyset)\\
      &\longrightarrow\exists x\in B\,\forall y\in B\;
-     \langle y,x\rangle\notin R\bigr].
+     \Pair{y}{x}\notin R\bigr].
     \end{aligned}$$
     In $M\models\chi(W,R)$, only subsets $B$ belonging to $M$ are quantified. Thus external well-foundedness is not
     part of this hypothesis.
@@ -104,7 +104,7 @@ lemma realize_orderMinimumFormula {M : ZFSet.{u}} (hM : M.IsTransitive)
     \chi(W,R)\;:\equiv\;\forall B\,\bigl[&
      (B\IncludedIn W\land B\ne\emptyset)\\
      &\longrightarrow\exists x\in B\,\forall y\in B\;
-     \langle y,x\rangle\notin R\bigr].
+     \Pair{y}{x}\notin R\bigr].
     \end{aligned}$$
     In $M\models\chi(W,R)$, only subsets $B$ belonging to $M$ are quantified. Thus external well-foundedness is not
     part of this hypothesis.

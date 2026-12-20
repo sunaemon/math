@@ -23,9 +23,9 @@ def HasOrdinalCover (N X : ZFSet.{u}) : Prop :=
   excerpt: |
     Apply the definable-graph construction in §{sec:internal-model-closure} inside $N$ to the selector
     $$\rho(y,q)\;:\equiv\;\exists x\,
-     (\psi(y,x)\land q=\langle y,x\rangle).$$
+     (\psi(y,x)\land q=\Pair{y}{x}).$$
     Pairing supplies its ordered-pair witnesses, and the Replacement instance for $\rho$ collects the whole graph
-    $$c:=\{\langle y,x\rangle:y\in A\land N\models\psi(y,x)\}\in N.$$
+    $$c:=\{\Pair{y}{x}:y\in A\land N\models\psi(y,x)\}\in N.$$
     The uniqueness just proved makes $c$ a function on $A$, and each value belongs to its input set.
     Consequently
     $$c:A\to\bigcup A,\qquad c(y)\in y\quad(y\in A).$$

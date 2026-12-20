@@ -26,8 +26,10 @@ set_option maxHeartbeats 800000
   target: prose
   excerpt: |
     Let $\mu$ be the fair-coin probability measure on $\CantorSpace$. The cylinder calculation in
-    §{sec:random-forcing-detail} gives $\mu(\cyl{s})=2^{-|s|}$. We now turn this finite formula into a uniform
-    calculation for enumerated open sets. Encode binary words as numerical lists. An enumeration entry $a=0$
+    §{sec:random-forcing-detail} gives $\mu(\cyl{s})=2^{-\Length{s}}$. We can compute the measure of a finite union
+    of cylinders exactly. For an open set given by an enumeration we can therefore compute, uniformly, a nondecreasing
+    sequence of rationals converging to its measure from below.
+    Encode binary words as numerical lists. An enumeration entry $a=0$
     denotes the empty set; an entry $a>0$ denotes the cylinder of the word $\LambdaListDecode{a-1}$.
     A valid entry has only binary digits in that decoded word. Write $V_a$ for the set denoted by an entry and put
     $$U_L:=\bigcup_{a\in L}V_a,\qquad U_p:=\bigcup_n V_{p(n)}$$
@@ -90,12 +92,12 @@ private theorem cylinders_disjoint {s t : ℕ} (hs : Binary s) (ht : Binary t)
     \begin{proof}[Proof]
     For a binary word $s$, compute the uncovered mass
     $$G_L(s):=\mu\bigl(\SetDifference{\cyl{s}}{U_L}\bigr).$$
-    The empty list gives $G_{[]}(s)=2^{-|s|}$. A padding entry changes nothing:
+    The empty list gives $G_{[]}(s)=2^{-\Length{s}}$. A padding entry changes nothing:
     $G_{0::L}(s)=G_L(s)$. For $a>0$, put $t:=\LambdaListDecode{a-1}$. Then
     $$G_{a::L}(s)=\begin{cases}
-    0,&t\prefixOf s,\\
-    G_L(s)-G_L(t),&s\prefixOf t\text{ and }t\notPrefixOf s,\\
-    G_L(s),&\text{otherwise}.
+    0,&\CaseIf{t\prefixOf s},\\
+    G_L(s)-G_L(t),&\CaseIf{s\prefixOf t\text{ and }t\notPrefixOf s},\\
+    G_L(s),&\CaseOtherwise.
     \end{cases}$$
     In the first case the new cylinder covers all of $\cyl{s}$. In the second case,
     $\SetDifference{\cyl{t}}{U_L}\IncludedIn\SetDifference{\cyl{s}}{U_L}$, and removing that measurable subset
@@ -338,20 +340,20 @@ def lowerMeasureProgram : AlphaTerm := mapOutputProgram finiteMeasureProgram pre
   target: prose
   excerpt: |
     \begin{proof}[Proof]
-    Read the first $n$ enumeration entries into the list $L_n=(p(0),\ldots,p(n-1))$, with $L_0=[]$, and apply $M$.
+    Read the first $n$ entries into the list $L_n=\Tuple{p(0),\ldots,p(n-1)}$, with $L_0=[]$, and apply $M$.
     Only these finitely many input queries are used. The closed term
     $$B:=\lambdaab{o}{\lambdaab{n}{M(\LambdaInputPrefix\,o\,n)}}$$
     returns the code $b_p(n)$ with $q_{b_p(n)}=\mu(U_{L_n})$. The finite unions increase and have union $U_p$.
     Monotonicity and continuity from below of the finite measure give the asserted bounds and limit.
     If a closed numerical term computes $p$, substituting it for the input function turns the same calculation into
-    ordinary beta reductions. Thus a computable open name gives a computable increasing rational approximation.
+    ordinary beta-reductions. Thus a computable open name gives a computable increasing rational approximation.
 -/
 /-@ booklink:
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
     This proposition separates uniform lower computation from uniform Cauchy-name computation. It does not by
-    itself exhibit a single computably enumerated open set of noncomputable measure: the two sets in its proof
+    itself exhibit a single effectively open set of noncomputable measure: the two sets in its proof
     have rational measures. For randomness tests, a uniform algorithm for their measures is additional information;
     it cannot be obtained uniformly from their open enumerations.
 -/
@@ -431,11 +433,11 @@ theorem delayedWholeName_open (N : ℕ) : namedOpen (delayedWholeName N) = univ 
     Suppose that $P$ is such a program. On the constant-zero enumeration it names measure zero. Its output at
     coordinate $2$ returns a code $c$ after finitely many queries. Choose $N$ larger than all queried coordinates.
     The computable enumeration
-    $$p_N(n):=\begin{cases}0,&n<N,\\1,&n\ge N\end{cases}$$
+    $$p_N(n):=\begin{cases}0,&\CaseIf{n<N},\\1,&\CaseIf{n\ge N}\end{cases}$$
     agrees with that input below $N$, but denotes the whole space. A numerical comparison with the fixed $N$ and
     a zero test compute this enumeration, so it is among the promised inputs. Finite use and output uniqueness
     force the same code $c$ at coordinate $2$ of its output. The two Cauchy error bounds would give
-    $$|q_c|\le1/4,\qquad |q_c-1|\le1/4.$$
+    $$\Abs{q_c}\le1/4,\qquad \Abs{q_c-1}\le1/4.$$
     This is impossible.
     \end{proof}
 -/
@@ -450,7 +452,7 @@ theorem delayedWholeName_open (N : ℕ) : namedOpen (delayedWholeName N) = univ 
   target: prose
   excerpt: |
     This proposition separates uniform lower computation from uniform Cauchy-name computation. It does not by
-    itself exhibit a single computably enumerated open set of noncomputable measure: the two sets in its proof
+    itself exhibit a single effectively open set of noncomputable measure: the two sets in its proof
     have rational measures. For randomness tests, a uniform algorithm for their measures is additional information;
     it cannot be obtained uniformly from their open enumerations.
 -/
@@ -503,7 +505,7 @@ theorem lowerBoundSearch_closed : lowerBoundSearch.Closed :=
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
-    For the strict comparison, search stages $n$ using the total test
+    To semidecide the strict inequality, search over stages $n$ using the following total test at each stage:
     $$T:=\lambdaab{o}{\lambdaab{z}{\LambdaRationalLess\bigl(\LambdaNumericPair\,
      (\LambdaNumericProjection{1}z)\,(Bo(\LambdaNumericProjection{2}z))\bigr)}}.$$
     On input $\NatPair{r}{n}$ it returns $1$ exactly when $q_r<q_{b_p(n)}$. Apply $\LambdaRelativeSearch{T}$.

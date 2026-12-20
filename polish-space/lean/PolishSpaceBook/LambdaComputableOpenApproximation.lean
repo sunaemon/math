@@ -65,16 +65,16 @@ theorem tailSmallBit_iff (p q : ℕ → ℕ) (k s : ℕ) :
   source: polish-space-book/computable-analysis.md
   target: prose
   excerpt: |
-    Let $P$ compute $p$, and let $Q$ compute a fast Cauchy name $r$ of $\mu(U_p)$.
-    Write $q_{r(s)}$ for its rational approximation at stage $s$, so
-    $|q_{r(s)}-\mu(U_p)|\le 2^{-s}$. Set
-    $$u_s:=q_{r(s)}+2^{-s},\qquad d_s:=u_s-\mu(U_{L_s}).$$
-    Then $u_s\ge\mu(U_p)$ and
-    $$0\le\mu\bigl(\SetDifference{U_p}{U_{L_s}}\bigr)
-    =\mu(U_p)-\mu(U_{L_s})\le d_s.$$
-    Both $u_s$ and $\mu(U_{L_s})$ tend to $\mu(U_p)$, hence $d_s\to0$.
-    The rational $d_s$ is exactly computable from the two programs and the finite-union measure algorithm.
-    Search for the first $s$ with $d_s<2^{-(k+1)}$ and return that stage. The convergence proves termination.
+    Let $P$ compute $p$, and let $Q$ compute a fast Cauchy name $\rho$ of $\mu(U_p)$.
+    Write $q_{\rho(m)}$ for its rational approximation at stage $m$, so
+    $\Abs{q_{\rho(m)}-\mu(U_p)}\le 2^{-m}$. Set
+    $$u_m:=q_{\rho(m)}+2^{-m},\qquad d_m:=u_m-\mu(U_{L_m}).$$
+    Then $u_m\ge\mu(U_p)$ and
+    $$0\le\mu\bigl(\SetDifference{U_p}{U_{L_m}}\bigr)
+    =\mu(U_p)-\mu(U_{L_m})\le d_m.$$
+    Both $u_m$ and $\mu(U_{L_m})$ tend to $\mu(U_p)$, hence $d_m\to0$.
+    The rational $d_m$ is exactly computable from the two programs and the finite-union measure algorithm.
+    Search for the first $m$ with $d_m<2^{-(k+1)}$ and return that stage. The convergence proves termination.
 -/
 theorem tailSmallBit_exists {p : ℕ → ℕ} (hp : ValidOpenName p) (q : realRepresentation.domain)
     (hq : realRepresentation.toFun q = fairCoinProduct.real (namedOpen p)) (k : ℕ) :

@@ -18,7 +18,6 @@ module SemanticExpr (
   SetOperator (..),
   Binder (..),
   BinderNotation (..),
-  UpperRayKind (..),
   CoordinateKind (..),
   FamilyBinding (..),
   FamilyNotation (..),
@@ -163,6 +162,7 @@ expressionContexts = Set.toList . contexts
   contexts (Reference _ identity) = case bindingConstant identity of
     Just _ -> Set.empty
     Nothing -> maybe Set.empty Set.singleton (bindingContext identity)
+  contexts (RegisteredCall _ _ _ args) = Set.unions (map contexts args)
   contexts (Macro _ op) = Set.unions (map contexts (toList op))
   contexts (Scoped _ body) = contexts body
   contexts (Parenthesized _ body) = contexts body
@@ -188,7 +188,7 @@ expressionContexts = Set.toList . contexts
   contexts (IntegerCast _ body) = contexts body
   contexts (IntegerNegate _ _ body) = contexts body
   contexts (RealIntegerPower _ _ base powerIndex) = contexts base <> contexts powerIndex
-  contexts (RealSequenceSpace _ _ _ powerIndex) = contexts powerIndex
+  contexts (SequenceSpace _ _ _ _ powerIndex) = contexts powerIndex
   contexts (FunctionType _ _ _ domain codomain) = contexts domain <> contexts codomain
   contexts (TypeDeclaration _ _ ty function) = contexts ty <> contexts function
   contexts (HomeomorphismType _ _ left right) = contexts left <> contexts right
@@ -541,8 +541,10 @@ renderPair occupied initial (Candidate expression) = snd (walk initial expressio
         expected = [object ["sourceOperand" .= (0 :: Int), "target" .= ("forall.body" :: Text), "candidate" .= ordinaryTerm body], object ["sourceOperand" .= (1 :: Int), "target" .= ("forall.domain" :: Text), "candidate" .= ordinaryTerm domain]]
         extra = ["expectedBinderName" .= name, "expectedBinderKind" .= ("forall" :: Text), "expectedOperands" .= expected] <> ["lowering" .= object ["kind" .= ("finite-coordinate-space" :: Text), "indexConstructor" .= ("Fin" :: Text)] | kind == FiniteCoordinates]
      in recordWith extra afterAlphabet location operator "binder:sequence-power" [alphabet, index] [body, domain] (term ordinaryTerm) (term instrumentedTerm) (operatorTraces domain <> operatorTraces body)
-  walk next (BinarySequenceAlphabet location operator embedding) =
-    recordWith ["expectedConstant" .= ("Bool" :: Text), "lowering" .= object ["kind" .= ("binary-alphabet" :: Text), "zero" .= ("Bool.false" :: Text), "one" .= ("Bool.true" :: Text), "realSequenceEmbedding" .= embedding]] next location operator "type:binary-alphabet" [] [] "Bool" "Bool" []
+  walk next (Alphabet location operator rule) =
+    let ty = alphabetCarrier rule
+        info = ["kind" .= ("binary-alphabet" :: Text), "zero" .= alphabetZero rule, "one" .= alphabetOne rule] <> ["realSequenceEmbedding" .= alphabetEmbedding rule | location /= operator]
+     in recordWith ["expectedConstant" .= ty, "lowering" .= object info] next location operator "type:binary-alphabet" [] [] ty ty []
   walk next (FunctionType location operator name domain codomain) =
     let (afterDomain, source) = walk next domain
         (afterCodomain, target) = walk afterDomain codomain
@@ -573,17 +575,21 @@ renderPair occupied initial (Candidate expression) = snd (walk initial expressio
     let term = "(⊤ : ENNReal)"
         extra = ["expectedConstant" .= ("Top.top" :: Text), "expectedImplicitArguments" .= [object ["argumentPosition" .= (0 :: Int), "role" .= ("exponent-type" :: Text), "candidate" .= ("ENNReal" :: Text)], object ["argumentPosition" .= (1 :: Int), "role" .= ("exponent-top" :: Text), "candidate" .= ("(inferInstance : Top ENNReal)" :: Text)]]]
      in recordWith extra next location location "literal:ennreal-top" [] [] term term []
-  walk next (RealSequenceSpace location operator baseSpan powerIndex) =
+  walk next (SequenceSpace location operator baseSpan rule powerIndex) =
     let (after, value) = walk next powerIndex
-        term project = "lp (fun _ : ℕ => ℝ) (" <> project value <> ")"
+        index = spaceIndex rule
+        scalar = spaceScalar rule
+        family = "(fun _ : " <> indexTerm rule <> " => " <> scalarTerm rule <> ")"
+        instanceTerm = "(fun _ : " <> indexTerm rule <> " => (inferInstance : " <> spaceClass rule <> " " <> scalarTerm rule <> "))"
+        term project = spaceHead rule <> " " <> family <> " (" <> project value <> ")"
         extra =
-          [ "expectedConstant" .= ("lp" :: Text)
+          [ "expectedConstant" .= spaceHead rule
           , "bindingComponents" .= [object ["start" .= spanStart baseSpan, "end" .= spanEnd baseSpan, "target" .= ("real-sequence-space" :: Text)]]
-          , "lowering" .= object ["kind" .= ("real-sequence-lp" :: Text), "index" .= ("Nat" :: Text), "scalar" .= ("Real" :: Text)]
-          , "expectedOperands" .= [object ["sourceOperand" .= (Nothing :: Maybe Int), "candidate" .= ("(fun _ : ℕ => ℝ)" :: Text)], object ["sourceOperand" .= (0 :: Int), "candidate" .= ordinaryTerm value]]
-          , "expectedImplicitArguments" .= [object ["argumentPosition" .= (0 :: Int), "role" .= ("sequence-index" :: Text), "candidate" .= ("Nat" :: Text)], object ["argumentPosition" .= (2 :: Int), "role" .= ("coordinate-normed-group" :: Text), "candidate" .= ("(fun _ : ℕ => (inferInstance : NormedAddCommGroup ℝ))" :: Text)]]
+          , "lowering" .= object ["kind" .= ("real-sequence-lp" :: Text), "index" .= index, "scalar" .= scalar]
+          , "expectedOperands" .= [object ["sourceOperand" .= (Nothing :: Maybe Int), "candidate" .= family], object ["sourceOperand" .= (0 :: Int), "candidate" .= ordinaryTerm value]]
+          , "expectedImplicitArguments" .= [object ["argumentPosition" .= (0 :: Int), "role" .= ("sequence-index" :: Text), "candidate" .= index], object ["argumentPosition" .= (2 :: Int), "role" .= ("coordinate-normed-group" :: Text), "candidate" .= instanceTerm]]
           ]
-        (final, result) = recordWith extra after location operator "space:real-lp" [powerIndex] [value] (term ordinaryTerm) (term instrumentedTerm) (operatorTraces value)
+        (final, result) = recordWith extra after location operator (spaceTrace rule) [powerIndex] [value] (term ordinaryTerm) (term instrumentedTerm) (operatorTraces value)
      in (final, result{ordinaryTerm = "↥(" <> ordinaryTerm result <> ")", instrumentedTerm = "↥(" <> instrumentedTerm result <> ")"})
   walk next (Literal _ _ (FixedLiteral ty) number) =
     let term = "(" <> number <> " : " <> ty <> ")" in (next, Rendered term term [])
@@ -602,13 +608,11 @@ renderPair occupied initial (Candidate expression) = snd (walk initial expressio
      in recordWith extra next location operator (literalTraceRule rule) [operand] [Rendered term term []] term term []
   walk next (UpperRay location operator kind endpoint upperSpan) =
     let (after, lower) = walk next endpoint
-        headName = case kind of OpenUpperRay -> "Set.Ioi"; ClosedUpperRay -> "Set.Ici"
-        term project = headName <> " (" <> project lower <> " : ℝ)"
+        headName = rayHead kind
+        term project = headName <> " (" <> project lower <> " : " <> rayTerm kind <> ")"
         upper = SourceConstant upperSpan ""
-        extra = ["expectedConstant" .= headName, "lowering" .= object ["kind" .= ("unbounded-real-interval" :: Text), "upperEndpoint" .= ("unbounded" :: Text)], "expectedOperands" .= [object ["sourceOperand" .= (0 :: Int), "candidate" .= ("(" <> ordinaryTerm lower <> " : Real)")]]]
-     in recordWith extra after location operator "set:real-upper-ray" [endpoint, upper] [lower, Rendered "" "" []] (term ordinaryTerm) (term instrumentedTerm) (operatorTraces lower)
-  walk next (BinaryAlphabet location) =
-    recordWith ["expectedConstant" .= ("Bool" :: Text), "lowering" .= object ["kind" .= ("binary-alphabet" :: Text), "zero" .= ("Bool.false" :: Text), "one" .= ("Bool.true" :: Text)]] next location location "type:binary-alphabet" [] [] "Bool" "Bool" []
+        extra = ["expectedConstant" .= headName, "lowering" .= object ["kind" .= ("unbounded-real-interval" :: Text), "upperEndpoint" .= ("unbounded" :: Text)], "expectedOperands" .= [object ["sourceOperand" .= (0 :: Int), "candidate" .= ("(" <> ordinaryTerm lower <> " : " <> rayDomain kind <> ")")]]]
+     in recordWith extra after location operator (rayTrace kind) [endpoint, upper] [lower, Rendered "" "" []] (term ordinaryTerm) (term instrumentedTerm) (operatorTraces lower)
   walk next (Lambda location operator binder body) =
     let (after, value) = walk next body
         identity = binderIdentity binder
@@ -637,6 +641,18 @@ renderPair occupied initial (Candidate expression) = snd (walk initial expressio
   walk next (Parenthesized _ body) =
     let (after, result) = walk next body
      in (after, result{ordinaryTerm = "(" <> ordinaryTerm result <> ")", instrumentedTerm = "(" <> instrumentedTerm result <> ")"})
+  walk next (RegisteredCall location operator rule args) =
+    let (after, children) = mapAccumL walk next args
+        renderCall project = "(" <> callHead rule <> T.concat [" (" <> project child <> ")" | child <- children] <> ")"
+        parameter first index spec =
+          let carrier domain = "((fun {α : Type _} (_ : " <> domain <> ") => α) (" <> ordinaryTerm first <> "))"
+              (role, parameterTerm) = case spec of
+                OperandType label domain -> (label, carrier domain)
+                OperandInstance label domain cls -> (label, "(inferInstance : " <> cls <> " (" <> carrier domain <> "))")
+           in object ["argumentPosition" .= index, "role" .= role, "candidate" .= parameterTerm]
+        params = [parameter first index spec | (index, spec) <- zip [0 :: Int ..] (callParameters rule), first <- take 1 children]
+        extra = ["expectedConstant" .= callHead rule, "expectedImplicitArguments" .= params]
+     in recordWith extra after location operator ("notation:" <> callName rule) args children (renderCall ordinaryTerm) (renderCall instrumentedTerm) (concatMap operatorTraces children)
   walk next (Macro location op) =
     let (after, children) = mapAccumL walk next op
         plain = renderOperation (fmap ordinaryTerm children)
@@ -865,7 +881,9 @@ renderPair occupied initial (Candidate expression) = snd (walk initial expressio
         apply f x = "((" <> f <> ") (" <> x <> "))"
      in record afterArgument location operator rule [function, argument] [callee, index] (apply (ordinaryTerm callee) (ordinaryTerm index)) (apply (instrumentedTerm callee) (instrumentedTerm index)) (operatorTraces callee <> operatorTraces index)
   walk next (UniversalSet _ carrier) =
-    let (after, child) = walk next carrier
+    -- Lean also uses a computed carrier to instantiate the domain of
+    -- membership. Check every copy, including nested alphabet operations.
+    let (after, child) = walk next (if computedCarrier carrier then RepeatedEvaluation carrier else carrier)
         universal value = "(@Set.univ (" <> value <> "))"
         repeatLast values = case reverse values of Object fields : previous -> reverse (Object (KM.insert "allowMultipleCalls" (Bool True) fields) : previous); _ -> values
      in (after, child{ordinaryTerm = universal (ordinaryTerm child), instrumentedTerm = universal (instrumentedTerm child), operatorTraces = if indexedCarrier carrier then repeatLast (operatorTraces child) else operatorTraces child})
@@ -924,6 +942,7 @@ renderPair occupied initial (Candidate expression) = snd (walk initial expressio
      in (next + 1, Rendered plain ("(let " <> marker <> " := " <> traced <> "; " <> marker <> ")") (previous <> [mapping]))
 
 expressionSpan :: Expr -> Maybe SourceSpan
+expressionSpan (RegisteredCall location _ _ _) = Just location
 expressionSpan (Macro location _) = location
 expressionSpan (Reference location _) = Just location
 expressionSpan (Literal location _ _ _) = Just location
@@ -964,7 +983,6 @@ expressionSpan (SetExpression location _ _ _ _) = Just location
 expressionSpan (SourceConstant location _) = Just location
 expressionSpan (RationalImage location) = Just location
 expressionSpan (EmbeddedRationalComplement location _ _ _) = Just location
-expressionSpan (BinaryAlphabet location) = Just location
 expressionSpan (Lambda location _ _ _) = Just location
 expressionSpan (DefiningEquality location _ _ _) = Just location
 expressionSpan (EmptySet location _) = Just location
@@ -973,14 +991,14 @@ expressionSpan (IntegerCast location _) = Just location
 expressionSpan (IntegerNegate location _ _) = Just location
 expressionSpan (RealIntegerPower location _ _ _) = Just location
 expressionSpan (ExtendedTop location) = Just location
-expressionSpan (RealSequenceSpace location _ _ _) = Just location
+expressionSpan (SequenceSpace location _ _ _ _) = Just location
 expressionSpan (FunctionType location _ _ _ _) = Just location
 expressionSpan (TypeDeclaration location _ _ _) = Just location
 expressionSpan (HomeomorphismType location _ _ _) = Just location
 expressionSpan (NonemptyType location _ _) = Just location
 expressionSpan (FiniteIndex location _) = Just location
 expressionSpan (CoordinateSpace location _ _ _ _) = Just location
-expressionSpan (BinarySequenceAlphabet location _ _) = Just location
+expressionSpan (Alphabet location _ _) = Just location
 expressionSpan (SubtypeType location _ _ _) = Just location
 expressionSpan (TypedMapForall location _ _ _ _) = Just location
 expressionSpan (MultipleCalls body) = expressionSpan body
@@ -1029,6 +1047,12 @@ comparisonSymbol Less = "<"
 comparisonSymbol AtMost = "≤"
 comparisonSymbol Greater = ">"
 comparisonSymbol AtLeast = "≥"
+
+computedCarrier :: Expr -> Bool
+computedCarrier RegisteredCall{} = True
+computedCarrier CoordinateSpace{} = True
+computedCarrier (Scoped _ body) = computedCarrier body
+computedCarrier _ = False
 
 indexedCarrier :: Expr -> Bool
 indexedCarrier Index{} = True
@@ -1136,6 +1160,7 @@ implicitExpectations rule sources
 -- quotation marks or other syntax in the generated Lean program.
 hasSourceVariable :: Expr -> Bool
 hasSourceVariable (Reference _ identity) = isNothing (bindingConstant identity)
+hasSourceVariable (RegisteredCall _ _ _ args) = any hasSourceVariable args
 hasSourceVariable (Macro _ op) = any hasSourceVariable op
 hasSourceVariable (Scoped _ body) = hasSourceVariable body
 hasSourceVariable (Parenthesized _ body) = hasSourceVariable body
@@ -1178,7 +1203,7 @@ hasSourceVariable (UpperRay _ _ _ endpoint _) = hasSourceVariable endpoint
 hasSourceVariable (IntegerCast _ body) = hasSourceVariable body
 hasSourceVariable (IntegerNegate _ _ body) = hasSourceVariable body
 hasSourceVariable (RealIntegerPower _ _ base powerIndex) = hasSourceVariable base || hasSourceVariable powerIndex
-hasSourceVariable (RealSequenceSpace _ _ _ powerIndex) = hasSourceVariable powerIndex
+hasSourceVariable (SequenceSpace _ _ _ _ powerIndex) = hasSourceVariable powerIndex
 hasSourceVariable (FunctionType _ _ _ domain codomain) = hasSourceVariable domain || hasSourceVariable codomain
 hasSourceVariable (TypeDeclaration _ _ ty function) = hasSourceVariable ty || hasSourceVariable function
 hasSourceVariable (HomeomorphismType _ _ left right) = hasSourceVariable left || hasSourceVariable right

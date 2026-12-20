@@ -30,16 +30,18 @@ def bit (s t : List ℕ) : ℕ := if Before s t then 1 else 0
   excerpt: |
     The comparison places the empty word last; for two nonempty words it compares their heads and, when
     they agree, their tails. In particular, a proper extension precedes its prefix. Use the list code,
-    field programs, and list recursor already defined in this appendix. Put
+    field programs, and list recursor from §{sec:lambda-finite-lists}. Put
     $$\begin{aligned}
-    \LambdaTermName{kbZero}&:=\lambdaab{e}{\ChurchNumeral{0}},\\
-    \LambdaTermName{kbHead}(e)&:=\LambdaListField{1}e,\qquad \LambdaTermName{kbTail}(e):=\LambdaListField{2}e,\\
-    \LambdaTermName{kbTailCase}(a, \LambdaTermName{compare},e)&:= \LambdaLeCase{ \LambdaTermName{kbHead}(e)}{a}{
+    &\LambdaTermName{kbZero}:=\lambdaab{e}{\ChurchNumeral{0}},\\
+    &\LambdaTermName{kbHead}(e):=\LambdaListField{1}e,\\
+    &\LambdaTermName{kbTail}(e):=\LambdaListField{2}e,\\
+    &\LambdaTermName{kbTailCase}(a, \LambdaTermName{compare},e):= \LambdaLeCase{ \LambdaTermName{kbHead}(e)}{a}{
     \LambdaTermName{compare}( \LambdaTermName{kbTail}(e))}{ \ChurchNumeral{1}},\\
-    \LambdaTermName{kbCase}(a,\LambdaTermName{compare},e)&:=\LambdaLeCase{e}{\ChurchNumeral{0}}{\ChurchNumeral{1}}{
+    &\LambdaTermName{kbCase}(a,\LambdaTermName{compare},e):=\\
+    &\quad \LambdaLeCase{e}{\ChurchNumeral{0}}{\ChurchNumeral{1}}{
      \LambdaLeCase{a}{ \LambdaTermName{kbHead}(e)}{ \LambdaTermName{kbTailCase}(a, \LambdaTermName{compare},e)}{
     \ChurchNumeral{0}}},\\
-    \LambdaTermName{kbStep}&:= \lambdaab{a}{ \lambdaab{ \LambdaTermName{compare}}{ \lambdaab{e}{
+    &\LambdaTermName{kbStep}:= \lambdaab{a}{ \lambdaab{ \LambdaTermName{compare}}{ \lambdaab{e}{
     \LambdaTermName{kbCase}(a, \LambdaTermName{compare},e)}}}.
     \end{aligned}$$
     Expand these abbreviations with distinct fresh binders. The value passed as $\LambdaTermName{compare}$ compares
@@ -113,7 +115,7 @@ theorem value_closed (s : List ℕ) : (value s).Closed := by
     comparisons return one when $a<b$, zero when $a>b$, and the value of $\LambdaTermName{compare}_s$ on
     $\ChurchNumeral{ \LambdaListCode{t}}$ when $a=b$.
     The induction hypothesis supplies that last value. These are exactly the defining comparison clauses.
-    The recursor and handler are closed, and all reductions used here are finite beta reductions.
+    The recursor and handler are closed, and all reductions used here are finite beta-reductions.
     \end{proof}
 -/
 theorem value_apply (s t : List ℕ) : Relation.ReflTransGen Beta
@@ -226,6 +228,7 @@ noncomputable def presentation {ε : ℕ → ℕ} (T : LambdaTree.PrefixTree ε)
   domain_decidable := T.decidable.precompNumerical (g := NatListCode.decode)
     numericalIdentity_computes (fun n => (NatListCode.encode_decode n).symm)
   relation_decidable := by
+    apply LambdaRelative.decidablePredicate_iff_bits.mpr
     refine ⟨_,compare_computes.uniform.1,fun z => ⟨?_,?_⟩⟩ <;> intro hz
     · simpa [Encodable.encode,Encodable.encodeSigma,bit,hz] using compare_computes.uniform.2 ε (Nat.pair z.1 z.2)
     · simpa [Encodable.encode,Encodable.encodeSigma,bit,hz] using compare_computes.uniform.2 ε (Nat.pair z.1 z.2)
@@ -266,7 +269,7 @@ noncomputable def presentationIso {ε : ℕ → ℕ} (T : LambdaTree.PrefixTree 
   excerpt: |
     \begin{proof}[Proof]
     The comparison clauses give irreflexivity, transitivity, and trichotomy by induction on words. We prove
-    well-foundedness by induction on strict extension in $T$. At a node $s$, the induction assertion is that
+    well-foundedness by induction on proper extension in $T$. At a node $s$, the induction assertion is that
     every nonempty subset $A$ of its cone has a least element in the Kleene--Brouwer order. If $A$ contains
     no proper extension of $s$, its only element is $s$. Otherwise, choose the least $n$ such that the cone
     above $s\concat(n)$ meets $A$, where $s\concat(n)$ denotes appending $n$ to $s$. The child $s\concat(n)$ belongs to
@@ -277,14 +280,14 @@ noncomputable def presentationIso {ε : ℕ → ℕ} (T : LambdaTree.PrefixTree 
     the empty tree is immediate. The choices here prove well-foundedness and are not asserted to be
     computable from an arbitrary subset $A$.
 
-    List encoding is a bijection with $\NN$, so the original membership program decides the domain of
+    List coding is a bijection with $\NN$, so the original membership program decides the domain of
     codes without any extra validity test. The comparison clauses give a total lambda program by recursion
     on the first word, as constructed in §{sec:lambda-kleene-brouwer}. This comparison makes no parameter
     queries. Consequently the coded order is a presentation at the original $\varepsilon$, and its order
     type $\alpha$ is below $\relativeChurchKleeneOrd{\varepsilon}$.
 
-    Every strict extension precedes its prefix in this order. Induction on strict extension therefore
-    bounds the rank of each node by its position in the well order: the successor of each child rank is
+    Every proper extension precedes its prefix in this order. Induction on proper extension therefore
+    bounds the rank of each node by its position in the well-order: the successor of each child rank is
     at most the position of its parent, and taking their supremum preserves that inequality. Each such
     position is strictly below $\alpha$, proving the displayed bound. For a rooted tree apply it at the
     root. The constant-zero parameter gives the final assertion.

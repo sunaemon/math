@@ -60,9 +60,9 @@ theorem data_single_of (hd : Reduces Γ (fun i => functionData (R i)))
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: proof
   excerpt: |
-    Finally, an extent realizer for $(R,x)$ supplies the extent of $R$ and an $E_X(x)$ realizer $r$.
+    Finally, an extent realizer for $\Pair{R}{x}$ supplies the extent of $R$ and an $E_X(x)$ realizer $r$.
     Extract $t$ from the relation data and compute $b=t\cdot r$. There is some $y$ with $b\in R(x,y)$.
-    Pairing $b$ with the retained extent of $R$ realizes $\evalMap((R,x),y)$.
+    Pairing $b$ with the retained extent of $R$ realizes $\evalMap(\Pair{R}{x},y)$.
     The program computes that pair; the existence of $y$ proves membership in the union required for totality.
     This verifies all four conditions for evaluation.
     \end{proof}

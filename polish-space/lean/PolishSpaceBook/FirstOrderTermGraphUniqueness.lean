@@ -7,7 +7,7 @@ public import PolishSpaceBook.FirstOrderTermGraphFunctionality
 /-!
 # Unique existence of recursive term values
 
-Changing the fresh output name is capture-avoiding substitution. Combine the
+Changing the fresh output name is capture-free substitution. Combine the
 separately constructed existence and functionality proofs to obtain the actual
 unique-existence abbreviation in the original theory.
 -/
@@ -70,7 +70,7 @@ variable (D : FunctionDefinitions L ι)
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    The output variable of a recursive graph can also be replaced directly:
+    The output variable of a term graph can also be replaced directly:
     $$\bigl(\FirstOrderTermGraph{t}{y}{B}\bigr)\subst{y}{z}
     \equiv_\alpha\FirstOrderTermGraph{t}{z}{B}.$$
     For a variable term this is substitution into equality. At an application, the child graphs contain no free

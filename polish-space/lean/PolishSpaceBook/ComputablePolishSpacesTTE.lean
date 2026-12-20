@@ -59,7 +59,7 @@ variable {X : Type u} {Y : Type v} {Z : Type w}
     $f:X\to Y$ when its domain contains $\DomainOf{\delta_X}$, its values there belong to $\DomainOf{\delta_Y}$, and
     $$\delta_Y(F(p))=f(\delta_X(p))\qquad(p\in\DomainOf{\delta_X}).$$
     The function $f$ is \termdefineas{computable function between represented spaces}{computable} if such an $F$ has a
-    Type-Two lambda realizer. Thus $F$ is the map between names, and the closed lambda term is the program computing it. One
+    Type-2 lambda realizer. Thus $F$ is the map between names, and the closed lambda term is the program computing it. One
     program must work for every name of every input point.
 -/
 def Realizes (δX : Representation X) (δY : Representation Y)

@@ -19,8 +19,8 @@ disable_tools = [
   "shellcheck",
   "taplo",
   "actionlint",
-  "ubi:fourmolu/fourmolu",
-  "ubi:ndmitchell/hlint",
+  "github:fourmolu/fourmolu",
+  "github:ndmitchell/hlint",
 ]
 
 [env]

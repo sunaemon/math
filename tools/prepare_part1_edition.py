@@ -20,6 +20,7 @@ MASTER = ROOT / "polish-space-ja/src/polish-space-book-ja.md"
 OUT = ROOT / "polish-space-part1-ja/build/source"
 HEADER = re.compile(r"^#{1,6}\s+(.*?)\s+\{#([^}]+)\}", re.MULTILINE)
 TERM = re.compile(r"\\term(define|use|forward)(as)?\{([^{}]+)\}")
+BOOK_SECTION_LINK = re.compile(r"\\BookSectionLink\{([^}]+)\}\{([^{}]+)\}")
 
 
 def write_if_changed(path: Path, text: str) -> None:
@@ -54,12 +55,18 @@ def prepare() -> None:
             title, label = heading.groups()
             titles[label] = f"{chapter_title}：{title}" if title in {"証明", "定義", "例"} else title
     local = set(re.findall(r"\{#([^}]+)\}", body)) | set(re.findall(r"\\label\{([^}]+)\}", body))
-    external_refs = sorted(set(re.findall(r"§\{([^}]+)\}", body)) - local)
+    external_refs = sorted(
+        (set(re.findall(r"§\{([^}]+)\}", body)) | {m[1] for m in BOOK_SECTION_LINK.finditer(body)}) - local
+    )
     for label in external_refs:
         if label not in titles:
             raise ValueError(f"Unknown external section: {label}")
     body = re.sub(
         r"§\{([^}]+)\}",
+        lambda m: m[0] if m[1] in local else f"本編「{titles[m[1]]}」",
+        body,
+    )
+    body = BOOK_SECTION_LINK.sub(
         lambda m: m[0] if m[1] in local else f"本編「{titles[m[1]]}」",
         body,
     )

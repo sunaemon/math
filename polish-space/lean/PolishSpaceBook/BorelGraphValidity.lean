@@ -37,7 +37,7 @@ lemma labelGraph_isFunc (c : BorelExpression) :
   excerpt: |
     Read $c(s)$ from the unique value of $\ell$ at $e(s)$. Every element of $T$ is the graph of exactly one finite
     word, so this recovers the entire graph, and the labels determine $c$ uniquely.
-    For word graphs, $J(e(t),e(s))$ means $t=s\concat\langle k\rangle$ for some $k$.
+    For word graphs, $J(e(t),e(s))$ means $t=s\concat\SingletonSeq{k}$ for some $k$.
     Distinct $k$ give distinct children. Substituting this characterization into the five displayed rules gives
     exactly the root, prefix, leaf, union, and complement clauses for the expression.
 -/

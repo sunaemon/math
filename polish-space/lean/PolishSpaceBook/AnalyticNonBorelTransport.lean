@@ -70,7 +70,7 @@ theorem mem_illFounded (T : Space) :
     The inclusion of Borel sets into $\bSigma^1_1$ can be strict: there are analytic sets that are not Borel. To
     describe a tree example, let $\mathcal T$ be the space of trees on $\omega$,
     including the empty tree, viewed through their indicator functions as a closed subspace of $2^{\finseq{\omega}}$.
-    Each violation of closure under initial segments is detected by two indicator coordinates, so the tree
+    Each violation of closure under taking prefixes is detected by two indicator coordinates, so the tree
     condition is closed and $\mathcal T$ is Polish.
     The branch relation is
     $$R:=\{\Pair{T}{p}\in\mathcal T\times\BaireSpace:\forall n\in\omega,\ \restrict{p}{n}\in T\}.$$
@@ -114,10 +114,10 @@ theorem illFounded_analytic : AnalyticSet illFounded :=
   excerpt: |
     In particular, $\mathcal T$ is uncountable, since every subset of a countable Polish space is a countable union of
     closed singletons and hence Borel. For any uncountable Polish space $X$, \termuse{Kuratowski's isomorphism theorem}
-    in §{sec:kuratowski-isomorphism} gives a Borel isomorphism $e:\mathcal T\to X$. The preceding Borel-image argument
-    shows that $e(D)$ is analytic. If $e(D)$ were Borel, the identity
-    $$e^{-1}(e(D))=D$$
-    and measurability of $e$ would make $D$ Borel, a contradiction. Thus $e(D)$ is an analytic non-Borel subset of $X$;
+    in §{sec:kuratowski-isomorphism} gives a Borel isomorphism $e:\mathcal T\to X$. By the Borel-image preservation of
+    analytic sets in §{sec:analytic-sets}, $e(I)$ is analytic. If $e(I)$ were Borel, the identity
+    $$e^{-1}(e(I))=I$$
+    and measurability of $e$ would make $I$ Borel, a contradiction. Thus $e(I)$ is an analytic non-Borel subset of $X$;
     by \termuse{Suslin's theorem}, it is not coanalytic either.
 -/
 /-@ booklink:
@@ -132,8 +132,9 @@ theorem illFounded_analytic : AnalyticSet illFounded :=
   source: polish-space-book/standard-borel-classification-closed-sets.md
   target: prose
   excerpt: |
-    Recall the Polish tree space and its analytic non-Borel set of ill-founded trees from §{sec:analytic-sets}.
-    The classification just proved now transports that example to an arbitrary uncountable Polish space.
+    Recall from §{sec:analytic-sets} the Polish space $\mathcal T$ of trees on $\omega$ and its analytic non-Borel
+    subset $I$ of ill-founded trees. The classification just proved now transports that example to an arbitrary
+    uncountable Polish space.
 -/
 /-- Non-Borelness of ill-founded trees is the explicitly cited external input. -/
 theorem exists_analytic_nonBorel

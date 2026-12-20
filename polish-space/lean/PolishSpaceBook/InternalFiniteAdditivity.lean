@@ -75,11 +75,11 @@ def finiteAdditivityPredicate : BoundedSetPredicate 8 :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The zero clause is $\langle\emptyset,\emptyset\rangle\in F$.
+    The zero clause is $\Pair{\emptyset}{\emptyset}\in F$.
     The finite-additivity clause says that for $A,B,U\in D$ and $C,E,V\in R$,
     $$\begin{gathered}
     A\cap B=\emptyset,\qquad U=A\cup B,\\
-    \langle A,C\rangle\in F,\quad\langle B,E\rangle\in F,\quad\langle U,V\rangle\in F\\
+    \Pair{A}{C}\in F,\quad\Pair{B}{E}\in F,\quad\Pair{U}{V}\in F\\
     \Longrightarrow\quad V=\RealCutSum{C}{E}.
     \end{gathered}$$
     Denote this statement by $\FiniteAdditivityLaw{D}{R}{F}$, with the fixed arithmetic parameters understood.
@@ -118,7 +118,7 @@ lemma eval_finiteAdditivityPredicate (D R F : ZFSet.{u}) :
   target: prose
   excerpt: |
     Disjointness is the bounded test $\forall x\in A\;(x\notin B)$.
-    The union equation says $A,B\IncludedIn U$ and $\forall x\in U\;(x\in A\lor x\in B)$.
+    The union equation says $A\IncludedIn U$ and $B\IncludedIn U$ and $\forall x\in U\;(x\in A\lor x\in B)$.
     For the equation between value codes, require $V\IncludedIn\omega\times\omega$ and, for every pair in
     that ambient set, equivalence of membership in $V$ with the bounded sum condition from
     §{sec:internal-real-cut-addition}. The shared extensionality argument for a boundedly specified subset

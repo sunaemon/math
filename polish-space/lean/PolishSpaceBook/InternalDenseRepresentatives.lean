@@ -30,7 +30,7 @@ lemma mem_denseRepresentatives (D F Δ B : ZFSet.{u}) :
   target: prose
   excerpt: |
     The entire quotient map $q$ belongs to $M$ by §{sec:internal-null-quotients}. For $B\in D$, the condition
-    $\exists p\in\Delta\;(\langle B,p\rangle\in q)$ is bounded, so Separation gives $E\in M$.
+    $\exists p\in\Delta\;(\Pair{B}{p}\in q)$ is bounded, so Separation gives $E\in M$.
     For positive $A$, choose $p\in\Delta$ with $p\le q(A)$, and choose $B\in D$ with $q(B)=p$.
     Put $C:=B\cap A$. Finite ring closure gives $C\in D$, and
     $$\SetDifference{C}{B}=\emptyset,\qquad

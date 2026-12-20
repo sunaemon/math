@@ -38,9 +38,15 @@ namespace RationalCode
   excerpt: |
     \begin{mathmeta}
       \define{RationalValue,LambdaBallTest,LambdaBallSemidecider}
+      \vars{i}{Nat}
+      \vars{a,b,c,j,k,m,n,t,u,v,w,x,z}{Nat}
     \end{mathmeta}
-    We construct the numerical test used for rational balls. The construction itself needs no metric space. For a rational
-    code $c=\RationalCode{a}{b}{d}$, write $\RationalValue{c}:=(a-b)/(d+1)$. Let $A:\NN^3\to\NN$ be a total function whose
+    In the numerical constructions of this appendix, a membership bit is the output of a characteristic function.
+    To compute such a bit from a decision $b$, use $b\,\ChurchNumeral{1}\,\ChurchNumeral{0}$.
+    When a numerical test supplies the decision, convert its bit $v$ by $\LambdaZeroTest\,v\,\LambdaFalse\,\LambdaTrue$.
+    A program index in a numerical formula refers to the term after the indicated encoding.
+    We first construct the numerical test for rational balls. The construction itself needs no metric space. For a rational
+    code $c=\RationalCode{a}{b}{d}$, write $\RationalValue{c}:=(a-b)/(d+1)$. Let $A:\NN^3\to\NN$ be a function whose
     outputs are rational codes, and suppose one closed term $M$ satisfies
     $$M\,\ChurchNumeral{\NatPair{i}{\NatPair{j}{n}}}\to_\beta^*\ChurchNumeral{A(i,j,n)}$$
     for all $i,j,n$. Given an input name $p$, a center index $i$, a radius code $c$, and a stage $n$, the desired test is

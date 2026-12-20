@@ -113,8 +113,8 @@ lemma listUnion_levelCylinderList (M : ZFSet.{u}) (T : Set (List Bool)) (n : ℕ
     Enumerate the distinct words of $T_n$ and form their internal cylinders. Their finite union is exactly
     $\InternalTreeLevel{M}{T}{n}$ by its membership definition. Distinct words of length $n$ have disjoint
     external cylinders; restricting to the internal points preserves disjointness.
-    Finite additivity and the normalization give $|T_n|$ summands, each equal to $2^{-n}$.
-    Thus the decoded value is $|T_n|/2^n$. Validity of the graph value and uniqueness of real coding identify
+    Finite additivity and the normalization give $\Card{T_n}$ summands, each equal to $2^{-n}$.
+    Thus the decoded value is $\Card{T_n}/2^n$. Validity of the graph value and uniqueness of real coding identify
     its whole code with $\TreeLevelMeasureCode{T}{n}$.
     The entire sequence is therefore the graph $G_Q$ already constructed in §{sec:internal-real-cut-addition}.
 -/

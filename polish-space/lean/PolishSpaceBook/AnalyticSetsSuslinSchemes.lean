@@ -23,8 +23,9 @@ representation theorem. The cited non-Borelness of ill-founded trees is an
 external theorem; its transport to arbitrary uncountable Polish spaces is a
 completed construction in `AnalyticNonBorelTransport`. `AnalyticBorelMaps` supplies
 the clopen-refinement arguments and the book's Baire-surjection construction.
-The separation implication still uses mathlib's analytic separation theorem;
-matching the next chapter's rank proof remains a separate formalization task.
+`LusinRankSeparation` supplies the next chapter's rank proof of analytic
+separation; here the separation implication invokes mathlib's theorem to keep
+this chapter's module acyclic.
 -/
 
 namespace PolishSpaceBook
@@ -138,7 +139,7 @@ variable [MeasurableSpace X] [BorelSpace X]
   source: polish-space-book/analytic-sets-suslin-schemes.md
   target: prose
   excerpt: |
-    The following \termforward{Suslin's theorem} identifies the first projective ambiguity class with the Borel sets.
+    By \termforward{Suslin's theorem}, the sets that are both analytic and coanalytic are exactly the Borel sets.
 -/
 /-@ booklink:
   source: polish-space-book/analytic-sets-suslin-schemes.md
@@ -146,7 +147,8 @@ variable [MeasurableSpace X] [BorelSpace X]
   excerpt: |
     Equivalently,
     $$\bDelta^1_1(X) \;:=\; \bSigma^1_1(X) \cap \bPi^1_1(X) \;=\; \mathcal B(X).$$
-    Thus the first projective ambiguity class is not a new class at all: it is exactly the Borel $\sigma$-algebra.
+    This class is the Borel $\sigma$-algebra. Its place in the projective hierarchy is explained in
+    §{sec:projective-hierarchy}.
 -/
 /-@ booklink:
   source: polish-space-book/analytic-sets-suslin-schemes.md
@@ -158,15 +160,17 @@ variable [MeasurableSpace X] [BorelSpace X]
     Suppose first that $A$ is Borel. By \termuse{Kuratowski's refinement theorem} in §{sec:polish-topology-refinement},
     refine the topology of $X$ to a Polish topology $\tau'$ with the same Borel sets and with $A$ clopen. The identity map
     $$
-    (X,\tau')\longrightarrow (X,\tau)
+    \Pair{X}{\tau'}\longrightarrow \Pair{X}{\tau}
     $$
-    is continuous because $\tau'$ refines $\tau$. Since $A$ is clopen in $(X,\tau')$, it is Polish in the subspace topology
-    by the closed-subspace result of §{sec:polish-key-properties}. The identity map sends this Polish space continuously onto
+    is continuous because $\tau'$ refines $\tau$. Since $A$ is clopen in $\Pair{X}{\tau'}$, it is Polish in the subspace
+    topology
+    by the closed-subspace result of §{sec:polish-key-properties}. The identity map sends this Polish space continuously
+    onto
     $A$ as a subset of the original space. Thus $A$ is analytic. The same argument applied to the Borel set
     $\SetDifference{X}{A}$ shows that $\SetDifference{X}{A}$ is analytic.
 
-    Conversely, suppose that both $A$ and $\SetDifference{X}{A}$ are analytic. By
-    \termforward{Lusin separation theorem}, proved in
+    Conversely, suppose that both $A$ and $\SetDifference{X}{A}$ are analytic. By \termforward{Lusin separation theorem},
+    proved in
     §{sec:lusin-separation} of the next chapter, there is a Borel set $B\IncludedIn X$ such that
     $$A\IncludedIn B\IncludedIn \SetDifference{X}{(\SetDifference{X}{A})}=A.$$
     Hence $B=A$, so $A$ is Borel.
@@ -229,7 +233,7 @@ variable {Y : Type v} [TopologicalSpace Y] [PolishSpace Y]
     family
     $$E_0:=D,\qquad E_{n+1}:=f^{-1}(V_n)\quad(n\in\omega).$$
     Every $E_n$ is Borel. In the resulting Borel-preserving Polish topology on $Y$, all the $E_n$ are clopen.
-    Thus $D$ is Polish, and $f$ is continuous because the inverse image of every basic open set is open.
+    Thus $D$ is Polish, and $f$ is continuous because the preimage of every basic open set is open.
     The restriction $f|_D$ is continuous and has image $A$, so $A$ is analytic.
     \end{proof}
 -/
@@ -295,9 +299,10 @@ def IsMonotoneSuslinScheme (A : finseq ℕ → Set X) : Prop :=
   source: polish-space-book/analytic-sets-suslin-schemes.md
   target: prose
   excerpt: |
-    and, in a metric space $(X,d)$, a monotone scheme is \termdefineas{regular Suslin scheme}{regular} if additionally the
+    and, in a metric space $\Pair{X}{d}$, a monotone scheme is \termdefineas{regular Suslin scheme}{regular} if additionally
+    the
     sets are closed and
-    $$\MetricDiameter{d}{A_s}\le 2^{-|s|}.$$
+    $$\MetricDiameter{d}{A_s}\le 2^{-\Length{s}}.$$
 -/
 /-- A regular Suslin scheme is monotone, closed at every node, and has the
 prescribed geometric diameter bound. The extended diameter keeps the predicate
@@ -410,15 +415,15 @@ variable [PolishSpace X]
     $$
     C
     :=
-    \{(p,x)\in\BaireSpace\times X:\forall n,\ x\in F_{\restrict{p}{n}}\}.
+    \{\Pair{p}{x}\in\BaireSpace\times X:\forall n,\ x\in F_{\restrict{p}{n}}\}.
     $$
     For fixed $n$, the condition $x\in F_{\restrict{p}{n}}$ defines the closed set
     $$
-    \bigcup_{|s|=n}\cyl{s}\times F_s.
+    \bigcup_{\Length{s}=n}\cyl{s}\times F_s.
     $$
     It is closed because its complement is
     $$
-    \bigcup_{|s|=n}\cyl{s}\times (\SetDifference{X}{F_s}),
+    \bigcup_{\Length{s}=n}\cyl{s}\times (\SetDifference{X}{F_s}),
     $$
     which is open. Hence $C$ is closed as a countable intersection of closed sets. Its projection to $X$ is exactly
     $\mathcal A(F_s)$, so $\mathcal A(F_s)$ is analytic.

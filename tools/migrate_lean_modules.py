@@ -122,7 +122,6 @@ def main() -> None:
     changed = 0
     updates = []
     sources = list((ROOT / "polish-space/lean").rglob("*.lean"))
-    sources.append(ROOT / "polish-space-ch1/lean/PolishSpaceBook.lean")
     for path in sorted(sources):
         original = path.read_text(encoding="utf-8")
         updated = migrate(original)

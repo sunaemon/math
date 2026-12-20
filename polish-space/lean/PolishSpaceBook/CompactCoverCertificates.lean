@@ -33,7 +33,7 @@ def netCoverCertificate {q : ℕ → X} (A : RationalMetricApproximation q)
   target: proof
   excerpt: |
     Put $\varepsilon_n:=2^{-n}$ and let $A(u,v,n)$ be the rational distance approximation, with
-    $$|A(u,v,n)-d(q_u,q_v)|\le\varepsilon_n.$$
+    $$\Abs{A(u,v,n)-d(q_u,q_v)}\le\varepsilon_n.$$
     At stage $n$, compute $E_n$ and test the finite condition
     $$\forall k<\ell_n\;\exists j<m:\quad A(e_{n,k},i_j,n)+2\varepsilon_n<r_j.$$
     Every comparison is rational and terminates. If the test succeeds, choose for each $x\in K$ a net point with
@@ -76,7 +76,7 @@ theorem netCoverCertificate_sound {q : ℕ → X} (A : RationalMetricApproximati
   target: statement
   excerpt: |
     \begin{lemma*}[\termdefineas{uniform ball-cover margin}{Uniform ball-cover margin}]
-    Let $K$ be a compact metric space and let $((c_j,r_j))_{j<m}$ be a finite list of balls covering $K$.
+    Let $K$ be a compact metric space and let $(\Pair{c_j}{r_j})_{j<m}$ be a finite list of balls covering $K$.
     There is some $N\in\NN$ such that every $x\in K$ satisfies
     $$d(x,c_j)+4\cdot 2^{-N}<r_j$$
     for some $j<m$.

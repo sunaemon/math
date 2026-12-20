@@ -157,7 +157,7 @@ def haltingDecisionProgram : AlphaTerm :=
   title: Uniform reduction of numerical halting
 -/
 theorem haltingDecisionProgram_decides (ε : ℕ → ℕ) :
-    Decides (characteristic (Jump ε)) haltingDecisionProgram
+    ComputesDecisionBit (characteristic (Jump ε)) haltingDecisionProgram
       (fun z : ℕ => ∃ m, OracleRuns ε (Term.closedProgram z.unpair.1) z.unpair.2 m) := by
   classical
   have hc := haltingIndexProgram_computes.uniform.query
@@ -174,6 +174,7 @@ theorem SemidecidablePredicate.decidable_jump {ε : ℕ → ℕ} {R : ℕ → Pr
     ((numericalConstant_computes e).pair numericalIdentity_computes)
     (g := fun n : ℕ => Nat.pair e n) (by simp)
   simp only [Encodable.encode_nat] at hdom
+  apply decidablePredicate_iff_bits.mpr
   refine ⟨reindexProgram haltingDecisionProgram (pairNumerical (numericalConstant e) numericalIdentity),?_⟩
   simpa only [Nat.unpair_pair,he,← hdom] using h
 

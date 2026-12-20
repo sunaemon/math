@@ -61,8 +61,8 @@ lemma eval_naturalRightSectionMemberPredicate (f : ℕ → ℕ → ℕ) (m : ℕ
   target: proof
   excerpt: |
     For each $m\in\omega$, separate the section
-    $$d_m:=\{\langle x,y\rangle\in\omega\times\omega:
-    \langle\langle x,m\rangle,y\rangle\in\Gamma_+\}.$$
+    $$d_m:=\{\Pair{x}{y}\in\omega\times\omega:
+    \Pair{\Pair{x}{m}}{y}\in\Gamma_+\}.$$
 -/
 lemma naturalRightSection_mem {M : ZFSet.{u}} (hM : M.IsTransitive)
     (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)
@@ -95,8 +95,8 @@ def naturalRightSectionPredicate : BoundedSetPredicate 4 :=
   excerpt: |
     To express this uniformly in $m$, let $D(A,m,d)$ assert that $d:\omega\to\omega$ and
     $$\forall x,y\in\omega\;
-    \bigl(\langle x,y\rangle\in d\longleftrightarrow
-    \langle\langle x,m\rangle,y\rangle\in A\bigr).$$
+    \bigl(\Pair{x}{y}\in d\longleftrightarrow
+    \Pair{\Pair{x}{m}}{y}\in A\bigr).$$
 -/
 def naturalRightSectionFormula : ForcingFormulas.Formula 4 := naturalRightSectionPredicate.compile
 

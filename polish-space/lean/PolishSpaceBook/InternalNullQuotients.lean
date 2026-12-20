@@ -50,7 +50,7 @@ lemma value_union_le {A B : ZFSet.{u}} (hA : A ∈ D) (hB : B ∈ D) :
     Now also assume Power Set in $M$. Let $D,F\in M$ and let $F:D\to R$ satisfy the finite measure laws
     of §{sec:internal-finite-measure-laws}. In particular, $D$ contains $\emptyset$ and is closed under
     finite unions and differences. Let $\nu$ be the decoded value function. Define
-    $$E:=\{\langle A,B\rangle\in D\times D:
+    $$E:=\{\Pair{A}{B}\in D\times D:
     \nu(\SetDifference{A}{B})=0=\nu(\SetDifference{B}{A})\}.$$
     This is equality modulo null differences.
 -/
@@ -123,7 +123,7 @@ lemma pair_mem_nullRelation (D F A B : ZFSet.{u}) :
     Now also assume Power Set in $M$. Let $D,F\in M$ and let $F:D\to R$ satisfy the finite measure laws
     of §{sec:internal-finite-measure-laws}. In particular, $D$ contains $\emptyset$ and is closed under
     finite unions and differences. Let $\nu$ be the decoded value function. Define
-    $$E:=\{\langle A,B\rangle\in D\times D:
+    $$E:=\{\Pair{A}{B}\in D\times D:
     \nu(\SetDifference{A}{B})=0=\nu(\SetDifference{B}{A})\}.$$
     This is equality modulo null differences.
 -/
@@ -173,12 +173,12 @@ include hM hpair hunion hpower hsep in
   target: prose
   excerpt: |
     The empty cut code represents zero, so for each $U\in D$,
-    $$\nu(U)=0\quad\longleftrightarrow\quad\langle U,\emptyset\rangle\in F.$$
-    Thus membership of $\langle A,B\rangle$ in the relation is expressed by bounded quantification over
+    $$\nu(U)=0\quad\longleftrightarrow\quad\Pair{U}{\emptyset}\in F.$$
+    Thus membership of $\Pair{A}{B}$ in the relation is expressed by bounded quantification over
     $U,V\in D$, requiring
     $$\begin{gathered}
     U=\SetDifference{A}{B},\qquad V=\SetDifference{B}{A},\\
-    \langle U,\emptyset\rangle\in F,\qquad\langle V,\emptyset\rangle\in F.
+    \Pair{U}{\emptyset}\in F,\qquad\Pair{V}{\emptyset}\in F.
     \end{gathered}$$
     The two difference equations use the shared bounded subset predicate. Closure under differences
     supplies the witnesses, and bounded Separation on $D\times D$ gives $E\in M$.

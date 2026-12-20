@@ -54,16 +54,17 @@ checking precisely the primitive rules of the book. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    **Deduction.** The formal derivability relation is the syntactic side of the later comparison with classical semantic
-    truth. A \termdefine{sequent} in a language $L$ is a pair $\Gamma \vdash \varphi$ in which the
+    **Deduction.** We first define derivability in terms of formal proofs. Later we compare it with truth in all
+    models of a theory. A \termdefine{sequent} in a language $L$ is a pair $\Gamma \vdash \varphi$ in which the
     \termdefineas{hypothesis}{hypotheses} $\Gamma$ form a finite set of $L$-formulas and the \termdefine{conclusion}
-    $\varphi$ is an $L$-formula. We write $\Gamma,\varphi$ for $\Gamma \cup \{\varphi\}$. Thus an assumption may be used
-    repeatedly inside a proof; this is contraction, built into the finite-set convention. Each \termdefine{inference rule}
-    below — one or two rules per connective, plus an axiom (Ax) for assumption, equality rules ($=$I, $=$E), and classically
-    the law of excluded middle (LEM) — is a syntactic relation between a finite list of premise sequents and a conclusion
-    sequent: given a candidate $(S_1, \ldots, S_n; S)$, one checks whether the tuple matches the rule schema and satisfies
-    its side condition. \termdefineas{introduction rule}{Introduction} rules (I) build a connective into the conclusion;
-    \termdefineas{elimination rule}{elimination} rules (E) decompose a connective in a hypothesis or premise. A
+    $\varphi$ is an $L$-formula. We write $\Gamma,\varphi$ for $\Gamma \cup \{\varphi\}$. We call the set of assumptions the
+    context. Each \termdefine{inference rule} relates a finite list of sequents, its premises, to a single sequent,
+    its conclusion. The rules below cover the connectives, the quantifiers, the assumption rule (Ax), equality
+    ($=$I, $=$E), and, in classical logic, the law of excluded middle (LEM). To check a proposed rule instance
+    $\Tuple{S_1, \ldots, S_n; S}$, check that it matches the rule schema and satisfies its side conditions.
+    \termdefineas{introduction rule}{Introduction} rules (I) introduce a connective or quantifier in the conclusion.
+    The corresponding \termdefineas{elimination rule}{elimination}
+    rules (E) use a premise whose principal connective or quantifier is the one being eliminated. A
     \termdefine{proof} is a finite rooted tree whose nodes are labeled by sequents such that, at each non-leaf node $S$, the
     labels of its children are the premises of some rule instance with conclusion $S$, and each leaf is the conclusion of a
     nullary rule.
@@ -99,10 +100,11 @@ there is no decision of derivability or supplied inference annotation. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Since hypotheses are
-    finite sets, exchange and contraction are built in. A sequent $\Gamma \vdash\varphi$ is
-    \termdefine{derivable} iff some proof has it as root. The renaming and weakening lemma below justifies enlarging
-    the hypothesis set, including the necessary changes of eigenvariables.
+    Since contexts are sets, the order and repetition of assumptions do not matter. This accounts for exchange and
+    contraction. A sequent $\Gamma \vdash\varphi$ is
+    \termdefine{derivable} iff it labels the root of some proof tree. Checking a given tree is different from deciding
+    whether such a tree exists. The renaming and weakening lemma below allows us to enlarge the context, renaming
+    eigenvariables as needed.
 -/
 theorem derives_iff_accepted_code (Γ : Context membershipLanguage)
     (φ : AlphaFormula membershipLanguage) :

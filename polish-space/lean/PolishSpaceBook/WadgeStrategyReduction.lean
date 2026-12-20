@@ -56,7 +56,7 @@ lemma againstII_follows (τ : SecondStrategy) (x : ℕ → ℕ) : BaireFollowsII
     $$
     \begin{aligned}
     p_0&:=\emptySeq,& a_n&:=\tau(p_n),\\
-    p_{n+1}&:=p_n\concat(a_n,y(n)+1),& g(y)(n)&:=a_n.
+    p_{n+1}&:=p_n\concat\SingletonSeq{a_n}\concat\SingletonSeq{y(n)+1},& g(y)(n)&:=a_n.
     \end{aligned}
     $$
     If two inputs $y$ agree before coordinate $n$, induction gives the same $p_n$ and hence the same $a_n$.

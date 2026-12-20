@@ -134,10 +134,10 @@ theorem curryBodyCode_computes (U P : Term) :
   excerpt: |
     For implication, suppose $e$ tracks $\theta\land\varphi\le\psi$. Fix named representatives of $U$ and numerical
     pairing and form the syntax code
-    $$c(e,a)=\LambdaSyntaxCode{\lambda b.\,U\ChurchNumeral{e}(\LambdaNumericPair\,\ChurchNumeral{a}b)}.$$
+    $$c(e,a)=\LambdaSyntaxCode{\lambdaab{b}{U\ChurchNumeral{e}(\LambdaNumericPair\,\ChurchNumeral{a}b)}}.$$
     Numeral-code, application-code, and abstraction-code programs give a closed total program $C$ computing $c$ on paired
     inputs. Put
-    $$H=\lambda e.\lambda a.\,C(\LambdaNumericPair\,e\,a),\qquad
+    $$H=\lambdaab{e}{\lambdaab{a}{C(\LambdaNumericPair\,e\,a)}},\qquad
     q(e)=\LambdaSyntaxCode{H\ChurchNumeral{e}},$$
     using a fixed named representative of $H$. The code map $q$ is also computed by a total lambda program. For every
     $e,a$, the application $q(e)\cdot a$ returns $c(e,a)$ without evaluating the program with that code. Moreover,
@@ -184,7 +184,7 @@ abbrev Reduces {I : Type*} (φ ψ : RealizabilityPredicate ℕ I) : Prop :=
     \exists e\in\NN\;\forall i\in I\;\forall a\in\varphi(i)\;
     e\cdot a\downarrow\in\psi(i).
     $$
-    The witness $e$ is a single recursive operation converting every realizer of $\varphi(i)$ into a realizer of $\psi(i)$,
+    The witness $e$ indexes a single program converting every realizer of $\varphi(i)$ into a realizer of $\psi(i)$,
     uniformly in $i$.
 -/
 theorem reduces_iff {I : Type*} (φ ψ : RealizabilityPredicate ℕ I) :
@@ -205,10 +205,13 @@ theorem reduces_refl {I : Type*} (φ : RealizabilityPredicate ℕ I) : Reduces �
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Write $U=\LambdaOutputSearch$ for the universal evaluation term and $\pi_i=\LambdaNumericProjection{i}$ for the
-    numerical projections. An index of $\lambda a.a$ tracks reflexivity. If $e$ tracks $\varphi\le\psi$ and $f$ tracks
+    Write $U=\LambdaOutputSearch$ for the universal evaluation term. Denote the numerical projections by
+    $\pi_i=\LambdaNumericProjection{i}$ for $i=1,2$.
+    An index tracks a reduction if, at every point of the base, it sends every realizer of
+    the source predicate to a realizer of the target predicate. We call such an index a tracker. An index of
+    $\lambdaab{a}{a}$ tracks reflexivity. If $e$ tracks $\varphi\le\psi$ and $f$ tracks
     $\psi\le\theta$, an index of
-    $$\lambda a.\,U\ChurchNumeral{f}(U\ChurchNumeral{e}a)$$
+    $$\lambdaab{a}{U\ChurchNumeral{f}(U\ChurchNumeral{e}a)}$$
     tracks $\varphi\le\theta$: first run the $e$ computation, then the $f$ computation. The same index works for every
     point of the base set. Thus reducibility is transitive. Reindexing changes only the base point in the membership
     conditions, so it keeps the original tracker.
@@ -239,13 +242,13 @@ theorem reduces_trans {I : Type*} {φ ψ θ : RealizabilityPredicate ℕ I}
     \top(i)=\NN,\qquad \bot(i)=\emptyset,
     $$
     $$
-    (\varphi\land\psi)(i)=\{\langle a,b\rangle:a\in\varphi(i),\ b\in\psi(i)\},
+    (\varphi\land\psi)(i)=\{\Pair{a}{b}:a\in\varphi(i),\ b\in\psi(i)\},
     $$
     $$
     (\varphi\lor\psi)(i)=
-    \{\langle 0,a\rangle:a\in\varphi(i)\}
+    \{\Pair{0}{a}:a\in\varphi(i)\}
     \cup
-    \{\langle 1,b\rangle:b\in\psi(i)\},
+    \{\Pair{1}{b}:b\in\psi(i)\},
     $$
     and
     $$
@@ -265,13 +268,13 @@ def realizabilityAnd {I : Type*} (φ ψ : RealizabilityPredicate ℕ I) : Realiz
     \top(i)=\NN,\qquad \bot(i)=\emptyset,
     $$
     $$
-    (\varphi\land\psi)(i)=\{\langle a,b\rangle:a\in\varphi(i),\ b\in\psi(i)\},
+    (\varphi\land\psi)(i)=\{\Pair{a}{b}:a\in\varphi(i),\ b\in\psi(i)\},
     $$
     $$
     (\varphi\lor\psi)(i)=
-    \{\langle 0,a\rangle:a\in\varphi(i)\}
+    \{\Pair{0}{a}:a\in\varphi(i)\}
     \cup
-    \{\langle 1,b\rangle:b\in\psi(i)\},
+    \{\Pair{1}{b}:b\in\psi(i)\},
     $$
     and
     $$
@@ -312,13 +315,13 @@ def realizabilityImp {I : Type*} (φ ψ : RealizabilityPredicate ℕ I) : Realiz
     \top(i)=\NN,\qquad \bot(i)=\emptyset,
     $$
     $$
-    (\varphi\land\psi)(i)=\{\langle a,b\rangle:a\in\varphi(i),\ b\in\psi(i)\},
+    (\varphi\land\psi)(i)=\{\Pair{a}{b}:a\in\varphi(i),\ b\in\psi(i)\},
     $$
     $$
     (\varphi\lor\psi)(i)=
-    \{\langle 0,a\rangle:a\in\varphi(i)\}
+    \{\Pair{0}{a}:a\in\varphi(i)\}
     \cup
-    \{\langle 1,b\rangle:b\in\psi(i)\},
+    \{\Pair{1}{b}:b\in\psi(i)\},
     $$
     and
     $$
@@ -369,7 +372,7 @@ theorem reduces_and_right {I : Type*} (φ ψ : RealizabilityPredicate ℕ I) :
   excerpt: |
     The indices of $\pi_1$ and $\pi_2$ track the two projections from $\varphi\land\psi$.
     If $e,f$ track $\theta\le\varphi$ and $\theta\le\psi$, respectively, use an index of
-    $$\lambda a.\,\LambdaNumericPair\,(U\ChurchNumeral{e}a)(U\ChurchNumeral{f}a).$$
+    $$\lambdaab{a}{\LambdaNumericPair\,(U\ChurchNumeral{e}a)(U\ChurchNumeral{f}a)}.$$
     Both computations terminate on every realizer of $\theta$, so this term returns a pair realizing $\varphi\land\psi$.
     Composing with the two projections proves the converse.
 -/
@@ -414,7 +417,7 @@ theorem reduces_and_iff {I : Type*} (θ φ ψ : RealizabilityPredicate ℕ I) :
   target: proof
   excerpt: |
     Conversely, if $e$ tracks $\theta\le(\varphi\to\psi)$, take an index of
-    $$\lambda z.\,U\bigl(U\ChurchNumeral{e}(\pi_1z)\bigr)(\pi_2z).$$
+    $$\lambdaab{z}{U\bigl(U\ChurchNumeral{e}(\pi_1z)\bigr)(\pi_2z)}.$$
     On an input $\NatPair{a}{b}$ realizing $\theta\land\varphi$, first compute the implication realizer $e\cdot a$,
     then apply it to $b$. Both computations are defined by the tracking assumptions, and the final result belongs to
     $\psi(i)$. This proves the implication adjunction using the same numerical application as all the other clauses.
@@ -512,13 +515,13 @@ theorem caseProgram_right {F G : AlphaTerm} (hF : F.Closed) (hG : G.Closed)
     \top(i)=\NN,\qquad \bot(i)=\emptyset,
     $$
     $$
-    (\varphi\land\psi)(i)=\{\langle a,b\rangle:a\in\varphi(i),\ b\in\psi(i)\},
+    (\varphi\land\psi)(i)=\{\Pair{a}{b}:a\in\varphi(i),\ b\in\psi(i)\},
     $$
     $$
     (\varphi\lor\psi)(i)=
-    \{\langle 0,a\rangle:a\in\varphi(i)\}
+    \{\Pair{0}{a}:a\in\varphi(i)\}
     \cup
-    \{\langle 1,b\rangle:b\in\psi(i)\},
+    \{\Pair{1}{b}:b\in\psi(i)\},
     $$
     and
     $$
@@ -559,13 +562,13 @@ def realizabilityOr {I : Type*} (φ ψ : RealizabilityPredicate ℕ I) : Realiza
     \top(i)=\NN,\qquad \bot(i)=\emptyset,
     $$
     $$
-    (\varphi\land\psi)(i)=\{\langle a,b\rangle:a\in\varphi(i),\ b\in\psi(i)\},
+    (\varphi\land\psi)(i)=\{\Pair{a}{b}:a\in\varphi(i),\ b\in\psi(i)\},
     $$
     $$
     (\varphi\lor\psi)(i)=
-    \{\langle 0,a\rangle:a\in\varphi(i)\}
+    \{\Pair{0}{a}:a\in\varphi(i)\}
     \cup
-    \{\langle 1,b\rangle:b\in\psi(i)\},
+    \{\Pair{1}{b}:b\in\psi(i)\},
     $$
     and
     $$
@@ -583,13 +586,13 @@ def realizabilityTop (I : Type*) : RealizabilityPredicate ℕ I := fun _ => Set.
     \top(i)=\NN,\qquad \bot(i)=\emptyset,
     $$
     $$
-    (\varphi\land\psi)(i)=\{\langle a,b\rangle:a\in\varphi(i),\ b\in\psi(i)\},
+    (\varphi\land\psi)(i)=\{\Pair{a}{b}:a\in\varphi(i),\ b\in\psi(i)\},
     $$
     $$
     (\varphi\lor\psi)(i)=
-    \{\langle 0,a\rangle:a\in\varphi(i)\}
+    \{\Pair{0}{a}:a\in\varphi(i)\}
     \cup
-    \{\langle 1,b\rangle:b\in\psi(i)\},
+    \{\Pair{1}{b}:b\in\psi(i)\},
     $$
     and
     $$
@@ -647,11 +650,11 @@ theorem reduces_or_right {I : Type*} (φ ψ : RealizabilityPredicate ℕ I) :
   target: proof
   excerpt: |
     The injections into $\varphi\lor\psi$ are tracked by indices of
-    $$\lambda a.\,\LambdaNumericPair\,\ChurchNumeral{0}a,
-    \qquad\lambda b.\,\LambdaNumericPair\,\ChurchNumeral{1}b.$$
+    $$\lambdaab{a}{\LambdaNumericPair\,\ChurchNumeral{0}a},
+    \qquad\lambdaab{b}{\LambdaNumericPair\,\ChurchNumeral{1}b}.$$
     If $e,f$ track $\varphi\le\theta$ and $\psi\le\theta$, use an index of
-    $$\lambda z.\,\LambdaZeroTest(\pi_1z)
-      (U\ChurchNumeral{e}(\pi_2z))(U\ChurchNumeral{f}(\pi_2z)).$$
+    $$\lambdaab{z}{\LambdaZeroTest(\pi_1z)
+      (U\ChurchNumeral{e}(\pi_2z))(U\ChurchNumeral{f}(\pi_2z))}.$$
     On a realizer of $\varphi\lor\psi$, the tag is $0$ or $1$. The zero test selects the corresponding branch before
     that branch is evaluated; the unused computation need not terminate. The selected computation returns a realizer
     of $\theta$. Composing with the two injections proves the converse. The identity index tracks $\varphi\le\top$.

@@ -256,10 +256,11 @@ theorem limitCovering_commutes (i : ℕ) (p : Bool) (σ : C.limitTree.Strategy p
   source: polish-space-book/determinacy.md
   target: statement
   excerpt: |
-    \begin{lemma*} Suppose $(T_{i+1},\pi_{i+1},\varphi_{i+1})$ is a $(k+i)$-covering of $T_i$ for every $i\in\omega$. Then
+    \begin{lemma*} Suppose $\Tuple{T_{i+1},\pi_{i+1},\varphi_{i+1}}$ is a $(k+i)$-covering of $T_i$ for every $i\in\omega$.
+    Then
     there is a tree $T_\infty$ and, for each $i$, maps $\rho_i:[T_\infty]\to[T_i]$ and $\psi_i:S(T_\infty)\to S(T_i)$ such
-    that $(T_\infty,\rho_i,\psi_i)$ is a $(k+i)$-covering of $T_i$, and the system commutes with the given coverings.
-    
+    that $\Tuple{T_\infty,\rho_i,\psi_i}$ is a $(k+i)$-covering of $T_i$, and the system commutes with the given coverings.
+
     \end{lemma*}
 -/
 /-- The inverse-limit covering family has every k+i control and both commuting diagrams. -/

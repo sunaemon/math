@@ -72,6 +72,15 @@ lemma tableBound_mem {M W m e : ZFSet.{u}} (hM : M.IsTransitive)
   exact prod_mem_of_separation hM hpair hunion hpower (hsep _) htags hPWW
 
 /-- This is one syntactic formula; the model is not a parameter. -/
+/-@ booklink:
+  source: polish-space-book/appendix-forcing.md
+  target: prose
+  excerpt: |
+    $$\begin{aligned}
+    \chi_B(T)&\;:\equiv\;\forall x\in B\,(\varphi(T,x)\longrightarrow x\in T),\\
+    \lambda_B(x)&\;:\equiv\;x\in B\land\forall T\,(\chi_B(T)\longrightarrow x\in T).
+    \end{aligned}$$
+-/
 def boundedAtomicTableFormula : ForcingFormulas.Formula 7 :=
   memberAt 6 5 ⊓ leastClosedMemberFormula atomicTableStepFormula
 
@@ -80,8 +89,14 @@ def boundedAtomicTableFormula : ForcingFormulas.Formula 7 :=
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    The internal fixed-point theorem therefore
-    constructs $C\in M$ with $\Phi(C)=C$, defined by the formula $\lambda_B$ above.
+    The internal fixed-point theorem of
+    §{sec:internal-model-fixed-points} therefore constructs $C\in M$ with $\Phi(C)=C$, defined by
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-forcing.md
+  target: prose
+  excerpt: |
+    Throughout this section, let $M$ be a transitive set satisfying Pairing, Union, Power Set, and Separation.
 -/
 theorem internal_atomic_table {M W m e : ZFSet.{u}} (hM : M.IsTransitive)
     (hpair : M ⊨ pairingSentence) (hunion : M ⊨ unionSentence) (hpower : M ⊨ powerSentence)

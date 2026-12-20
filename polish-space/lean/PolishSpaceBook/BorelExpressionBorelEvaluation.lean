@@ -84,7 +84,7 @@ theorem exists_analytic_evaluation_pair {X : Type*}
   target: prose
   excerpt: |
     The \termdefine{decoding relation} is
-    $$D := \{(c, x) : c \in \BorelCodes,\, x \in A_c\}.$$
+    $$D := \{\Pair{c}{x} : c \in \BorelCodes,\, x \in A_c\}.$$
     The following uniform descriptions distinguish evaluation on valid codes from a statement about all real parameters.
 -/
 /-- Evaluation restricted to valid codes, as a subset of the ambient product. -/

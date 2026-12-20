@@ -19,6 +19,11 @@ universe u v
 def UniformDecidablePredicate {α : Type u} [Encodable α]
     (R : (ℕ → ℕ) → α → Prop) : Prop := ∃ P, ∀ p, Decides p P (R p)
 
+theorem uniformPredicate_iff_bits {α : Type u} [Encodable α] {R : (ℕ → ℕ) → α → Prop} :
+    UniformDecidablePredicate R ↔ ∃ P, ∀ p, ComputesDecisionBit p P (R p) :=
+  ⟨fun ⟨P, h⟩ => ⟨encodeDecision P, fun p => Decides.bits (h p)⟩,
+   fun ⟨P, h⟩ => ⟨decodeDecision P, fun p => (h p).decides⟩⟩
+
 namespace UniformDecidablePredicate
 
 /-@ booklink:
@@ -28,7 +33,7 @@ namespace UniformDecidablePredicate
     A label stream $x$ represents the expression $c_x(s):=x(\LambdaListCode{s})$, with the label conventions
     of the preceding section. With input $\NamePair{\varepsilon}{x}$, its label reader is the closed term
     $$\LambdaTermName{streamLabels}:=\lambdaab{o}{\lambdaab{w}{\LambdaNumericProjection{2}(ow)}}.$$
-    In the preceding syntax-row program replace $\LambdaTermName{labelAt}(o,e,w)$ by
+    For the syntax row, replace $\LambdaTermName{labelAt}(o,e,w)$ by
     $\LambdaTermName{streamLabels}ow$, omit the unused family index, and
     use numerical input $\NatPair{i}{j}$. The same five Boolean factors test the row for every label stream.
     Negation applies the zero test to a decision bit; conjunction multiplies two bits; disjunction and
@@ -37,6 +42,7 @@ namespace UniformDecidablePredicate
 -/
 theorem not {α : Type u} [Encodable α] {R : (ℕ → ℕ) → α → Prop}
     (hR : UniformDecidablePredicate R) : UniformDecidablePredicate (fun p a => ¬ R p a) := by
+  simp only [uniformPredicate_iff_bits] at *
   obtain ⟨P,hP⟩ := hR
   refine ⟨mapOutputProgram reverseZeroTerm P,fun p =>
     ⟨mapOutputProgram_closed reverseZero_computes.1 (hP p).1,fun a => ⟨?_,?_⟩⟩⟩
@@ -54,7 +60,7 @@ theorem not {α : Type u} [Encodable α] {R : (ℕ → ℕ) → α → Prop}
     A label stream $x$ represents the expression $c_x(s):=x(\LambdaListCode{s})$, with the label conventions
     of the preceding section. With input $\NamePair{\varepsilon}{x}$, its label reader is the closed term
     $$\LambdaTermName{streamLabels}:=\lambdaab{o}{\lambdaab{w}{\LambdaNumericProjection{2}(ow)}}.$$
-    In the preceding syntax-row program replace $\LambdaTermName{labelAt}(o,e,w)$ by
+    For the syntax row, replace $\LambdaTermName{labelAt}(o,e,w)$ by
     $\LambdaTermName{streamLabels}ow$, omit the unused family index, and
     use numerical input $\NatPair{i}{j}$. The same five Boolean factors test the row for every label stream.
     Negation applies the zero test to a decision bit; conjunction multiplies two bits; disjunction and
@@ -65,6 +71,7 @@ theorem and {α : Type u} [Encodable α] {R S : (ℕ → ℕ) → α → Prop}
     (hR : UniformDecidablePredicate R) (hS : UniformDecidablePredicate S) :
     UniformDecidablePredicate (fun p a => R p a ∧ S p a) := by
   classical
+  simp only [uniformPredicate_iff_bits] at *
   obtain ⟨P,hP⟩ := hR
   obtain ⟨Q,hQ⟩ := hS
   let M := mulNumerical (numericalProjectionTerm true) (numericalProjectionTerm false)
@@ -91,7 +98,7 @@ theorem and {α : Type u} [Encodable α] {R S : (ℕ → ℕ) → α → Prop}
     A label stream $x$ represents the expression $c_x(s):=x(\LambdaListCode{s})$, with the label conventions
     of the preceding section. With input $\NamePair{\varepsilon}{x}$, its label reader is the closed term
     $$\LambdaTermName{streamLabels}:=\lambdaab{o}{\lambdaab{w}{\LambdaNumericProjection{2}(ow)}}.$$
-    In the preceding syntax-row program replace $\LambdaTermName{labelAt}(o,e,w)$ by
+    For the syntax row, replace $\LambdaTermName{labelAt}(o,e,w)$ by
     $\LambdaTermName{streamLabels}ow$, omit the unused family index, and
     use numerical input $\NatPair{i}{j}$. The same five Boolean factors test the row for every label stream.
     Negation applies the zero test to a decision bit; conjunction multiplies two bits; disjunction and
@@ -110,7 +117,7 @@ theorem or {α : Type u} [Encodable α] {R S : (ℕ → ℕ) → α → Prop}
     A label stream $x$ represents the expression $c_x(s):=x(\LambdaListCode{s})$, with the label conventions
     of the preceding section. With input $\NamePair{\varepsilon}{x}$, its label reader is the closed term
     $$\LambdaTermName{streamLabels}:=\lambdaab{o}{\lambdaab{w}{\LambdaNumericProjection{2}(ow)}}.$$
-    In the preceding syntax-row program replace $\LambdaTermName{labelAt}(o,e,w)$ by
+    For the syntax row, replace $\LambdaTermName{labelAt}(o,e,w)$ by
     $\LambdaTermName{streamLabels}ow$, omit the unused family index, and
     use numerical input $\NatPair{i}{j}$. The same five Boolean factors test the row for every label stream.
     Negation applies the zero test to a decision bit; conjunction multiplies two bits; disjunction and
@@ -127,6 +134,7 @@ theorem precompNumerical {α : Type u} {β : Type v} [Encodable α] [Encodable �
     (hR : UniformDecidablePredicate R) (hF : NumericalComputes F f)
     (hf : ∀ a, f (Encodable.encode a) = Encodable.encode (g a)) :
     UniformDecidablePredicate (fun p a => R p (g a)) := by
+  simp only [uniformPredicate_iff_bits] at *
   obtain ⟨P,hP⟩ := hR
   exact ⟨reindexProgram P F,fun p => (hP p).precompNumerical hF hf⟩
 
@@ -137,7 +145,7 @@ theorem precompNumerical {α : Type u} {β : Type v} [Encodable α] [Encodable �
     A label stream $x$ represents the expression $c_x(s):=x(\LambdaListCode{s})$, with the label conventions
     of the preceding section. With input $\NamePair{\varepsilon}{x}$, its label reader is the closed term
     $$\LambdaTermName{streamLabels}:=\lambdaab{o}{\lambdaab{w}{\LambdaNumericProjection{2}(ow)}}.$$
-    In the preceding syntax-row program replace $\LambdaTermName{labelAt}(o,e,w)$ by
+    For the syntax row, replace $\LambdaTermName{labelAt}(o,e,w)$ by
     $\LambdaTermName{streamLabels}ow$, omit the unused family index, and
     use numerical input $\NatPair{i}{j}$. The same five Boolean factors test the row for every label stream.
     Negation applies the zero test to a decision bit; conjunction multiplies two bits; disjunction and
@@ -149,6 +157,7 @@ theorem eq {F G : AlphaTerm} {f g : (ℕ → ℕ) → ℕ → ℕ}
     UniformDecidablePredicate (fun p n => f p n = g p n) := by
   classical
   have h := hf.combine hg equalityTerm_closed (fun a b => if a = b then 1 else 0) equalityTerm_apply
+  apply uniformPredicate_iff_bits.mpr
   refine ⟨_,fun p => ⟨h.1,fun n => ⟨?_,?_⟩⟩⟩ <;> intro hn
   · simpa [hn] using h.2 p n
   · simpa [hn] using h.2 p n
@@ -160,7 +169,7 @@ theorem eq {F G : AlphaTerm} {f g : (ℕ → ℕ) → ℕ → ℕ}
     A label stream $x$ represents the expression $c_x(s):=x(\LambdaListCode{s})$, with the label conventions
     of the preceding section. With input $\NamePair{\varepsilon}{x}$, its label reader is the closed term
     $$\LambdaTermName{streamLabels}:=\lambdaab{o}{\lambdaab{w}{\LambdaNumericProjection{2}(ow)}}.$$
-    In the preceding syntax-row program replace $\LambdaTermName{labelAt}(o,e,w)$ by
+    For the syntax row, replace $\LambdaTermName{labelAt}(o,e,w)$ by
     $\LambdaTermName{streamLabels}ow$, omit the unused family index, and
     use numerical input $\NatPair{i}{j}$. The same five Boolean factors test the row for every label stream.
     Negation applies the zero test to a decision bit; conjunction multiplies two bits; disjunction and
@@ -174,6 +183,7 @@ theorem le {F G : AlphaTerm} {f g : (ℕ → ℕ) → ℕ → ℕ}
   have hc := (projection_computes true).ifLe (projection_computes false)
     (numericalConstant_computes 1) (numericalConstant_computes 0)
   have h := (hf.pair hg).map hc
+  apply uniformPredicate_iff_bits.mpr
   refine ⟨_,fun p => ⟨h.1,fun n => ⟨?_,?_⟩⟩⟩ <;> intro hn
   · simpa [Nat.unpair_pair,hn] using h.2 p n
   · simpa [Nat.unpair_pair,hn] using h.2 p n
@@ -195,8 +205,7 @@ namespace NamedLambda.AlphaTerm
     arguments. That test is total regardless of whether the indexed program is partial. Soundness gives
     the claimed output from every successful trial; completeness provides a bound for every genuine
     output. The term $\LambdaTermName{candidateOutput}$ extracts the output component by one numerical projection.
-    Hence the inverse
-    image, intersection, projection, and union operations in the main proof all use closed lambda terms
+    Hence the preimage, intersection, projection, and union operations in the main proof all use closed lambda terms
     at the original parameter. The only choices of entire tables occur in the proof of their existence.
 -/
 theorem UniformNumericalComputes.comp {P Q : AlphaTerm} {f g : (ℕ → ℕ) → ℕ → ℕ}
@@ -218,8 +227,7 @@ theorem UniformNumericalComputes.comp {P Q : AlphaTerm} {f g : (ℕ → ℕ) →
     arguments. That test is total regardless of whether the indexed program is partial. Soundness gives
     the claimed output from every successful trial; completeness provides a bound for every genuine
     output. The term $\LambdaTermName{candidateOutput}$ extracts the output component by one numerical projection.
-    Hence the inverse
-    image, intersection, projection, and union operations in the main proof all use closed lambda terms
+    Hence the preimage, intersection, projection, and union operations in the main proof all use closed lambda terms
     at the original parameter. The only choices of entire tables occur in the proof of their existence.
 -/
 theorem UniformNumericalComputes.changeInput {P Q : AlphaTerm} {f g : (ℕ → ℕ) → ℕ → ℕ}

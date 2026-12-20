@@ -47,8 +47,7 @@ namespace NamedLambda.AlphaTerm
     For a real parameter $a\in\BaireSpace$, identify $a$ with a function $\NN\to\NN$.
     \termdefineas{relativization}{Relativization} is the operation of allowing a fixed real parameter as background input. A
     \termdefine{program relative to a real} is a lambda program that may use $a$ as an input function and query values
-    $a(n)$ during evaluation. This replaces the oracle-tape picture by the syntax that better matches later domain theory: a
-    real parameter is an argument of function type, not a separate machine component.
+    $a(n)$ during evaluation.
 -/
 inductive OracleStep (p : ℕ → ℕ) : AlphaTerm → AlphaTerm → Prop where
   | beta {M N} : Beta M N → OracleStep p M N
@@ -108,11 +107,14 @@ theorem numeral_no_oracle_step (p : ℕ → ℕ) (n : ℕ) (N : AlphaTerm) :
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    A program $\Phi$ is a closed lambda term. Given $p$ and a coordinate $n$, start with $\Phi\,o\,\ChurchNumeral{n}$. Write $\LambdaInputSteps{p}{M}{N}$ for a finite sequence of beta/query steps, including the empty sequence. We say that $\Phi$ returns $m$ on this input when
+    A program $\Phi$ is a closed lambda term. Given $p$ and a coordinate $n$, start with $\Phi\,o\,\ChurchNumeral{n}$. Write
+    $\LambdaInputSteps{p}{M}{N}$ for a finite sequence of beta/query steps, including the empty sequence. We say that $\Phi$
+    returns $m$ on this input when
     $$
     \LambdaInputSteps{p}{\Phi\,o\,\ChurchNumeral{n}}{\ChurchNumeral{m}}.
     $$
-    The name $p$ supplies query answers; it is not required to have a finite lambda description. Church numerals admit no further steps: they are closed beta-normal forms, and a query requires a free occurrence of the input parameter.
+    The name $p$ supplies query answers and need not be computable by a lambda term. Church numerals admit no
+    further steps: they are closed beta-normal forms, and a query requires a free occurrence of the input parameter.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-type-two-computation.md
@@ -128,8 +130,7 @@ theorem numeral_no_oracle_step (p : ℕ → ℕ) (n : ℕ) (N : AlphaTerm) :
     For a real parameter $a\in\BaireSpace$, identify $a$ with a function $\NN\to\NN$.
     \termdefineas{relativization}{Relativization} is the operation of allowing a fixed real parameter as background input. A
     \termdefine{program relative to a real} is a lambda program that may use $a$ as an input function and query values
-    $a(n)$ during evaluation. This replaces the oracle-tape picture by the syntax that better matches later domain theory: a
-    real parameter is an argument of function type, not a separate machine component.
+    $a(n)$ during evaluation.
 -/
 def OracleRuns (p : ℕ → ℕ) (P : AlphaTerm) (n m : ℕ) : Prop :=
   Relation.ReflTransGen (OracleStep p) (app (app P (var 0)) (numeral n)) (numeral m)
@@ -210,12 +211,17 @@ There is no requirement on names outside the specified domain. -/
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    A \termdefine{Type-Two lambda realizer} for a partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is one closed term $\Phi$ such that, for every $p\in\DomainOf{F}$ and $n,m\in\NN$,
+    A \termdefineas{Type-Two lambda realizer}{Type-2 lambda realizer} for a partial map
+    $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is one
+    closed term $\Phi$ such that, for every $p\in\DomainOf{F}$ and $n,m\in\NN$,
     $$
     \LambdaInputSteps{p}{\Phi\,o\,\ChurchNumeral{n}}{\ChurchNumeral{m}}
     \quad\Longleftrightarrow\quad F(p)(n)=m.
     $$
-    Thus each output coordinate is obtained, and every numeral output has the specified value. No condition is imposed outside the domain. In particular, the domain may be smaller than the set of names on which all coordinate computations terminate. The same closed term must work for every valid name and every coordinate; choosing a different term separately for each name does not suffice. A partial map on names is called computable when it has such a realizer.
+    Thus each output coordinate is obtained, and every numeral output has the specified value. No condition is imposed
+    outside the domain. In particular, the domain may be smaller than the set of names on which all coordinate computations
+    terminate. The same closed term must work for every valid name and every coordinate; choosing a different term
+    separately for each name does not suffice. A partial map on names is called computable when it has such a realizer.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-type-two-computation.md
@@ -229,10 +235,9 @@ There is no requirement on names outside the specified domain. -/
   target: prose
   excerpt: |
     A point $p\in\BaireSpace$ is \termdefineas{computable point}{computable} if some index $e$ computes its digits, so
-    $\varphi_e(n)=p(n)$ for every $n$. A partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is a
-    \termdefine{computable map on Baire space} if it has a Type-Two lambda realizer in the preceding definition. Thus the
-    same closed term computes every output coordinate at every point of the specified domain. It may also produce outputs
-    outside that domain.
+    $\varphi_e(n)=p(n)$ for every $n$. For a partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ we use
+    the definition of a \termuse{computable map on Baire space} in §{sec:lambda-input-realizers}. One closed term
+    computes all output coordinates throughout the specified domain. Outputs elsewhere are allowed.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-type-two-computation.md
@@ -240,8 +245,8 @@ There is no requirement on names outside the specified domain. -/
   target: prose
   excerpt: |
     The converse is false as stated: not every continuous map is computable. Even when finite-prefix bounds are effectively
-    available, the output values themselves may contain non-computable information; for example, the constant map with value
-    a non-computable point of Baire space is continuous with trivial modulus but is not computable. Computability is
+    available, the output values themselves may contain noncomputable information; for example, the constant map with value
+    a noncomputable point of Baire space is continuous with trivial modulus but is not computable. Computability is
     continuity together with an effective procedure which, from the requested coordinate and the finite input information
     used, produces the corresponding output value.
 -/
@@ -255,10 +260,9 @@ def TypeTwoComputes (P : AlphaTerm) {D : Set (ℕ → ℕ)} (F : D → (ℕ → 
   target: prose
   excerpt: |
     A point $p\in\BaireSpace$ is \termdefineas{computable point}{computable} if some index $e$ computes its digits, so
-    $\varphi_e(n)=p(n)$ for every $n$. A partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ is a
-    \termdefine{computable map on Baire space} if it has a Type-Two lambda realizer in the preceding definition. Thus the
-    same closed term computes every output coordinate at every point of the specified domain. It may also produce outputs
-    outside that domain.
+    $\varphi_e(n)=p(n)$ for every $n$. For a partial map $\PartialFunctionMap{F}{\BaireSpace}{\BaireSpace}$ we use
+    the definition of a \termuse{computable map on Baire space} in §{sec:lambda-input-realizers}. One closed term
+    computes all output coordinates throughout the specified domain. Outputs elsewhere are allowed.
 -/
 def TypeTwoComputable {D : Set (ℕ → ℕ)} (F : D → (ℕ → ℕ)) : Prop :=
   ∃ P, TypeTwoComputes P F
@@ -281,7 +285,8 @@ def TypeTwoComputable {D : Set (ℕ → ℕ)} (F : D → (ℕ → ℕ)) : Prop :
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    The finite-use bound $k=k(p,n)$ is a local modulus of continuity.
+    The finite-use bound $k=k(p,n)$ is a local modulus of continuity. For inputs in the domain, agreement with $p$
+    on the first $k$ entries guarantees agreement of the outputs at coordinate $n$.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-type-two-computation.md
@@ -289,8 +294,8 @@ def TypeTwoComputable {D : Set (ℕ → ℕ)} (F : D → (ℕ → ℕ)) : Prop :
   target: prose
   excerpt: |
     The converse is false as stated: not every continuous map is computable. Even when finite-prefix bounds are effectively
-    available, the output values themselves may contain non-computable information; for example, the constant map with value
-    a non-computable point of Baire space is continuous with trivial modulus but is not computable. Computability is
+    available, the output values themselves may contain noncomputable information; for example, the constant map with value
+    a noncomputable point of Baire space is continuous with trivial modulus but is not computable. Computability is
     continuity together with an effective procedure which, from the requested coordinate and the finite input information
     used, produces the corresponding output value.
 -/

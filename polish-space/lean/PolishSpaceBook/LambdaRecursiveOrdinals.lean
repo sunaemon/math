@@ -23,7 +23,7 @@ namespace LambdaRelative
   target: prose
   excerpt: |
     A presentation at a fixed parameter $\varepsilon$ consists of total closed decision programs $D,R$ for a
-    subset of $\NN$ and a relation on $\NN$, whose restriction to that subset is a strict well order. The
+    subset of $\NN$ and a relation on $\NN$, whose restriction to that subset is a strict well-order. The
     program $R$ receives a numerical pair. This is the presentation used in §{sec:hyperarithmetic-hierarchy}.
     Its well-foundedness is an external assumption. The operations below preserve that assumption; they do
     not test it.
@@ -46,7 +46,7 @@ theorem decidablePredicate_or_for_ordinals {ε : ℕ → ℕ} {α : Type} [Encod
   target: prose
   excerpt: |
     A presentation at a fixed parameter $\varepsilon$ consists of total closed decision programs $D,R$ for a
-    subset of $\NN$ and a relation on $\NN$, whose restriction to that subset is a strict well order. The
+    subset of $\NN$ and a relation on $\NN$, whose restriction to that subset is a strict well-order. The
     program $R$ receives a numerical pair. This is the presentation used in §{sec:hyperarithmetic-hierarchy}.
     Its well-foundedness is an external assumption. The operations below preserve that assumption; they do
     not test it.
@@ -58,6 +58,7 @@ theorem decidablePredicate_or_for_ordinals {ε : ℕ → ℕ} {α : Type} [Encod
     On decision bits these compute negation and disjunction. Write $p_i:=\LambdaNumericProjection{i}$.
 -/
 theorem decidable_zero (ε : ℕ → ℕ) : DecidablePredicate ε (fun n : ℕ => n = 0) := by
+  apply decidablePredicate_iff_bits.mpr
   refine ⟨_,reverseZero_computes.uniform.1,fun n => ⟨?_,?_⟩⟩ <;> intro hn <;>
     simpa [hn] using reverseZero_computes.uniform.2 ε n
 
@@ -65,11 +66,11 @@ theorem decidable_zero (ε : ℕ → ℕ) : DecidablePredicate ε (fun n : ℕ =
   source: polish-space-book/effective-dst-lightface-hierarchies.md
   target: prose
   excerpt: |
-    **Recursive ordinals.** A \termdefine{recursive ordinal} is the order type of a computable linear order on a
+    **Recursive ordinals.** A \termdefine{recursive ordinal} is the order type of a computable strict linear order on a
     computable subset of $\NN$ that is externally well founded. More generally, a presentation relative to
     $\varepsilon$ consists of a domain $D\IncludedIn\NN$ and a relation $R$ on $\NN$, with total lambda
     membership and comparison programs at $\varepsilon$, such that the restriction of $R$ to $D$ is a strict
-    well order. No requirement is placed on comparisons outside $D$. Well-foundedness is a hypothesis about
+    well-order. No requirement is placed on comparisons outside $D$. Well-foundedness is a hypothesis about
     the presentation, not a property these programs must decide.
     Write $\relativeChurchKleeneOrd{\varepsilon}$ for the supremum of the order types of these presentations.
     For the constant-zero parameter this is the \termdefineas{Church--Kleene ordinal}{Church--Kleene ordinal}
@@ -82,7 +83,7 @@ theorem decidable_zero (ε : ℕ → ℕ) : DecidablePredicate ε (fun n : ℕ =
   target: prose
   excerpt: |
     A presentation at a fixed parameter $\varepsilon$ consists of total closed decision programs $D,R$ for a
-    subset of $\NN$ and a relation on $\NN$, whose restriction to that subset is a strict well order. The
+    subset of $\NN$ and a relation on $\NN$, whose restriction to that subset is a strict well-order. The
     program $R$ receives a numerical pair. This is the presentation used in §{sec:hyperarithmetic-hierarchy}.
     Its well-foundedness is an external assumption. The operations below preserve that assumption; they do
     not test it.
@@ -400,13 +401,13 @@ theorem recursiveOrdinal_iff_lt_bound (ε : ℕ → ℕ) (o : Ordinal) :
     for their two closed decision programs, and use uniqueness of outputs. Hence there are countably many
     presentations. Every domain is a subset of $\NN$, so every order type is countable. Their supremum is
     countable as well, by the countability of a countable union of countable sets. This argument does not
-    decide which program pairs present well orders.
+    decide which program pairs present well-orders.
 
     Two concrete operations on presentations finish the proof. Given $a\in D$, keep the comparison relation
     and replace the domain by
     $$D_{<a}:=\{n\in D:n\mathrel R a\}.$$
     Its decider multiplies the membership bit and the comparison bit with the fixed constant $a$. Its order
-    type is the position of $a$ in the original well order. Every smaller ordinal occurs at such a position,
+    type is the position of $a$ in the original well-order. Every smaller ordinal occurs at such a position,
     so the represented ordinals are downward closed.
 
     For a successor, put

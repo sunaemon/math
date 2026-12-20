@@ -20,6 +20,8 @@ open Set Topology Filter MeasureTheory
   source: polish-space-book/polish-groups.md
   target: prose
   excerpt: |
+    A group $G$ with a topology is a \termdefine{topological group} if multiplication $G\times G\to G$
+    and inversion $G\to G$ are continuous, with the product topology on the domain of multiplication.
     A \termdefine{Polish group} is a topological group $G$ whose underlying topological space is Polish.
 -/
 /-@ booklink:

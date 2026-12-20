@@ -36,9 +36,9 @@ theorem exists_codeBasis [SecondCountableTopology X] (W : Move X) : Nonempty (Co
   source: polish-space-book/determinacy.md
   target: prose
   excerpt: |
-    To use games with natural-number moves, enumerate a countable basis of nonempty open sets as
+    To use games with natural-number moves, enumerate a countable base of nonempty open sets as
     $\Sequence{B_i}{i\in\omega}$,
-    allowing repetitions if the basis is finite. Every nonempty open $U$ has, for each $n$, a basic refinement satisfying
+    allowing repetitions if the base is finite. Every nonempty open $U$ has, for each $n$, a basic refinement satisfying
     $$\Closure{B_i}\IncludedIn U,\qquad \Diameter{B_i}\le 2^{-n}.$$
     Indeed, first choose a small open ball whose closure lies in $U$ and whose diameter is at most $2^{-n}$,
     and then choose a nonempty basic open set inside that ball.
@@ -131,10 +131,10 @@ lemma codeLegal_successor (B : CodeBasis X) (W : Move X) {s : List ℕ}
   excerpt: |
     \begin{proof}[Proof]
     The empty sequence is legal, and every prefix of a legal sequence is legal because its conditions are among
-    those already checked. For the first move, choose a basic open set inside $W$. After any later finite position,
+    those already checked. For the first move, choose a basic open set inside $W$. After any later position,
     choose a basic refinement whose closure lies in the last open set. At an II-turn, also impose the current
     bound $2^{-n}$ on its diameter. The refinement construction above supplies each of these moves, so every node
-    has a successor. The \termuseas{branch extension for trees without terminal nodes}{branch-extension lemma}
+    has a child. The \termuseas{branch extension for trees without terminal nodes}{branch-extension lemma}
     makes $T$ pruned.
     By §{sec:closed-sets-trees}, its body is closed. Being closed in the Polish space $\BaireSpace$, the body is Polish.
     \end{proof}

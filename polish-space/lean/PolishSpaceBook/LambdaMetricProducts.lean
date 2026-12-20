@@ -23,8 +23,8 @@ universe u v
     Define
     $$A(\NatPair{i}{j},\NatPair{i'}{j'},k):=\max\{A_X(i,i',k),A_Y(j,j',k)\}.$$
     The elementary estimate
-    $$|\max\{a,b\}-\max\{x,y\}|\le\varepsilon
-    \quad\text{if}\quad |a-x|\le\varepsilon,\ |b-y|\le\varepsilon$$
+    $$\Abs{\max\{a,b\}-\max\{x,y\}}\le\varepsilon
+    \quad\text{if}\quad \Abs{a-x}\le\varepsilon,\ \Abs{b-y}\le\varepsilon$$
     shows that $A$ has the same error bound $2^{-k}$. Indeed, both $a,b$ are at most $\max\{x,y\}+\varepsilon$,
     and both $x,y$ are at most $\max\{a,b\}+\varepsilon$.
 -/
@@ -55,9 +55,9 @@ def metricProductSequence (q : ℕ → X) (r : ℕ → Y) (i : ℕ) : X × Y :=
     \begin{proof}[Proof]
     For the maximum metric, convergence and the Cauchy condition are both coordinatewise. Completeness of the two
     factors therefore gives completeness of the product, and the metric induces the product topology. The sequence
-    enumerates every pair of component centers: given $(x,y)$ and
+    enumerates every pair of component centers: given $\Pair{x}{y}$ and
     $\varepsilon>0$, choose $q_i$ within $\varepsilon$ of $x$ and $r_j$ within $\varepsilon$ of $y$. Then
-    $$d_{X\times Y}(s_{\NatPair{i}{j}},(x,y))<\varepsilon.$$
+    $$d_{X\times Y}(s_{\NatPair{i}{j}},\Pair{x}{y})<\varepsilon.$$
 -/
 theorem metricProductSequence_dense {q : ℕ → X} {r : ℕ → Y}
     (hq : DenseRange q) (hr : DenseRange r) : DenseRange (metricProductSequence q r) := by
@@ -97,7 +97,8 @@ def metricProductDistanceProgram (A B : AlphaTerm) : AlphaTerm :=
   target: proof
   excerpt: |
     There is a single closed lambda program for $A$. Decode the two center indices by the numerical projections,
-    retain the precision $k$, and run the supplied distance programs on $(i,i',k)$ and $(j,j',k)$. Compare the two
+    retain the precision $k$, and run the supplied distance programs on $\Tuple{i,i',k}$ and $\Tuple{j,j',k}$. Compare the
+    two
     returned rational codes using §{sec:lambda-rational-arithmetic}; return the second code if the first rational is
     strictly smaller, and otherwise return the first. Numerical pairing, projections, comparison, and the Church
     conditional compose to a closed term. Both distance computations and the comparison terminate on every input.
@@ -171,7 +172,7 @@ private theorem representation_eq_of_names {Z : Type*} (δ ε : Representation Z
     \end{aligned}$$
     Thus the two representations have exactly the same name domain. Convergence in the maximum metric is coordinatewise,
     so on this common domain
-    $$\rho_{X\times Y}(p)=(\rho_X(p_1),\rho_Y(p_2))=(\rho_X\times\rho_Y)(p).$$
+    $$\rho_{X\times Y}(p)=\Pair{\rho_X(p_1)}{\rho_Y(p_2)}=(\rho_X\times\rho_Y)(p).$$
 -/
 theorem metricProduct_representation_eq (q : ℕ → X) (r : ℕ → Y)
     (hq : DenseRange q) (hr : DenseRange r) :

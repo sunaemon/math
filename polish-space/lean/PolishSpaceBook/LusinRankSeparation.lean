@@ -131,7 +131,7 @@ theorem rankLayer_subset (F : Set (X × baire_space)) (hF : IsClosed F) (α : Or
   excerpt: |
     If $D\IncludedIn C$ is analytic, the Borel-image characterization in §{sec:analytic-sets} makes the set of codes of
     $\{T_x:x\in D\}$ analytic. These trees are well founded, so the
-    \termuse{boundedness theorem for well-founded trees}, proved in §{sec:edst-boundedness}, gives a countable ordinal
+    \termforward{boundedness theorem for well-founded trees}, proved in §{sec:edst-boundedness}, gives a countable ordinal
     $\alpha$ bounding all their root ranks. Thus $D\IncludedIn C_{\le\alpha}$.
 -/
 /-- The analytic family of codes has a single countable root-rank bound. -/
@@ -187,9 +187,10 @@ end LusinNeighborhood
   source: polish-space-book/effective-dst-gandy-harrington-dichotomies.md
   target: prose
   excerpt: |
-    Apply the rank construction to the coanalytic set $\SetDifference{X}{A_1}$ and rank boundedness to its analytic subset
-    $A_0$. This gives the general-Polish-space version of effective Lusin separation proved in
-    §{sec:edst-basis-norms-separation}; no second separation theorem is needed here.
+    Let $A_0$ and $A_1$ be disjoint analytic subsets of $X$. Rank the coanalytic set $\SetDifference{X}{A_1}$.
+    Boundedness gives a countable upper bound for the ranks on $A_0$. The corresponding Borel initial segment
+    contains $A_0$ and misses $A_1$. This proves ordinary Borel separation. For effective separation,
+    §{sec:edst-basis-norms-separation} obtains a recursive bound relative to the fixed parameter.
 -/
 theorem lusinSeparation_via_ranks
     {X : Type*} [TopologicalSpace X] [PolishSpace X] [MeasurableSpace X] [BorelSpace X]

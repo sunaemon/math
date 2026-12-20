@@ -85,8 +85,8 @@ theorem Consistent.exists_model {T : Set (AlphaFormula L)} (hT : Consistent T) (
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Thus syntactic and semantic consequence coincide for models; the proper-class case is handled informally as noted in the
-    Semantics paragraph.
+    Thus syntactic and semantic consequence coincide: a sentence is provable from a theory if and only if it is true
+    in every set-sized model of that theory. As explained under Semantics, we discuss proper classes only informally.
 -/
 theorem proves_iff_small_model_consequence {T : Set (AlphaFormula L)} (hT : T ⊆ Sentences L)
     {φ : AlphaFormula L} (hφ : φ ∈ Sentences L) :

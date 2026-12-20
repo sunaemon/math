@@ -145,7 +145,7 @@ lemma relabelTable_step_equation (P Q E a : ZFSet.{u}) :
     contain the values for every child name. The displayed pair collections are obtained by Separation
     from products of sets bounding their ranges and the condition sets. Pairing and Union then adjoin the new table entry.
     This gives an internally definable membership-recursion step closed in $M$. The comparison theorem in
-    §{sec:internal-transitive-bounds} puts the specified recursive translations in $M$.
+    §{sec:internal-transitive-bounds} puts the values of both translations in $M$.
 -/
 include hM hinf hpair hunion hpower hsep hrep in
  theorem relabelName_mem (P Q E a : M) : relabelName P.val Q.val E.val a.val ∈ M := by

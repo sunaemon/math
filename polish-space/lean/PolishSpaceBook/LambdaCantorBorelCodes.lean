@@ -46,14 +46,14 @@ noncomputable def bodyCode (T : Set (List Bool)) : Code := (outsideCode T).compl
     zero codes the empty word. Define
     $$\begin{aligned}
      e^T_n&:=\begin{cases}
-     \BorelEmptyCode,&n\text{ codes a word in }T,\\
-     \BorelLeafCode{n},&\text{otherwise},
+     \BorelEmptyCode,&\CaseIf{n\text{ codes a word in }T},\\
+     \BorelLeafCode{n},&\CaseOtherwise,
      \end{cases}\\
      O_T&:=\BorelUnionCode{\Sequence{e^T_n}{n\in\omega}},\qquad
      C_T:=\BorelComplementCode{O_T},\\
      D_{T,S}&:=\BorelComplementCode{\BorelBinaryUnionCode{O_T}{C_S}}.
     \end{aligned}$$
-    A point fails to belong to the body of a tree exactly when one of its finite prefixes is missing
+    A point fails to belong to the body of a tree exactly when one of its prefixes is missing
     from the tree. Hence
     $$\BorelValue{O_T}=\SetDifference{\CantorSpace}{\TreeBody{T}},\qquad
      \BorelValue{C_T}=\TreeBody{T},\qquad
@@ -224,7 +224,7 @@ def rejectedWordLabelProgram (P : AlphaTerm) : AlphaTerm :=
     input parameter.
 -/
 theorem rejectedWordLabelProgram_computes {ε : ℕ → ℕ} {P : AlphaTerm} {T : Set (List Bool)}
-    (hP : Decides ε P (codedTree T)) :
+    (hP : ComputesDecisionBit ε P (codedTree T)) :
     Computes ε (rejectedWordLabelProgram P)
       (fun z : ℕ => (rejectedWordCode T z.unpair.1).val (NatListCode.decode z.unpair.2)) := by
   have hl := ofNumerical jointLeafLabelTerm_computes ε
@@ -275,11 +275,11 @@ def outsideLabelProgram (P : AlphaTerm) : AlphaTerm := unionLabelProgram (reject
 def bodyLabelProgram (P : AlphaTerm) : AlphaTerm := complementLabelProgram (outsideLabelProgram P)
 
 theorem outsideLabelProgram_computes {ε : ℕ → ℕ} {P : AlphaTerm} {T : Set (List Bool)}
-    (hP : Decides ε P (codedTree T)) : Computes ε (outsideLabelProgram P) (outsideCode T).val :=
+    (hP : ComputesDecisionBit ε P (codedTree T)) : Computes ε (outsideLabelProgram P) (outsideCode T).val :=
   unionLabelProgram_computes _ (rejectedWordLabelProgram_computes hP)
 
 theorem bodyLabelProgram_computes {ε : ℕ → ℕ} {P : AlphaTerm} {T : Set (List Bool)}
-    (hP : Decides ε P (codedTree T)) : Computes ε (bodyLabelProgram P) (bodyCode T).val :=
+    (hP : ComputesDecisionBit ε P (codedTree T)) : Computes ε (bodyLabelProgram P) (bodyCode T).val :=
   complementLabelProgram_computes (outsideLabelProgram_computes hP)
 
 noncomputable def differenceCode (T S : Set (List Bool)) : Code :=
@@ -350,12 +350,12 @@ def differenceLabelProgram (P Q : AlphaTerm) : AlphaTerm :=
     $e^T_n$. The union and complement constructor equations give the assertions for $O_P,F_P$.
     In $R_{P,Q}$ the selector uses the child index: zero selects the first expression, and every positive
     index selects the second. A union followed by complementation gives the difference expression.
-    All numerical steps are beta reductions, and every tree or label call retains the same input
+    All numerical steps are beta-reductions, and every tree or label call retains the same input
     function. No evaluation of membership in an arbitrary Borel set is used.
     \end{proof}
 -/
 theorem differenceLabelProgram_computes {ε : ℕ → ℕ} {P Q : AlphaTerm} {T S : Set (List Bool)}
-    (hP : Decides ε P (codedTree T)) (hQ : Decides ε Q (codedTree S)) :
+    (hP : ComputesDecisionBit ε P (codedTree T)) (hQ : ComputesDecisionBit ε Q (codedTree S)) :
     Computes ε (differenceLabelProgram P Q) (differenceCode T S).val := by
   have hx := (labelCodes_computes (outsideLabelProgram_computes hP)).reindex (projection_computes false)
   have hy := (labelCodes_computes (bodyLabelProgram_computes hQ)).reindex (projection_computes false)
@@ -373,8 +373,8 @@ def pureTreeProgram (P : AlphaTerm) : AlphaTerm :=
   liftNumericalProgram (app P (numericalConstant 0))
 
 theorem pureTreeProgram_decides {P : AlphaTerm} {T : Set (List Bool)}
-    (hP : Decides (fun _ => 0) P (codedTree T)) (ε : ℕ → ℕ) :
-    Decides ε (pureTreeProgram P) (codedTree T) := by
+    (hP : ComputesDecisionBit (fun _ => 0) P (codedTree T)) (ε : ℕ → ℕ) :
+    ComputesDecisionBit ε (pureTreeProgram P) (codedTree T) := by
   have hc : Computes (fun _ => 0) P (fun n : ℕ => if codedTree T n then 1 else 0) :=
     ⟨hP.1,fun n => hP.runs n⟩
   have h := ofNumerical (hc.toNumerical (numericalConstant_computes 0)) ε
@@ -502,13 +502,13 @@ theorem differenceLabelProgram_subst (P Q V : AlphaTerm) (hV : V.Closed) (x : �
     d(p,q)&:=\LambdaSyntaxCode{\SubstLambda{N_p}{x_{87}}{M_q}},\\
     u(p)&:=\LambdaSyntaxCode{\SubstLambda{U}{x_{86}}{M_p}}.
     \end{aligned}$$
-    The syntax-substitution generators of §{sec:lambda-index-recursion} compute these maps by beta
-    reduction. Closed substitutions commute with the displayed program constructors, so decoding
+    The syntax-substitution generators of §{sec:lambda-code-substitution} compute these maps by
+    beta-reduction. Closed substitutions commute with the displayed program constructors, so decoding
     gives the asserted alpha-classes. No placeholder remains free. The representatives are fixed
     before the input numbers; the finite closedness test and substitutions never run the input programs.
     The preceding label-program lemma proves correctness of the first two generated programs. For the
     last, substitute the constant-zero function into the original beta/query derivation. Every query
-    is then answered by beta reduction, and the unused outer input may be arbitrary.
+    is then answered by beta-reduction, and the unused outer input may be arbitrary.
 -/
 theorem uniform_tree_borel_label_indices :
     ∃ (F G : AlphaTerm) (f g : ℕ → ℕ), NumericalComputes F f ∧ NumericalComputes G g ∧
@@ -595,7 +595,7 @@ theorem recursive_stage_borel_codes (W : WellOrderPresentation (fun _ => 0))
     (P : AlphaTerm) (hP : P.Closed) :
     ∃ (G Q : AlphaTerm) (g r : ℕ → ℕ), NumericalComputes G g ∧ NumericalComputes Q r ∧
       ∃ hv : ∀ a : W.Carrier, KleeneNotation.Valid (g a.val),
-      ∀ (T : Set (List Bool)), IsSubtree T → Decides (fun _ => 0) P (codedTree T) →
+      ∀ (T : Set (List Bool)), IsSubtree T → ComputesDecisionBit (fun _ => 0) P (codedTree T) →
       ∀ a : W.Carrier,
       let S := stageTree W.order ((inferInstance : WellFounded W.order)) T a
       let ε := jumpName (characteristic (KleeneNotation.iteratedJump ∅ (g a.val) (hv a)))

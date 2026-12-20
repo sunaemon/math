@@ -26,10 +26,11 @@ namespace Derives
   target: proof
   excerpt: |
     \begin{proof}
-    For the forward implication, choose the finite context used in the derivation, remove $\sigma$ from that context,
-    and discharge it by implication introduction. The remaining context lies in $T$. For the reverse implication,
-    use weakening to combine a finite derivation of the implication with the additional assumption, then apply
-    modus ponens. To replace derived assumptions in a finite derivation, induct on their number: discharge one
+    For the forward implication, take the finite context used in the derivation. If necessary, use weakening to add the
+    assumption.
+    Discharge $\sigma$ by implication introduction. The remaining context lies in $T$. For the reverse implication,
+    use weakening to combine a derivation of the implication with the additional assumption, then apply
+    modus ponens. To replace derived assumptions in a derivation, induct on their number: discharge one
     assumption by implication introduction, apply induction to the remaining assumptions, and apply modus ponens
     to a derivation of the discharged assumption. The empty case is weakening.
 -/
@@ -55,7 +56,7 @@ theorem doubleNegElim {Γ : Context L} {φ : AlphaFormula L} (h : Derives Γ (ne
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    For the third consequence, deduction gives $T\vdash\neg(\sigma\to\tau)$.
+    For the third consequence, the deduction theorem gives $T\vdash\neg(\sigma\to\tau)$.
     Under the additional assumption $\neg\sigma$, one derives $\sigma\to\tau$ by assuming $\sigma$, obtaining
     falsity, and using falsity elimination. This contradicts the negated implication, so double-negation elimination
     gives $T\vdash\sigma$. Under the additional assumption $\tau$, implication introduction again gives
@@ -76,7 +77,7 @@ theorem negImpLeft {Γ : Context L} {φ ψ : AlphaFormula L}
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    For the third consequence, deduction gives $T\vdash\neg(\sigma\to\tau)$.
+    For the third consequence, the deduction theorem gives $T\vdash\neg(\sigma\to\tau)$.
     Under the additional assumption $\neg\sigma$, one derives $\sigma\to\tau$ by assuming $\sigma$, obtaining
     falsity, and using falsity elimination. This contradicts the negated implication, so double-negation elimination
     gives $T\vdash\sigma$. Under the additional assumption $\tau$, implication introduction again gives
@@ -123,10 +124,11 @@ theorem impElim {T : Set (AlphaFormula L)} {φ ψ : AlphaFormula L}
   target: proof
   excerpt: |
     \begin{proof}
-    For the forward implication, choose the finite context used in the derivation, remove $\sigma$ from that context,
-    and discharge it by implication introduction. The remaining context lies in $T$. For the reverse implication,
-    use weakening to combine a finite derivation of the implication with the additional assumption, then apply
-    modus ponens. To replace derived assumptions in a finite derivation, induct on their number: discharge one
+    For the forward implication, take the finite context used in the derivation. If necessary, use weakening to add the
+    assumption.
+    Discharge $\sigma$ by implication introduction. The remaining context lies in $T$. For the reverse implication,
+    use weakening to combine a derivation of the implication with the additional assumption, then apply
+    modus ponens. To replace derived assumptions in a derivation, induct on their number: discharge one
     assumption by implication introduction, apply induction to the remaining assumptions, and apply modus ponens
     to a derivation of the discharged assumption. The empty case is weakening.
 -/
@@ -134,7 +136,7 @@ theorem impElim {T : Set (AlphaFormula L)} {φ ψ : AlphaFormula L}
   source: polish-space-book/appendix-logic.md
   target: statement
   kind: lemma
-  title: Deduction and consistency
+  title: Deduction theorem and consistency
 -/
 theorem deduction {T : Set (AlphaFormula L)} {φ ψ : AlphaFormula L} :
     ProvesFrom (insert φ T) ψ ↔ ProvesFrom T (binary .imp φ ψ) := by
@@ -157,10 +159,11 @@ theorem deduction {T : Set (AlphaFormula L)} {φ ψ : AlphaFormula L} :
   target: proof
   excerpt: |
     \begin{proof}
-    For the forward implication, choose the finite context used in the derivation, remove $\sigma$ from that context,
-    and discharge it by implication introduction. The remaining context lies in $T$. For the reverse implication,
-    use weakening to combine a finite derivation of the implication with the additional assumption, then apply
-    modus ponens. To replace derived assumptions in a finite derivation, induct on their number: discharge one
+    For the forward implication, take the finite context used in the derivation. If necessary, use weakening to add the
+    assumption.
+    Discharge $\sigma$ by implication introduction. The remaining context lies in $T$. For the reverse implication,
+    use weakening to combine a derivation of the implication with the additional assumption, then apply
+    modus ponens. To replace derived assumptions in a derivation, induct on their number: discharge one
     assumption by implication introduction, apply induction to the remaining assumptions, and apply modus ponens
     to a derivation of the discharged assumption. The empty case is weakening.
 -/
@@ -211,8 +214,9 @@ theorem not_both {T : Set (AlphaFormula L)} (hT : Consistent T) {φ : AlphaFormu
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    For the first consequence, a contradiction after adjoining the sentence would yield its negation by deduction;
-    modus ponens with its existing derivation contradicts consistency. For the second, a contradiction after adjoining
+    For the first consequence, the deduction theorem turns a derivation of falsity from the enlarged theory into a
+    derivation of the negation of the added sentence. Applying
+    modus ponens to both derivations contradicts consistency. For the second, a contradiction after adjoining
     the negation would yield the double negation of the sentence. Double-negation elimination follows by splitting
     into the sentence and its negation using LEM: the latter case contradicts the double negation, and falsity
     elimination finishes. This would contradict non-derivability.
@@ -226,8 +230,9 @@ theorem insert_of_proves {T : Set (AlphaFormula L)} (hT : Consistent T) {φ : Al
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    For the first consequence, a contradiction after adjoining the sentence would yield its negation by deduction;
-    modus ponens with its existing derivation contradicts consistency. For the second, a contradiction after adjoining
+    For the first consequence, the deduction theorem turns a derivation of falsity from the enlarged theory into a
+    derivation of the negation of the added sentence. Applying
+    modus ponens to both derivations contradicts consistency. For the second, a contradiction after adjoining
     the negation would yield the double negation of the sentence. Double-negation elimination follows by splitting
     into the sentence and its negation using LEM: the latter case contradicts the double negation, and falsity
     elimination finishes. This would contradict non-derivability.

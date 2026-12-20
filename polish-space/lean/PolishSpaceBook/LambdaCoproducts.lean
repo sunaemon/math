@@ -136,7 +136,7 @@ theorem tagProgram_runs (p : ℕ → ℕ) (tag n : ℕ) :
     Use the composition term $C_{P,Q}$ from §{sec:lambda-input-composition} to form
     $$\LambdaCoproductCase{P}{Q}:=
     \LambdaTagBranch{C_{P,\LambdaNameTail}}{C_{Q,\LambdaNameTail}}.$$
-    All component programs are inserted as closed lambda terms. Both constructions are therefore closed and finite.
+    All component programs are inserted as closed lambda terms. Both constructions therefore yield closed terms.
 -/
 def tagBranchProgram (P Q : AlphaTerm) : AlphaTerm := lam 1 (lam 2
   (app (app (app zeroTestTerm (app (var 1) (numeral 0))) (app (app P (var 1)) (var 2)))

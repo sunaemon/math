@@ -31,7 +31,7 @@ set_option maxHeartbeats 800000
     \end{aligned}$$
     Thus $T_{q,a}$ receives $z$ by passing the code $\NatPair{q}{\NatPair{a}{z}}$ to $T$.
     The syntax constructors compute the code $c(q,a)$ of $T_{q,a}$ jointly in $q,a$. In the specialization
-    code recipe, the program-code input may itself be the result of the first specialization; application,
+    code construction, the program-code input may itself be the result of the first specialization; application,
     abstraction, and numeral-code construction are total numerical operations.
 -/
 theorem double_specialization_indices (P : AlphaTerm) (hP : P.Closed) :
@@ -78,7 +78,7 @@ theorem exists_self_indexed_family {F : AlphaTerm} {f : ℕ → ℕ}
     Let $\tau$ be the uniform self-indexed numerical-family map from the same section. Define
     $$q(u):=\tau(v(u)),\qquad d(u,a):=f\bigl(u,\NatPair{q(u)}{a}\bigr).$$
     The self-indexed family theorem proves that $P_{q(u)}$ computes the displayed value for every stage.
-    Both maps are total compositions of numerical code constructors. If the input syntax is closed, two
+    Both maps are total compositions of constructors for syntax codes. If the input syntax is closed, two
     specializations identify $P_{c(u,q(u),a)}$ with $T_{q(u),a}$. Applying the two quantifier-index transformations
     then proves the decision assertion relative to the second jump of the supplied input function. All fixed representatives
     are chosen before
@@ -157,9 +157,9 @@ theorem uniform_universally_quantified_self_families :
     ∃ (Q R : AlphaTerm) (q r : ℕ → ℕ), NumericalComputes Q q ∧ NumericalComputes R r ∧
       (∀ u, NumericalComputes (Term.closedProgram (q u)) (fun a => r (Nat.pair u a))) ∧
       ∀ u, (Term.decode u).fv = ∅ → ∀ (a : ℕ) (ε : ℕ → ℕ) (M : ℕ → ℕ → Prop),
-        Decides ε (specializePairProgram (specializePairProgram (Term.closedProgram u) (q u)) a)
+        ComputesDecisionBit ε (specializePairProgram (specializePairProgram (Term.closedProgram u) (q u)) a)
           (fun z : ℕ => M z.unpair.1 z.unpair.2) →
-        Decides (jumpName ε) (Term.closedProgram (r (Nat.pair u a))) (fun n => ∀ b, M n b) := by
+        ComputesDecisionBit (jumpName ε) (Term.closedProgram (r (Nat.pair u a))) (fun n => ∀ b, M n b) := by
   obtain ⟨J,j,hJ,hj⟩ := universal_jump_index_transform
   obtain ⟨Q,R,q,r,hQ,hR,hself,h⟩ := uniform_compiled_self_families hJ
   refine ⟨Q,R,q,r,hQ,hR,hself,fun u hu a ε M hd => ?_⟩
@@ -178,9 +178,9 @@ theorem uniform_quantified_self_families :
     ∃ (Q R : AlphaTerm) (q r : ℕ → ℕ), NumericalComputes Q q ∧ NumericalComputes R r ∧
       (∀ u, NumericalComputes (Term.closedProgram (q u)) (fun a => r (Nat.pair u a))) ∧
       ∀ u, (Term.decode u).fv = ∅ → ∀ (a : ℕ) (ε : ℕ → ℕ) (M : ℕ → ℕ → ℕ → Prop),
-        Decides ε (specializePairProgram (specializePairProgram (Term.closedProgram u) (q u)) a)
+        ComputesDecisionBit ε (specializePairProgram (specializePairProgram (Term.closedProgram u) (q u)) a)
           (fun z : ℕ => M z.unpair.1.unpair.1 z.unpair.1.unpair.2 z.unpair.2) →
-        Decides (jumpName (jumpName ε)) (Term.closedProgram (r (Nat.pair u a)))
+        ComputesDecisionBit (jumpName (jumpName ε)) (Term.closedProgram (r (Nat.pair u a)))
           (fun n => ∀ t, ∃ b, M n t b) := by
   obtain ⟨J,j,hJ,hj⟩ := forall_exists_jump_index_transform
   obtain ⟨Q,R,q,r,hQ,hR,hself,h⟩ := uniform_compiled_self_families hJ
@@ -201,9 +201,9 @@ theorem uniform_quantified_self_families :
 theorem quantified_self_family (P : AlphaTerm) (hP : P.Closed) :
     ∃ (q : ℕ) (r : ℕ → ℕ), NumericalComputes (Term.closedProgram q) r ∧
       ∀ (a : ℕ) (ε : ℕ → ℕ) (M : ℕ → ℕ → ℕ → Prop),
-        Decides ε (specializePairProgram (specializePairProgram P q) a)
+        ComputesDecisionBit ε (specializePairProgram (specializePairProgram P q) a)
           (fun z : ℕ => M z.unpair.1.unpair.1 z.unpair.1.unpair.2 z.unpair.2) →
-        Decides (jumpName (jumpName ε)) (Term.closedProgram (r a)) (fun n => ∀ t, ∃ b, M n t b) := by
+        ComputesDecisionBit (jumpName (jumpName ε)) (Term.closedProgram (r a)) (fun n => ∀ t, ∃ b, M n t b) := by
   obtain ⟨T,hT⟩ := Quotient.exists_rep P
   have ht : mk T = P := hT
   have hc : T.fv = ∅ := by
@@ -229,9 +229,9 @@ theorem quantified_self_family (P : AlphaTerm) (hP : P.Closed) :
 theorem universally_quantified_self_family (P : AlphaTerm) (hP : P.Closed) :
     ∃ (q : ℕ) (r : ℕ → ℕ), NumericalComputes (Term.closedProgram q) r ∧
       ∀ (a : ℕ) (ε : ℕ → ℕ) (M : ℕ → ℕ → Prop),
-        Decides ε (specializePairProgram (specializePairProgram P q) a)
+        ComputesDecisionBit ε (specializePairProgram (specializePairProgram P q) a)
           (fun z : ℕ => M z.unpair.1 z.unpair.2) →
-        Decides (jumpName ε) (Term.closedProgram (r a)) (fun n => ∀ b, M n b) := by
+        ComputesDecisionBit (jumpName ε) (Term.closedProgram (r a)) (fun n => ∀ b, M n b) := by
   obtain ⟨T,hT⟩ := Quotient.exists_rep P
   have ht : mk T = P := hT
   have hc : T.fv = ∅ := by

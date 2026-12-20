@@ -36,9 +36,9 @@ and both its coordinates meet the tests used by the common-right lemma. -/
   target: prose
   excerpt: |
     Apply the \termuse{generic coordinates of an analytic pair condition} proposition in
-    §{sec:edst-generic-conditions} to $R$ and the family $\mathcal F$ of local projection tests just defined.
+    §{sec:edst-condition-fusion} to $R$ and the family $\mathcal F$ of local projection tests just defined.
     Both projections of $R$ lie in $A$, and every member of $\mathcal F$ is dense below $A$, so the proposition
-    gives an actual pair $(u,v)\in R$ whose coordinates meet every test in $\mathcal F$.
+    gives an actual pair $\Pair{u}{v}\in R$ whose coordinates meet every test in $\mathcal F$.
     The common-right-point argument therefore gives $u\mathrel E v$.
 -/
 /-@ booklink:

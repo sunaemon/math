@@ -27,7 +27,7 @@ universe u
     construction applied to the empty code. Thus the approximation hypothesis holds for every child.
     Nodewise internal totality supplies witnesses for the errors $1/2^{k+2+n}$. The preceding input-graph
     proposition verifies the hypotheses of internal family selection, giving an internal graph of pairs
-    $\langle W_n,V_n\rangle$ satisfying the admissibility formula at all children.
+    $\Pair{W_n}{V_n}$ satisfying the admissibility formula at all children.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-measure-absoluteness.md

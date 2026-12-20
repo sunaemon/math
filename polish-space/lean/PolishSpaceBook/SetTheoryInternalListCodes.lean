@@ -39,7 +39,7 @@ lemma pair_mem_listCodeGraph (s : List ℕ) (n : ℕ) :
   target: proof
   excerpt: |
     Induction on the finite list $s$ proves
-    $$\langle e(s),n\rangle\in C\quad\Longleftrightarrow\quad n=\LambdaListCode{s}.$$
+    $$\Pair{e(s)}{n}\in C\quad\Longleftrightarrow\quad n=\LambdaListCode{s}.$$
     For the empty list, only the initial clause can apply, giving $n=0$. For $a::s$, the initial clause is impossible.
     The cons lemma uniquely determines the head and tail in the step clause. The induction hypothesis fixes the tail
     code, and the pairing graph and successor condition fix the new code. Conversely, the corresponding initial or
@@ -107,7 +107,13 @@ lemma listCodeFixedPoint_eq {C : ZFSet.{u}}
   source: polish-space-book/appendix-borel-absoluteness.md
   target: statement
   kind: theorem
-  title: Internal finite-list encoding graph
+  title: Internal graph of finite-list coding
+-/
+/-@ booklink:
+  source: polish-space-book/appendix-borel-absoluteness.md
+  target: proof
+  excerpt: |
+    Let $P=\Gamma_p\in M$ be the numerical pairing graph. On subsets $C$ of $F\times\omega$, use the monotone operation
 -/
 /-@ booklink:
   source: polish-space-book/appendix-borel-absoluteness.md
@@ -116,7 +122,7 @@ lemma listCodeFixedPoint_eq {C : ZFSet.{u}}
     The displayed quantifiers are bounded by $F$ or $\omega$. The predicates $K$, successor, and nested
     pair membership also have bounded expansions. Thus the step is defined by a $\Delta_0$ formula, and transitivity
     makes its internal interpretation agree with the displayed operation. The internal least-fixed-point theorem in
-    §{sec:internal-atomic-forcing} gives $C\in M$ with $C=\Phi(C)$.
+    §{sec:internal-model-fixed-points} gives $C\in M$ with $C=\Phi(C)$.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-borel-absoluteness.md
@@ -200,7 +206,7 @@ lemma listDecodeGraph_eq_inverse : (listDecodeGraph : ZFSet.{u}) =
   target: proof
   excerpt: |
     Separate from $\omega\times F$ the reversed pairs of $E$:
-    $$\{\langle n,s\rangle\in\omega\times F:\langle s,n\rangle\in E\}.$$
+    $$\{\Pair{n}{g}\in\omega\times F:\Pair{g}{n}\in E\}.$$
 -/
 /-@ booklink:
   source: polish-space-book/appendix-borel-absoluteness.md

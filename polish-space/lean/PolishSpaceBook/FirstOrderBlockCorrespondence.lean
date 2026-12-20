@@ -64,12 +64,10 @@ theorem conjoin {R : ℕ → ℕ → Prop} (n : ℕ) (φ ψ : Fin n → AlphaFor
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    Compare two terms under an arbitrary relation $R$ on names, with output names also related by $R$.
-    Choose fresh starting indices $B,C$ on the two sides. At an application with $n$ arguments, pair the witnesses
-    $v_{B+i}$ and $v_{C+i}$ for each $i<n$. Under their existential quantifiers, repeatedly update the name relation
-    by the bound-name rule used in the comparison lemma. Each pair of witnesses then corresponds.
-    A name outside the left block and a name outside the right block retain their original relation.
-    The original term variables and output names are outside their respective blocks by freshness.
+    Fix a term and its output variable. We prove independence of the starting index by induction on the term.
+    For a variable the graph is an equality with no auxiliary variables. At an application with $n$ arguments,
+    let $B,C$ be two admissible starting indices. Choose $n$ distinct names absent from both graphs.
+    In each graph rename the existentially bound witnesses to these common names in argument order.
 -/
 theorem existsBlock {R : ℕ → ℕ → Prop} (n B C : ℕ) (φ ψ : AlphaFormula L)
     (h : Corresponds (bindBlock R n B C) φ ψ) :

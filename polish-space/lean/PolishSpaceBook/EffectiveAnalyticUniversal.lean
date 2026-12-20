@@ -138,11 +138,12 @@ theorem effectiveAnalyticUniversal_diagonalPreimage (ε : ℕ → ℕ) :
     finite-certificate construction supplies a total family of tree deciders without testing whether the original
     programs are total. Set
     $$
-    V:=\{(e,p):\exists q\in\BaireSpace\ \forall n\;
-      (\restrict{p}{n},\restrict{q}{n})\in T_e\}.
+    V:=\{\Pair{e}{p}:\exists q\in\BaireSpace\ \forall n\;
+      \Pair{\restrict{p}{n}}{\restrict{q}{n}}\in T_e\}.
     $$
     This is $\lSigma^1_1$, and the pair-tree representation makes every $\lSigma^1_1$ set a section $V_e$. Now put
-    $E:=\{p:(p(0),p)\notin V\}$. Its complement is the recursive preimage of $V$ under $p\mapsto(p(0),p)$, so $E$ is
+    $E:=\{p:\Pair{p(0)}{p}\notin V\}$. Its complement is the recursive preimage of $V$ under $p\mapsto\Pair{p(0)}{p}$, so
+    $E$ is
     $\lPi^1_1$. If it were $\lSigma^1_1$, say $E=V_e$, then evaluating at a real $p$ with $p(0)=e$ would give $p\in E$ if
     and only if $p\notin E$. With a fixed oracle $a$, use the same recursive normal form relative to $a$; every step and the
     diagonal carry that oracle, so the proof relativizes verbatim.

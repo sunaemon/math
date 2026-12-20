@@ -380,9 +380,22 @@ theorem compatible_iff_inf_ne_bot (a b : Positive μ) :
   source: polish-space-book/borel-measures-polish-spaces.md
   target: prose
   excerpt: |
-    Positivity of the measure makes the Boolean algebra ccc:
+    It follows from positivity of the measure:
     for each positive integer $n$, an antichain has only finitely many members of measure at least $1/n$,
     so every antichain is countable.
+-/
+/-@ booklink:
+  source: polish-space-book/borel-measures-polish-spaces.md
+  target: prose
+  excerpt: |
+    An antichain here is a family of nonzero elements whose pairwise meets are zero.
+-/
+/-@ booklink:
+  source: polish-space-book/borel-measures-polish-spaces.md
+  target: prose
+  excerpt: |
+    The countable chain
+    condition (ccc) says that every antichain is countable.
 -/
 theorem countable_pairwiseDisjoint [IsFiniteMeasure μ] (S : Set (MeasureAlgebra μ))
     (hS : S.Pairwise Disjoint) (hpos : ⊥ ∉ S) : S.Countable := by

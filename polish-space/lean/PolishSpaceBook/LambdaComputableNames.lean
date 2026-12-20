@@ -34,10 +34,10 @@ theorem oracle_steps_beta_of_closed {p : ℕ → ℕ} {M N : AlphaTerm}
   target: proof
   excerpt: |
     Use the preceding substitution argument with replacement $A$. Every input query is replaced by the given finite
-    beta reduction computing that digit. Beta steps remain beta steps under substitution, and the same fresh-binder
+    beta-reduction computing that digit. Beta steps remain beta steps under substitution, and the same fresh-binder
     argument handles abstractions. Equivalently, apply the beta/query substitution result with any auxiliary input
     name: after substitution the initial term is closed, so no query step is possible. A query requires a free
-    occurrence of $o$, whereas beta reduction preserves closedness. Induction through the finite reduction therefore
+    occurrence of $o$, whereas beta-reduction preserves closedness. Induction through the finite reduction therefore
     leaves only ordinary beta steps. Closedness of $PA$ and uniqueness of numerical outputs give the last assertion.
 -/
 theorem OracleRuns.apply_numerical {p : ℕ → ℕ} {P A : AlphaTerm} {n m : ℕ}
@@ -79,7 +79,7 @@ theorem constantInputProgram_apply {P : AlphaTerm} (hP : P.Closed) (i k : ℕ) :
     For a uniform family of constant input names $p_i(n)=i$, put
     $$K_i:=\lambdaab{u}{\ChurchNumeral{i}},\qquad H:=\lambdaab{a}{P\,(\lambdaab{u}{a})}.$$
     One beta step gives $\BetaConvertible{H\ChurchNumeral{i}}{PK_i}$. Thus whenever $P$ terminates on every constant name,
-    $H\ChurchNumeral{i}\ChurchNumeral{k}$ returns the program's $k$th output on $p_i$ by ordinary beta reduction.
+    $H\ChurchNumeral{i}\ChurchNumeral{k}$ returns the program's $k$th output on $p_i$ by ordinary beta-reduction.
     The single closed term
     $$\lambdaab{z}{H\,(\LambdaNumericProjection{1}z)\,(\LambdaNumericProjection{2}z)}$$
     computes these outputs jointly from $\NatPair{i}{k}$. No decision procedure for the program's domain of names is

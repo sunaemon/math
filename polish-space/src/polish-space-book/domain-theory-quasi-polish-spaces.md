@@ -1,5 +1,5 @@
 # Domain Theory and Quasi-Polish Spaces {#sec:domain-theory-quasi-polish}
-\index{quasi-Polish space}
+\termref{quasi-Polish space}
 
 <!-- formalization: skip-begin (chapter synthesis) -->
 Domain theory gives a second native language for finite information. TTE names approximate points by streams; domains
@@ -17,11 +17,11 @@ Polish spaces are the topological setting for analysis and probability — Hausd
 \termdefineas{domain theory}{Domain theory}, developed by Dana Scott from 1969 onward as the mathematical
 foundation for the denotational semantics of programming languages, is the topological setting for *computation*:
 directed-complete partial orders equipped with the \termforward{Scott topology}, where opens encode finitely observable
-properties of computational processes. The two appear initially incompatible — Scott topologies on a
-typical domain are only $T_0$, while Polish spaces are $T_2$ with trivial specialization order — but they unify
-cleanly
-through de Brecht's \termforwardas{quasi-Polish space}{quasi-Polish spaces}, a class which carries both classical
-descriptive set theory and the computational content of domain theory.
+properties of computational processes. In a $T_0$ space the \termdefine{specialization order} is given by
+$x\preceq y$ if every open neighborhood of $x$ contains $y$. On a Polish space this is equality because
+the space is $T_2$. On a domain with the Scott topology distinct points may be comparable.
+The \termforwardas{quasi-Polish space}{quasi-Polish spaces} of de Brecht accommodate both classical descriptive
+set theory and the computational content of domain theory.
 
 Proof scope: this chapter combines proofs of local results with discussion of external theorems. It develops enough
 dcpo, Scott-topological, quasi-Polish,
@@ -59,10 +59,10 @@ programming language assigns to each well-typed term an element of a domain, wit
 *   **Types as domains.** A type like $\mathtt{Int} \to \mathtt{Int}$ becomes the domain of Scott-continuous functions
     $\FlatNaturals \to \FlatNaturals$, where $\FlatNaturals = \NN \cup \{\bot\}$ is the flat domain encoding "either a
     natural number
-    or non-termination."
-*   **Recursion as least fixed points.** A recursive definition $f = F(f)$ is solved by the directed supremum
-    $\DirectedSup_n F^n(\bot)$, which exists by directed-completeness and is the least fixed point of $F$ when $F$ is
-    Scott-continuous.
+    or nontermination."
+*   **Recursion as least fixed points.** Let $F$ be a Scott-continuous self-map of a dcpo with a least element.
+    By monotonicity, iterating $F$ from the least element gives a nondecreasing sequence. Its supremum
+    $\DirectedSup_n F^n(\bot)$ is the least solution of $f = F(f)$.
 *   **Approximation as way-below.** $a \ll b$ formalizes "$a$ is a finitely-observable approximation of $b$" — the
     computationally accessible piece of information.
 
@@ -76,8 +76,8 @@ Haskell, ML), and its topological side connects directly to computable analysis 
   \vars{n}{Nat}
   \vars{a,s}{Seq}
 \end{mathmeta}
-\index{domain}
-\index{Scott topology}
+\termref{domain}
+\termref{Scott topology}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -112,18 +112,18 @@ $$
 a\ll b
 \quad\Longleftrightarrow\quad
 \text{for every directed }S,\; b\sqsubseteq\DirectedSup S
-\text{ implies }(\exists s\in S)\; a\sqsubseteq s.
+\text{ implies }\exists s\in S\; a\sqsubseteq s.
 $$
 Thus $a\ll b$ means that whenever a directed computation eventually reaches enough information to cover $b$, it must
 already reach enough information to cover $a$ at some finite stage.
 
 A dcpo $D$ is \termdefineas{continuous dcpo}{continuous} if, for every $b\in D$, the set
 $$\{a\in D:a\ll b\}$$
-is directed and has supremum $b$. It is \termdefineas{omega-continuous}{$\omega$-continuous} if there is a countable
-subset $B\IncludedIn D$ such that, for every $b\in D$, the set $\{a\in B:a\ll b\}$ is directed with supremum $b$. Such a
-$B$ is a \termdefineas{domain-theoretic basis}{basis}. In this chapter, a \termdefineas{domain-theoretic domain}{domain}
-means a continuous dcpo, and an \termdefineas{omega-continuous domain}{$\omega$-continuous domain} means a continuous
-dcpo with a countable basis.
+is directed and has supremum $b$. A subset $B\IncludedIn D$ is a \termdefineas{domain-theoretic basis}{basis}
+if for every $x\in D$ the set $\{b\in B:b\ll x\}$ is directed with supremum $x$.
+A dcpo is \termdefineas{omega-continuous}{$\omega$-continuous} if it has a countable basis.
+In this chapter a \termdefineas{domain-theoretic domain}{domain} is a continuous dcpo, and an
+\termdefineas{omega-continuous domain}{$\omega$-continuous domain} is a continuous dcpo with a countable basis.
 
 The \termdefine{Scott topology} declares $U \IncludedIn D$ open iff $U$ is upward-closed and inaccessible under directed
 suprema:
@@ -160,7 +160,7 @@ a\sqsubseteq b
 \forall U,\quad a\in U\Longrightarrow b\in U.
 $$
 The forward implication uses upward closure; for the converse, if $a\not\sqsubseteq b$, the complement of
-$\mathord{\downarrow}b$ is an open set containing $a$ but not $b$. Applying this characterization to inverse images
+$\mathord{\downarrow}b$ is an open set containing $a$ but not $b$. Applying this characterization to preimages
 of opens shows that $f$ is monotone.
 
 Let $S\IncludedIn D$ be directed. Monotonicity makes $f(\DirectedSup S)$ an upper bound of $f[S]$.
@@ -181,8 +181,9 @@ formalization: skip-end
     some member of the directed family already has that property. This is a topological condition; no effective
     enumeration of observations is part of its definition.
 
-Scott topologies are $T_0$. For a nontrivial dcpo with a least element, $\bot$ lies in the closure of every nonempty
-subset. Such a space is not $T_1$, and hence is not Hausdorff.
+The characterization by open neighborhoods in the preceding proof shows that the specialization order of the
+Scott topology is the original order. Its antisymmetry gives $T_0$. In a nontrivial dcpo with a least element,
+$\bot$ lies in the closure of every nonempty subset. Such a space is not $T_1$, and hence is not Hausdorff.
 
 \begin{mathmeta}
   \define{FlatNaturals,PrincipalUp}
@@ -241,7 +242,7 @@ $$
 $$
 is Scott-open. It is upward-closed, and the finite-entry argument above shows that a directed supremum can extend
 $s$ only if some member already extends $s$.
-These sets form a basis of the Scott topology. Indeed, if a Scott-open set $U$ contains $x$, apply inaccessibility
+These sets form a base for the Scott topology. Indeed, if a Scott-open set $U$ contains $x$, apply inaccessibility
 to the directed family of finite prefixes of $x$. Some finite prefix $s$ belongs to $U$, and upward closure gives
 $x\in\PrincipalUp{s}\IncludedIn U$.
 
@@ -249,7 +250,7 @@ On the maximal elements,
 $$
 \PrincipalUp{s}\cap\BaireSpace=\cyl{s}.
 $$
-The Scott basis therefore restricts to exactly the cylinder basis of Baire space. The inclusion of $\BaireSpace$
+This base for the Scott topology restricts to the cylinder base of Baire space. The inclusion of $\BaireSpace$
 into $D_\omega$ is a homeomorphism onto the subspace of maximal elements. Finite prefixes are thus the same
 finite observations in the domain and in the usual topology of Baire space.
 \end{example*}
@@ -258,7 +259,8 @@ finite observations in the domain and in the usual topology of Baire space.
 
 \begin{mathmeta}
   \define{IntervalDomain,IntervalBox}
-  \vars{a,b,u,v}{Rat}
+  \vars{a,b}{Real}
+  \vars{u,v}{Rat}
   \vars{y}{Real}
   \vars{c,d,x}{Real}
 \end{mathmeta}
@@ -439,8 +441,8 @@ such that:
 
 Symmetry is not required. The open balls
 $$\Ball{x}{\varepsilon}=\{y:d(x,y)<\varepsilon\}$$
-generate a $T_0$ topology. The asymmetry is intentional: $d(x,y)$ measures how much information is needed to refine $x$
-into $y$, so the cost from $x$ to $y$ need not match the cost from $y$ to $x$.
+generate a $T_0$ topology. In the information order, $d(x,y)$ measures the information lost in passing
+from $x$ to $y$. This loss can differ from the loss in going from $y$ to $x$.
 
 A sequence $\Sequence{x_n}{n\in\omega}$ is \termdefine{left K-Cauchy} if, for every $\varepsilon>0$, there is $N$ such
 that
@@ -458,7 +460,8 @@ $T_0$, and its topology is induced by some complete quasi-metric.
 \end{definition*}
 
 \begin{example*}[\termdefineas{Scott topology on Pomega}{Scott topology on $\PowerSet{\omega}$}]
-Order $\PowerSet{\omega}$ by inclusion. Directed suprema are unions. For arbitrary $F,A\IncludedIn\omega$,
+Order $\PowerSet{\omega}$ by inclusion. Directed suprema are unions. For arbitrary $F\IncludedIn\omega$ and
+$A\IncludedIn\omega$,
 $$
 F\ll A
 \quad\Longleftrightarrow\quad
@@ -489,7 +492,7 @@ element lost from $A$ to $C$ is lost either from $A$ to $B$ or from $B$ to $C$.
 If $B$ contains every element of $A$ below $N$, then $d(A,B)\le 2^{-N}$.
 Conversely, $d(A,B)<2^{-i}$ prevents the loss of any given $i\in A$.
 These two observations show that the forward balls induce exactly the finite-positive-information Scott topology.
-Its countable basis is given by the finite sets $F$ above, and $d(A,B)=d(B,A)=0$ implies $A=B$, so it is $T_0$.
+Its countable base is given by the finite sets $F$ above, and $d(A,B)=d(B,A)=0$ implies $A=B$, so it is $T_0$.
 
 For Smyth completeness, let $\Sequence{A_n}{n\in\omega}$ be left K-Cauchy.
 For each $i$, applying the Cauchy condition with $2^{-i}$ gives a stage after which membership of $i$ can never
@@ -542,11 +545,11 @@ The class is closed under countable products and $\bPi^0_2$-subspaces — the an
 
 A summary table:
 
-| Class | Sep. | Order | Computability |
-|-------|------|-------|---------|
-| Polish | $T_2$ | discrete | TTE / Cauchy |
-| $\omega$-cont. domain | $T_0$ | dcpo | Scott domains |
-| **Quasi-Polish** | $T_0$ | mixed | unified |
+| Class | Separation | Specialization order |
+|-------|------------|----------------------|
+| Polish space | $T_2$ | Equality |
+| $\omega$-continuous domain | $T_0$ | Original dcpo order |
+| Quasi-Polish space | $T_0$ | Not necessarily equality |
 
 The generalized Borel hierarchy and the Hausdorff--Kuratowski difference theorem extend to quasi-Polish
 spaces [@deBrecht2013]. Conclusions about embedded Cantor sets need separate hypotheses.
@@ -598,7 +601,7 @@ Let $B$ be a basis of a continuous dcpo $D$. If $a\ll x$, there is $b\in B$ with
 $$a\ll b\ll x.$$
 Moreover, the sets
 $$W_b:=\{y\in D:b\ll y\},\qquad b\in B,$$
-form a basis of the Scott topology.
+form a base for the Scott topology.
 \end{lemma*}
 
 \begin{proof}
@@ -622,7 +625,7 @@ $a\ll b\ll\DirectedSup S$. Some $d\in S$ satisfies $b\sqsubseteq d$, whence $a\l
 Thus $W_a$ is Scott-open. Finally, let $U$ be Scott-open with $x\in U$. Since $\DirectedSup B_x=x$, some
 $b\in B_x$ belongs to $U$. Upward closure gives
 $$x\in W_b\IncludedIn U,$$
-which proves the basis assertion.
+which proves that these Scott-open sets form a base.
 \end{proof}
 
 \begin{lemma*}[\termdefineas{cofinal basis chain lemma}{Cofinal basis chains}]
@@ -672,7 +675,7 @@ $$
 $$
 The forward implication is inaccessibility, and the reverse implication is upward closure. Each condition on the right
 depends on a single coordinate of the name, so its truth is determined by a finite prefix.
-The remaining requirement that the supremum belong to $X$ is the inverse image of a generalized $\bPi^0_2$ set.
+The remaining requirement that the supremum belong to $X$ is the preimage of a generalized $\bPi^0_2$ set.
 Closure of that class under continuous preimages, followed by passage from the closed name space to the ambient
 Baire space, shows that the domain of names is $\bPi^0_2$.
 
@@ -681,7 +684,7 @@ $$
 f^{-1}\!\left[\bigcap_n\bigl(\SetDifference{Z}{U_n}\cup V_n\bigr)\right]
 =\bigcap_n\bigl(\SetDifference{Y}{f^{-1}[U_n]}\cup f^{-1}[V_n]\bigr),
 $$
-and the inverse images of the open sets remain open. Next, let $C$ be closed in $Y$ and let
+and the preimages of the open sets remain open. Next, let $C$ be closed in $Y$ and let
 $A\IncludedIn C$ be generalized $\bPi^0_2$ in the subspace topology. Write its defining relatively open sets as
 $C\cap O_n$ and $C\cap P_n$, where $O_n,P_n$ are open in $Y$. Viewed as a subset of $Y$, it has the following
 description:
@@ -704,7 +707,7 @@ There is a continuous map $h:E\to\omega$ such that $q\in U_{h(q)}$ for every $q\
 \begin{proof}
 If $E$ is empty, use the empty map. Otherwise enumerate all pairs $\Pair{s_i}{k_i}$ such that
 $$V_i:=E\cap\cyl{s_i}\IncludedIn U_{k_i}.$$
-These relative cylinders cover $E$, since cylinders form a basis of Baire space. They are relatively clopen.
+These relative cylinders cover $E$, since cylinders form a base for Baire space. They are relatively clopen.
 For each $q\in E$, let $\iota(q)$ be the least index with $q\in V_{\iota(q)}$, and put $h(q)=k_{\iota(q)}$.
 The nonempty sets
 $$C_i:=\SetDifference{V_i}{\bigcup_{j<i}V_j}$$

@@ -25,9 +25,9 @@ universe u
     Let $c$ be a Borel expression, let $b:\omega\to\finseq{\omega}$ specify its basic cylinders, and let
     $x\in\BaireSpace$. Encode these three inputs by
     $$\begin{aligned}
-    \ell&:=\{\langle e(s),c(s)\rangle:s\in\finseq{\omega}\},\\
-    B&:=\{\langle n,e(b(n))\rangle:n\in\omega\},\\
-    g&:=\{\langle n,x(n)\rangle:n\in\omega\}.
+    \ell&:=\{\Pair{e(s)}{c(s)}:s\in\finseq{\omega}\},\\
+    B&:=\{\Pair{n}{e(b(n))}:n\in\omega\},\\
+    g&:=\{\Pair{n}{x(n)}:n\in\omega\}.
     \end{aligned}$$
     Assume these input graphs belong to $M$. No surjectivity of $b$ is needed for evaluation of a fixed code;
     when it enumerates all finite words, its cylinders are the usual base of Baire space.
@@ -54,9 +54,9 @@ lemma pair_mem_labelGraph (c : BorelExpression) (s : List ℕ) (a : ZFSet.{u}) :
     Let $c$ be a Borel expression, let $b:\omega\to\finseq{\omega}$ specify its basic cylinders, and let
     $x\in\BaireSpace$. Encode these three inputs by
     $$\begin{aligned}
-    \ell&:=\{\langle e(s),c(s)\rangle:s\in\finseq{\omega}\},\\
-    B&:=\{\langle n,e(b(n))\rangle:n\in\omega\},\\
-    g&:=\{\langle n,x(n)\rangle:n\in\omega\}.
+    \ell&:=\{\Pair{e(s)}{c(s)}:s\in\finseq{\omega}\},\\
+    B&:=\{\Pair{n}{e(b(n))}:n\in\omega\},\\
+    g&:=\{\Pair{n}{x(n)}:n\in\omega\}.
     \end{aligned}$$
     Assume these input graphs belong to $M$. No surjectivity of $b$ is needed for evaluation of a fixed code;
     when it enumerates all finite words, its cylinders are the usual base of Baire space.
@@ -82,9 +82,9 @@ lemma pair_mem_basisWordGraph (b : ℕ → List ℕ) (n : ℕ) (s : ZFSet.{u}) :
     Let $c$ be a Borel expression, let $b:\omega\to\finseq{\omega}$ specify its basic cylinders, and let
     $x\in\BaireSpace$. Encode these three inputs by
     $$\begin{aligned}
-    \ell&:=\{\langle e(s),c(s)\rangle:s\in\finseq{\omega}\},\\
-    B&:=\{\langle n,e(b(n))\rangle:n\in\omega\},\\
-    g&:=\{\langle n,x(n)\rangle:n\in\omega\}.
+    \ell&:=\{\Pair{e(s)}{c(s)}:s\in\finseq{\omega}\},\\
+    B&:=\{\Pair{n}{e(b(n))}:n\in\omega\},\\
+    g&:=\{\Pair{n}{x(n)}:n\in\omega\}.
     \end{aligned}$$
     Assume these input graphs belong to $M$. No surjectivity of $b$ is needed for evaluation of a fixed code;
     when it enumerates all finite words, its cylinders are the usual base of Baire space.
@@ -95,7 +95,7 @@ lemma pair_mem_basisWordGraph (b : ℕ → List ℕ) (n : ℕ) (s : ZFSet.{u}) :
   target: prose
   excerpt: |
     For $x\in\BaireSpace$, write
-    $$g_x:=\{\langle n,x(n)\rangle:n\in\omega\}.$$
+    $$g_x:=\{\Pair{n}{x(n)}:n\in\omega\}.$$
 -/
 def pointGraph (x : ℕ → ℕ) : ZFSet.{u} :=
   ZFSet.range (fun n => pair (natOrdinal n) (natOrdinal (x n)))
@@ -134,8 +134,8 @@ lemma wordGraph_subset_pointGraph (s : List ℕ) (x : ℕ → ℕ) :
   target: prose
   excerpt: |
     The two label sets are
-    $$U:=\{s\in T:\langle s,1\rangle\in\ell\},\qquad
-    C:=\{s\in T:\langle s,2\rangle\in\ell\}.$$
+    $$U:=\{s\in T:\Pair{s}{1}\in\ell\},\qquad
+    C:=\{s\in T:\Pair{s}{2}\in\ell\}.$$
 -/
 def labelSlice (l a : ZFSet.{u}) : ZFSet.{u} :=
   finiteSequences.sep (fun s => pair s a ∈ l)

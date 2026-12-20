@@ -6,9 +6,8 @@
 // (`src/**.md`, `lean/**.lean` — Lean files carry the booklink markers the
 // source map is derived from) and runs that project's `make` build so the
 // rendered panes refresh. The regenerated build/ files then flow back through
-// the same watcher as ordinary change events. Only Markdown and Lean source
-// changes trigger a build, so the build's own TeX/PDF/JSON output never
-// re-triggers it.
+// the same watcher as ordinary change events. After a failed build, edits to
+// the book's TeX inputs or the shared Pandoc filter also trigger a retry.
 //
 // Watch events report real paths, while a project may share another book's
 // source tree through symlinks (a whole dir, or per-file links to individual
@@ -61,6 +60,7 @@ interface BuildJob {
   // source trees plus the realpath-resolved targets of symlinks inside them
   // (dir prefixes end in "/"; a per-file symlink target is the file path).
   triggers: string[];
+  texInputs: string[];
   // Repo-relative "<dir>/" prefix used to attribute a selected PDF to this job.
   buildPrefix: string;
   // make targets (repo-relative); null when the manifest omits the artifact.
@@ -136,7 +136,8 @@ function jobFor(root: string, meta: Manifest): BuildJob | null {
   const previewPrefix = pdfTarget?.endsWith("-debug.pdf")
     ? `${pdfTarget.slice(0, -"-debug.pdf".length)}-preview-`
     : null;
-  return { dir: meta.dir, triggers, buildPrefix: `${meta.dir}/`, sourceMap, pdfTarget, previewPrefix };
+  const texInputs = triggerPrefixes(root, meta.dir, "tex");
+  return { dir: meta.dir, triggers, texInputs, buildPrefix: `${meta.dir}/`, sourceMap, pdfTarget, previewPrefix };
 }
 
 export type BuildState = "building" | "done" | "failed";
@@ -176,6 +177,7 @@ export class BookBuilder {
   // concurrent makes can resolve overlapping targets (a project's own debug
   // PDF is another project's peer-pane PDF) and would race on them.
   private readonly dirty = new Set<BuildJob>();
+  private readonly failed = new Set<BuildJob>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private dirtySince: number | null = null;
   private running: ChildProcess | null = null;
@@ -220,13 +222,28 @@ export class BookBuilder {
     });
   }
 
-  // Called for each real repo-relative changed path. Schedules a debounced
-  // rebuild of every project whose Markdown or Lean source tree contains the
-  // file, directly or through a symlink.
+  get recoveryWatchDirs(): string[] {
+    return [
+      "tools/book-filter",
+      ...this.jobs.flatMap((job) =>
+        job.texInputs.map((input) => (input.endsWith("/") ? input.slice(0, -1) : path.dirname(input))),
+      ),
+    ];
+  }
+
+  // Source edits always trigger builds. Build-input edits also give failed
+  // projects a chance to recover without a fresh chapter save or selection.
   notify(rel: string): void {
-    if (!this.enabled || !(rel.endsWith(".md") || rel.endsWith(".lean"))) return;
+    if (!this.enabled) return;
+    const source = rel.endsWith(".md") || rel.endsWith(".lean");
+    const filter = rel.startsWith("tools/book-filter/") && rel.endsWith(".hs");
+    const tex = /\.(?:tex|bib|csl)$/.test(rel);
     for (const job of this.jobs) {
-      if (job.triggers.some((t) => rel.startsWith(t))) this.schedule(job);
+      if (
+        (source && job.triggers.some((t) => rel.startsWith(t))) ||
+        (this.failed.has(job) && (filter || (tex && job.texInputs.some((t) => rel.startsWith(t)))))
+      )
+        this.schedule(job);
     }
   }
 
@@ -335,11 +352,13 @@ export class BookBuilder {
     this.timer = null;
     this.dirtySince = null;
     const dirs: string[] = [];
+    const batch: BuildJob[] = [];
     const targets = new Set<string>();
     for (const job of this.dirty) {
       const resolved = this.resolveTargets(job);
       if (resolved.length === 0) continue;
       dirs.push(job.dir);
+      batch.push(job);
       for (const target of resolved) targets.add(target);
     }
     this.dirty.clear();
@@ -375,6 +394,7 @@ export class BookBuilder {
     } catch (error) {
       closeBuildLogs();
       this.log(`book-builder: failed to spawn '${this.make}': ${(error as Error).message}`);
+      for (const job of batch) this.failed.add(job);
       for (const dir of dirs) this.onStatus({ dir, state: "failed" });
       return;
     }
@@ -404,6 +424,10 @@ export class BookBuilder {
       // cancellation, not a failure, so do not flash "failed" at clients on the
       // way out (and do not requeue a pending build that will never run).
       if (this.shuttingDown) return;
+      for (const job of batch) {
+        if (ok) this.failed.delete(job);
+        else this.failed.add(job);
+      }
       // A queued rebuild keeps the indicator on: report "done"/"failed" only
       // for projects with nothing further pending.
       const requeue = this.pending || this.dirty.size > 0;
@@ -429,6 +453,7 @@ export class BookBuilder {
     this.timer = null;
     this.dirtySince = null;
     this.dirty.clear();
+    this.failed.clear();
     this.pending = false;
     this.selections.clear();
     if (this.running) await terminate(this.running);

@@ -5,7 +5,7 @@ public import PolishSpaceBook.LambdaAlphaEquivalence
 @[expose] public section
 
 /-!
-# Binding trees, alpha-equivalence, and capture-avoiding substitution
+# Binding trees, alpha-equivalence, and capture-free substitution
 
 The binding tree retains free variable names and records bound occurrences by
 zero-based distance to their binder. Equality of these finite trees characterizes

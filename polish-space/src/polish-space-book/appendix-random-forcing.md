@@ -14,8 +14,10 @@ formalization: skip-begin (引用・背景説明・読書案内:
 内部商・random-real名・Borel真理・点からのgeneric回復を辿る章構成の案内。各結果をここで追加に証明する箇所ではない。)
 -->
 We first construct the quotient modulo null sets and a name for the generic point. We then compare internal Borel truth
-with truth in generic extensions. Finally, we construct a filter from a null-avoiding point and prove genericity and
-recovery of that point. §{sec:forcing} presents the resulting Polish-space applications.<!--
+with truth in generic extensions. The point obtained from a generic filter determines the original filter
+by $G_{r_G}=G$. Conversely, a point avoiding every Borel null set coded in the ground model yields a generic
+filter. Evaluating the name recovers the point by $\dot r^{G_r}=r$.
+§{sec:forcing} presents the Polish-space applications.<!--
 formalization: skip-end
 -->
 
@@ -175,7 +177,7 @@ The entire table $T$ belongs to $M$ and is a subset of $I\times P$. The set $\do
 belonging to $M$, with the explicit form
 $$\dot r=\{\Pair{\check{\Pair{n}{i}}}{q(\InternalBitCell{M}{n}{i})}:
  n\in\omega,\ i\in2\}.$$
-For any set $G$ meeting $P$, its valuation satisfies
+For an arbitrary set $G$ meeting $P$, we evaluate names using $G\cap P$. Then
 $$\Pair{n}{i}\in\dot r^G
 \quad\longleftrightarrow\quad q(\InternalBitCell{M}{n}{i})\in G.$$
 \end{theorem*}
@@ -198,7 +200,8 @@ each label. No genericity assumption is needed for this evaluation formula.
 \end{proof}
 
 \begin{corollary*}[\termdefine{Recovering the binary graph from its decisions}]
-Suppose $x\in\CantorSpace$ and $G$ meets $P$. If, for every $n\in\omega$ and $i\in2$,
+Suppose $x\in\CantorSpace$ and $G$ meets $P$. Use the same convention for valuation by $G\cap P$.
+If, for every $n\in\omega$ and $i\in2$,
 $$q(\InternalBitCell{M}{n}{i})\in G\quad\longleftrightarrow\quad x(n)=i,$$
 then $\dot r^G$ is exactly the graph of $x$.
 \end{corollary*}
@@ -297,7 +300,8 @@ with the following property. Let $X\in D$ be a subset of $Y_M$, and let $A\in\ma
 If $g_{i(x)}\in X$ holds exactly when $g_{i(x)}\in M\land x\in A$, then
 $$\eta(q(X))=\MeasureClass{\mu}{A}.$$
 In particular, this identity holds for the internal and full external interpretations of every
-valid internal Borel code. Moreover, for $X,Y\in D$ and $C\in\SetQuotient{D}{E}$,
+valid internal Borel code whose internal Cantor interpretation belongs to $D$.
+Moreover, for $X,Y\in D$ and $C\in\SetQuotient{D}{E}$,
 $$\begin{aligned}
 \eta(q(X))\le\eta(q(Y))&\quad\longleftrightarrow\quad\nu(\SetDifference{X}{Y})=0,\\
 \eta(C)\ne\bot&\quad\longleftrightarrow\quad C\in P.
@@ -642,7 +646,7 @@ from $A$ to $B$, and define
 $$\begin{aligned}
 \rho_{A,B}&:=\ForcingPowerSetName{\check{(A\times B)}},\\
 \ForcingFunctionSpaceName{A}{B}&:=
-\ForcingSeparationName{\rho_{A,B}}{\chi}{\Pair{\check A}{\check B}}.
+\ForcingSeparationName{\rho_{A,B}}{\chi}{\check A,\check B}.
 \end{aligned}$$
 
 \begin{theorem*}[\termdefine{Uniform power-set and function-space names}]
@@ -675,8 +679,9 @@ parameters of the membership formula $\Phi$ in §{sec:internal-borel-sets}, usin
 enumeration and the root node. The internal finite-word, label-slice, and canonical-basis constructions
 put every parameter in $M$. Use their componentwise check names and define
 $$\BorelCodeName{c}:=\ForcingSeparationName{\CantorSpaceName}{\Phi}{\check{\vec a_c}}.$$
-The interpretation of the code in a model is the set denoted by $\BorelInterpretation{c}{M}$ in
-§{sec:borel-codes-why}.
+In this appendix, for both $K=M$ and $K=M[G]$, we use the Cantor interpretation of
+§{sec:internal-cantor-borel-sets}. Thus $\BorelInterpretation{c}{K}$ denotes the intersection of the
+internal Baire interpretation with $Y_K$, the set of graphs of binary sequences in $K$.
 
 \begin{theorem*}[\termdefine{Names for interpreted Borel sets}]
 The construction gives $\BorelCodeName{c}\in M^P$, and for every $M$-generic filter $G$,
@@ -743,7 +748,7 @@ If no positive witness occurs, the decision test therefore supplies a negative o
 \begin{theorem*}[\termdefine{Internal Borel truth at every node}]
 Let $c$ be a valid Borel code whose entire label graph belongs to $M$.
 For each node $s$, let $A_s$ be its full external Cantor interpretation and let $A_s^M$ be its internal
-interpretation. Assume $A_s^M\in D$ for every node.
+Cantor interpretation, restricted to $Y_M$. Assume $A_s^M\in D$ for every node.
 Let $G$ be $M$-generic and let $r_G$ be the real constructed from its cylinder decisions in
 §{sec:internal-random-filter-valuation}. Then, at every node,
 $$r_G\in A_s\quad\Longleftrightarrow\quad
@@ -771,11 +776,11 @@ These cases exhaust the labels, completing the induction.
 \begin{corollary*}[\termdefine{Internal random Borel truth}]
 Under these assumptions,
 $$\begin{aligned}
-&r_G\in\BorelInterpretation{c}{M[G]}\\
+&g_{i(r_G)}\in\BorelInterpretation{c}{M[G]}\\
 &\qquad\Longleftrightarrow\quad
 \exists p\in G\ (p\le q(\BorelInterpretation{c}{M})).
 \end{aligned}$$
-If $\nu(\BorelInterpretation{c}{M})=0$, then $r_G\notin\BorelInterpretation{c}{M[G]}$.
+If $\nu(\BorelInterpretation{c}{M})=0$, then $g_{i(r_G)}\notin\BorelInterpretation{c}{M[G]}$.
 \end{corollary*}
 
 \begin{proof}[Proof]
@@ -787,7 +792,7 @@ No positive condition can lie below that value, so the right-hand side is false.
 \end{proof}
 
 \begin{theorem*}[\termdefine{Forcing for the internal random-real name}]
-Retain the assumptions of the internal Borel truth theorem, and suppose that $M$ is externally countable.
+Retain the assumptions of the theorem on internal Borel truth at every node and assume that $M$ is externally countable.
 For every condition $p\in P$,
 $$p\forces^*\dot r\in\BorelCodeName{c}
 \quad\Longleftrightarrow\quad p\le q(\BorelInterpretation{c}{M}).$$
@@ -799,10 +804,10 @@ $\nu(\SetDifference{A}{\BorelInterpretation{c}{M}})=0$.
 \begin{proof}[Proof]
 Write $B:=\BorelInterpretation{c}{M}$.
 The valuation identities of §{sec:internal-random-union-tests} and §{sec:internal-random-filter-valuation},
-together with the internal Borel truth theorem, give for every $M$-generic filter $G$
+together with the preceding corollary on internal random Borel truth, give for every $M$-generic filter $G$
 $$\begin{aligned}
 \dot r^G\in\bigl(\BorelCodeName{c}\bigr)^G
-&\quad\Longleftrightarrow\quad r_G\in\BorelInterpretation{c}{M[G]}\\
+&\quad\Longleftrightarrow\quad g_{i(r_G)}\in\BorelInterpretation{c}{M[G]}\\
 &\quad\Longleftrightarrow\quad\exists t\in G\ (t\le q(B)).
 \end{aligned}$$
 If $p\le q(B)$, every generic filter containing $p$ satisfies this membership statement, with $p$ itself
@@ -815,7 +820,7 @@ Hence $r:=q(\SetDifference{A}{B})$ is a condition below $p$.
 No positive condition can lie below both $r$ and $q(B)$, since their representatives are disjoint,
 as proved in the complement lemma above.
 External countability supplies an $M$-generic filter $G$ containing $r$; upward closure also puts $p$ in $G$.
-If the displayed membership statement held, the truth identity would supply a condition $t\in G$ below $q(B)$.
+If the displayed membership statement held, the membership equivalence above would give $t\in G$ below $q(B)$.
 A common strengthening of $r$ and $t$ would contradict disjointness.
 Thus this generic extension refutes membership, so $p$ does not force it.
 Finally, the null-difference criterion for the internal order proves the last assertion.
@@ -866,8 +871,8 @@ Its child table is defined by the two cases $n=0$ and $n\ne0$, so the same graph
 For a union, take root label $1$ and use $H$ directly.
 Finite unions use a two-valued child table; complements and finite unions then give intersections,
 differences, and symmetric differences.
-Their validity and interpretation equations follow from the complement and union equations
-in §{sec:borel-codes-why}.
+Use the interpretation equations for complement and union in §{sec:borel-codes-construction} and the
+labeling rules of §{sec:borel-codes-encoding} to obtain validity and the claimed interpretations.
 \end{proof}
 
 \begin{lemma*}[\termdefine{Coded null defects}]
@@ -875,8 +880,8 @@ Every finite Boolean defect of coded representatives has a code in $M$.
 When its two sides represent the same measure class, its full external interpretation is null.
 A sequence of such null codes has a null union code in $M$ whenever its entire sequence of label graphs belongs to $M$.
 If $r$ avoids every null Borel set coded in $M$, then for any ground-model codes $c,d$,
-$$[A_c]\le[A_d]\quad\Longrightarrow\quad(r\in A_c\Longrightarrow r\in A_d).$$
-In particular, $[A_c]=[A_d]$ implies that their membership tests at $r$ agree.
+$$\MeasureClass{\mu}{A_c}\le\MeasureClass{\mu}{A_d}\quad\Longrightarrow\quad(r\in A_c\Longrightarrow r\in A_d).$$
+In particular, $\MeasureClass{\mu}{A_c}=\MeasureClass{\mu}{A_d}$ implies that their membership tests at $r$ agree.
 \end{lemma*}
 
 \begin{proof}[Proof]
@@ -895,7 +900,7 @@ G_r:=\{p\in P:{}&\exists c\in\BorelCodes\;[\ell_c\in M\ \land\\
 &r\in A_c\ \land\ q(\BorelInterpretation{c}{M})\le p]\}.
 \end{aligned}$$
 Then $G_r$ is a filter on the internal positive order.
-For any coded representative of $p$, that is, any $c$ with $\eta(p)=[A_c]$,
+For any valid representative code $c$ of $p$ with $\ell_c\in M$ and $\eta(p)=\MeasureClass{\mu}{A_c}$,
 $$p\in G_r\quad\Longleftrightarrow\quad r\in A_c.$$
 Thus membership in the filter is independent of the chosen ground-model representative.
 \end{theorem*}
@@ -907,7 +912,8 @@ would make $A_c$ a coded null set containing $r$.
 For two witnesses $c,d$, their intersection code is internal, and its external interpretation contains $r$.
 Its positive class strengthens both conditions. Upward closure follows directly from the definition.
 
-For the membership criterion, a witness $d$ for $p\in G_r$ satisfies $[A_d]\le\eta(p)=[A_c]$.
+For the membership criterion, a witness $d$ for $p\in G_r$ satisfies
+$\MeasureClass{\mu}{A_d}\le\eta(p)=\MeasureClass{\mu}{A_c}$.
 The preceding lemma therefore gives $r\in A_c$.
 Conversely, if $r\in A_c$, the code $c$ itself is a witness. The equality case of the preceding lemma gives
 independence of representatives.
@@ -922,7 +928,8 @@ Then $r_G$ avoids every null Borel set coded in $M$, and $G_{r_G}=G$.
 The random-real construction supplies the actual real and its cylinder decisions.
 Every node of a ground-model code has an internal re-rooted code, so its interpretation belongs to $D$.
 Thus §{sec:internal-random-borel-truth} applies to every such code and proves the asserted null-set avoidance.
-For a condition $p$, choose a coded representative $c$. The point-filter criterion and Borel truth give
+For a condition $p$, choose a coded representative $c$.
+The point-filter criterion and the Borel truth theorem at the root give
 $$p\in G_{r_G}\ \Longleftrightarrow\ r_G\in A_c
 \ \Longleftrightarrow\ \exists t\in G\ (t\le p)
 \ \Longleftrightarrow\ p\in G.$$
@@ -1037,8 +1044,8 @@ Retain the model axioms above except Choice. Let $E,d\in M$, and suppose the ent
 $H:=\{\Pair{n}{f_n}:n\in\omega\}$ belongs to $M$, where $f_n:k_n\to E$ and $k_n\in\omega$.
 Using the numerical pairing of §{sec:internal-natural-arithmetic}, define
 $$V_{\NatPair{n}{i}}:=\begin{cases}
-f_n(i),&i<k_n,\\
-d,&k_n\le i.
+f_n(i),&\CaseIf{i<k_n},\\
+d,&\CaseIf{k_n\le i}.
 \end{cases}$$
 Then
 $$\{\Pair{j}{V_j}:j\in\omega\}\in M,\qquad
@@ -1177,7 +1184,7 @@ formalization: skip-begin (引用・背景説明・読書案内:
 これらの所属は先行するinternalCantor_mem/internalValidCodes_mem/canonicalBasisWordGrap
 h_memを利用し、新しい構成を主張しない。)
 --> Retain the model axioms of §{sec:internal-borel-code-recognition}. Write $Y$ for the internal Cantor space
-and $\mathcal C$ for the internal set of valid label graphs. The parameters for the canonical cylinder basis
+and $\mathcal C$ for the internal set of valid label graphs. The parameters for the canonical cylinder base
 belong to $M$ by §{sec:internal-borel-inputs}.<!--
 formalization: skip-end
 -->
@@ -1225,7 +1232,7 @@ $$\Pair{n}{\ell}\in H'\quad\Longleftrightarrow\quad
 This bounded condition determines exactly one output for each $n\in\omega$.
 Shared reflection and graph collection put the entire table in $M$.
 The formula $\Psi$ gives the required interpretation identity at every entry.
-In particular, the proof retains one internal selector throughout; it does not replace it by separate external choices.
+The same selector in the model supplies all entries. No separate external choices are needed.
 \end{proof}
 
 \begin{corollary*}[\termdefine{Internally coded conull covers}]

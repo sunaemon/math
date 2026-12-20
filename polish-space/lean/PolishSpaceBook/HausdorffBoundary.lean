@@ -112,7 +112,7 @@ lemma boundaryStage_limit (A : Set X) {a : Ordinal.{u}} (ha : IsSuccLimit a) :
     This derivative reaches the empty set at a countable stage. To see first that some stage stabilizes, choose an
     ordinal whose cardinality exceeds that of the power set of $X$. Two stages below it must agree; since the sequence
     is decreasing, an adjacent pair must also agree. Let $\theta$ be the first ordinal with $F_{\theta+1}=F_\theta$.
-    Fix a countable basis $\Sequence{B_n}{n\in\omega}$ of $X$. For every $\xi<\theta$, choose $n(\xi)$ such that
+    Fix a countable base $\Sequence{B_n}{n\in\omega}$ of $X$. For every $\xi<\theta$, choose $n(\xi)$ such that
     $$
     B_{n(\xi)}\cap F_\xi\ne\emptyset,
     \qquad

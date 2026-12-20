@@ -118,8 +118,8 @@ variable {qX : ℕ → X} {qY : ℕ → Y} {f : X → Y}
     \begin{proof}[Proof]
     Use the preceding presentation and its approximation function $t$, so that
     $d(r_i,s_{t(i,n)})\le\varepsilon_n:=2^{-n}$ for the ambient basic points $s_j$.
-    Given a finite list $C=((i_j,R_j))_{j<\ell}$ of rational balls centered at the image points, form the ambient list
-    $$C_n:=((t(i_j,n),R_j-\varepsilon_n))_{j<\ell}.$$
+    Given a finite list $C=(\Pair{i_j}{R_j})_{j<\ell}$ of rational balls centered at the image points, form the ambient list
+    $$C_n:=(\Pair{t(i_j,n)}{R_j-\varepsilon_n})_{j<\ell}.$$
     Nonpositive radii denote empty balls. If $C_n$ covers $f[K]$, then $C$ covers it: for a point in a ball of $C_n$,
     $$d(y,r_{i_j})\le d(y,s_{t(i_j,n)})+\varepsilon_n<R_j.$$
     Conversely, if $C$ covers $f[K]$, the \termuse{uniform ball-cover margin} applied to the compact metric space

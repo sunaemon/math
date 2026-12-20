@@ -187,7 +187,8 @@ using the canonical small-inductive-dimension predicate in the public API. -/
   source: polish-space-book/polish-embeddings-borel-refinements.md
   target: statement
   excerpt: |
-    \begin{theorem*}[\termdefineas{compatible Polish topologies theorem}{Compatible Polish topologies}] Let $(X, \mathcal
+    \begin{theorem*}[\termdefineas{compatible Polish topologies theorem}{Compatible Polish topologies}] Let
+    $\Pair{X}{\mathcal
 -/
 /-@ booklink:
   source: polish-space-book/polish-embeddings-borel-refinements.md

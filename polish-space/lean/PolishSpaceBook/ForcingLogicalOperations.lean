@@ -30,14 +30,14 @@ lemma forcingAll_lower (C : I → Set P) (hC : ∀ i, IsLowerSet (C i)) :
   target: prose
   excerpt: |
     For implication, fix a condition forcing the antecedent; the dense refinements force the consequent, so the
-    inductive saturation of the consequent applies.
+    induction hypothesis gives saturation for the consequent.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    the universal-style clauses ($\neg, \to, \forall$) inherit by reusing $q
-    \le p$ as a stronger universal hypothesis.
+    the universal-style clauses ($\neg, \to, \forall$) inherit from $q
+    \le p$ by transitivity.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-forcing.md
@@ -59,8 +59,8 @@ lemma forcingImp_saturated {A B : Set P} (hA : IsLowerSet A)
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    For universal quantification, apply inductive saturation
-    to each name instance.
+    For universal quantification, apply the
+    induction hypothesis to each name instance.
 -/
 lemma forcingAll_saturated {C : I → Set P} (hC : ∀ i, forcingDense (C i) ⊆ C i) :
     forcingDense (forcingAll C) ⊆ forcingAll C := by
@@ -191,7 +191,7 @@ lemma forcingImp_empty (A : Set P) : forcingImp A ∅ = forcingNeg A := rfl
   target: proof
   excerpt: |
     \emph{Conjunction.} If the conjunction is true in $M[G]$, induction gives conditions $p,q\in G$
-    forcing its two conjuncts. Choose $r\in G$ with $r\le p,q$. Monotonicity and the conjunction clause
+    forcing its two conjuncts. Choose $r\in G$ with $r\le p$ and $r\le q$. Monotonicity and the conjunction clause
     show that $r$ forces the conjunction. Conversely, a condition forcing the conjunction forces each conjunct,
     so induction makes both true in the extension. This proves (‡), and (†) follows by the general argument.
 -/
@@ -215,7 +215,7 @@ lemma forcingAnd_truth (G : Order.PFilter P) {A B : Set P}
     $$D:=\{q:q\forces^*\varphi\}\cup\{q:q\forces^*\neg\varphi\}.$$
     If $\varphi$ is false, the first alternative is impossible, so some condition in $G$ forces its negation.
     Conversely, suppose $p\in G$ forces $\neg\varphi$. If $\varphi$ were true, induction would supply
-    $q\in G$ forcing $\varphi$. A common strengthening $r\in G$ of $p,q$ would force $\varphi$ by monotonicity,
+    $q\in G$ forcing $\varphi$. Choosing $r\in G$ with $r\le p$ and $r\le q$ would make $r$ force $\varphi$ by monotonicity,
     contrary to the negation clause at $p$. This proves (‡), and hence (†), for negation.
 -/
 lemma forcingNeg_truth (G : Order.PFilter P) {A : Set P} (hA : IsLowerSet A)
@@ -236,7 +236,7 @@ lemma forcingNeg_truth (G : Order.PFilter P) {A : Set P} (hA : IsLowerSet A)
   excerpt: |
     \emph{Existential.} If $M[G]\models\exists x\,\varphi(x)$, choose a witness.
     By the definition of the extension, it is $\tau^G$ for some $\tau\in M^P$.
-    Induction supplies $q\in G$ forcing $\varphi(\tau)$. Every strengthening of $q$ is therefore an existential witness
+    Induction supplies $q\in G$ forcing $\varphi(\tau)$. Every $r\le q$ is therefore an existential witness
     condition, so $q$ forces the existential formula.
     Conversely, if $p\in G$ forces the existential formula, its witness conditions are dense below $p$.
     Meet their decision test, just as in the membership case, to obtain $q\in G$ and a name $\tau$ with
@@ -301,10 +301,10 @@ lemma forcingNeg_forcingImp_neg {A B : Set P} (hA : IsLowerSet A) (hB : IsLowerS
   target: prose
   excerpt: |
     For disjunction, if $p$ forces $\neg\varphi\to\psi$, take $q\le p$.
-    Either some strengthening of $q$ forces $\varphi$, or $q$ forces $\neg\varphi$ and therefore $\psi$.
+    Either some $r\le q$ forces $\varphi$, or $q$ forces $\neg\varphi$ and therefore $\psi$.
     Thus the union of the two forcing sets is dense below $p$.
     Conversely, assume this density and take $q\le p$ forcing $\neg\varphi$.
-    Below each strengthening of $q$, the dense union supplies a condition forcing one of the disjuncts.
+    Below each $r\le q$, the dense union supplies a condition forcing one of the disjuncts.
     The first disjunct is impossible, so the conditions forcing $\psi$ are dense below $q$.
     Saturation gives $q\forces^*\psi$, proving the implication clause for $\neg\varphi\to\psi$.
 -/
@@ -329,7 +329,7 @@ lemma forcingImp_neg_eq_dense_union {A B : Set P}
   source: polish-space-book/appendix-forcing.md
   target: prose
   excerpt: |
-    Finally, $p$ forces $\neg\forall x\,\neg\varphi(x)$ exactly when every $q\le p$ has a strengthening that forces
+    Finally, $p$ forces $\neg\forall x\,\neg\varphi(x)$ exactly when for every $q\le p$ some $r\le q$ forces
     $\varphi(\tau)$ for some name $\tau$; this is precisely the existential density clause.
 -/
 lemma forcingNeg_all_neg (C : I → Set P) :

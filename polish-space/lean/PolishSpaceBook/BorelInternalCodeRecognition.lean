@@ -18,7 +18,7 @@ universe u
   target: prose
   excerpt: |
     Put
-    $$R_\ell:=\{\langle t,s\rangle\in T\times T:
+    $$R_\ell:=\{\Pair{t}{s}\in T\times T:
     J(t,s)\land\ell(t)\ne0\land\ell(s)\ne0\}.$$
     The relation graph belongs to $M$ when $\ell\in M$. Let $W(T,R)$ be the internal subset-minimum formula
     of §{sec:internal-rank-existence}: every nonempty subset of $T$ belonging to the model has an $R$-minimal
@@ -89,7 +89,7 @@ lemma wellFounded_childRelation_iff (c : BorelExpression) :
   target: prose
   excerpt: |
     Put
-    $$R_\ell:=\{\langle t,s\rangle\in T\times T:
+    $$R_\ell:=\{\Pair{t}{s}\in T\times T:
     J(t,s)\land\ell(t)\ne0\land\ell(s)\ne0\}.$$
     The relation graph belongs to $M$ when $\ell\in M$. Let $W(T,R)$ be the internal subset-minimum formula
     of §{sec:internal-rank-existence}: every nonempty subset of $T$ belonging to the model has an $R$-minimal

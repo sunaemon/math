@@ -114,7 +114,7 @@ theorem induction_fresh {C : AlphaTerm → Prop} (s : Finset ℕ)
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    For the composition identity, induct on a node-count bound for a named representative of $M$. At the variable $x$, both sides give $\SubstLambda{N}{y}{P}$. At the variable $y$, both sides give $P$, since $x$ does not occur freely in $P$. At any other variable, both sides leave it unchanged. The application case follows from the two induction hypotheses. For an abstraction, first rename its binder to a variable different from $x,y$ and absent from the free-variable sets of $N$, $P$ and $\SubstLambda{N}{y}{P}$. The renamed body has the original body's node count. Move each substitution under this common binder by the abstraction formula, apply the induction hypothesis to the body, and restore the abstraction. Thus the argument uses only named terms and capture-avoiding renaming.
+    For the composition identity, induct on a node-count bound for a named representative of $M$. At the variable $x$, both sides give $\SubstLambda{N}{y}{P}$. At the variable $y$, both sides give $P$, since $x$ does not occur freely in $P$. At any other variable, both sides leave it unchanged. The application case follows from the two induction hypotheses. For an abstraction, first rename its binder to a variable different from $x,y$ and absent from the free-variable sets of $N$, $P$ and $\SubstLambda{N}{y}{P}$. The renamed body has the original body's node count. Move each substitution under this common binder by the abstraction formula, apply the induction hypothesis to the body, and restore the abstraction. Thus the argument uses only named terms and renaming that avoids capture.
 -/
 theorem subst_comp (M N P : AlphaTerm) (x y : ℕ) (hxy : x ≠ y) (hx : x ∉ P.fv) :
     (M.subst x N).subst y P = (M.subst y P).subst x (N.subst y P) := by
@@ -148,7 +148,12 @@ theorem contract_eq (M M' A : AlphaTerm) (y z : ℕ) (h : lam y M = lam z M') :
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    For the first assertion, strengthen the claim to any finite list of substitutions, applied from left to right, and induct on the derivation of the beta step. Consider a contraction at the root. For one substitution, rename the redex's binder to a variable absent from the body's and replacement's free-variable sets and different from the variable being replaced. The abstraction formula moves substitution under this binder. The composition formula then identifies the new contractum with the substituted old contractum. Thus one substitution takes a root redex to a root redex with the required contractum. Iterating this observation proves the root case for a finite list.
+    For the first assertion, strengthen the claim to any finite list of substitutions, applied from left to right, and
+    induct on the derivation of the beta step. Consider a contraction at the root. For one substitution, rename the redex's
+    binder to a variable absent from the body's and replacement's free-variable sets and different from the variable being
+    replaced. The abstraction formula moves substitution under this binder. The composition formula then identifies the new
+    contractum with the substituted old contractum. Thus one substitution takes a root redex to a root redex with the
+    required contractum. Iterating this observation proves the root case for a list of substitutions.
 -/
 theorem subst_redex (M A R : AlphaTerm) (y x : ℕ) :
     ∃ z B C, (app (lam y M) A).subst x R = app (lam z B) C ∧

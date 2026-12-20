@@ -32,10 +32,10 @@ open Set TopologicalSpace Topology
     $$
     is a bijection onto the pruned trees, viewed as a subset of $2^{\finseq{\omega}}$. For a subtree $T$, pruning is
     equivalent to the condition
-    $$\forall s\in T\;\exists a\in\omega\quad s\concat\langle a\rangle\in T.$$
+    $$\forall s\in T\;\exists a\in\omega\quad s\concat\SingletonSeq{a}\in T.$$
     Indeed, a branch through a node supplies such an immediate extension. Conversely, starting from any node, choose
     successive immediate extensions. Their union is an infinite sequence through that node; every finite prefix lies in
-    $T$ because $T$ is closed under initial segments. The empty tree satisfies the condition and represents the empty set.
+    $T$ because $T$ is closed under taking prefixes. The empty tree satisfies the condition and represents the empty set.
 -/
 /-- Choose successive immediate extensions and take their union. -/
 theorem isPruned_iff_has_child {A : Type*} {T : Set (finseq A)} (hT : IsSubtree T) :
@@ -114,7 +114,7 @@ theorem subtree_indicators_closed : IsClosed {c : TreeIndicator | IsSubtree (tre
   source: polish-space-book/standard-borel-classification-closed-sets.md
   target: prose
   excerpt: |
-    Closure under initial segments is a closed condition on the indicator of $T$: each implication between two fixed
+    Closure under taking prefixes is a closed condition on the indicator of $T$: each implication between two fixed
     coordinates is clopen, and there are only countably many pairs of finite words. For each fixed $s$, the displayed
     extension condition is open, since it either excludes $s$ or requires one of its countably many immediate extensions.
     Thus pruned trees form a $\bPi^0_2$ subset of $2^{\finseq{\omega}}$. By \termuse{Alexandrov's theorem} in

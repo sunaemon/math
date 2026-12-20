@@ -167,7 +167,7 @@ theorem approximationAdmissible_absolute {M : ZFSet.{u}} (hM : M.IsTransitive)
     Apply the definition of $\mathcal R_M$ with error $a/b$. It supplies an inner tree $T$ and an outer open
     code $O$, both internal. Put $S=D(O)$. Then $W_S\in M$ and
     $$\TreeBody{T}\IncludedIn A\IncludedIn\TreeBody{S}^c,
-    \qquad\SetDifference{\CantorSpace}{\TreeBody{T}\cup\TreeBody{S}}
+    \qquad\SetDifference{\CantorSpace}{(\TreeBody{T}\cup\TreeBody{S})}
     =\SetDifference{U(O)}{\TreeBody{T}}.$$
     The admissibility theorem therefore supplies the required internal witnesses $W_T,W_S$.
 -/

@@ -18,6 +18,7 @@ namespace PolishSpaceBook.NamedLambda.AlphaTerm
   excerpt: |
     \begin{mathmeta}
       \define{LambdaListTabulate}
+      \vars{k,n,x}{Nat}
     \end{mathmeta}
     Let a closed numerical term $F$ compute $f(x,k)$ on the paired input $\NatPair{x}{k}$.
     To generate its first $n$ values while retaining $x$, expand
@@ -67,7 +68,7 @@ def listTabulateTerm (F : AlphaTerm) : AlphaTerm := numericalRecursion (numerica
     Induct on the number of updates. Zero updates return the empty-list code. At stage $k$, pairing computes
     the input for $F$, whose output becomes a singleton list. Concatenation appends it to the accumulated
     first $k$ values, giving exactly the first $k+1$ values in their original order. The parameterized numerical
-    recursor realizes this recurrence by beta reduction. Every component terminates, and abstraction binds
+    recursor realizes this recurrence by beta-reduction. Every component terminates, and abstraction binds
     all added variables, proving totality and closedness.
     \end{proof}
 -/

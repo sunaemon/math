@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Validate a po4a-managed book translation using one temporary render.
+"""Validate a gettext-managed book translation with one in-memory render.
 
 The check validates catalog syntax and completeness, verifies that every PO
-and POT still describes the current English source, renders into a temporary
-directory, compares that render with the committed translated Markdown, and
-then checks source structure.  ``--catalogs-only`` skips the render comparison
-so the command can safely gate regeneration of a missing output file.
+and POT still describes the current English source (``po_markdown`` extracts
+the English skeleton in memory), renders the translated Markdown in memory,
+compares that render with the committed translated Markdown, and then checks
+source structure.  ``--catalogs-only`` skips the render comparison so the
+command can safely gate regeneration of a missing output file.
 ``--write-generated`` installs that render only after every chapter passes
 validation, preserving unchanged files and their modification times.
 
@@ -15,13 +16,13 @@ Exit codes: 0 success, 1 validation or execution failure, 2 command-line usage e
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import hashlib
 import json
+import multiprocessing
 import os
 import re
 import shlex
-import shutil
-import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -30,6 +31,7 @@ from typing import Any
 
 import check_translation_structure
 import check_translation_terms
+import po_markdown
 from project_translation_sourcemap import ProjectionError
 from translation_validation_cache import RenderCache, fingerprint, toolchain_fingerprint
 
@@ -53,27 +55,6 @@ def git_blob_hash(path: Path) -> str:
     content = path.read_bytes()
     header = f"blob {len(content)}\0".encode()
     return hashlib.sha1(header + content).hexdigest()
-
-
-def _run(
-    command: list[str],
-    *,
-    cwd: Path,
-    input_text: str | None = None,
-) -> subprocess.CompletedProcess[str]:
-    result = subprocess.run(
-        command,
-        cwd=cwd,
-        input=input_text,
-        text=True,
-        capture_output=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        detail = (result.stderr or result.stdout).strip()
-        rendered = " ".join(command)
-        raise TranslationCheckError(f"command failed ({rendered}): {detail}")
-    return result
 
 
 def _load_status(
@@ -124,7 +105,7 @@ def _load_status(
 
 
 def _check_config(config: Path, chapters: list[Chapter], source_dir: Path, output_dir: Path) -> None:
-    """Require po4a's configured source/output pairs to match the status ledger."""
+    """Require the configured source/output pairs to match the status ledger."""
     text = re.sub(r"\\\n", " ", config.read_text(encoding="utf-8"))
     expected = {(chapter.source.resolve(), (output_dir / chapter.filename).resolve()) for chapter in chapters}
     configured = set()
@@ -173,45 +154,18 @@ def _atomic_write(path: Path, content: bytes) -> None:
         temporary.unlink(missing_ok=True)
 
 
-def _selected_catalog_messages(repo_root: Path, po: Path, selector: str) -> bool:
-    selected = _run(
-        ["msgattrib", selector, "--no-obsolete", str(po)],
-        cwd=repo_root,
-    )
-    messages = _run(
-        ["msggrep", "--msgid", "--extended-regexp", "--regexp=.+$"],
-        cwd=repo_root,
-        input_text=selected.stdout,
-    )
-    return bool(messages.stdout.strip())
-
-
-def _compare_message_sets(repo_root: Path, current: Path, refreshed: Path) -> None:
-    common = ["msgcmp", "--no-fuzzy-matching", "--use-fuzzy", "--use-untranslated"]
-    _run([*common, str(current), str(refreshed)], cwd=repo_root)
-    _run([*common, str(refreshed), str(current)], cwd=repo_root)
-
-
-def _check_catalogs(repo_root: Path, chapters: list[Chapter]) -> None:
-    for chapter in chapters:
-        for catalog in (chapter.po, chapter.pot):
-            if not catalog.is_file():
-                raise TranslationCheckError(f"missing catalog: {catalog}")
-        _run(
-            [
-                "msgfmt",
-                "--check",
-                "--check-compatibility",
-                "-o",
-                "/dev/null",
-                str(chapter.po),
-            ],
-            cwd=repo_root,
-        )
-        if _selected_catalog_messages(repo_root, chapter.po, "--only-fuzzy"):
-            raise TranslationCheckError(f"{chapter.po}: fuzzy translations remain")
-        if _selected_catalog_messages(repo_root, chapter.po, "--untranslated"):
-            raise TranslationCheckError(f"{chapter.po}: untranslated messages remain")
+def _compare_message_sets(where: Path, catalog: po_markdown.PoCatalog, expected: set[str]) -> None:
+    """Compare a catalog's active msgids against the English skeleton in both directions."""
+    actual = {entry.msgid for entry in catalog.active()}
+    if actual != expected:
+        missing = sorted(expected - actual)
+        extra = sorted(actual - expected)
+        detail = []
+        if missing:
+            detail.append(f"{len(missing)} English message(s) missing, e.g. {missing[0][:80]!r}")
+        if extra:
+            detail.append(f"{len(extra)} stale message(s), e.g. {extra[0][:80]!r}")
+        raise TranslationCheckError(f"{where}: catalog differs from English source; {'; '.join(detail)}")
 
 
 def _check_terminology(chapters: list[Chapter], glossary_path: Path) -> None:
@@ -228,10 +182,114 @@ def _check_terminology(chapters: list[Chapter], glossary_path: Path) -> None:
         raise TranslationCheckError("terminology differs from glossary:\n" + "\n".join(diagnostics))
 
 
+def _refname(repo_root: Path, source: Path) -> str:
+    try:
+        return source.resolve().relative_to(repo_root.resolve()).as_posix()
+    except ValueError:
+        return source.as_posix()
+
+
+_WORKER_GLOSSARY: check_translation_terms.Glossary | None = None
+_WORKER_REPO_ROOT: Path | None = None
+_WORKER_CATALOGS_ONLY: bool = False
+
+
+def _validate_single_chapter(chapter: Chapter) -> tuple[str, bytes | None]:
+    assert _WORKER_GLOSSARY is not None and _WORKER_REPO_ROOT is not None
+    for catalog in (chapter.po, chapter.pot):
+        if not catalog.is_file():
+            raise TranslationCheckError(f"missing catalog: {catalog}")
+    try:
+        po = po_markdown.read_po(chapter.po)
+        pot = po_markdown.read_po(chapter.pot)
+    except po_markdown.PoMarkdownError as error:
+        raise TranslationCheckError(str(error)) from error
+    problems = po_markdown.catalog_problems(po, chapter.po)
+    if pot.header is None:
+        problems.append(f"{chapter.pot}: missing header entry")
+    if problems:
+        raise TranslationCheckError("; ".join(problems))
+
+    term_errors: list[str] = []
+    try:
+        for entry in po.active():
+            for diagnostic in check_translation_terms.check_message(entry, _WORKER_GLOSSARY):
+                term_errors.append(f"{chapter.po}:{entry.line}: {diagnostic}")
+    except (
+        check_translation_terms.TerminologyError,
+        ProjectionError,
+        check_translation_structure.StructureParseError,
+    ) as error:
+        raise TranslationCheckError(f"terminology: {error}") from error
+    if term_errors:
+        raise TranslationCheckError("terminology differs from glossary:\n" + "\n".join(term_errors))
+
+    refname = _refname(_WORKER_REPO_ROOT, chapter.source)
+    try:
+        source_text = chapter.source.read_text(encoding="utf-8")
+        if _WORKER_CATALOGS_ONLY:
+            expected = {unit.msgid for unit in po_markdown.extract_units(source_text, refname)}
+            _compare_message_sets(chapter.po, po, expected)
+            _compare_message_sets(chapter.pot, pot, expected)
+            return chapter.filename, None
+        expected, rendered = po_markdown.extract_and_translate_text(
+            source_text,
+            refname,
+            {entry.msgid: entry.msgstr for entry in po.active() if entry.msgstr and not entry.fuzzy},
+            where=str(chapter.po),
+            require_complete=False,
+        )
+        _compare_message_sets(chapter.po, po, expected)
+        _compare_message_sets(chapter.pot, pot, expected)
+    except po_markdown.PoMarkdownError as error:
+        raise TranslationCheckError(str(error)) from error
+    diagnostics = check_translation_structure.compare_texts(source_text, rendered)
+    if diagnostics:
+        detail = "\n  - ".join(diagnostics)
+        raise TranslationCheckError(f"{chapter.translated}: structure differs from {chapter.source}\n  - {detail}")
+    return chapter.filename, rendered.encode("utf-8")
+
+
+def _validate_pending(
+    pending: list[Chapter],
+    *,
+    repo_root: Path,
+    glossary_path: Path,
+    catalogs_only: bool,
+) -> dict[str, bytes]:
+    global _WORKER_GLOSSARY, _WORKER_REPO_ROOT, _WORKER_CATALOGS_ONLY
+    try:
+        glossary = check_translation_terms.load_glossary(glossary_path)
+        check_translation_terms._compile_glossary(glossary)
+    except (
+        check_translation_terms.TerminologyError,
+        ProjectionError,
+        check_translation_structure.StructureParseError,
+    ) as error:
+        raise TranslationCheckError(f"terminology: {error}") from error
+    _WORKER_GLOSSARY = glossary
+    _WORKER_REPO_ROOT = repo_root
+    _WORKER_CATALOGS_ONLY = catalogs_only
+    results: dict[str, bytes] = {}
+    use_fork = len(pending) >= 4 and "fork" in multiprocessing.get_all_start_methods()
+    if use_fork:
+        workers = min(len(pending), max(1, min(os.cpu_count() or 4, 8)))
+        ctx = multiprocessing.get_context("fork")
+        with concurrent.futures.ProcessPoolExecutor(max_workers=workers, mp_context=ctx) as pool:
+            for filename, content in pool.map(_validate_single_chapter, pending):
+                if content is not None:
+                    results[filename] = content
+    else:
+        for chapter in pending:
+            filename, content = _validate_single_chapter(chapter)
+            if content is not None:
+                results[filename] = content
+    return results
+
+
 def check_workflow(
     *,
     repo_root: Path,
-    po4a: str,
     config: Path,
     l10n_dir: Path,
     translated_dir: Path,
@@ -254,7 +312,7 @@ def check_workflow(
     pending = chapters
 
     def common_fingerprint() -> str:
-        return fingerprint([config, l10n_dir / "glossary-ja.yaml"], toolchain_fingerprint(po4a))
+        return fingerprint([config, l10n_dir / "glossary-ja.yaml"], toolchain_fingerprint())
 
     if cache_dir is not None:
         common = common_fingerprint()
@@ -269,112 +327,56 @@ def check_workflow(
                 contents[chapter.filename] = content
         pending = [chapter for chapter in chapters if chapter.filename not in contents]
     if pending:
-        _check_catalogs(repo_root, pending)
-        _check_terminology(pending, l10n_dir / "glossary-ja.yaml")
+        contents.update(
+            _validate_pending(
+                pending,
+                repo_root=repo_root,
+                glossary_path=l10n_dir / "glossary-ja.yaml",
+                catalogs_only=catalogs_only,
+            )
+        )
 
-    with tempfile.TemporaryDirectory(prefix="book-translation-check-") as temporary:
-        root = Path(temporary)
-        temporary_l10n = root / "l10n"
-        temporary_ja = temporary_l10n / "ja"
-        temporary_pot = temporary_l10n / "pot"
-        temporary_output = root / "output"
-        temporary_ja.mkdir(parents=True)
-        temporary_pot.mkdir(parents=True)
-        temporary_output.mkdir(parents=True)
-        for chapter in pending:
-            shutil.copy2(chapter.po, temporary_ja / chapter.po.name)
-
-        render_config = config
-        if cache is not None and pending:
-            # Keep global options verbatim; retain only the selected type entries.
-            # The configured source/output pairs were validated above.
-            selected = {chapter.source.resolve() for chapter in pending}
-            lines = []
-            for line in re.sub(r"\\\n", " ", config.read_text()).splitlines():
-                match = re.match(r"\s*\[type:[^\]]+\]\s*(.*)", line)
-                if match:
-                    source = shlex.split(match[1], comments=True)[0].replace("$(source)", str(source_dir))
-                    if (config.parent / source).resolve() not in selected:
-                        continue
-                lines.append(line)
-            render_config = root / "po4a.cfg"
-            render_config.write_text("\n".join(lines) + "\n")
-        if pending:
-            _run(
-                [
-                    po4a,
-                    "--force",
-                    "--variable",
-                    f"l10n={temporary_l10n}",
-                    "--variable",
-                    f"source={source_dir}",
-                    "--variable",
-                    f"output={temporary_output}",
-                    str(render_config),
-                ],
-                cwd=repo_root,
+    if cache is not None and common_fingerprint() != cache.common:
+        raise TranslationCheckError("translation configuration or tools changed during validation; retry")
+    for chapter in chapters:
+        if cache is not None:
+            current_key = cache.key(
+                [chapter.source, chapter.po, chapter.pot], str(chapter.source.resolve()) + chapter.source_blob
+            )
+            if current_key != keys[chapter.filename]:
+                raise TranslationCheckError(f"{chapter.filename}: inputs changed during validation; retry")
+        if catalogs_only:
+            continue
+        if write_generated:
+            if chapter.translated.is_symlink():
+                raise TranslationCheckError(f"refusing to overwrite symlink: {chapter.translated}")
+        elif not chapter.translated.is_file():
+            raise TranslationCheckError(f"missing generated Markdown: {chapter.translated}")
+        elif contents[chapter.filename] != chapter.translated.read_bytes():
+            raise TranslationCheckError(
+                f"{chapter.translated}: generated Markdown is stale; run make translation-ja-sync"
             )
 
+    # Cache only complete structure-checked renders after the entire batch passes.
+    if cache is not None and not catalogs_only:
         for chapter in pending:
-            refreshed_po = temporary_ja / chapter.po.name
-            refreshed_pot = temporary_pot / chapter.pot.name
-            _compare_message_sets(repo_root, chapter.po, refreshed_po)
-            _compare_message_sets(repo_root, chapter.pot, refreshed_pot)
-            if catalogs_only:
-                continue
+            cache.write(keys[chapter.filename], contents[chapter.filename])
+    if cache is not None:
+        print(f"Translation cache: {len(chapters) - len(pending)} reused; {len(pending)} checked")
 
-            rendered = temporary_output / chapter.filename
-            diagnostics = check_translation_structure.compare_files(chapter.source, rendered)
-            if diagnostics:
-                detail = "\n  - ".join(diagnostics)
-                raise TranslationCheckError(
-                    f"{chapter.translated}: structure differs from {chapter.source}\n  - {detail}"
-                )
-
-            contents[chapter.filename] = rendered.read_bytes()
-
-        if cache is not None and common_fingerprint() != cache.common:
-            raise TranslationCheckError("translation configuration or tools changed during validation; retry")
+    # Do not change any output if a later chapter fails validation.
+    if write_generated:
         for chapter in chapters:
-            if cache is not None:
-                current_key = cache.key(
-                    [chapter.source, chapter.po, chapter.pot], str(chapter.source.resolve()) + chapter.source_blob
-                )
-                if current_key != keys[chapter.filename]:
-                    raise TranslationCheckError(f"{chapter.filename}: inputs changed during validation; retry")
-            if catalogs_only:
+            content = contents[chapter.filename]
+            if chapter.translated.is_file() and chapter.translated.read_bytes() == content:
                 continue
-            if write_generated:
-                if chapter.translated.is_symlink():
-                    raise TranslationCheckError(f"refusing to overwrite symlink: {chapter.translated}")
-            elif not chapter.translated.is_file():
-                raise TranslationCheckError(f"missing generated Markdown: {chapter.translated}")
-            elif contents[chapter.filename] != chapter.translated.read_bytes():
-                raise TranslationCheckError(
-                    f"{chapter.translated}: generated Markdown is stale; run make translation-ja-sync"
-                )
-
-        # Cache only complete structure-checked renders after the entire batch passes.
-        if cache is not None and not catalogs_only:
-            for chapter in pending:
-                cache.write(keys[chapter.filename], contents[chapter.filename])
-        if cache is not None:
-            print(f"Translation cache: {len(chapters) - len(pending)} reused; {len(pending)} checked")
-
-        # Do not change any output if a later chapter fails validation.
-        if write_generated:
-            for chapter in chapters:
-                content = contents[chapter.filename]
-                if chapter.translated.is_file() and chapter.translated.read_bytes() == content:
-                    continue
-                chapter.translated.parent.mkdir(parents=True, exist_ok=True)
-                _atomic_write(chapter.translated, content)
+            chapter.translated.parent.mkdir(parents=True, exist_ok=True)
+            _atomic_write(chapter.translated, content)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo-root", type=Path, default=Path.cwd())
-    parser.add_argument("--po4a", required=True)
     parser.add_argument("--config", type=Path, required=True)
     parser.add_argument("--l10n-dir", type=Path, required=True)
     parser.add_argument("--translated-dir", type=Path, required=True)
@@ -390,7 +392,6 @@ def main(argv: list[str] | None = None) -> int:
     try:
         check_workflow(
             repo_root=repo_root,
-            po4a=args.po4a,
             config=args.config.resolve(),
             l10n_dir=args.l10n_dir.resolve(),
             translated_dir=args.translated_dir.resolve(),

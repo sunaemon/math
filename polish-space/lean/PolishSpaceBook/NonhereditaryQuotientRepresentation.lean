@@ -29,10 +29,10 @@ open Point
     $$
     \delta(p)=
     \begin{cases}
-    a & p(0)=0,\ P(p),\\
-    b & p(0)=0,\ \neg P(p),\\
-    b & p(0)\ne0,\ P(p),\\
-    c & p(0)\ne0,\ \neg P(p).
+    a & \CaseIf{p(0)=0,\ P(p)},\\
+    b & \CaseIf{p(0)=0,\ \neg P(p)},\\
+    b & \CaseIf{p(0)\ne0,\ P(p)},\\
+    c & \CaseIf{p(0)\ne0,\ \neg P(p)}.
     \end{cases}
     $$
     \end{samepage}
@@ -97,13 +97,15 @@ theorem continuous_sequenceName (tag : ℕ) : Continuous (sequenceName tag) := b
     Use the names $e_n,e_\infty$ from the preceding proof. Prefixing a fixed tag is continuous, and
     $$
     \begin{aligned}
-    \delta(\langle0\rangle\concat e_n)&=a,
-    &\delta(\langle0\rangle\concat e_\infty)&=b,\\
-    \delta(\langle1\rangle\concat e_n)&=b,
-    &\delta(\langle1\rangle\concat e_\infty)&=c.
+    \delta(\SingletonSeq{0}\concat e_n)&=a,
+    &\delta(\SingletonSeq{0}\concat e_\infty)&=b,\\
+    \delta(\SingletonSeq{1}\concat e_n)&=b,
+    &\delta(\SingletonSeq{1}\concat e_\infty)&=c.
     \end{aligned}
     $$
-    Since $\delta$ is continuous, every open neighborhood of $b$ contains $a$, and every open neighborhood of $c$ contains $b$. Consequently every open neighborhood of $c$ contains $a$. In the subspace $A=\{a,c\}$, the set $\{c\}$ is therefore not open.
+    Since $\delta$ is continuous, every open neighborhood of $b$ contains $a$, and every open neighborhood of $c$ contains
+    $b$. Consequently every open neighborhood of $c$ contains $a$. In the subspace $A=\{a,c\}$, the set $\{c\}$ is therefore
+    not open.
 -/
 theorem open_contains_predecessors {V : Set Point} (hV : IsOpen V) :
     (b ∈ V → a ∈ V) ∧ (c ∈ V → b ∈ V) := by

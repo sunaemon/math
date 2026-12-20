@@ -123,7 +123,7 @@ variable (H : Subgroup (Equiv.Perm ℕ))
     relation symbol $R_O$ for each $H$-orbit $O\IncludedIn \NN^n$, over all $n\geq 1$.
     For each arity, the set of orbits is a quotient of the countable set $\NN^n$, so there are only countably many
     symbols in total. Let $M_H$ be the structure on universe $\NN$ in which $R_O(\bar a)$ holds exactly when $\bar a\in O$.
-    Every element of $H$ preserves all these orbit relations, so $H\leq\mathrm{Aut}(M_H)$.
+    Every element of $H$ preserves the relations corresponding to all these orbits, so $H\leq\mathrm{Aut}(M_H)$.
 -/
 /-- One relation for each orbit of each positive arity, and no functions. -/
 def orbitLanguage : Language where
@@ -178,7 +178,7 @@ theorem le_orbit_automorphismSubgroup : H ≤ automorphismSubgroup (orbitLanguag
   target: proof
   excerpt: |
     If $\sigma\in\mathrm{Aut}(M_H)$ and $F=\{a_1,\ldots,a_n\}$ is finite and nonempty, then
-    $\sigma(a_1,\ldots,a_n)$ lies in the same $H$-orbit as $(a_1,\ldots,a_n)$.
+    $\sigma(a_1,\ldots,a_n)$ lies in the same $H$-orbit as $\Tuple{a_1,\ldots,a_n}$.
     Hence some $h\in H$ agrees with $\sigma$ on $F$. For the empty set, the identity already gives such agreement.
     Every basic neighborhood of $\sigma$ therefore meets $H$, so $\sigma$ belongs to the closure of $H$ in
     $\InfiniteSymmetricGroup$. Since $H$ is closed, $\sigma\in H$. Thus $H=\mathrm{Aut}(M_H)$.

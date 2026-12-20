@@ -40,6 +40,66 @@ class PreviewMappingTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "no index or bibliography"):
             preview.split_body(["\\chapter{Title}\n"])
 
+    def test_standalone_part_introduction_gets_its_manifest_preview(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            chapters = []
+            for name, heading in (
+                ("introduction", "# Introduction {#sec:introduction .unnumbered}"),
+                ("questions", "## Questions {#sec:questions .unnumbered}"),
+                ("effects", "# Effects {#sec:effects}"),
+            ):
+                path = root / f"{name}.md"
+                path.write_text(heading + "\n", encoding="utf-8")
+                chapters.append(str(path))
+            manifest = root / "book.json"
+            manifest.write_text(json.dumps({"chapters": chapters}), encoding="utf-8")
+            tex = root / "book.tex"
+            introduction = "\\chapter*{Introduction}\\label{sec:introduction}\n"
+            first_part = "\\part{Part I}\\label{part:first}\n\\section*{Prelude}\\label{sec:prelude}\n"
+            questions = (
+                "\\SkipStart{questions-0}\n\n"
+                "\\part{Part II}\\label{part:second}\n\n"
+                "\\SkipEnd{questions-0}\n\n"
+                "\\section*{Four\nquestions}\\label{sec:questions}\n"
+                "Guiding questions.\n"
+            )
+            effects = "\\chapter{Effects}\\label{sec:effects}\n"
+            tex.write_text(
+                "\\begin{document}\n"
+                + introduction
+                + first_part
+                + questions
+                + effects
+                + "\\printindex\n\\end{document}\n",
+                encoding="utf-8",
+            )
+            args = [
+                "--debug-tex",
+                str(tex),
+                "--manifest",
+                str(manifest),
+                "--book-dir",
+                str(root),
+                "--stem",
+                "book",
+                "--out-dir",
+                str(root),
+            ]
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(preview.main(args), 0)
+            units = root / "book-preview"
+            mapping = json.loads((units / "units.json").read_text(encoding="utf-8"))
+            self.assertEqual(mapping["chapters"], {Path(path).stem: Path(path).stem for path in chapters})
+            self.assertEqual(mapping["units"], ["_front", "introduction", "_part-0", "questions", "effects", "_index"])
+            for name, contents in (
+                ("introduction", introduction),
+                ("_part-0", first_part),
+                ("questions", questions),
+                ("effects", effects),
+            ):
+                self.assertEqual((units / f"{name}.tex").read_text(encoding="utf-8"), contents)
+
     def test_mismatch_and_count_drift_leave_existing_units_untouched(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

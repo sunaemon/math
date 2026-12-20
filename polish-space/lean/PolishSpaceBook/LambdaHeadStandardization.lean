@@ -17,7 +17,7 @@ namespace PolishSpaceBook.NamedLambda.AlphaTerm
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    A \termdefine{head beta step} contracts a redex at the root or takes such a step in the operator of an application. It does not enter an argument or an abstraction body. Write $\LambdaHeadSteps{M}{N}$ for finitely many head steps, including none. Head steps are beta steps. They are preserved by substitution: a root redex remains a root redex after capture-avoiding substitution, and substitution preserves application contexts on the operator side.
+    A \termdefine{head beta step} contracts a redex at the root or takes such a step in the operator of an application. It does not enter an argument or an abstraction body. Write $\LambdaHeadSteps{M}{N}$ for finitely many head steps, including none. Head steps are beta steps. They are preserved by substitution: a root redex remains a root redex after capture-free substitution, and substitution preserves application contexts on the operator side.
 -/
 inductive HeadStep : AlphaTerm → AlphaTerm → Prop where
   | contract (x : ℕ) (M N : AlphaTerm) : HeadStep (AlphaTerm.app (AlphaTerm.lam x M) N) (M.subst x N)
@@ -91,7 +91,8 @@ theorem HeadStep.deterministic {M N P : AlphaTerm} (h : HeadStep M N) (h' : Head
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: prose
   excerpt: |
-    We use Kashima's inductive organization of standard reduction [@Kashima2000]. Define $\LambdaStandardSteps{M}{N}$ by the following three rules:
+    We use Kashima's inductive definition of standard reduction [@Kashima2000]. Define $\LambdaStandardSteps{M}{N}$ by the
+    following three rules:
     $$\frac{\LambdaHeadSteps{L}{x}}{\LambdaStandardSteps{L}{x}},\qquad
     \frac{\LambdaHeadSteps{L}{AB}\quad\LambdaStandardSteps{A}{C}\quad\LambdaStandardSteps{B}{D}}
      {\LambdaStandardSteps{L}{CD}},$$
@@ -133,7 +134,10 @@ theorem Standard.head_prefix {L M N : AlphaTerm} (h : HeadSteps L M) (hs : Stand
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    The rules give reflexivity by structural induction and imply finite beta-reduction. Prefixing a derivation by head steps also preserves the relation. Its substitution property follows by induction on the derivation, strengthened to two finite substitution lists whose final images of each variable are related. At an abstraction, choose a binder fresh for both bodies and both lists, rename both bodies, and prepend this renaming to each list. This gives
+    The rules give reflexivity by structural induction and imply finite beta-reduction. Prefixing a derivation by head steps
+    also preserves the relation. Its substitution property follows by induction on the derivation, strengthened to two
+    substitution lists whose final images of each variable are related. At an abstraction, choose a binder fresh for
+    both bodies and both lists, rename both bodies, and prepend this renaming to each list. This gives
     $$\LambdaStandardSteps{M}{N},\quad\LambdaStandardSteps{A}{B}
     \quad\Longrightarrow\quad
     \LambdaStandardSteps{\SubstLambda{M}{x}{A}}{\SubstLambda{N}{x}{B}}.$$
@@ -233,7 +237,12 @@ theorem Standard.contract {L M N : AlphaTerm} (x : ℕ)
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    For an abstraction context, strengthen this argument to an arbitrary finite substitution list. Choose a common binder fresh also for the earlier source of the standard derivation. Head steps introduce no free variables, so the exposed abstraction can be written with this binder; the substitution property renames its body derivation. Prepending the binder renaming to the substitution list makes the induction hypothesis applicable. Lift the resulting body derivation under the common binder. Thus the relation is closed under appending one beta step, and induction on a finite beta reduction proves the forward implication.
+    For an abstraction context, strengthen this argument to an arbitrary substitution list. Choose a common binder
+    fresh also for the earlier source of the standard derivation. Head steps introduce no free variables, so the exposed
+    abstraction can be written with this binder; the substitution property renames its body derivation. Prepending the
+    binder renaming to the substitution list makes the induction hypothesis applicable. Lift the resulting body derivation
+    under the common binder. Thus the relation is closed under appending one beta step, and induction on a finite
+    beta-reduction proves the forward implication.
     \end{proof}
 -/
 theorem Standard.beta_substs_right {M N : AlphaTerm} (h : Beta M N)
@@ -276,7 +285,7 @@ theorem standard_of_beta_steps {M N : AlphaTerm} (h : Relation.ReflTransGen Beta
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: statement
   kind: lemma
-  title: Inductive standard reduction
+  title: Standard reduction
 -/
 theorem beta_steps_iff_standard (M N : AlphaTerm) :
     Relation.ReflTransGen Beta M N ↔ Standard M N :=

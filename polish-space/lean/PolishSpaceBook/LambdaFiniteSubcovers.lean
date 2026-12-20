@@ -88,7 +88,7 @@ def coverPrefixProgram : AlphaTerm := nameRecursionProgram 0 coverPrefixStepProg
   target: proof
   excerpt: |
     Turn enumeration entries into raw ball codes by
-    $$d(v):=\begin{cases}0,&v=0,\\v-1,&v>0.\end{cases}$$
+    $$d(v):=\begin{cases}0,&\CaseIf{v=0},\\v-1,&\CaseIf{v>0}.\end{cases}$$
     The raw code $0$ denotes the ball of radius zero at $q_0$, which is empty. Thus this conversion preserves every
     stage's set. Let $b_p(m)$ code the list $(d(p(i)))_{i<m}$. The predecessor term computes $d$, and the following
     recursion computes this list from the supplied name:
@@ -99,7 +99,7 @@ def coverPrefixProgram : AlphaTerm := nameRecursionProgram 0 coverPrefixStepProg
     L&:=\LambdaParamRec{B}{H}.
     \end{aligned}$$
     The initial value is the empty-list code. Each update queries $p(k)$ and appends its converted code.
-    Induction on $m$ gives $Lo\ChurchNumeral{m}\to^*\ChurchNumeral{b_p(m)}$ by beta reductions and input queries.
+    Induction on $m$ gives $Lo\ChurchNumeral{m}\to^*\ChurchNumeral{b_p(m)}$ by beta-reductions and input queries.
     Only the first $m$ enumeration entries are read.
 -/
 theorem coverPrefixProgram_computes : UniformNumericalComputes coverPrefixProgram enumeratedCoverPrefix := by

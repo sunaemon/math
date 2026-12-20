@@ -33,10 +33,10 @@ def boundNames : Formula L → Finset ℕ
   target: proof
   excerpt: |
     \begin{proof}
-    Use strong induction on the number of formula constructors. Atomic formulas have no binders, and binary
+    Use induction on formula length. Atomic formulas have no binders, and binary
     connectives follow by applying induction to both subformulas. At a quantifier with bound name $x$ and body
     $\psi$, choose $z\notin\FreeVars{\psi}\cup S$ and rename the binder to $z$. Apply induction to
-    $\psi\subst{x}{z}$, whose constructor count equals that of $\psi$. The resulting body has no bound names in
+    $\psi\subst{x}{z}$, which has the same length as $\psi$. The resulting body has no bound names in
     $S$, and the outer name $z$ also lies outside $S$. The same construction works for both quantifiers.
     \end{proof}
 -/

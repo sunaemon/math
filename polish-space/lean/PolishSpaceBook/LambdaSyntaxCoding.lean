@@ -33,7 +33,11 @@ def code : Term → ℕ
   source: polish-space-book/appendix-lambda-calculus-computability.md
   target: proof
   excerpt: |
-    Given $e$, put $q:=\lfloor e/3\rfloor$ and $r:=e\bmod3$. If $r=0$, return $x_q$. Otherwise unpair $q$ as $\NatPair{a}{b}$: for $r=1$, return the application of $\LambdaSyntaxDecode{a}$ to $\LambdaSyntaxDecode{b}$; for $r=2$, return the abstraction with binder $x_a$ and body $\LambdaSyntaxDecode{b}$. Each unpaired component is at most $q$, and $q<e$ in these two cases. Recursion on the code therefore terminates. Induction on a term proves the first identity, using the inverse equations for numerical pairing. Strong induction on $e$ proves the second: the recursive calls recover the component codes, pairing recovers $q$, and $e=3q+r$. The same inequalities prove the assertion about subterm codes.
+    Given $e$, put $q:=\Floor{e/3}$ and $r:=e\bmod3$. If $r=0$, return $x_q$. Otherwise unpair $q$ as
+    $\NatPair{a}{b}$: for $r=1$, return the application of $\LambdaSyntaxDecode{a}$ to $\LambdaSyntaxDecode{b}$; for $r=2$,
+    return the abstraction with binder $x_a$ and body $\LambdaSyntaxDecode{b}$. Each unpaired component is at most $q$, and
+    $q<e$ in these two cases. Recursion on the code therefore terminates. Induction on a term proves the first identity,
+    using the inverse equations for numerical pairing.
 -/
 def decode (e : ℕ) : Term :=
   if h : e % 3 = 0 then .var (e / 3)
@@ -69,6 +73,13 @@ decreasing_by
   kind: proposition
   title: Coding and decoding lambda syntax
 -/
+/-@ booklink:
+  source: polish-space-book/appendix-lambda-calculus-computability.md
+  target: proof
+  excerpt: |
+    Induction on $e$ proves the second: the recursive calls
+    recover the component codes, pairing recovers $q$, and $e=3q+r$.
+-/
 @[simp] theorem code_decode (e : ℕ) : (decode e).code = e := by
   induction e using Nat.strong_induction_on with
   | h e ih =>
@@ -93,7 +104,7 @@ theorem code_injective : Function.Injective code :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    We implement the finite-table reduction tests by closed lambda terms. At this stage the answer table is numerical data:
+    We implement answer-table tests by closed lambda terms. At this stage the answer table is numerical data:
     the programs inspect the stored pairs without querying any input name. Agreement of these stored answers with the actual
     name is the separate finite check in §{sec:lambda-input-certificates}. Choose the distinguished input variable to be
     $o=x_0$, whose syntax code is zero. All other syntax codes are positive.
@@ -108,16 +119,37 @@ def codeEquiv : Term ≃ ℕ where
   left_inv := decode_code
   right_inv := code_decode
 
+/-@ booklink:
+  source: polish-space-book/appendix-lambda-calculus-computability.md
+  target: proof
+  excerpt: |
+    The same inequalities prove the assertion about subterm
+    codes.
+-/
 theorem code_app_left_lt (M N : Term) : M.code < (Term.app M N).code := by
   have := Nat.left_le_pair M.code N.code
   simp only [code]
   omega
 
+/-@ booklink:
+  source: polish-space-book/appendix-lambda-calculus-computability.md
+  target: proof
+  excerpt: |
+    The same inequalities prove the assertion about subterm
+    codes.
+-/
 theorem code_app_right_lt (M N : Term) : N.code < (Term.app M N).code := by
   have := Nat.right_le_pair M.code N.code
   simp only [code]
   omega
 
+/-@ booklink:
+  source: polish-space-book/appendix-lambda-calculus-computability.md
+  target: proof
+  excerpt: |
+    The same inequalities prove the assertion about subterm
+    codes.
+-/
 theorem code_lam_body_lt (x : ℕ) (M : Term) : M.code < (Term.lam x M).code := by
   have := Nat.right_le_pair x M.code
   simp only [code]

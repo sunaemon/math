@@ -42,9 +42,11 @@ theorem eliminate_subst_fv_below (φ : AlphaFormula (L.sum (functionSymbols ι))
     For equality elimination, choose $B$ above all free-variable indices in $\theta$ and all variable indices in
     $t,r$. By bound-name invariance, the translated equality can use the value names $u=v_B$ and $v=v_{B+1}$,
     with internal graph indices $B+2$. Open its two value graphs and their final equality $u=v$.
-    The conditional substitution lemma for the first graph turns the translated $\theta\subst{x}{t}$ into
-    $\eta\subst{x}{u}$. Ordinary equality elimination gives $\eta\subst{x}{v}$, and the conditional lemma for the
-    second graph gives the translation of $\theta\subst{x}{r}$. Discharge the two value assumptions
+    Use the implication proved under the graph assumption in the proof of
+    \termuse{relational substitution for function elimination}. For the first graph it turns the translation of
+    $\theta\subst{x}{t}$ into
+    $\eta\subst{x}{u}$. Ordinary equality elimination gives $\eta\subst{x}{v}$. Using the reverse implication for
+    the second graph gives the translation of $\theta\subst{x}{r}$. Discharge the two value assumptions
     by existential elimination.
     Their names are not free in either original translated premise or in the final conclusion: all such free-variable
     indices are below $B$. This proves the equality-elimination implication in the old theory, ready to be applied

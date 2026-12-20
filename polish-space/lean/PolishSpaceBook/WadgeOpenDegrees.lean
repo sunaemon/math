@@ -107,8 +107,8 @@ variable {X : Type*} [TopologicalSpace X]
   source: polish-space-book/wadge-hierarchy.md
   target: prose
   excerpt: |
-    \begin{proof}[Proof] Let $U\IncludedIn X$ be open. Choose a countable clopen basis $\Sequence{B_n}{n\in\omega}$.
-    Put $C_n=B_n$ when $B_n\IncludedIn U$, and put $C_n=\emptyset$ otherwise. The basis property gives
+    \begin{proof}[Proof] Let $U\IncludedIn X$ be open. Choose a countable clopen base $\Sequence{B_n}{n\in\omega}$.
+    Put $C_n=B_n$ when $B_n\IncludedIn U$, and put $C_n=\emptyset$ otherwise. The base property gives
     $$
     U=\bigcup_{n\in\omega}C_n
     $$
@@ -116,8 +116,8 @@ variable {X : Type*} [TopologicalSpace X]
     $$
     f(x)(n)=
     \begin{cases}
-    1, & x\in C_n,\\
-    0, & x\notin C_n.
+    1, & \CaseIf{x\in C_n},\\
+    0, & \CaseIf{x\notin C_n}.
     \end{cases}
     $$
     Each coordinate is continuous because $C_n$ is clopen, hence $f$ is continuous into the product space. By construction,
@@ -193,8 +193,8 @@ theorem open_reducible [SecondCountableTopology X] (hzero : IsZeroDimensional X)
     $$
     g(x)=
     \begin{cases}
-    y_n, & n\text{ is the least coordinate with }x(n)=1,\\
-    y_\infty, & x=0^\omega.
+    y_n, & \CaseIf{n\text{ is the least coordinate with }x(n)=1},\\
+    y_\infty, & \CaseIf{x=0^\omega}.
     \end{cases}
     $$
     The map is continuous away from $0^\omega$: if the first $1$ occurs in coordinate $n$, then its value is fixed

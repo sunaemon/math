@@ -27,16 +27,22 @@ theorem zfc_boundedAll_ex {n : ℕ} (i : Fin n)
 /-@ booklink:
   source: polish-space-book/appendix-set-theory.md
   exclude-books: polish-space-ch1
-  target: prose
-  excerpt: |
-    For every $n\in\NN$, each of $\Sigma_n$, $\Pi_n$, and $\Delta_n$ is closed under bounded universal and existential
-    quantification, with all other parameters retained. At positive levels the required equivalences are provable in ZFC.
+  target: statement
+  kind: proposition
+  title: Bounded quantification in the Lévy hierarchy
 -/
 theorem LevyClass.boundedAll {p : LevyPolarity} {k n : ℕ}
     {φ : ForcingFormulas.Formula (n + 1)} (h : LevyClass p k φ) (i : Fin n) :
     LevyClass p k (boundedAll i φ) :=
   (levy_boundedQuantifiers_of_collection fullZFC_collectionSchema k h i).1
 
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: statement
+  kind: proposition
+  title: Bounded quantification in the Lévy hierarchy
+-/
 theorem LevyClass.boundedExists {p : LevyPolarity} {k n : ℕ}
     {φ : ForcingFormulas.Formula (n + 1)} (h : LevyClass p k φ) (i : Fin n) :
     LevyClass p k (boundedExists i φ) :=
@@ -58,10 +64,24 @@ theorem LevyPi.boundedExists {k n : ℕ} {φ : ForcingFormulas.Formula (n + 1)}
     (h : LevyPi k φ) (i : Fin n) : LevyPi k (boundedExists i φ) :=
   LevyClass.boundedExists h i
 
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: statement
+  kind: proposition
+  title: Bounded quantification in the Lévy hierarchy
+-/
 theorem LevyDelta.boundedAll {k n : ℕ} {φ : ForcingFormulas.Formula (n + 1)}
     (h : LevyDelta k φ) (i : Fin n) : LevyDelta k (boundedAll i φ) :=
   (levyDelta_boundedQuantifiers_of_collection fullZFC_collectionSchema k h i).1
 
+/-@ booklink:
+  source: polish-space-book/appendix-set-theory.md
+  exclude-books: polish-space-ch1
+  target: statement
+  kind: proposition
+  title: Bounded quantification in the Lévy hierarchy
+-/
 theorem LevyDelta.boundedExists {k n : ℕ} {φ : ForcingFormulas.Formula (n + 1)}
     (h : LevyDelta k φ) (i : Fin n) : LevyDelta k (boundedExists i φ) :=
   (levyDelta_boundedQuantifiers_of_collection fullZFC_collectionSchema k h i).2

@@ -128,7 +128,8 @@ assumptions on the resulting real. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Directedness makes this union a function, and the dense length requirements make its domain all of $\omega$.
+    Directedness makes this union a function. If $G$ meets the dense set of conditions of length at least $k$
+    for each $k\in\omega$, its domain is all of $\omega$.
     Thus the name evaluates to the generic real constructed in §{sec:cohen-forcing-detail}.
 -/
 theorem modelGeneric_cohen_unionName {M : ZFSet.{u}} (hM : M.IsTransitive)

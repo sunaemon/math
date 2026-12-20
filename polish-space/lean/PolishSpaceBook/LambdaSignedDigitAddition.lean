@@ -151,11 +151,15 @@ def signedAdditionProgram : AlphaTerm := compositionProgram cauchySignedNameProg
     Recall the numerator program $\LambdaTermName{signedNumerator}$ and the reverse translator
     $\LambdaTermName{cauchyToSigned}$ from the preceding proof. Define
     $$\begin{aligned}
-    \LambdaTermName{sumNumerators}&:= \lambdaab{o}{ \lambdaab{n}{ \LambdaAdd\,( \LambdaTermName{signedNumerator}(
-    \LambdaTermName{input}_1o)n)\,( \LambdaTermName{signedNumerator}( \LambdaTermName{input}_2o)n)}},\\
-    \LambdaTermName{average}&:=\lambdaab{o}{\lambdaab{n}{\LambdaNumericPair\,(\LambdaTermName{sumNumerators}on)\,
+    &\LambdaTermName{sumNumerators}:=\\
+    &\quad \lambdaab{o}{\lambdaab{n}{\begin{aligned}[t]
+    &\LambdaAdd\,( \LambdaTermName{signedNumerator}(
+    \LambdaTermName{input}_1o)n)\,( \LambdaTermName{signedNumerator}(\\
+    &\quad \LambdaTermName{input}_2o)n)
+    \end{aligned}}},\\
+    &\LambdaTermName{average}:=\lambdaab{o}{\lambdaab{n}{\LambdaNumericPair\,(\LambdaTermName{sumNumerators}on)\,
     (\LambdaAdd\,n\,\ChurchNumeral{2})}},\\
-    \LambdaTermName{addSigned}&:=\lambdaab{o}{\lambdaab{n}{\LambdaTermName{cauchyToSigned}(\LambdaTermName{average}o)n}}.
+    &\LambdaTermName{addSigned}:=\lambdaab{o}{\lambdaab{n}{\LambdaTermName{cauchyToSigned}(\LambdaTermName{average}o)n}}.
     \end{aligned}$$
     The projection terms supply the two input names to $\LambdaTermName{signedNumerator}$. Addition and pairing then
     make $\LambdaTermName{average}$ compute

@@ -98,7 +98,7 @@ all branches in the larger model. -/
   excerpt: |
     \begin{proof}[Proof] If $M$ has a branch, its function graph belongs to $M$ and therefore to $N$.
     Conversely, suppose $M$ has no branch through $T$. The internal dependent-choice argument in
-    §{sec:internal-tree-branches} shows that the strict-extension relation on its nodes satisfies the internal
+    §{sec:internal-tree-branches} shows that the proper-extension relation on its nodes satisfies the internal
     subset-minimum condition: a nonempty internal subset without a minimum would produce a branch in $M$.
     The construction in §{sec:internal-rank-existence} therefore gives an ordinal $\alpha\in M$ and a function graph
     $\rho:T\to\alpha$ in $M$ that strictly decreases along proper extensions. We use this decreasing-rank property;

@@ -34,7 +34,7 @@ lemma orderPredecessors_nested {A R : ZFSet.{u}}
   target: prose
   excerpt: |
     \begin{proof}[Proof]
-    Write $aRb$ for $\langle a,b\rangle\in R$.
+    Write $aRb$ for $\Pair{a}{b}\in R$.
     Let $\beta_a$ be the unique ordinal selected by $\psi$, and let $f_a:D_a\to\beta_a$ be its representation.
     If $aRb$, transitivity of the order gives
     $$\{x\in D_b:xRa\}=D_a.$$

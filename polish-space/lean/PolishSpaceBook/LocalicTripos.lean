@@ -14,7 +14,8 @@ variable (Ω : Type u) [Order.Frame Ω]
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    The forcing side of the story begins with a complete Heyting algebra $\Omega$, equivalently a locale of truth values.
+    Start with a complete \termforward{Heyting algebra} $\Omega$, or \termforward{frame}, as defined in
+    §{sec:cat-toposes}. Its elements are the opens of the locale of truth values.
     Define a predicate on a set $I$ to be a function
     $$\varphi:I\to\Omega,$$
     ordered pointwise. For $f:I\to J$, reindexing is pullback:
@@ -52,7 +53,8 @@ def localicIndexedHeyting : (Type u)ᵒᵖ ⥤ HeytAlg.{u} where
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    The forcing side of the story begins with a complete Heyting algebra $\Omega$, equivalently a locale of truth values.
+    Start with a complete \termforward{Heyting algebra} $\Omega$, or \termforward{frame}, as defined in
+    §{sec:cat-toposes}. Its elements are the opens of the locale of truth values.
     Define a predicate on a set $I$ to be a function
     $$\varphi:I\to\Omega,$$
     ordered pointwise. For $f:I\to J$, reindexing is pullback:
@@ -81,7 +83,8 @@ noncomputable def localicExists {I J : Type u} (f : I → J) : (I → Ω) →o (
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    The forcing side of the story begins with a complete Heyting algebra $\Omega$, equivalently a locale of truth values.
+    Start with a complete \termforward{Heyting algebra} $\Omega$, or \termforward{frame}, as defined in
+    §{sec:cat-toposes}. Its elements are the opens of the locale of truth values.
     Define a predicate on a set $I$ to be a function
     $$\varphi:I\to\Omega,$$
     ordered pointwise. For $f:I\to J$, reindexing is pullback:
@@ -110,7 +113,8 @@ noncomputable def localicForall {I J : Type u} (f : I → J) : (I → Ω) →o (
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    The forcing side of the story begins with a complete Heyting algebra $\Omega$, equivalently a locale of truth values.
+    Start with a complete \termforward{Heyting algebra} $\Omega$, or \termforward{frame}, as defined in
+    §{sec:cat-toposes}. Its elements are the opens of the locale of truth values.
     Define a predicate on a set $I$ to be a function
     $$\varphi:I\to\Omega,$$
     ordered pointwise. For $f:I\to J$, reindexing is pullback:
@@ -145,7 +149,8 @@ theorem localic_exists_adjunction {I J : Type u} (f : I → J) :
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    The forcing side of the story begins with a complete Heyting algebra $\Omega$, equivalently a locale of truth values.
+    Start with a complete \termforward{Heyting algebra} $\Omega$, or \termforward{frame}, as defined in
+    §{sec:cat-toposes}. Its elements are the opens of the locale of truth values.
     Define a predicate on a set $I$ to be a function
     $$\varphi:I\to\Omega,$$
     ordered pointwise. For $f:I\to J$, reindexing is pullback:
@@ -180,7 +185,8 @@ theorem localic_forall_adjunction {I J : Type u} (f : I → J) :
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    The forcing side of the story begins with a complete Heyting algebra $\Omega$, equivalently a locale of truth values.
+    Start with a complete \termforward{Heyting algebra} $\Omega$, or \termforward{frame}, as defined in
+    §{sec:cat-toposes}. Its elements are the opens of the locale of truth values.
     Define a predicate on a set $I$ to be a function
     $$\varphi:I\to\Omega,$$
     ordered pointwise. For $f:I\to J$, reindexing is pullback:
@@ -225,7 +231,8 @@ theorem localic_exists_beckChevalley {I I' J J' : Type u}
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    The forcing side of the story begins with a complete Heyting algebra $\Omega$, equivalently a locale of truth values.
+    Start with a complete \termforward{Heyting algebra} $\Omega$, or \termforward{frame}, as defined in
+    §{sec:cat-toposes}. Its elements are the opens of the locale of truth values.
     Define a predicate on a set $I$ to be a function
     $$\varphi:I\to\Omega,$$
     ordered pointwise. For $f:I\to J$, reindexing is pullback:
@@ -270,7 +277,8 @@ theorem localic_forall_beckChevalley {I I' J J' : Type u}
   source: polish-space-book/tripos-topos-forcing-realizability.md
   target: prose
   excerpt: |
-    The forcing side of the story begins with a complete Heyting algebra $\Omega$, equivalently a locale of truth values.
+    Start with a complete \termforward{Heyting algebra} $\Omega$, or \termforward{frame}, as defined in
+    §{sec:cat-toposes}. Its elements are the opens of the locale of truth values.
     Define a predicate on a set $I$ to be a function
     $$\varphi:I\to\Omega,$$
     ordered pointwise. For $f:I\to J$, reindexing is pullback:

@@ -109,8 +109,6 @@ def instanceB {n : ℕ} (B : arithmetic.Formula (Fin 3))
     Define the following computable family of arithmetic sentences:
     $$\sigma_e:=\exists u\,\bigl(B(\ArithmeticNumeral{e},\ArithmeticNumeral{0},u)
       \land\forall v\,(v\le u\to\neg B(\ArithmeticNumeral{e},\ArithmeticNumeral{1},v))\bigr).$$
-    The comparison of certificate sizes is a Rosser comparison: a certificate for output $0$ is accepted only if no
-    certificate for output $1$ has appeared at or below its size. We need only the following two implications.
 -/
 /-- The actual displayed arithmetic sentence, rather than a supplied family specification. -/
 def sigma (B : arithmetic.Formula (Fin 3)) (e : ℕ) : arithmetic.Sentence :=

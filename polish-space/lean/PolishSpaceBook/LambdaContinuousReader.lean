@@ -195,7 +195,8 @@ theorem continuousReaderBody_subst (O N W : AlphaTerm) (x : ℕ) (hx : 43 ≠ x)
     \LambdaContinuousReader&:=\lambdaab{a}{\lambdaab{n}{
      \LambdaResultSearch\,\LambdaCylinderTest{a}{n}\,\LambdaNumericProjection{2}}}.
     \end{aligned}$$
-    Expand all abbreviations before binding their parameters, choosing the internal binders fresh. This defines one closed finite lambda term, with no dependence on the domain or the map to be represented.
+    Expand all abbreviations before binding their parameters, choosing the internal binders fresh. This defines one closed
+    lambda term, with no dependence on the domain or the map to be represented.
 -/
 def continuousReaderProgram : AlphaTerm :=
   lam 40 (lam 41 (continuousReaderBody (var 40) (var 41)))
@@ -241,10 +242,11 @@ theorem continuousReaderProgram_start (n : ℕ) :
   source: polish-space-book/computable-polish-spaces-tte.md
   target: prose
   excerpt: |
-    For numerical input $n$, search all pairs $(N,v)$ in their numerical coding order. At each stage read the prefix
-    $s=\restrict{p}{N}$ and query $r$ at the code of $(n,s,v)$. Return $v$ if the answer is nonzero, and continue otherwise.
+    For numerical input $n$, search all pairs $\Pair{N}{v}$ in code order. At each stage read the prefix
+    $s=\restrict{p}{N}$ and query $r$ at the code of $\Tuple{n,s,v}$. Return $v$ if the answer is nonzero, and continue
+    otherwise.
     Each trial reads only finitely many input digits and makes one certificate query, so it terminates for every joined
-    oracle. The prefix reader in §{sec:lambda-input-prefixes} produces the numerical list code of the first $N$ input values
+    oracle. The prefix reader in §{sec:lambda-input-prefixes} produces the list code of the first $N$ input values
     by appending one value at each recursion step. Its accessor may itself be a lambda term, so it also reads the second
     component of a joined name. Triple encoding, the two oracle projections, and the test use the numerical lambda terms
     already constructed. The uniform search lemma therefore gives a single closed lambda term, independent of $D$ and $F$.

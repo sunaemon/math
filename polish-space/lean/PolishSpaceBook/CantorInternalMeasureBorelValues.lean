@@ -20,9 +20,10 @@ This keeps the original labels, including those whose cylinders have no binary p
   target: prose
   excerpt: |
     Let $c$ be a valid Borel code with its label graph in $M$. Write $A$ for its full external
-    interpretation on Cantor space and $X=\BorelInterpretation{c}{M}$ for its internal interpretation there.
-    For codes using the standard Baire-cylinder labels, this means first evaluating those same labels and
-    then intersecting with $Y_M$. Labels whose cylinders have no binary points contribute the empty set.
+    interpretation on Cantor space and $X:=\BorelInterpretation{c}{M}\cap Y_M$ for its internal Cantor-space
+    interpretation. For codes using the standard Baire-cylinder labels, $\BorelInterpretation{c}{M}$ evaluates
+    those same labels in $X_M$, and $X$ is obtained by intersecting with $Y_M$. Labels whose cylinders have no binary
+    points contribute the empty set.
     The internal interpretation construction and bounded Separation give $X\in M$.
 -/
 def internalBorelCantorSet (M : ZFSet.{u}) (c : BorelExpression) (hw : WellFounded c.Child) : ZFSet.{u} :=
@@ -61,6 +62,37 @@ lemma internal_subset_complement_of_points {M X : ZFSet.{u}} {A : Set (ℕ → B
   intro hs
   exact hS ((cantorPointGraph_mem_internalLevelIntersection M S x).mp hs).2 ((hp x).mp hg).2
 
+/-- For arbitrary sets the measure application denotes outer measure. The countable union
+of the inner approximations witnesses measurability in the completion. -/
+/-@ booklink:
+  source: polish-space-book/appendix-measure-absoluteness.md
+  target: proof
+  excerpt: |
+    For each $n\in\NN$, take such approximations with error less than $1/(n+1)$.
+    Their closed inner sets have a Borel union $H\IncludedIn A$. The outer measure of $\SetDifference{A}{H}$
+    is at most each error, hence zero. Thus $A$ is measurable in the completion and its completed measure
+    equals $\mu(H)=\mu^*(A)$.
+-/
+theorem InternallyApproximable.completed {M : ZFSet.{u}} {A : Set (ℕ → Bool)}
+    (h : InternallyApproximable M A) :
+    NullMeasurableSet A fairCoinProduct ∧
+    ∃ H ⊆ A, MeasurableSet H ∧ fairCoinProduct.real H = fairCoinProduct.real A := by
+  choose T O ht using fun n : ℕ => h (1 / ((n : ℝ) + 1)) (by positivity)
+  let H := ⋃ n, treeBody (T n)
+  have hH : MeasurableSet H := MeasurableSet.iUnion fun n => (isClosed_treeBody (T n)).measurableSet
+  have hsub : H ⊆ A := Set.iUnion_subset fun n => (ht n).2.2.2.1
+  have hnull : fairCoinProduct (A \ H) = 0 := by
+    apply (measureReal_eq_zero_iff (μ := fairCoinProduct)).mp
+    apply le_antisymm _ measureReal_nonneg
+    by_contra! hpos
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt hpos
+    have hdiff : A \ H ⊆ openFromWords (O n) \ treeBody (T n) :=
+      Set.sdiff_subset_sdiff (ht n).2.2.2.2.1 (Set.subset_iUnion (fun k => treeBody (T k)) n)
+    exact (not_lt_of_ge (measureReal_mono (μ := fairCoinProduct) hdiff)) ((ht n).2.2.2.2.2.trans hn)
+  have hae : A =ᵐ[fairCoinProduct] H :=
+    ae_eq_set.mpr ⟨hnull, by rw [Set.sdiff_eq_empty.mpr hsub, measure_empty]⟩
+  exact ⟨⟨H, hH, hae⟩, H, hsub, hH, (measureReal_congr hae).symm⟩
+
 variable {M : ZFSet.{u}} (hM : M.IsTransitive)
   (hinf : M ⊨ infinitySentence) (hpair : M ⊨ pairingSentence)
   (hunion : M ⊨ unionSentence) (hpower : M ⊨ powerSentence)
@@ -74,9 +106,10 @@ include hM hinf hpair hunion hpower hsep
   target: prose
   excerpt: |
     Let $c$ be a valid Borel code with its label graph in $M$. Write $A$ for its full external
-    interpretation on Cantor space and $X=\BorelInterpretation{c}{M}$ for its internal interpretation there.
-    For codes using the standard Baire-cylinder labels, this means first evaluating those same labels and
-    then intersecting with $Y_M$. Labels whose cylinders have no binary points contribute the empty set.
+    interpretation on Cantor space and $X:=\BorelInterpretation{c}{M}\cap Y_M$ for its internal Cantor-space
+    interpretation. For codes using the standard Baire-cylinder labels, $\BorelInterpretation{c}{M}$ evaluates
+    those same labels in $X_M$, and $X$ is obtained by intersecting with $Y_M$. Labels whose cylinders have no binary
+    points contribute the empty set.
     The internal interpretation construction and bounded Separation give $X\in M$.
 -/
 lemma internalBorelCantorSet_mem (c : BorelExpression) (hw : WellFounded c.Child)
@@ -106,7 +139,7 @@ lemma internalBorelCantorSet_mem (c : BorelExpression) (hw : WellFounded c.Child
     \IncludedIn\SetDifference{Y_M}{\InternalTreeBody{M}{S}}.$$
     Monotonicity, the complement formula, and the closed-value identities yield
     $$\mu(\TreeBody{T})\le\nu(X)\le1-\mu(\TreeBody{S})=\mu(U(O)).$$
-    The external value $\mu(A)$ lies in the same interval, whose length is
+    The outer measure $\mu^*(A)$ lies in the same interval, whose length is
     $\mu(\SetDifference{U(O)}{\TreeBody{T}})<\varepsilon$.
     Since $\varepsilon$ is arbitrary, the two values coincide.
 -/

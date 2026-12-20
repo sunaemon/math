@@ -31,7 +31,7 @@ chosen for the code space matters.
 <!-- formalization: skip-end -->
 
 ## Wadge Reducibility {#sec:wadge-reducibility}
-\index{Wadge reducibility}
+\termref{Wadge reducibility}
 
 For $A \IncludedIn X$ and $B \IncludedIn Y$ with $X, Y$ zero-dimensional Polish, $A$
 **\termdefineas{Wadge reducibility}{Wadge-reduces}** to $B$, written $A \le_W B$, if there exists a continuous map $f :
@@ -52,13 +52,11 @@ otherwise
 \termdefine{non-self-dual}. For nonempty $X$, the trivial degrees $[\emptyset]_W$ and $[X]_W$ are non-self-dual and
 mutually dual. A
 self-dual degree is one on which a continuous self-map can swap "in" and "out" of $A$. Typical examples are
-nonempty proper clopen sets <!--
-formalization: skip-begin (引用・背景説明・読書案内:
-自明な2次数の非自己双対性、自己双対性と補集合への連続還元の同値、および非自明clopenの例はWadgeHierarchyへ接続した。
-残るself-dual joinは局所証明を展開しない例示であり、後続の補題としては使用しない。)
---> and, more generally, self-dual joins of a set with its complement.<!--
-formalization: skip-end
--->
+nonempty proper clopen sets. More generally, use the discrete two-point space to tag the two parts of
+the join of $A$ with its complement in $\TwoPointSpace\times X$ by setting
+$$J=(\{0\}\times A)\cup(\{1\}\times(\SetDifference{X}{A})).$$
+Swapping the two tags and keeping the second coordinate fixed gives a continuous map interchanging $J$
+and its complement. This map witnesses both reductions, so the join is self-dual.
 
 For a pointclass $\Gamma$, write $\check\Gamma := \{\SetDifference{X}{A} : A \in \Gamma\}$ for the
 **\termdefine{dual class}**. Wadge degrees come paired with their duals; <!--
@@ -77,7 +75,8 @@ formalization: skip-end
   \vars{s}{Seq}
 \end{mathmeta}
 
-Wadge degrees are computed by games. For $A, B \IncludedIn \BaireSpace$, the \termdefine{Wadge game} $G_W(A, B)$ is
+Wadge degrees are computed by games. For $A \IncludedIn \BaireSpace$ and $B \IncludedIn \BaireSpace$, the
+\termdefine{Wadge game} $G_W(A, B)$ is
 played as follows. At round $n$, Player I plays a natural number $a_n$, and Player II replies with a natural number
 or a *pass*. Every finite sequence of such moves is allowed. II must make infinitely many non-pass moves to win:
 II may wait any finite number of rounds for the next output coordinate, but must eventually produce every coordinate.
@@ -127,8 +126,8 @@ put $s_n:=\restrict{x}{n+1}$. Start with $k_0:=0$ and apply the rule
 $$
 \Pair{c_n}{k_{n+1}}:=
 \begin{cases}
-\Pair{f(\widehat{s_n})(k_n)+1}{k_n+1},&K_f(s_n,k_n),\\
-\Pair{0}{k_n},&\text{otherwise}.
+\Pair{f(\widehat{s_n})(k_n)+1}{k_n+1},&\CaseIf{K_f(s_n,k_n)},\\
+\Pair{0}{k_n},&\CaseOtherwise.
 \end{cases}
 $$
 Here $c_n$ is II's next coded move, and $k_n$ is the number of genuine moves already made. The count and all
@@ -149,7 +148,7 @@ $y(n)+1$. Keeping the full coded history, define
 $$
 \begin{aligned}
 p_0&:=\emptySeq,& a_n&:=\tau(p_n),\\
-p_{n+1}&:=p_n\concat\Pair{a_n}{y(n)+1},& g(y)(n)&:=a_n.
+p_{n+1}&:=p_n\concat\SingletonSeq{a_n}\concat\SingletonSeq{y(n)+1},& g(y)(n)&:=a_n.
 \end{aligned}
 $$
 If two inputs $y$ agree before coordinate $n$, induction gives the same $p_n$ and hence the same $a_n$.
@@ -230,7 +229,8 @@ This is the ordinary integer game to which Borel determinacy applies.
 Hence Borel determinacy from §{sec:martin-borel-det} supplies the determinacy hypothesis in ZFC. For arbitrary subsets
 of $\BaireSpace$, the same conclusion holds under AD.
 
-\begin{corollary*}[Semi-linear ordering principle] For any two Borel subsets $A, B \IncludedIn \BaireSpace$, either $A
+\begin{corollary*}[Semi-linear ordering principle] For any two Borel subsets $A \IncludedIn \BaireSpace$ and $B
+\IncludedIn \BaireSpace$, either $A
 \le_W B$ or $B \le_W \SetDifference{\BaireSpace}{A}$. Thus any two degrees become comparable after possibly replacing
 one of their sets by its complement.
 \end{corollary*}
@@ -291,8 +291,8 @@ $d_0\in \SetDifference{Y}{D}$. The map
 $$
 f(x)=
 \begin{cases}
-d_1, & x\in C,\\
-d_0, & x\notin C
+d_1, & \CaseIf{x\in C},\\
+d_0, & \CaseIf{x\notin C}
 \end{cases}
 $$
 is continuous because $C$ is clopen, and $C=f^{-1}(D)$. Thus $C\le_W D$. The reverse reduction is identical, so
@@ -323,8 +323,8 @@ Moreover, every proper open non-closed subset of a zero-dimensional Polish space
 
 \end{proposition*}
 
-\begin{proof}[Proof] Let $U\IncludedIn X$ be open. Choose a countable clopen basis $\Sequence{B_n}{n\in\omega}$.
-Put $C_n=B_n$ when $B_n\IncludedIn U$, and put $C_n=\emptyset$ otherwise. The basis property gives
+\begin{proof}[Proof] Let $U\IncludedIn X$ be open. Choose a countable clopen base $\Sequence{B_n}{n\in\omega}$.
+Put $C_n=B_n$ when $B_n\IncludedIn U$, and put $C_n=\emptyset$ otherwise. The base property gives
 $$
 U=\bigcup_{n\in\omega}C_n
 $$
@@ -332,8 +332,8 @@ with each $C_n$ clopen. Define $f:X\to\CantorSpace$ by
 $$
 f(x)(n)=
 \begin{cases}
-1, & x\in C_n,\\
-0, & x\notin C_n.
+1, & \CaseIf{x\in C_n},\\
+0, & \CaseIf{x\notin C_n}.
 \end{cases}
 $$
 Each coordinate is continuous because $C_n$ is clopen, hence $f$ is continuous into the product space. By construction,
@@ -353,8 +353,8 @@ $y_\infty$. Define $g:\CantorSpace\to Y$ by
 $$
 g(x)=
 \begin{cases}
-y_n, & n\text{ is the least coordinate with }x(n)=1,\\
-y_\infty, & x=0^\omega.
+y_n, & \CaseIf{n\text{ is the least coordinate with }x(n)=1},\\
+y_\infty, & \CaseIf{x=0^\omega}.
 \end{cases}
 $$
 The map is continuous away from $0^\omega$: if the first $1$ occurs in coordinate $n$, then its value is fixed
@@ -453,8 +453,8 @@ Define $f:X\to\CantorSpace$ by
 $$
 f(x)(\NatPair{n}{k})=
 \begin{cases}
-0, & x\in V_{n,k},\\
-1, & x\notin V_{n,k}.
+0, & \CaseIf{x\in V_{n,k}},\\
+1, & \CaseIf{x\notin V_{n,k}}.
 \end{cases}
 $$
 The pairing is a bijection, so this prescribes exactly one value at every coordinate. Each coordinate is continuous
@@ -523,8 +523,8 @@ increasing open approximation at a first stage, with the answer determined by th
 \begin{mathmeta}
   \vars{n}{Nat}
 \end{mathmeta}
-\index{Hausdorff difference hierarchy}
-\index{difference hierarchy}
+\termref{Hausdorff difference hierarchy}
+\termref{difference hierarchy}
 
 <!--
 formalization: skip-begin (引用・背景説明・読書案内:
@@ -533,7 +533,7 @@ Hausdorffの逆方向の定理・証明は後続で個別に対応済みで、�
 -->
 The first refinement inside the Wadge hierarchy is already visible at the second Borel level. The class $\bDelta^0_2$ is
 much larger than the clopen sets, but its members are still obtained by a controlled alternation of open approximations.
-This is the **\termdefine{Hausdorff difference hierarchy}** [@Hausdorff1914].<!--
+This is the \termdefine{Hausdorff difference hierarchy} [@Hausdorff1914].<!--
 formalization: skip-end
 -->
 
@@ -619,7 +619,7 @@ relative to $F_\xi$.
 This derivative reaches the empty set at a countable stage. To see first that some stage stabilizes, choose an
 ordinal whose cardinality exceeds that of the power set of $X$. Two stages below it must agree; since the sequence
 is decreasing, an adjacent pair must also agree. Let $\theta$ be the first ordinal with $F_{\theta+1}=F_\theta$.
-Fix a countable basis $\Sequence{B_n}{n\in\omega}$ of $X$. For every $\xi<\theta$, choose $n(\xi)$ such that
+Fix a countable base $\Sequence{B_n}{n\in\omega}$ of $X$. For every $\xi<\theta$, choose $n(\xi)$ such that
 $$
 B_{n(\xi)}\cap F_\xi\ne\emptyset,
 \qquad
@@ -732,8 +732,10 @@ The same continuous map reduces complements whenever it reduces the original set
 using this complement law shows that the relation on representatives is reflexive and transitive.
 Write $A\preceq B$ for this relation. We claim that $A\preceq B$ and $B\preceq A$ hold exactly when
 $A\equiv_W B$ or $A\equiv_W\SetDifference{\BaireSpace}{B}$.
-If the two reductions use the same complement parity, their composition gives the required mutual reductions
-directly. If their parities differ, composition gives $A\le_W\SetDifference{\BaireSpace}{A}$ and
+If neither reduction takes a complement, we have $A\equiv_W B$. If both do, complementing both sides of
+the reduction from $B$ to $\SetDifference{\BaireSpace}{A}$ gives the reverse reduction from
+$\SetDifference{\BaireSpace}{B}$ to $A$, hence $A\equiv_W\SetDifference{\BaireSpace}{B}$.
+If exactly one reduction takes a complement, composition gives $A\le_W\SetDifference{\BaireSpace}{A}$ and
 $B\le_W\SetDifference{\BaireSpace}{B}$. Complementing these reductions makes both sets self-dual,
 so the complement choices can be removed and again yield mutual reductions. The converse is immediate.
 Thus mutual coarse reducibility means precisely equality of coarse degrees. Transitivity now also shows that
@@ -776,8 +778,8 @@ $$
 For each binary sequence $z\in\CantorSpace$, play all games
 $$G^z_n :=
 \begin{cases}
-G_W(A_n,A_{n+1}), & z(n)=0,\\
-G_W(A_n,\SetDifference{\BaireSpace}{A_{n+1}}), & z(n)=1
+G_W(A_n,A_{n+1}), & \CaseIf{z(n)=0},\\
+G_W(A_n,\SetDifference{\BaireSpace}{A_{n+1}}), & \CaseIf{z(n)=1}
 \end{cases}
 \qquad (n\in\omega)
 $$
@@ -788,8 +790,8 @@ $$
 \begin{aligned}
 y^z_{n,t}(k)&=
 \begin{cases}
-x^z_{n+1}(k),&k<t,\\
-0,&k\ge t,
+x^z_{n+1}(k),&\CaseIf{k<t},\\
+0,&\CaseIf{k\ge t},
 \end{cases}\\
 x^z_n(t)&=g^{z(n)}_n(y^z_{n,t})(t).
 \end{aligned}
@@ -811,14 +813,14 @@ Since I wins every board, the displayed equivalences give
 $$
 \varepsilon_n(z)=
 \begin{cases}
-1-\varepsilon_{n+1}(z), & z(n)=0,\\
-\varepsilon_{n+1}(z), & z(n)=1.
+1-\varepsilon_{n+1}(z), & \CaseIf{z(n)=0},\\
+\varepsilon_{n+1}(z), & \CaseIf{z(n)=1}.
 \end{cases}
 $$
 
 Set
 $$D:=\{z\in\CantorSpace:\varepsilon_0(z)=1\}.$$
-Since $D$ is the inverse image of the Borel set $A_0$ under the continuous map $z\mapsto x^z_0$,
+Since $D$ is the preimage of the Borel set $A_0$ under the continuous map $z\mapsto x^z_0$,
 it is Borel and therefore has the \termuse{Baire property}.
 
 The set $D$ is a flip set. Indeed, if $z'$ is obtained from $z$ by changing only coordinate $n$, the tail dependence
@@ -839,7 +841,7 @@ $$
 $$
 For the second inclusion, apply the first to $h_n(x)$ and use that $h_n$ is its own inverse and exchanges the two
 sides of $D$. Thus $\cyl{s}\IncludedIn M\cup h_n[M]$, making this nonempty open cylinder meager,
-contradicting the Baire category theorem. This proves that no strict descending sequence of Borel coarse Wadge degrees
+contradicting the Baire category theorem. This proves that no strictly descending sequence of Borel coarse Wadge degrees
 exists.
 \end{proof}
 
@@ -860,7 +862,7 @@ The first levels are:
 |------|--------|---------|
 | $0$ | non-self-dual pair | empty set, full space |
 | $1$ | self-dual | a nontrivial proper clopen set |
-| $2$ | non-self-dual pair | an open nonclosed set and its closed nonopen complement |
+| $2$ | non-self-dual pair | an open non-closed set and its closed non-open complement |
 
 The open/closed level is identified in §{sec:first-wadge-degrees}. Further levels require the difference hierarchy
 and self-dual joins; their ranks should not be identified with difference indices without a separate calculation.

@@ -64,7 +64,7 @@ theorem eraseFormula_subst_fresh (φ : Formula (L.sum (relationSymbols ι))) (x 
     rw [Formula.subst_quant, ite_eq_right hy.1, ite_eq_left hy.2, eraseFormula, eraseFormula,
       subst_quant_fresh q y _ x _ hy.1 (by simpa using hy.2), ih hd.2]
 
-/-- Translation commutes with capture-avoiding substitution on alpha-classes. -/
+/-- Translation commutes with capture-free substitution on alpha-classes. -/
 /-@ booklink:
   source: polish-space-book/appendix-logic.md
   target: proof

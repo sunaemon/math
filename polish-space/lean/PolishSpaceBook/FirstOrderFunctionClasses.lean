@@ -31,12 +31,12 @@ theorem termGraph_bound_independent (t : (L.sum (functionSymbols ι)).Term ℕ) 
   source: polish-space-book/appendix-logic.md
   target: proof
   excerpt: |
-    The same argument compares translations of atoms: pair their argument witnesses, compare the recursive term
-    graphs, and compare the final relation or equality at those witnesses. Now induct on formula comparison.
-    Connectives preserve comparison, and at a quantifier the induction hypothesis uses the updated relation on
-    bound names. Taking equality as the initial relation and applying the comparison lemma proves that elimination
-    respects $\alpha$-equivalence. The translation consequently descends to $\alpha$-classes, and its truth and
-    free-variable properties follow from those already proved for representatives.
+    The same choice of common witnesses works for atoms, whose last conjunct is a relation or an equality.
+    In the translation, an occurrence from an argument term retains its free name or its original binding
+    quantifier. All other variable occurrences in the inserted graphs are bound internally. Hence translating
+    two $\alpha$-equivalent formulas gives the same tree up to bound names. The translation is well defined
+    on $\alpha$-classes, with the truth and free-variable properties proved above.
+    \end{proof}
 -/
 theorem eraseFormula_corresponds {R : ℕ → ℕ → Prop}
     {φ ψ : Formula (L.sum (functionSymbols ι))} (h : Formula.NameRel R φ ψ) :

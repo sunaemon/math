@@ -51,8 +51,8 @@ def pairWordsTerm : AlphaTerm := numericalCompose (listTabulateTerm pairWordEntr
     \LambdaListPair&:=\lambdaab{z}{\LambdaListTabulate{F_{\mathrm{pair}}}\,
      (\LambdaNumericPair\,z\,(\LambdaListLength(\LambdaNumericProjection{1}z)))}.
     \end{aligned}$$
-    Expand $w,k$ inside the body of $F_{\mathrm{pair}}$ before abstraction. On the code of $(s,t)$,
-    this returns $\LambdaListCode{\WordPair{s}{t}}$: the list has length $|s|$, and its $k$th entry pairs the
+    Expand $w,k$ inside the body of $F_{\mathrm{pair}}$ before abstraction. On the code of $\Pair{s}{t}$,
+    this returns $\LambdaListCode{\WordPair{s}{t}}$: the list has length $\Length{s}$, and its $k$th entry pairs the
     $k$th entries of the two words, with zero used beyond the length of $t$. The finite-tabulation lemma and
     the total list-access theorem prove this even when the input lengths differ.
 -/
@@ -86,14 +86,15 @@ def rightProjectionTest (T : Set (List ℕ × List ℕ)) (z : List ℕ × List �
   target: prose
   excerpt: |
     Suppose $P$ decides membership in a pair tree $T$ relative to a fixed parameter. Set
-    $A_i:=\LambdaListMap\,\LambdaNumericProjection{i}$ for $i=1,2$. For the code $z=\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}$, abbreviate
+    $A_i:=\LambdaListMap\,\LambdaNumericProjection{i}$ for $i=1,2$. For the code
+    $z=\NatPair{\LambdaListCode{s}}{\LambdaListCode{t}}$, abbreviate
     $v(z)=\LambdaNumericProjection{2}z$, and define
     $$\begin{aligned}
     K&:=\lambdaab{z}{\LambdaNumericPair\,
      \bigl(\LambdaListPair(\LambdaNumericPair\,(A_1v(z))\,(\LambdaNumericProjection{1}z))\bigr)\,(A_2v(z))},\\
     Q&:=\lambdaab{o}{\lambdaab{z}{Po(Kz)}}.
     \end{aligned}$$
-    The program $Q$ decides the test $(\WordPair{t_1}{s},t_2)\in T$, where $t_1,t_2$ are the entrywise
+    The program $Q$ decides the test $\Pair{\WordPair{t_1}{s}}{t_2}\in T$, where $t_1,t_2$ are the entrywise
     projections of $t$. Indeed, list mapping supplies these two projections, $\LambdaListPair$ pairs the
     first with $s$, and numerical pairing supplies the exact input for $P$. Each component terminates and
     the input parameter is unchanged. Applying the finite-test construction of
@@ -123,7 +124,7 @@ def PairTree.projectRight {ε : ℕ → ℕ} (T : PairTree ε) : PairTree ε :=
   excerpt: |
     \begin{proof}[Proof]
     For a finite word $v$, write $v_1,v_2$ for its entrywise projections. Use the finite test
-    $$R(s,v)\quad\Longleftrightarrow\quad(\WordPair{v_1}{s},v_2)\in T.$$
+    $$R(s,v)\quad\Longleftrightarrow\quad\Pair{\WordPair{v_1}{s}}{v_2}\in T.$$
     List mapping computes $v_1,v_2$; the finite-tabulation program in §{sec:lambda-projection-programs}
     computes the paired word. Hence this test is decidable relative to $\varepsilon$. Apply the finite-test
     construction of §{sec:edst-finite-check-trees} to obtain $S$, including the test at length zero.
@@ -143,11 +144,11 @@ theorem pairTreeBody_projectRight {ε : ℕ → ℕ} (T : PairTree ε) (x q : �
   target: proof
   excerpt: |
     A witness $u$ for $x\in\pi_0([S])$ gives the point $\NamePair{\NameProjection{1}{u}}{x}$ in
-    $\pi_0([T])$, with witness $\NameProjection{2}{u}$. Conversely, if $(p,q)\in[T]$, use
+    $\pi_0([T])$, with witness $\NameProjection{2}{u}$. Conversely, if $\Pair{p}{q}\in[T]$, use
     $u=\NamePair{\NameProjection{1}{p}}{q}$ as the witness for $\NameProjection{2}{p}$ in the new tree.
     The inverse identities for pairing prove both assertions. To omit the other coordinate, first swap the
     two point coordinates. The swap is computed entrywise by the numerical projections and pairing, so
-    §{sec:edst-finite-check-trees} supplies its inverse image before applying the construction just proved.
+    §{sec:edst-finite-check-trees} supplies its preimage before applying the construction just proved.
     No new parameter and no decision procedure for the projected set are required.
     \end{proof}
 -/
@@ -205,7 +206,7 @@ def ProjectedRelation (ε : ℕ → ℕ) (R : (ℕ → ℕ) → (ℕ → ℕ) �
   target: proof
   excerpt: |
     \begin{proof}[Proof]
-    Take the inverse image of $A$ under the first coordinate projection, intersect it with the coded relation,
+    Take the preimage of $A$ under the first coordinate projection, intersect it with the coded relation,
     and then project to the second coordinate. These three constructions all preserve the fixed parameter.
     A point in the resulting image supplies $x\in A$ and $R(x,y)$; conversely such an $x$ gives the coded point
     $\NamePair{x}{y}$ in the intersection. For an equivalence relation, this is the construction of its

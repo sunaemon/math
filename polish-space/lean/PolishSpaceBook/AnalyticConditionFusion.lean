@@ -160,7 +160,7 @@ theorem positive_witness_extension (P : ℕ → AnalyticCondition FusionReal) (h
   excerpt: |
     Whenever
     $\pi_0(K_{s,t})$ is positive, a later encounter with the requirement for $K,s,t$ must take its second alternative.
-    We therefore extend both prefixes indefinitely. Their limits $(x,y)$ belong to $K$, since $K$ is closed, so
+    We therefore extend both prefixes indefinitely. Their limits $\Pair{x}{y}$ belong to $K$, since $K$ is closed, so
     $x\in P_r$.
 -/
 /-@ booklink:

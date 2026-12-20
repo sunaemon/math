@@ -48,7 +48,7 @@ lemma empty_mem_of_infinity (hM : M.IsTransitive) (h : M ⊨ infinitySentence) :
     Every element of $p$ lies in $M$, and both $a$ and $b$ lie in $M$.
     Thus this equivalence also holds for arbitrary $z$, and external Extensionality gives $p=\{a,b\}$.
     Taking $b=a$ gives the singleton, and repeating Pairing gives the Kuratowski pair
-    $\langle a,b\rangle=\{\{a\},\{a,b\}\}$.
+    $\Pair{a}{b}=\{\{a\},\{a,b\}\}$.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-internal-models.md

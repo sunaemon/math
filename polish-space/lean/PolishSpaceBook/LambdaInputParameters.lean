@@ -17,7 +17,7 @@ set_option maxRecDepth 4096
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Suppose closed programs $\LambdaTermName{functionProg}, \LambdaTermName{digitProg}$ compute total numerical
+    Suppose closed programs $\LambdaTermName{functionProg}$, $\LambdaTermName{digitProg}$ compute total numerical
     functions $f(p,z)$ and $g(p,z)$.
     To supply the input $\Sequence{g(p,\NatPair{z}{k})}{k\in\omega}$ to $\LambdaTermName{functionProg}$, form
     $$\begin{aligned}
@@ -37,7 +37,7 @@ def dataInputAccessor (A O Z : AlphaTerm) : AlphaTerm :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Suppose closed programs $\LambdaTermName{functionProg}, \LambdaTermName{digitProg}$ compute total numerical
+    Suppose closed programs $\LambdaTermName{functionProg}$, $\LambdaTermName{digitProg}$ compute total numerical
     functions $f(p,z)$ and $g(p,z)$.
     To supply the input $\Sequence{g(p,\NatPair{z}{k})}{k\in\omega}$ to $\LambdaTermName{functionProg}$, form
     $$\begin{aligned}
@@ -102,9 +102,8 @@ theorem dataInputProgram_start {P A : AlphaTerm} (hP : P.Closed) (hA : A.Closed)
 
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
-  target: proof
+  target: prose
   excerpt: |
-    \begin{proof}[Proof]
     Two beta steps expose $\LambdaTermName{functionProg}(\LambdaTermName{subInput}(o,\ChurchNumeral{z}))\ChurchNumeral{z}$.
     For each queried numeral $k$, one beta step and numerical pairing turn the accessor call into
     $\LambdaTermName{digitProg}o\ChurchNumeral{\NatPair{z}{k}}$, which returns the required digit by hypothesis.
@@ -112,14 +111,13 @@ theorem dataInputProgram_start {P A : AlphaTerm} (hP : P.Closed) (hA : A.Closed)
     of $\LambdaTermName{functionProg}$ by this computation of $\LambdaTermName{digitProg}$. Both component programs
     terminate on every numerical input;
     the resulting program is closed and queries only the original parameter.
-    \end{proof}
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    Suppose closed programs $\LambdaTermName{functionProg}, \LambdaTermName{digitProg}$ compute total numerical
+    Suppose closed programs $\LambdaTermName{functionProg}$, $\LambdaTermName{digitProg}$ compute total numerical
     functions $f(p,z)$ and $g(p,z)$.
     To supply the input $\Sequence{g(p,\NatPair{z}{k})}{k\in\omega}$ to $\LambdaTermName{functionProg}$, form
     $$\begin{aligned}

@@ -125,12 +125,14 @@ def matrixWitness (p : ℕ → ℕ) := leftBaire (rightBaire p) 0
 theorem uniform_decidable_precomp {R : (ℕ → ℕ) → ℕ → Prop}
     (hR : UniformDecidablePredicate R) {F : AlphaTerm} {f : (ℕ → ℕ) → ℕ → ℕ}
     (hF : UniformNumericalComputes F f) : UniformDecidablePredicate (fun p n => R p (f p n)) := by
+  simp only [uniformPredicate_iff_bits] at *
   obtain ⟨P,hP⟩ := hR
   exact ⟨relativeComposeProgram P F,fun p => (hP p).precomp ⟨hF.1,hF.2 p⟩⟩
 
 theorem fixed_decider_uniform {R : ℕ → Prop} (hR : DecidablePredicate (fun _ => 0) R) :
     UniformDecidablePredicate (fun _ n => R n) := by
-  obtain ⟨P,hP⟩ := hR
+  obtain ⟨P,hP⟩ := decidablePredicate_iff_bits.mp hR
+  apply uniformPredicate_iff_bits.mpr
   exact ⟨compositionProgram P (constantProgram 0),fun p => hP.changeParameter
     ⟨(uniform_constant 0).1,(uniform_constant 0).2 p⟩⟩
 
@@ -143,35 +145,36 @@ theorem fixed_decider_uniform {R : ℕ → Prop} (hR : DecidablePredicate (fun _
     \begin{mathmeta}
       \define{JumpTupleBody}
     \end{mathmeta}
-    On input $o=\NamePair{\varepsilon}{\NumberBinding{j}{\NumberBinding{\nu}{q}}}$, use the finite term bodies
+    On input $o=\NamePair{\varepsilon}{\NumberBinding{j}{\NumberBinding{\nu}{q}}}$, use the following term bodies
     $$\begin{aligned}
-    \LambdaTermName{table}(o,k)&:= \LambdaNumericProjection{2}( \LambdaNumericProjection{2}(
+    &\LambdaTermName{table}(o,k):= \LambdaNumericProjection{2}( \LambdaNumericProjection{2}(
     \LambdaNumericProjection{2}(ok))),\\
-    \JumpTupleBody{o}&:= \LambdaNumericProjection{1}( \LambdaNumericProjection{2}( \LambdaNumericProjection{2}(o
-    \ChurchNumeral{0}))), \qquad
-     \LambdaTermName{bound}(o):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
-    \LambdaTermName{domainBit}(o,b)&:=\LambdaNumericProjection{1}(\LambdaTermName{table}(o,b)),\\
-    \LambdaTermName{row}(o,b)&:= \lambdaab{m}{ \LambdaNumericProjection{2}( \LambdaTermName{table}(o,
+    &\JumpTupleBody{o}:= \LambdaNumericProjection{1}( \LambdaNumericProjection{2}( \LambdaNumericProjection{2}(o
+    \ChurchNumeral{0}))),\\
+    &\LambdaTermName{bound}(o):=\LambdaNumericProjection{1}(\LambdaNumericProjection{2}(o\ChurchNumeral{0})),\\
+    &\LambdaTermName{domainBit}(o,b):=\LambdaNumericProjection{1}(\LambdaTermName{table}(o,b)),\\
+    &\LambdaTermName{row}(o,b):= \lambdaab{m}{ \LambdaNumericProjection{2}( \LambdaTermName{table}(o,
     \LambdaNumericPair\,b\,m))}.
     \end{aligned}$$
     Expand these abbreviations and abstract all free variables using fresh binders. They read $q(k)$, the
     bound numbers, the domain entry, and the row input function. Further numerical projections of $\JumpTupleBody{o}$
-    supply the fields $b,n,p,c$. Powers, equality, ordering, and the finite checkers already have total
-    closed programs. Substituting $\LambdaTermName{row}(o,b)$ into the input position of $\LambdaQueryOutputCandidate$
+    supply the fields $b,n,p,c$. Powers, equality, ordering, and the finite checkers already have closed
+    total programs. Substituting $\LambdaTermName{row}(o,b)$ into the input position of $\LambdaQueryOutputCandidate$
     therefore computes both successor tests, even though the row number depends on the input.
 -/
 /-@ booklink:
   source: polish-space-book/appendix-effective-computational-constructions.md
   target: prose
   excerpt: |
-    For terms $\LambdaTermName{left}, \LambdaTermName{right}$ representing decision bits, use multiplication for
+    For terms $\LambdaTermName{left}$, $\LambdaTermName{right}$ representing decision bits, use multiplication for
     conjunction and the term bodies
     $$\begin{aligned}
-    \LambdaTermName{not}( \LambdaTermName{left})&:= \LambdaZeroTest\, \LambdaTermName{left}\, \ChurchNumeral{1}\,
+    &\LambdaTermName{not}( \LambdaTermName{left}):= \LambdaZeroTest\, \LambdaTermName{left}\, \ChurchNumeral{1}\,
     \ChurchNumeral{0},\\
-    \LambdaTermName{orBits}( \LambdaTermName{left}, \LambdaTermName{right})&:= \LambdaTermName{not}( \LambdaMul\,(
+    &\LambdaTermName{orBits}( \LambdaTermName{left}, \LambdaTermName{right}):= \LambdaTermName{not}( \LambdaMul\,(
     \LambdaTermName{not}(
-    \LambdaTermName{left}))\,( \LambdaTermName{not}( \LambdaTermName{right}))), \qquad  \LambdaTermName{implies}(
+    \LambdaTermName{left}))\,( \LambdaTermName{not}( \LambdaTermName{right}))),\\
+    &\LambdaTermName{implies}(
     \LambdaTermName{left}, \LambdaTermName{right}):=
     \LambdaTermName{orBits}( \LambdaTermName{not}( \LambdaTermName{left}), \LambdaTermName{right})
     \end{aligned}$$
@@ -262,7 +265,7 @@ theorem matrix_uniform : UniformDecidablePredicate
     §{sec:lambda-certified-descent} supplies a total lambda matrix for this assertion.
 -/
 theorem jumpTables_arithmetical (ε : ℕ → ℕ) : ArithmeticalSet ε {q | JumpTable ∅ q} := by
-  obtain ⟨P,hP⟩ := matrix_uniform
+  obtain ⟨P,hP⟩ := LambdaRelative.uniformPredicate_iff_bits.mp (matrix_uniform)
   let B : Set (ℕ → ℕ) := {y | jumpTableMatrix (rightBaire (rightBaire y))
     (leftBaire (rightBaire y) 0) (leftBaire y 0)}
   have hB : ArithmeticalSet ε B := .atom B P (fun y => by

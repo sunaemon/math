@@ -72,7 +72,7 @@ lemma orderedPairName_isName {P σ τ : ZFSet.{u}} (hσ : IsName P σ) (hτ : Is
     Whenever $\emptyset\ne G\IncludedIn P$, the valuation equation gives
     $$\begin{aligned}
     \ForcingUnorderedPairName{P}{\sigma}{\tau}^G&=\{\sigma^G,\tau^G\},\\
-    \ForcingOrderedPairName{P}{\sigma}{\tau}^G&=\langle\sigma^G,\tau^G\rangle.
+    \ForcingOrderedPairName{P}{\sigma}{\tau}^G&=\Pair{\sigma^G}{\tau^G}.
     \end{aligned}$$
     The second identity uses the Kuratowski definition of an ordered pair.
 -/
@@ -128,7 +128,7 @@ lemma evaluationGraphName_isName {P D : ZFSet.{u}} (hD : ∀ σ ∈ D, IsName P 
   excerpt: |
     The check-name identity and the ordered-pair valuation give
     $$\ForcingOrderedPairName{P}{\check\sigma}{\sigma}^G
-     =\langle\sigma,\sigma^G\rangle.$$
+     =\Pair{\sigma}{\sigma^G}.$$
     Every member of $\ForcingEvaluationName{P}{D}^G$ therefore belongs to $e_D$.
     Conversely, choose $p\in G$. For each $\sigma\in D$, the name of the displayed pair occurs with condition $p$,
     so that pair belongs to the value. Thus $\ForcingEvaluationName{P}{D}^G=e_D\in M[G]$.

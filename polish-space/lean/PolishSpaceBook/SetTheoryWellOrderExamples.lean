@@ -18,10 +18,13 @@ universe u v
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{well-order} on a set is a total order in which every nonempty subset has a least element. The natural
-    numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because $\ZZ$ itself has no least
-    element, and $\R$ under $<$ is not well-ordered because the open interval $(0,1) \StrictlyIncludedIn \R$ has no least
-    element. Two
+    A \termdefine{well-order} on a set is a strict linear order in which every nonempty subset has a least element.
+    An element is minimal if no element lies strictly below it. A least element lies below every other element.
+    In a linear order the two conditions coincide.
+    The natural numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because
+    $\ZZ$ itself has no least element, and $\R$ under $<$ is not well-ordered because
+    the open interval $\OpenInterval{0}{1} \StrictlyIncludedIn \R$
+    has no least element. Two
     well-orders are \termdefine{order-isomorphic} if some bijection between them preserves $<$.
 -/
 theorem wellOrder_iff_least {α : Type u} [LinearOrder α] :
@@ -42,10 +45,13 @@ theorem wellOrder_iff_least {α : Type u} [LinearOrder α] :
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{well-order} on a set is a total order in which every nonempty subset has a least element. The natural
-    numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because $\ZZ$ itself has no least
-    element, and $\R$ under $<$ is not well-ordered because the open interval $(0,1) \StrictlyIncludedIn \R$ has no least
-    element. Two
+    A \termdefine{well-order} on a set is a strict linear order in which every nonempty subset has a least element.
+    An element is minimal if no element lies strictly below it. A least element lies below every other element.
+    In a linear order the two conditions coincide.
+    The natural numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because
+    $\ZZ$ itself has no least element, and $\R$ under $<$ is not well-ordered because
+    the open interval $\OpenInterval{0}{1} \StrictlyIncludedIn \R$
+    has no least element. Two
     well-orders are \termdefine{order-isomorphic} if some bijection between them preserves $<$.
 -/
 theorem nat_isWellOrder : IsWellOrder ℕ (· < ·) := inferInstance
@@ -56,10 +62,13 @@ theorem nat_isWellOrder : IsWellOrder ℕ (· < ·) := inferInstance
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{well-order} on a set is a total order in which every nonempty subset has a least element. The natural
-    numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because $\ZZ$ itself has no least
-    element, and $\R$ under $<$ is not well-ordered because the open interval $(0,1) \StrictlyIncludedIn \R$ has no least
-    element. Two
+    A \termdefine{well-order} on a set is a strict linear order in which every nonempty subset has a least element.
+    An element is minimal if no element lies strictly below it. A least element lies below every other element.
+    In a linear order the two conditions coincide.
+    The natural numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because
+    $\ZZ$ itself has no least element, and $\R$ under $<$ is not well-ordered because
+    the open interval $\OpenInterval{0}{1} \StrictlyIncludedIn \R$
+    has no least element. Two
     well-orders are \termdefine{order-isomorphic} if some bijection between them preserves $<$.
 -/
 theorem integers_no_least : ¬ ∃ m : ℤ, IsLeast Set.univ m := by
@@ -73,10 +82,13 @@ theorem integers_no_least : ¬ ∃ m : ℤ, IsLeast Set.univ m := by
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{well-order} on a set is a total order in which every nonempty subset has a least element. The natural
-    numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because $\ZZ$ itself has no least
-    element, and $\R$ under $<$ is not well-ordered because the open interval $(0,1) \StrictlyIncludedIn \R$ has no least
-    element. Two
+    A \termdefine{well-order} on a set is a strict linear order in which every nonempty subset has a least element.
+    An element is minimal if no element lies strictly below it. A least element lies below every other element.
+    In a linear order the two conditions coincide.
+    The natural numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because
+    $\ZZ$ itself has no least element, and $\R$ under $<$ is not well-ordered because
+    the open interval $\OpenInterval{0}{1} \StrictlyIncludedIn \R$
+    has no least element. Two
     well-orders are \termdefine{order-isomorphic} if some bijection between them preserves $<$.
 -/
 theorem integers_not_wellOrder : ¬ IsWellOrder ℤ (· < ·) := by
@@ -89,10 +101,13 @@ theorem integers_not_wellOrder : ¬ IsWellOrder ℤ (· < ·) := by
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{well-order} on a set is a total order in which every nonempty subset has a least element. The natural
-    numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because $\ZZ$ itself has no least
-    element, and $\R$ under $<$ is not well-ordered because the open interval $(0,1) \StrictlyIncludedIn \R$ has no least
-    element. Two
+    A \termdefine{well-order} on a set is a strict linear order in which every nonempty subset has a least element.
+    An element is minimal if no element lies strictly below it. A least element lies below every other element.
+    In a linear order the two conditions coincide.
+    The natural numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because
+    $\ZZ$ itself has no least element, and $\R$ under $<$ is not well-ordered because
+    the open interval $\OpenInterval{0}{1} \StrictlyIncludedIn \R$
+    has no least element. Two
     well-orders are \termdefine{order-isomorphic} if some bijection between them preserves $<$.
 -/
 theorem open_unit_interval_no_least : ¬ ∃ m : ℝ, IsLeast (Set.Ioo 0 1) m := by
@@ -108,10 +123,13 @@ theorem open_unit_interval_no_least : ¬ ∃ m : ℝ, IsLeast (Set.Ioo 0 1) m :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{well-order} on a set is a total order in which every nonempty subset has a least element. The natural
-    numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because $\ZZ$ itself has no least
-    element, and $\R$ under $<$ is not well-ordered because the open interval $(0,1) \StrictlyIncludedIn \R$ has no least
-    element. Two
+    A \termdefine{well-order} on a set is a strict linear order in which every nonempty subset has a least element.
+    An element is minimal if no element lies strictly below it. A least element lies below every other element.
+    In a linear order the two conditions coincide.
+    The natural numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because
+    $\ZZ$ itself has no least element, and $\R$ under $<$ is not well-ordered because
+    the open interval $\OpenInterval{0}{1} \StrictlyIncludedIn \R$
+    has no least element. Two
     well-orders are \termdefine{order-isomorphic} if some bijection between them preserves $<$.
 -/
 theorem reals_not_wellOrder : ¬ IsWellOrder ℝ (· < ·) := by
@@ -126,10 +144,13 @@ theorem reals_not_wellOrder : ¬ IsWellOrder ℝ (· < ·) := by
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    A \termdefine{well-order} on a set is a total order in which every nonempty subset has a least element. The natural
-    numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because $\ZZ$ itself has no least
-    element, and $\R$ under $<$ is not well-ordered because the open interval $(0,1) \StrictlyIncludedIn \R$ has no least
-    element. Two
+    A \termdefine{well-order} on a set is a strict linear order in which every nonempty subset has a least element.
+    An element is minimal if no element lies strictly below it. A least element lies below every other element.
+    In a linear order the two conditions coincide.
+    The natural numbers under $<$ are the prototype. By contrast $\ZZ$ under $<$ is not well-ordered because
+    $\ZZ$ itself has no least element, and $\R$ under $<$ is not well-ordered because
+    the open interval $\OpenInterval{0}{1} \StrictlyIncludedIn \R$
+    has no least element. Two
     well-orders are \termdefine{order-isomorphic} if some bijection between them preserves $<$.
 -/
 abbrev WellOrderIsomorphism {α : Type u} {β : Type v}

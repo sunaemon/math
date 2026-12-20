@@ -1,13 +1,14 @@
 module
 
 public import PolishSpaceBook.FirstOrderFormulaCorrespondence
+public import PolishSpaceBook.FirstOrderDirectSubstitution
 
 @[expose] public section
 
 /-!
-# First-order substitution is compatible with alpha-equivalence
+# Substitution under a variable correspondence and operations on alpha-classes
 
-Prepare the actual binders chosen by capture-avoiding substitution on both sides,
+Prepare the actual binders chosen by capture-free substitution on both sides,
 then substitute corresponding terms under the transported name correspondence.
 -/
 
@@ -49,38 +50,6 @@ theorem symm_bind {R : ℕ → ℕ → Prop} {x y : ℕ} {M N : Formula L}
   · exact Or.inr ⟨hb, ha, hab⟩
 
 /-- Corresponding substitutions preserve the comparison of named formulas. -/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    \begin{proof}
-    Prove the following stronger assertion about comparison. Suppose
-    $\FirstOrderNameCorrespondence{R}{\varphi}{\psi}$ and $\FirstOrderNameCorrespondence{S}{t}{t'}$, and assume that
-    $$\begin{aligned}
-    R(a,b)&\ \Longrightarrow\ (a=x\Longleftrightarrow b=y),\\
-    R(a,b)\land a\ne x&\ \Longrightarrow\ S(a,b).
-    \end{aligned}$$
-    Then $\FirstOrderNameCorrespondence{S}{\varphi\subst{x}{t}}{\psi\subst{y}{t'}}$.
-    Induct on the number of formula constructors. If $x$ is not free on the left, the correspondence of free names
-    shows that $y$ is not free on the right. Substitution for these absent variables changes each formula only up to
-    $\alpha$-equivalence, as proved above. Comparison with equality on each side and the second hypothesis
-    then give the required comparison under $S$.
--/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    Otherwise both variables occur freely. The term cases follow by structural induction, using the comparison of
-    the replacements at the variables being replaced and the second hypothesis at all other variables.
-    Atomic formulas and binary connectives follow componentwise.
-    Under quantifiers, neither binder is the variable being replaced. On each side use the binder prescribed by
-    the substitution rule: keep it if it is absent from the replacement's free variables, and otherwise rename it.
-    The preceding renaming fact transports the body comparison to this pair of binders.
-    The replacement terms still compare under the extended relation because the new binders are absent from them.
-    The two hypotheses on the relations also hold under this extension: the bound names correspond and are not replaced,
-    and every remaining pair satisfies the original hypotheses. Apply induction to the prepared bodies and restore
-    the quantifiers. The bodies have unchanged size, so the induction applies.
--/
 theorem subst {R S : ℕ → ℕ → Prop} {M N : Formula L} {T U : L.Term ℕ}
     (h : NameRel R M N) (x y : ℕ) (ht : TermRel S T U)
     (hkeys : ∀ a b, R a b → (a = x ↔ b = y))
@@ -155,53 +124,6 @@ theorem subst {R S : ℕ → ℕ → Prop} {M N : Formula L} {T U : L.Term ℕ}
 
 end NameRel
 
-/-- The appendix's capture-avoiding substitution descends to alpha-classes. -/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: statement
-  kind: lemma
-  title: Substitution and bound-variable names
--/
-theorem Alpha.subst {φ ψ : Formula L} (h : Alpha φ ψ) (x : ℕ) (t : L.Term ℕ) :
-    Alpha (φ.subst x t) (ψ.subst x t) := by
-  apply NameRel.eq_alpha
-  apply h.nameRel.subst x x (TermRel.refl t)
-  · intro a b hab; subst b; rfl
-  · intro a b hab _; exact hab
-
-/-- Instantiating a quantified body is independent of its bound variable's name. -/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: statement
-  kind: lemma
-  title: Substitution and bound-variable names
--/
-/-@ booklink:
-  source: polish-space-book/appendix-logic.md
-  target: proof
-  excerpt: |
-    For the first assertion, take both relations to be equality, use the same variable on both sides, and set $t'=t$.
-    For the second, the bodies compare under $\FirstOrderBoundNames{=}{x}{y}$.
-    Take this as the input relation and equality as the output relation, again with $t'=t$.
-    The two hypotheses hold by the definition of the binder correspondence.
-    The comparison lemma converts both conclusions to $\alpha$-equivalence.
--/
-theorem Alpha.instantiate {q : Quantifier} {x y : ℕ} {φ ψ : Formula L}
-    (h : Alpha (Formula.quant q x φ) (Formula.quant q y ψ)) (t : L.Term ℕ) :
-    Alpha (φ.subst x t) (ψ.subst y t) := by
-  cases h.nameRel with
-  | quant _ hb =>
-    apply NameRel.eq_alpha
-    apply hb.subst x y (TermRel.refl t)
-    · intro a b hr
-      rcases hr with ⟨rfl, rfl⟩ | ⟨hax, hby, _⟩
-      · simp
-      · simp only [hax, hby]
-    · intro a b hr hax
-      rcases hr with ⟨ha, _⟩ | ⟨_, _, hab⟩
-      · exact (hax ha).elim
-      · exact hab
-
 end Formula
 
 def formulaAlphaSetoid : Setoid (Formula L) where
@@ -217,6 +139,8 @@ def formulaAlphaSetoid : Setoid (Formula L) where
     Consequently, substitution and the free-variable operation are well defined on $\alpha$-equivalence classes.
     From here on, we identify $\alpha$-equivalent formulas: "the formula $\varphi$" means its $\alpha$-class, and a
     bound variable can always be renamed to any fresh choice without changing $\varphi$.
+    To define satisfaction we first return to formulas with named binders. The substitution lemma then lets us
+    prove invariance under $\alpha$-equivalence and hence pass to classes.
 -/
 def AlphaFormula (L : Language.{u,v}) := Quotient (formulaAlphaSetoid (L := L))
 
@@ -238,6 +162,8 @@ def quant (q : Quantifier) (x : ℕ) : AlphaFormula L → AlphaFormula L :=
     Consequently, substitution and the free-variable operation are well defined on $\alpha$-equivalence classes.
     From here on, we identify $\alpha$-equivalent formulas: "the formula $\varphi$" means its $\alpha$-class, and a
     bound variable can always be renamed to any fresh choice without changing $\varphi$.
+    To define satisfaction we first return to formulas with named binders. The substitution lemma then lets us
+    prove invariance under $\alpha$-equivalence and hence pass to classes.
 -/
 def subst (φ : AlphaFormula L) (x : ℕ) (t : L.Term ℕ) : AlphaFormula L :=
   Quotient.map (fun A => Formula.subst A x t) (by intro a b h; exact h.subst x t) φ
@@ -250,6 +176,8 @@ def subst (φ : AlphaFormula L) (x : ℕ) (t : L.Term ℕ) : AlphaFormula L :=
     Consequently, substitution and the free-variable operation are well defined on $\alpha$-equivalence classes.
     From here on, we identify $\alpha$-equivalent formulas: "the formula $\varphi$" means its $\alpha$-class, and a
     bound variable can always be renamed to any fresh choice without changing $\varphi$.
+    To define satisfaction we first return to formulas with named binders. The substitution lemma then lets us
+    prove invariance under $\alpha$-equivalence and hence pass to classes.
 -/
 def fv : AlphaFormula L → Finset ℕ :=
   Quotient.lift Formula.fv (fun _ _ h => h.fv_eq)

@@ -31,11 +31,11 @@ inductive ProjectiveRealSet : (n : ℕ) → Set (Fin n → ℝ) → Prop where
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The mechanism behind the negative direction is simple once a definable well-order of the reals is available. A
-    projectively definable well-order lets one choose canonical representatives from equivalence classes that normally admit
-    no definable selector. For example, applying the first-in-the-well-order choice to the cosets of $\QQ$ in $\R$ gives a
-    projectively definable Vitali selector. Such a selector cannot be Lebesgue measurable and cannot have the Baire
-    property. Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
+    A projectively definable well-order lets us choose a canonical representative from each equivalence class
+    by taking its least element. For example, take the least element of each coset of $\QQ$ in $\R$.
+    The set of these representatives is a projectively definable Vitali set. It meets each coset in exactly one
+    point and is thus a transversal. It is not Lebesgue measurable and does not have the Baire property.
+    Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
     counterexamples to regularity.
 -/
 def leastRationalSelector (r : ℝ → ℝ → Prop) : Set ℝ :=
@@ -46,11 +46,11 @@ def leastRationalSelector (r : ℝ → ℝ → Prop) : Set ℝ :=
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The mechanism behind the negative direction is simple once a definable well-order of the reals is available. A
-    projectively definable well-order lets one choose canonical representatives from equivalence classes that normally admit
-    no definable selector. For example, applying the first-in-the-well-order choice to the cosets of $\QQ$ in $\R$ gives a
-    projectively definable Vitali selector. Such a selector cannot be Lebesgue measurable and cannot have the Baire
-    property. Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
+    A projectively definable well-order lets us choose a canonical representative from each equivalence class
+    by taking its least element. For example, take the least element of each coset of $\QQ$ in $\R$.
+    The set of these representatives is a projectively definable Vitali set. It meets each coset in exactly one
+    point and is thus a transversal. It is not Lebesgue measurable and does not have the Baire property.
+    Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
     counterexamples to regularity.
 -/
 theorem leastRationalSelector_projective (r : ℝ → ℝ → Prop)
@@ -82,11 +82,11 @@ theorem leastRationalSelector_projective (r : ℝ → ℝ → Prop)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The mechanism behind the negative direction is simple once a definable well-order of the reals is available. A
-    projectively definable well-order lets one choose canonical representatives from equivalence classes that normally admit
-    no definable selector. For example, applying the first-in-the-well-order choice to the cosets of $\QQ$ in $\R$ gives a
-    projectively definable Vitali selector. Such a selector cannot be Lebesgue measurable and cannot have the Baire
-    property. Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
+    A projectively definable well-order lets us choose a canonical representative from each equivalence class
+    by taking its least element. For example, take the least element of each coset of $\QQ$ in $\R$.
+    The set of these representatives is a projectively definable Vitali set. It meets each coset in exactly one
+    point and is thus a transversal. It is not Lebesgue measurable and does not have the Baire property.
+    Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
     counterexamples to regularity.
 -/
 theorem leastRationalSelector_covers (r : ℝ → ℝ → Prop) [IsWellOrder ℝ r] (x : ℝ) :
@@ -106,11 +106,11 @@ theorem leastRationalSelector_covers (r : ℝ → ℝ → Prop) [IsWellOrder ℝ
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The mechanism behind the negative direction is simple once a definable well-order of the reals is available. A
-    projectively definable well-order lets one choose canonical representatives from equivalence classes that normally admit
-    no definable selector. For example, applying the first-in-the-well-order choice to the cosets of $\QQ$ in $\R$ gives a
-    projectively definable Vitali selector. Such a selector cannot be Lebesgue measurable and cannot have the Baire
-    property. Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
+    A projectively definable well-order lets us choose a canonical representative from each equivalence class
+    by taking its least element. For example, take the least element of each coset of $\QQ$ in $\R$.
+    The set of these representatives is a projectively definable Vitali set. It meets each coset in exactly one
+    point and is thus a transversal. It is not Lebesgue measurable and does not have the Baire property.
+    Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
     counterexamples to regularity.
 -/
 theorem leastRationalSelector_unique (r : ℝ → ℝ → Prop) [IsWellOrder ℝ r]
@@ -207,11 +207,11 @@ theorem rational_transversal_not_nullMeasurable (V : Set ℝ)
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The mechanism behind the negative direction is simple once a definable well-order of the reals is available. A
-    projectively definable well-order lets one choose canonical representatives from equivalence classes that normally admit
-    no definable selector. For example, applying the first-in-the-well-order choice to the cosets of $\QQ$ in $\R$ gives a
-    projectively definable Vitali selector. Such a selector cannot be Lebesgue measurable and cannot have the Baire
-    property. Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
+    A projectively definable well-order lets us choose a canonical representative from each equivalence class
+    by taking its least element. For example, take the least element of each coset of $\QQ$ in $\R$.
+    The set of these representatives is a projectively definable Vitali set. It meets each coset in exactly one
+    point and is thus a transversal. It is not Lebesgue measurable and does not have the Baire property.
+    Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
     counterexamples to regularity.
 -/
 theorem leastRationalSelector_nonregular (r : ℝ → ℝ → Prop) [IsWellOrder ℝ r] :
@@ -229,11 +229,11 @@ in L is a cited external input in the book. -/
   exclude-books: polish-space-ch1
   target: prose
   excerpt: |
-    The mechanism behind the negative direction is simple once a definable well-order of the reals is available. A
-    projectively definable well-order lets one choose canonical representatives from equivalence classes that normally admit
-    no definable selector. For example, applying the first-in-the-well-order choice to the cosets of $\QQ$ in $\R$ gives a
-    projectively definable Vitali selector. Such a selector cannot be Lebesgue measurable and cannot have the Baire
-    property. Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
+    A projectively definable well-order lets us choose a canonical representative from each equivalence class
+    by taking its least element. For example, take the least element of each coset of $\QQ$ in $\R$.
+    The set of these representatives is a projectively definable Vitali set. It meets each coset in exactly one
+    point and is thus a transversal. It is not Lebesgue measurable and does not have the Baire property.
+    Thus the definable well-order of $\R$ in $L$ turns set-theoretic constructibility into explicit projective
     counterexamples to regularity.
 -/
 theorem projective_wellOrder_vitali (r : ℝ → ℝ → Prop) [IsWellOrder ℝ r]
